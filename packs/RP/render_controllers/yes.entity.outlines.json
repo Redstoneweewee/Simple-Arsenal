@@ -1,0 +1,25 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.yes.entity.gold_outline": {
+      "geometry": "geometry.outline",
+      "textures": [ "texture.gold_outline" ],
+      "ignore_lighting": true,
+      "materials": [
+        {
+          "*": "material.outline"
+        }
+      ]
+    },
+    "controller.render.yes.entity.blue_outline": {
+      "geometry": "geometry.outline",
+      "textures": [ "texture.blue_outline" ],
+      "ignore_lighting": true,
+      "materials": [
+        {
+          "*": "material.outline"
+        }
+      ]
+    }
+  }
+}

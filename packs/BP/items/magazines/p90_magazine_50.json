@@ -1,0 +1,42 @@
+{
+    "format_version": "1.21.50",
+    "minecraft:item": {
+        "description": {
+            "identifier": "yes:p90_magazine_50",
+            "menu_category": {
+                "category": "items"
+            }
+        },
+        "components": {
+            "minecraft:tags": {
+                "tags": [
+                    "yes:is_magazine",
+                    "yes:p90_magazine_50"
+                ]
+            },
+            "minecraft:block_placer": {
+                "block": "yes:p90_magazine_50",
+                "replace_block_item": true,
+                "use_on": ["yes:null_block"]
+            },
+            "minecraft:max_stack_size": 10,
+            "minecraft:creative_category": {
+                "parent": "itemGroup.name.ingot"
+            },
+            "minecraft:display_name": {
+                "value": "P90 Magazine [§a50/50 Rounds§f]"
+            },
+            "minecraft:allow_off_hand": true,
+            "minecraft:should_despawn": {
+                "value": false
+            },
+            "minecraft:durability": {
+                "max_durability": 50,
+                "damage_chance": {
+                    "min": 0,
+                    "max": 0
+                }
+            }
+        }
+    }
+}

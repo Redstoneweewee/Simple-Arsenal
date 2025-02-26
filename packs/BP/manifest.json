@@ -1,0 +1,33 @@
+{
+    "format_version": 2,
+    "header": {
+        "description": "Simple Arsenal [GIT] - 3D, Easy to Use, \nand Survival Friendly Guns \nYT: §b§lWeeweeJuice (2Development Pack)",
+        "name": "!!§e§lSimple Arsenal [GIT] [BP] (Development Pack) §r§a[v1.21.0x MC version]",
+		"uuid": "12addba8-7ba8-4c6e-9e2c-48fe275695d5",
+        "version": [ 1, 0, 0 ],
+        "min_engine_version": [ 1, 19, 70 ]
+    },
+    "modules": [
+		{
+			"type": "script",
+			"language": "javascript",
+			"uuid": "636508ed-f6ba-4a86-bf4e-6c80bf32a3b6",
+			"entry": "scripts/Main.js",
+			"version": [ 1, 0, 0 ]
+		}
+	],
+	"dependencies": [
+		{
+			"uuid": "bdd65b41-627d-4d2e-a40e-41e08f596afa",
+			"version": [ 1, 0, 0 ]
+		},
+		{
+			"module_name": "@minecraft/server",
+			"version": "1.12.0"
+		},
+		{
+		  "module_name": "@minecraft/server-ui",
+		  "version": "1.0.0"
+		}
+	]
+}
