@@ -4,19 +4,15 @@
     "description": {
       "identifier": "minecraft:player",
       "materials": {
-        "default": "outline_base",
+        "default": "entity_alphatest",
 				"firearm": "entity_alphablend",
         "cape": "entity_alphatest",
         "animated": "player_animated",
-				"scope": "entity_emissive_alpha",
-        "outline": "outline"
+				"scope": "entity_emissive_alpha"
 
       },
       "textures": {
         "cape": "textures/entity/cape_invisible",
-        "gold_outline": "textures/material/gold_outline",
-        "blue_outline": "textures/material/blue_outline",
-				"iron_sight": "textures/entity/iron_sight",
 				"red_dot_scope": "textures/entity/red_dot_scope",
 				"acog": "textures/entity/acog",
 				"sniper_scope": "textures/entity/sniper_scope",
@@ -33,7 +29,6 @@
         "default": "geometry.humanoid.custom",
         "arms": "geometry.weeweejuice.arms",
         "cape": "geometry.cape",
-        "outline": "geometry.weeweejuice.player_outline",
 				"red_dot_scope": "geometry.weeweejuice.red_dot_scope",
 				"acog": "geometry.weeweejuice.acog",
 				"sniper_scope": "geometry.weeweejuice.sniper_scope",
@@ -49,16 +44,12 @@
       "scripts": {
         "scale": "0.9375",
         "should_update_bones_and_effects_offscreen": true,
-        "variables": {
-          "variable.is_holding_firearm": "public"
-        },
         "initialize": [
           "variable.is_holding_right = 0.0;",
           "variable.is_blinking = 0.0;",
           "variable.last_blink_time = 0.0;",
           "variable.hand_bob = 0.0;",
           "variable.is_not_shooting_increment = 1.0;",
-          "v.max_outline_width = 0.25;",
           "v.movement_clamp = 0.0;",
           "v.movement_clamp2 = 0.0;",
           "V.movement_direction = 0.0;",
@@ -82,7 +73,6 @@
           "variable.map_angle = math.clamp(1 - variable.player_x_rotation / 45.1, 0.0, 1.0);",
           "variable.item_use_normalized = query.main_hand_item_use_duration / query.main_hand_item_max_duration;",
 
-          "v.team                        = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:team');",
           "v.is_aiming                   = q.is_sneaking;",
           "v.is_holding_firearm          = q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:is_firearm');",
           "v.is_holding_magazine         = q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:is_magazine');",
@@ -163,9 +153,6 @@
           {
             "third_person_no_crouch": "!v.is_first_person && v.is_holding_firearm"
           },
-          {
-            "player_outline_size": "!v.is_first_person && !q.is_spectator && q.distance_from_camera > 4.5"
-          },
           "firearms_controller"
         ]
       },
@@ -232,8 +219,6 @@
         "crawling.legs": "animation.player.crawl.legs",
         "holding_heavy_core": "animation.player.holding_heavy_core",
         
-        "player_outline_size": "animation.weeweejuice.player_outline_size",
-        "test_movement": "animation.test_entity.move",
 				"first_person_base": "animation.first_person_base",
         "third_person_no_crouch": "animation.third_person_no_crouch",
 				"hide_arms": "animation.hide_arms",
@@ -320,12 +305,6 @@
         },
         {
           "controller.render.player.map": "variable.map_face_icon"
-        },
-        {
-          "controller.render.yes.entity.gold_outline": "!v.is_first_person && v.team == 'gold' && q.distance_from_camera > 4.5 && !q.is_spectator"
-        },
-        {
-          "controller.render.yes.entity.blue_outline": "!v.is_first_person && v.team == 'blue' && q.distance_from_camera > 4.5 && !q.is_spectator"
         },
         {
           "controller.render.player.arms": "v.is_holding_firearm && !query.is_spectator"

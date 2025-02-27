@@ -55,7 +55,6 @@ function renewScopeZoom(player, firearmObject) {
     }
     player.removeEffect("speed");
     player.removeEffect("slowness");
-    player.onScreenDisplay.setHudVisibility(HudVisibility.Hide, [HudElement.Crosshair]);
     if(firearmObject instanceof GunWithAbility && firearmObject.leftClickAbilityAttributes instanceof SwitchScopeZoomAttributes) {
         const firearmContainerSlot = ItemUtil.getSelectedContainerSlot(player);
         if(firearmContainerSlot !== null && (firearmContainerSlot.getDynamicProperty(Global.ItemAbilityDynamicProperties.currentScopeZoom) === 1 || firearmContainerSlot.getDynamicProperty(Global.ItemAbilityDynamicProperties.currentScopeZoom) === undefined)) {
@@ -92,7 +91,6 @@ function tryRemoveScopeZoom(player) {
     if(player.getDynamicProperty(Global.PlayerDynamicProperties.script.isAiming) === false) { return; }
     player.removeEffect("speed");
     player.removeEffect("slowness");
-    player.onScreenDisplay.setHudVisibility(HudVisibility.Reset, [HudElement.Crosshair]);
     player.setDynamicProperty(Global.PlayerDynamicProperties.script.isAiming, false);
 }
 
