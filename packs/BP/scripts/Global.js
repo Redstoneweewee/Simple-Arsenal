@@ -1,50 +1,55 @@
+import { ItemStack } from "@minecraft/server";
+import { Firearm } from "./Definitions/FirearmDefinition";
+import { Magazine } from "./Definitions/MagazineDefinition";
+
 class Global {
     /**
      * A dictionary of all guns
      * `key: FirearmTags enum {string}`, `value: Firearm Object {Firearm}`
+     * @type {Map<string, Firearm>}
      */
     static firearms = new Map();
 
     /**
      * A dictionary of all guns
      * `key: MagazineTags enum {string}`, `value: Magazine Object {Magazine}`
+     * @type {Map<string, Magazine>}
      */
     static magazines = new Map();
 
     /**
      * A dictionary to store mainLoopIds and functions
      * `key: mainLoopId {number}`, `value: function()`
+     * @type {Map<number, function>}
      */
     static mainLoops = new Map();
 
     /**
      * A dictionary to store shooting loop ids
      * `key: player.id {string}`, `value: loopId {number}`
+     * @type {Map<string, number[]>}
      */
     static playerShootingLoopIds = new Map();
 
     /**
-     * A dictionary to store reloading loop ids
-     * `key: player.id {string}`, `value: loopId {number}`
+     * A dictionary to store hit marker timeout ids
+     * `key: player.id {string}`, `value: timeoutId {number}`
+     * @type {Map<string, number>}
      */
-    static playerReloadingLoopIds = new Map();
+    static playerHitMarkerIds = new Map();
 
     /**
      * A dictionary to store left click ability loop ids
      * `key: player.id {string}`, `value: loopId {number}`
+     * @type {Map<string, number>}
      */
     static playerFirearmAbilityLoopIds = new Map();
-    /**
-     * A dictionary to store left click ability entities
-     * `key: player.id {string}`, `value: leftClickAbilityEntity {Entity}`
-     */
-    static playerFirearmAbilityEntities = new Map();
-
 
     /**
      * A dictionary to store the firearm id of firearms that players are currently holding.
      * If they aren't holding a firearm, then tey are not in the map.
      * `key: player.id {string}`, `value: firearmId {number}`
+     * @type {Map<string, number>}
      */
     static playerCurrentFirearmId = new Map();
 
@@ -53,6 +58,7 @@ class Global {
      * If they aren't holding a firearm, then tey are not in the map.
      * Used to check item dynamic properties when the player switches to a different item.
      * `key: player.id {string}`, `value: firearmItemStack {ItemStack}`
+     * @type {Map<string, ItemStack>}
      */
     static playerCurrentFirearmItemStack = new Map();
 
@@ -75,11 +81,12 @@ class Global {
             currentFirearmIdSaved:        "currentFirearmIdSaved",        //boolean reset across reload
             currentFirearmItemStackSaved: "currentFirearmItemStackSaved", //boolean reset across reload
             isAiming:                     "isAiming",                     //boolean reset across reload
-            isHoldingAbilityFirearm:      "isHoldingAbilityFirearm"       //boolean reset across reload
-        },
+            isHoldingAbilityFirearm:      "isHoldingAbilityFirearm",      //boolean reset across reload
+            lastShootTick:         "lastShootTick",         //number reset across reload
+        },  
 
         "animation": {
-            team:                       "team",                        //Team enum ("gold" or "blue"), reset across reload
+            hit_marker_variant:         "hit_marker_variant",          //HitMarkerVariants enum ("none", "normal", or "headshot"), reset across reload
             has_offhand_magazine:       "has_offhand_magazine",        //boolean reset across reload
             firearm_firing_mode:        "firearm_firing_mode",         //boolean reset across reload
             firearm_fire_rate:          "firearm_fire_rate",           //boolean reset across reload
@@ -93,11 +100,7 @@ class Global {
             movement_direction_value:   "movement_direction_value",    //float reset across reload
             reload_normal_animation_multiplier: "reload_normal_animation_multiplier",   //float reset across reload
             reload_no_swap_animation_multiplier: "reload_no_swap_animation_multiplier", //float reset across reload
-            reload_cock_animation_multiplier: "reload_cock_animation_multiplier",        //float reset across reload
-
-            view_direction_x: "view_direction_x", //float reset across reload
-            view_direction_y: "view_direction_y", //float reset across reload
-            view_direction_z: "view_direction_z"  //float reset across reload
+            reload_cock_animation_multiplier: "reload_cock_animation_multiplier"        //float reset across reload
         }
     }
 
@@ -111,7 +114,7 @@ class Global {
         /** These are tied to loadedOffhandMagazine from HoldDetection() */
         has_offhand_magazine:  "has_offhand_magazine",
         should_cock_on_reload: "should_cock_on_reload",
-        firearm_has_ammo:           "firearm_has_ammo"
+        firearm_has_ammo:      "firearm_has_ammo"
 
     }
 

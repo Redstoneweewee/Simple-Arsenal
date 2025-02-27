@@ -59,17 +59,6 @@ system.runInterval(() => {
         AimDetection.aimDetection(player);
         FirearmUtil.renewFirearmAmmoOnMagazineChange(player);
         //LeftClickAbilityDetection.leftClickAbilityDetection(player);
-
-        //tempoarary placement
-        if(system.currentTick % 5 === 0) {
-            const viewDir = player.getViewDirection();
-            player.setDynamicProperty(Global.PlayerDynamicProperties.animation.view_direction_x, viewDir.x);
-            player.setDynamicProperty(Global.PlayerDynamicProperties.animation.view_direction_y, viewDir.y);
-            player.setDynamicProperty(Global.PlayerDynamicProperties.animation.view_direction_z, viewDir.z);
-            AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.view_direction_x);
-            AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.view_direction_y);
-            AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.view_direction_z);
-        }
     });
 });
 

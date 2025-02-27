@@ -170,7 +170,10 @@ function finishedReloading(mainLoopId, player, firearm, newMagazineTag, newAmmoC
     FirearmUtil.setWorldAmmoUsingId(firearmId, newAmmoCount);
     FirearmUtil.tryCopyWorldAmmoToMainhandFirearm(firearmContainerSlot);
     firearmContainerSlot.setDynamicProperty(Global.ItemDynamicProperties.magazineTag, newMagazineTag);
-    Global.playerCurrentFirearmItemStack.set(player.id, firearmContainerSlot.getItem());
+    const firearmItemStack = firearmContainerSlot.getItem();
+    if(firearmItemStack !== undefined) {
+        Global.playerCurrentFirearmItemStack.set(player.id, firearmItemStack);
+    }
     //FirearmUtil.printFirearmDynamicProperties(firearmContainerSlot.getItem());
     const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(firearmContainerSlot.getItem());
     if(firearmObject === null) { cancelReloadCheck(mainLoopId, player, firearm, newAmmoCount, soundTimeoutIds); return; }
