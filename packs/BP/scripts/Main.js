@@ -6,10 +6,7 @@ import "./Lists/FirearmsList.js";
 import "./Lists/MagazinesList.js";
 
 import "./ScriptEvent/Functions.js";
-import "./ScriptEvent/SettingsCommand.js";
 import "./ScriptEvent/FirearmScriptEvents.js";
-import "./Settings.js";
-import "./Teams.js";
 
 //import "./Detectors/ThirdPersonDetection.js";
 
@@ -22,7 +19,6 @@ const Vector = new Vector3();
 
 import * as ShootDetection from "./Detectors/ShootDetection.js";
 import * as AutoReloadDetection from "./Detectors/AutoReloadDetection.js";
-import { flashlightTest } from "./flashlight.js";
 
 
 world.afterEvents.itemStartUse.subscribe((eventData) => {
@@ -40,11 +36,9 @@ import * as HoldDetection from "./Detectors/HoldDetection.js";
 import * as DirectionDetection from "./Detectors/DirectionDetection.js";
 import * as OffhandStackCheck from "./Detectors/OffhandStackDetection.js";
 import * as AimDetection from "./Detectors/AimDetection.js";
-import * as LeftClickAbilityDetection from "./Detectors/LeftClickAbilityDetection.js";
 import { renewAmmoCount } from "./AmmoText.js";
 import { FirearmUtil } from "./Utilities.js";
 import { AnimationLink } from "./AnimationLink.js";
-import { settingsList } from "./Lists/SettingsList.js";
 
 system.runInterval(() => {
     world.getAllPlayers().forEach(player => {
@@ -96,5 +90,3 @@ system.runInterval(() => {
  * |                                                         |
  * |---------------------------------------------------------|
  */
-
-import "./UI/SettingsMessage.js";
