@@ -16,9 +16,9 @@ var ak47Attributes = {
     knockbackAmount:        Def.KnockbackAmounts.medium,
     range:                  500,
     animationAttributes: [
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadSwapMedium,   30),
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadNoSwapMedium, 15),
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadCockLight,    8),
+        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadSwapMedium,   40),
+        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadNoSwapMedium, 20),
+        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadCockLight,    10),
         new AnimationAttributes(ShootAnimations.rifle.ak47Shoot)
     ],
     ammoType:               Def.AmmoTypes.Rifle,
@@ -57,9 +57,9 @@ var akmAttributes = {
     knockbackAmount:        Def.KnockbackAmounts.high,
     range:                  500,
     animationAttributes: [
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadSwapPubg,   35),
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadNoSwapPubg, 18),
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadCockPubg,   8),
+        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadSwapPubg,   45),
+        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadNoSwapPubg, 22),
+        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadCockPubg,   10),
         new AnimationAttributes(ShootAnimations.rifle.akmShoot)
     ],
     ammoType:               Def.AmmoTypes.Rifle,
@@ -86,47 +86,6 @@ var akmAttributes = {
         }
     }
 }
-var m4a1Attributes = {
-    tag:                    "yes:m4a1",
-    normalName:             "M4A1\n§7[Right-Click/Hold to shoot]",
-    fireMode:               Def.FiringModes.auto,
-    fireRate:               960,  //ideally, use multiples of 60
-    bulletsPerShot:         1,
-    bulletDamage:           3,
-    pierce:                 1,
-    knockbackAmount:        Def.KnockbackAmounts.high,
-    range:                  500,
-    animationAttributes: [
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadSwapPubg,   35),
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadNoSwapPubg, 18),
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadCockPubg,   8),
-        new AnimationAttributes(ShootAnimations.rifle.m4a1Shoot1)
-    ],
-    ammoType:               Def.AmmoTypes.Rifle,
-    defaultMagazine:        magazinesList['yes:rifle_magazine_30'],
-    scopeAttributes: {
-        slowness:           2,
-        speed:              13,
-        recoilMultiplier:   0.75,
-    },
-    minSpreadDegrees:       0.15,
-    maxSpreadDegrees:       1,
-    recoilAttributes: {
-        mainRecoil: {
-            amountPerShot:      8,
-            minCamerashake:     0.018,
-            maxCamerashake:     0.05,
-            camerashakeTime:    0.08
-        },
-        residualRecoil: {
-            minCamerashake:     0.0001,
-            maxCamerashake:     0.0006,
-            minCamerashakeTime: 4,
-            maxCamerashakeTime: 10
-        }
-    }
-}
-
 var ar15Attributes = {
     tag:                    "yes:ar15",
     normalName:             "AR-15\n§7[Right-Click/Hold to shoot]",
@@ -138,9 +97,9 @@ var ar15Attributes = {
     knockbackAmount:        Def.KnockbackAmounts.high,
     range:                  500,
     animationAttributes: [
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadSwapMedium,   38),
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadNoSwapMedium, 19),
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadCockLight,    8),
+        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadSwapMedium,   50),
+        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadNoSwapMedium, 25),
+        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadCockLight,    10),
         new AnimationAttributes(ShootAnimations.rifle.ar15Shoot)
     ],
     ammoType:               Def.AmmoTypes.MarksmanRifle,
@@ -186,9 +145,9 @@ var hk417Attributes = {
     knockbackAmount:        Def.KnockbackAmounts.high,
     range:                  500,
     animationAttributes: [
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadSwapHeavy,   38),
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadNoSwapHeavy, 19),
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadCockHeavy,   8),
+        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadSwapHeavy,   50),
+        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadNoSwapHeavy, 25),
+        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadCockHeavy,   10),
         new AnimationAttributes(ShootAnimations.rifle.hk417Shoot),
         new AnimationAttributes(LeftClickAbilityAnimations.switchFiringModeToSemi),
         new AnimationAttributes(LeftClickAbilityAnimations.switchFiringModeToAuto)
@@ -230,9 +189,9 @@ var mk13Attributes = {
     knockbackAmount:        Def.KnockbackAmounts.high,
     range:                  500,
     animationAttributes: [
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadSwapHeavy,   38),
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadNoSwapHeavy, 28),
-        new ReloadAnimationAttributes(ReloadAnimations.sniper.sniperReloadCock, 12),
+        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadSwapHeavy,   50),
+        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadNoSwapHeavy, 30),
+        new ReloadAnimationAttributes(ReloadAnimations.sniper.sniperReloadCock, 15),
         new AnimationAttributes(ShootAnimations.sniper.mk13ShootWithAmmo), 
         new AnimationAttributes(ShootAnimations.sniper.mk13ShootOutOfAmmo), 
         new AnimationAttributes(LeftClickAbilityAnimations.switchScopeZoomToDefault),
@@ -279,9 +238,9 @@ var p90Attributes = {
     knockbackAmount:        Def.KnockbackAmounts.low,
     range:                  500,
     animationAttributes: [
-        new ReloadAnimationAttributes(ReloadAnimations.smg.p90ReloadSwap,   34),
-        new ReloadAnimationAttributes(ReloadAnimations.smg.p90ReloadNoSwap, 17),
-        new ReloadAnimationAttributes(ReloadAnimations.smg.p90ReloadCock,   8),
+        new ReloadAnimationAttributes(ReloadAnimations.smg.p90ReloadSwap,   45),
+        new ReloadAnimationAttributes(ReloadAnimations.smg.p90ReloadNoSwap, 30),
+        new ReloadAnimationAttributes(ReloadAnimations.smg.p90ReloadCock,   10),
         new AnimationAttributes(ShootAnimations.smg.p90Shoot)
     ],
     ammoType:               Def.AmmoTypes.P90,
@@ -319,8 +278,8 @@ var ump45Attributes = {
     knockbackAmount:        Def.KnockbackAmounts.medium,
     range:                  500,
     animationAttributes: [
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadSwapLight,   26),
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadNoSwapLight, 13),
+        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadSwapLight,   35),
+        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadNoSwapLight, 18),
         new AnimationAttributes(ShootAnimations.smg.ump45Shoot)
     ],
     ammoType:               Def.AmmoTypes.Smg,
@@ -359,9 +318,9 @@ var desertEagleAttributes = {
     knockbackAmount:        Def.KnockbackAmounts.high,
     range:                  500,
     animationAttributes: [
-        new ReloadAnimationAttributes(ReloadAnimations.pistol.reloadSwap,   30),
-        new ReloadAnimationAttributes(ReloadAnimations.pistol.reloadNoSwap, 15),
-        new ReloadAnimationAttributes(ReloadAnimations.pistol.reloadCock,   8),
+        new ReloadAnimationAttributes(ReloadAnimations.pistol.reloadSwap,   40),
+        new ReloadAnimationAttributes(ReloadAnimations.pistol.reloadNoSwap, 20),
+        new ReloadAnimationAttributes(ReloadAnimations.pistol.reloadCock,   10),
         new AnimationAttributes(ShootAnimations.pistol.desertEagleShootWithAmmo),
         new AnimationAttributes(ShootAnimations.pistol.desertEagleShootOutOfAmmo)
     ],
@@ -401,8 +360,8 @@ var remington870Attributes = {
     knockbackAmount:        Def.KnockbackAmounts.veryHigh,
     range:                  300,
     animationAttributes: [
-        new ReloadAnimationAttributes(ReloadAnimations.shotgun.shotgunReload,     68),
-        new ReloadAnimationAttributes(ReloadAnimations.shotgun.shotgunReloadCock, 8),
+        new ReloadAnimationAttributes(ReloadAnimations.shotgun.shotgunReload,     90),
+        new ReloadAnimationAttributes(ReloadAnimations.shotgun.shotgunReloadCock, 10),
         new AnimationAttributes(ShootAnimations.shotgun.remington870ShootWithAmmo), 
         new AnimationAttributes(ShootAnimations.shotgun.remington870ShootOutOfAmmo)
     ],
@@ -486,34 +445,6 @@ const akm = new Def.Gun(
                              akmAttributes.recoilAttributes.residualRecoil.minCamerashakeTime,
                              akmAttributes.recoilAttributes.residualRecoil.maxCamerashakeTime),
     akmAttributes.animationAttributes
-);
-const m4a1 = new Def.Gun(
-    m4a1Attributes.tag,
-    m4a1Attributes.normalName,
-    m4a1Attributes.fireMode,
-    m4a1Attributes.fireRate,
-    m4a1Attributes.bulletsPerShot,
-    m4a1Attributes.bulletDamage,
-    m4a1Attributes.pierce,
-    m4a1Attributes.knockbackAmount,
-    m4a1Attributes.range,
-    m4a1Attributes.ammoType,
-    m4a1Attributes.defaultMagazine,
-    new Def.ScopeAttributes(m4a1Attributes.scopeAttributes.slowness, 
-                            m4a1Attributes.scopeAttributes.speed,
-                            m4a1Attributes.scopeAttributes.recoilMultiplier),
-    m4a1Attributes.minSpreadDegrees,
-    m4a1Attributes.maxSpreadDegrees,
-    new Def.MainRecoilAttributes(m4a1Attributes.recoilAttributes.mainRecoil.amountPerShot,
-                                 m4a1Attributes.recoilAttributes.mainRecoil.minCamerashake,
-                                 m4a1Attributes.recoilAttributes.mainRecoil.maxCamerashake,
-                                 m4a1Attributes.recoilAttributes.mainRecoil.camerashakeTime,
-                                 m4a1Attributes.recoilAttributes.mainRecoil.camerashakeTime),
-    new Def.RecoilAttributes(m4a1Attributes.recoilAttributes.residualRecoil.minCamerashake,
-                             m4a1Attributes.recoilAttributes.residualRecoil.maxCamerashake,
-                             m4a1Attributes.recoilAttributes.residualRecoil.minCamerashakeTime,
-                             m4a1Attributes.recoilAttributes.residualRecoil.maxCamerashakeTime),
-    m4a1Attributes.animationAttributes
 );
 const ar15 = new Def.Gun(
     ar15Attributes.tag,
@@ -727,7 +658,6 @@ const remington870 = new Def.Gun(
 const FirearmTags = {
     "yes:ak47":         "yes:ak47",
     "yes:akm":          "yes:akm",
-    "yes:m4a1":         "yes:m4a1",
     "yes:ar15":         "yes:ar15",
     "yes:hk417":        "yes:hk417",
     "yes:mk13":         "yes:mk13",
@@ -739,7 +669,6 @@ const FirearmTags = {
 
 Global.firearms.set(FirearmTags['yes:ak47'],         ak47);
 Global.firearms.set(FirearmTags['yes:akm'],          akm);
-Global.firearms.set(FirearmTags['yes:m4a1'],         m4a1);
 Global.firearms.set(FirearmTags['yes:ar15'],         ar15);
 Global.firearms.set(FirearmTags['yes:hk417'],        hk417);
 Global.firearms.set(FirearmTags['yes:mk13'],         mk13);

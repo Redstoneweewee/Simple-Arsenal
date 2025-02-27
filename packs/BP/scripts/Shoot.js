@@ -151,6 +151,7 @@ function doShootRayCasts(player, gun) {
         }
         catch {}
         if(!isGlassBlock) {
+            console.log(`hitPosition: ${hitPosition.x}, ${hitPosition.y}, ${hitPosition.z}`);
             drawSparkParticle(player, shootDirection, hitPosition);
             drawShootHoleParticle(player, blockDirection, hitPosition);
         }
@@ -176,7 +177,7 @@ function calculateShootDirection(player, firearm) {
     }
 
     let degrees = firearm.minSpreadDegrees + (firearm.maxSpreadDegrees-firearm.minSpreadDegrees)*(recoil/100);
-    if(degrees > firearm.maxSpreadDegrees) { degrees = firearm.maxSpreadDegrees}
+    if(degrees > firearm.maxSpreadDegrees) { degrees = firearm.maxSpreadDegrees; }
     degrees = degrees*recoilMultiplier;
     console.log(`degrees: ${degrees}`);
     
