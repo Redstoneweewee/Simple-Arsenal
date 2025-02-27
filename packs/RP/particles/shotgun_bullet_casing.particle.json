@@ -2,10 +2,10 @@
 	"format_version": "1.10.0",
 	"particle_effect": {
 		"description": {
-			"identifier": "yes:shotgun_casing",
+			"identifier": "yes:shotgun_bullet_casing",
 			"basic_render_parameters": {
 				"material": "particles_blend",
-				"texture": "textures/particle/shotgun_casing"
+				"texture": "textures/particle/shotgun_bullet_casing"
 			}
 		},
 		"components": {

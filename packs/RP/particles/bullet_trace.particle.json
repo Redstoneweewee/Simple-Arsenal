@@ -33,7 +33,7 @@
 			},
 			"minecraft:particle_motion_collision": {
 				"collision_drag": 0,
-				"collision_radius": 0.2,
+				"collision_radius": 0.3,
 				"expire_on_contact": true
 			},
 			"minecraft:particle_appearance_tinting": {

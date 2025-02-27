@@ -1018,7 +1018,7 @@ class DamageUtil {
         const healthComponent = target.getComponent(EntityComponentTypes.Health);
         if(!(healthComponent instanceof EntityHealthComponent)) { return; }
 
-        healthComponent.setCurrentValue(healthComponent.currentValue-damage*2);
+        healthComponent.setCurrentValue(healthComponent.currentValue-damage);
         target.applyDamage(0.001, {cause: EntityDamageCause.override});
     }
 
@@ -1035,7 +1035,7 @@ class DamageUtil {
             healthComponent.setCurrentValue(healthComponent.currentValue-damage);
         }
         else {
-            healthComponent.setCurrentValue(healthComponent.currentValue-damage*2);
+            healthComponent.setCurrentValue(healthComponent.currentValue-damage*1.5/**mobs get dealt 1.5x dmg from all sources*/);
         }
         target.applyDamage(0.001, {cause: EntityDamageCause.override});
     }

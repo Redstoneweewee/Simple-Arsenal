@@ -346,7 +346,7 @@
           "controller.render.player.arms": "v.is_holding_firearm && !query.is_spectator"
         },
         {
-          "controller.render.player.hit_markers": "(v.is_paperdoll || q.is_in_ui) ? 0 : q.distance_from_camera <= 1 && v.hit_marker_variant != 'none'"
+          "controller.render.player.hit_markers": "(v.is_paperdoll || q.is_in_ui) ? 0 : v.hit_marker_variant != 'none'"
         },
         { "controller.render.akm_iron_sight":  "v.is_holding_iron_sight_firearm && q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:akm') && !query.is_spectator" },
         { "controller.render.m4a1_iron_sight": "v.is_holding_iron_sight_firearm && q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:m4a1') && !query.is_spectator" },
@@ -366,12 +366,11 @@
         { "controller.render.remington870": "q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:remington870') && !query.is_spectator" }
       ],
       "particle_effects": {
-          "crosshair": "yes:crosshair",
           "muzzle_flash": "yes:muzzle_flash",
           "muzzle_blast": "yes:muzzle_blast",
           "bullet_casing": "yes:bullet_casing",
           "sniper_bullet_casing": "yes:sniper_bullet_casing",
-          "shotgun_casing": "yes:shotgun_casing",
+          "shotgun_bullet_casing": "yes:shotgun_bullet_casing",
 
           "breech_flash": "yes:breech_flash",
           "rpg_smoke": "yes:rpg_smoke",

@@ -511,7 +511,7 @@
 					}
 				],
 				"0.35": {
-					"effect": "sniper_bullet_casing",
+					"effect": "shotgun_bullet_casing",
 					"locator": "remington870_shell_eject"
 				}
 			}

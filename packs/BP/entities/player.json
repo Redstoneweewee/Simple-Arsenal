@@ -132,34 +132,6 @@
           "client_sync": true
         },
 
-        "yes:view_direction_x": {
-          "type": "float",
-          "range": [
-            -1.0,
-            1.0
-          ],
-          "default": 0.0,
-          "client_sync": true
-        },
-        "yes:view_direction_y": {
-          "type": "float",
-          "range": [
-            -1.0,
-            1.0
-          ],
-          "default": 0.0,
-          "client_sync": true
-        },
-        "yes:view_direction_z": {
-          "type": "float",
-          "range": [
-            -1.0,
-            1.0
-          ],
-          "default": 0.0,
-          "client_sync": true
-        },
-
         "yes:rotation_offset_x": {
           "type": "int",
           "range": [

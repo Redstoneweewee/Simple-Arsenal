@@ -1,19 +1,47 @@
 {
    "format_version" : "1.14.0",
    "sound_definitions" : {
-      "random.levelup" : {
-         "__use_legacy_max_distance" : "true",
-         "category" : "player",
-         "max_distance" : null,
-         "min_distance" : null,
+      "firearm.normal_hit" : {
+         "max_distance" : 16.0,
          "sounds" : [
-            {
-               "load_on_low_memory" : true,
-               "name" : "sounds/random/levelup",
-               "volume" : 0
+				{
+            "name": "sounds/hit/normal_hit_1",
+            "volume" : 1.5,
+            "is3D": false
+            },
+				{
+            "name": "sounds/hit/normal_hit_2",
+            "volume" : 1.5,
+            "is3D": false
+            },
+				{
+            "name": "sounds/hit/normal_hit_3",
+            "volume" : 1.5,
+            "is3D": false
             }
          ]
       },
+      "firearm.headshot_hit_ping" : {
+         "max_distance" : 16.0,
+         "sounds" : [
+				{
+            "name": "sounds/hit/headshot_with_helmet",
+            "volume" : 2.0,
+            "is3D": false
+            }
+         ]
+      },
+      "firearm.headshot_hit" : {
+         "max_distance" : 16.0,
+         "sounds" : [
+				{
+            "name": "sounds/hit/headshot_no_helmet",
+            "volume" : 1.5,
+            "is3D": false
+            }
+         ]
+      },
+
       "firearm.rifle_reload_magazine_out_light" : {
          "max_distance" : 80.0,
          "sounds" : [

@@ -101,11 +101,7 @@ class Global {
             movement_direction_value:   "movement_direction_value",    //float reset across reload
             reload_normal_animation_multiplier: "reload_normal_animation_multiplier",   //float reset across reload
             reload_no_swap_animation_multiplier: "reload_no_swap_animation_multiplier", //float reset across reload
-            reload_cock_animation_multiplier: "reload_cock_animation_multiplier",        //float reset across reload
-
-            view_direction_x: "view_direction_x", //float reset across reload
-            view_direction_y: "view_direction_y", //float reset across reload
-            view_direction_z: "view_direction_z"  //float reset across reload
+            reload_cock_animation_multiplier: "reload_cock_animation_multiplier"        //float reset across reload
         }
     }
 

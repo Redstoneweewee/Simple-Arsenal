@@ -12,7 +12,9 @@ import { AnimationLink } from './AnimationLink.js';
 //import { Mat3, RandVec } from '@madlad3718/mcveclib';
 
 
-const normalEntityHeadSize = 0.55;
+const humanoidHeadSize = 0.5;
+const playerHeadSize = 1.31;
+const playerHeightUntilHead = 1.31;
 
 const HitMarkerVariants = {
     none: "none",
@@ -57,10 +59,15 @@ function shoot(player, firearm) {
  */
 function shootGun(player, gun) {
     //console.log("shooting a gun weapon.");
-
+    let anyHits = false;
+    let anyHeadshots = false;
     for(let i=0; i<gun.bulletsPerShot; i++) {
-        doShootRayCasts(player, gun);
+        const obj = doShootRayCasts(player, gun);
+        if(obj[0]) { anyHits = true; }
+        if(obj[1]) { anyHeadshots = true; }
     }
+    playHitSounds(player, anyHits, anyHeadshots);
+
     const newAmmoCount = FirearmUtil.tryConsumeFirearmAmmo(player, gun, 1);
     FirearmUtil.tryAddScreenshakeRecoil(player, gun);
     
@@ -89,6 +96,7 @@ function shootExplosive(player, explosive) {
  * 
  * @param {Player} player 
  * @param {FirearmDef.Gun} gun 
+ * @returns {Array<boolean, boolean>}
  */
 function doShootRayCasts(player, gun) {
 
@@ -132,8 +140,8 @@ function doShootRayCasts(player, gun) {
     });
 
     let numHit = 0;
-    let hit = false;
-    let isHeadshotVar = false;
+    let anyHits = false;
+    let anyHeadshots = false;
     entityRayCast.forEach(rayCastHit => {
         if(numHit >= gun.pierce) { return; }
         const target = rayCastHit.entity;
@@ -146,34 +154,17 @@ function doShootRayCasts(player, gun) {
 
         hitBlock = false;
         hitPosition = new Vector3(headLocation.x, headLocation.y, headLocation.z).add(new Vector3(shootDirection.x, shootDirection.y, shootDirection.z).multiplyScalar(rayCastHit.distance));
-        isHeadshotVar = isHeadshot(new Vector3(hitPosition.x, hitPosition.y, hitPosition.z), new Vector3(target.getHeadLocation().x, target.getHeadLocation().y, target.getHeadLocation().z));
-        DamageUtil.dealDamageWithMultiplier(target, gun.bulletDamage);
+        const isHeadshotVar = isHeadshot(new Vector3(hitPosition.x, hitPosition.y, hitPosition.z), target, new Vector3(target.getHeadLocation().x, target.getHeadLocation().y, target.getHeadLocation().z));
+        if(isHeadshotVar) { 
+            DamageUtil.dealDamageWithMultiplier(target, gun.headshotBulletDamage); 
+            anyHeadshots = true;
+        }
+        else { DamageUtil.dealDamageWithMultiplier(target, gun.normalBulletDamage); }
         DamageUtil.dealKnockbackUsingGun(player, target, gun, true);
         drawHitEntityParticle(player, shootDirection, hitPosition, target, isHeadshotVar);
         numHit++;
-        hit = true;
+        anyHits = true;
     });
-    if(hit) {
-        const oldId = Global.playerHitMarkerIds.get(player.id);
-        if(oldId) { 
-            system.clearRun(oldId);
-            system.runTimeout(() => {
-                player.setDynamicProperty(Global.PlayerDynamicProperties.animation.hit_marker_variant, isHeadshotVar ? HitMarkerVariants.headshot : HitMarkerVariants.normal);
-                AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.hit_marker_variant);
-                Global.playerHitMarkerIds.delete(player.id);
-            }, 1);
-        }
-        else {
-            player.setDynamicProperty(Global.PlayerDynamicProperties.animation.hit_marker_variant, isHeadshotVar ? HitMarkerVariants.headshot : HitMarkerVariants.normal);
-            AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.hit_marker_variant);
-        }
-        const timeoutId = system.runTimeout(() => {
-            player.setDynamicProperty(Global.PlayerDynamicProperties.animation.hit_marker_variant, HitMarkerVariants.none);
-            AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.hit_marker_variant);
-            Global.playerHitMarkerIds.delete(player.id);
-        }, isHeadshotVar ? 2 : 1);
-        Global.playerHitMarkerIds.set(player.id, timeoutId);
-    }
  
 
     drawBulletTrace(player, shootDirection);
@@ -190,6 +181,8 @@ function doShootRayCasts(player, gun) {
             drawShootHoleParticle(player, blockDirection, hitPosition);
         }
     }
+
+    return [anyHits, anyHeadshots];
 }
 
 /**
@@ -328,15 +321,62 @@ function drawHitEntityParticle(player, direction, position, target, isHeadshotVa
 /**
  * 
  * @param {Vector3} hitPosition 
+ * @param {Entity} target
  * @param {Vector3} targetHeadPosition 
  * @returns {boolean}
  */
-function isHeadshot(hitPosition, targetHeadPosition) {
-    const distanceFromHead = hitPosition.sub(targetHeadPosition).length();
-    if(normalEntityHeadSize >= distanceFromHead) {
-        return true;
+function isHeadshot(hitPosition, target, targetHeadPosition) {
+    const distanceFromHead = new Vector3(hitPosition.x, hitPosition.y, hitPosition.z).sub(targetHeadPosition).length();
+    const distanceFromBottom = hitPosition.y - target.location.y;
+    console.log(`distanceFromHead: ${distanceFromHead}`);
+    console.log(`distanceFromBottom: ${distanceFromBottom}`);
+    if(target instanceof Player) {
+        if(distanceFromHead <= playerHeadSize && distanceFromBottom >= playerHeightUntilHead) {
+            return true;
+        }
+    }
+    else {
+        if(distanceFromHead <= humanoidHeadSize) {
+            return true;
+        }
     }
     return false;
+}
+
+
+
+/**
+ * 
+ * @param {Player} player 
+ * @param {boolean} anyHits 
+ * @param {boolean} anyHeadshots 
+ */
+function playHitSounds(player, anyHits, anyHeadshots) {
+    if(!anyHits) { return; }
+    if(anyHeadshots) {
+        player.playSound("firearm.headshot_hit_ping", {pitch: NumberUtil.getRandomFloat(0.9, 1.1)});
+        player.playSound("firearm.headshot_hit", {pitch: NumberUtil.getRandomFloat(0.9, 1.1)});
+    }
+    else { player.playSound("firearm.normal_hit", {pitch: NumberUtil.getRandomFloat(0.9, 1.1)}); }
+    const oldId = Global.playerHitMarkerIds.get(player.id);
+    if(oldId) { 
+        system.clearRun(oldId);
+        system.runTimeout(() => {
+            player.setDynamicProperty(Global.PlayerDynamicProperties.animation.hit_marker_variant, anyHeadshots ? HitMarkerVariants.headshot : HitMarkerVariants.normal);
+            AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.hit_marker_variant);
+            Global.playerHitMarkerIds.delete(player.id);
+        }, 1);
+    }
+    else {
+        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.hit_marker_variant, anyHeadshots ? HitMarkerVariants.headshot : HitMarkerVariants.normal);
+        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.hit_marker_variant);
+    }
+    const timeoutId = system.runTimeout(() => {
+        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.hit_marker_variant, HitMarkerVariants.none);
+        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.hit_marker_variant);
+        Global.playerHitMarkerIds.delete(player.id);
+    }, anyHeadshots ? 2 : 1);
+    Global.playerHitMarkerIds.set(player.id, timeoutId);
 }
 
 

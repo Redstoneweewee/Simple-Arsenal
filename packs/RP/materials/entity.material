@@ -34,7 +34,7 @@
       "stencilReadMark": 2
     },
     "screen_display:entity_alphatest": {
-      "+states": [ "EnableStencilTest", "StencilWrite", "Blending" ],
+      "+states": [ "InvertCulling", "EnableStencilTest", "StencilWrite", "Blending" ],
       "+defines": [ "USE_OVERLAY" ],
       "-defines": [ "FANCY" ],
       "stencilRef": 2,

@@ -46,7 +46,8 @@ class Gun extends Firearm {
      * @param {string}           firingMode 
      * @param {number}           firingRate 
      * @param {number}           bulletsPerShot 
-     * @param {number}           bulletDamage
+     * @param {number}           normalBulletDamage
+     * @param {number}           headshotBulletDamage
      * @param {number}           pierce 
      * @param {import("@minecraft/server").Vector2} knockbackAmount
      * @param {number}           range
@@ -59,7 +60,7 @@ class Gun extends Firearm {
      * @param {RecoilAttributes} residualRecoilAttributes 
      * @param {AnimationAttributes[]} animationsAttributes
      */
-    constructor(tag, normalName, firingMode, firingRate, bulletsPerShot, bulletDamage, pierce, knockbackAmount, range,
+    constructor(tag, normalName, firingMode, firingRate, bulletsPerShot, normalBulletDamage, headshotBulletDamage, pierce, knockbackAmount, range,
                 ammoType, defaultMagazine, scopeAttributes, 
                 minSpreadDegrees, maxSpreadDegrees, mainRecoilAttributes, residualRecoilAttributes,
                 animationsAttributes) {
@@ -68,11 +69,12 @@ class Gun extends Firearm {
               minSpreadDegrees, maxSpreadDegrees, mainRecoilAttributes, residualRecoilAttributes,
               animationsAttributes);
 
-        this.bulletsPerShot  = bulletsPerShot;
-        this.bulletDamage    = bulletDamage;
-        this.pierce          = pierce;
-        this.knockbackAmount = knockbackAmount;
-        this.range           = range;
+        this.bulletsPerShot       = bulletsPerShot;
+        this.normalBulletDamage   = normalBulletDamage;
+        this.headshotBulletDamage = headshotBulletDamage;
+        this.pierce               = pierce;
+        this.knockbackAmount      = knockbackAmount;
+        this.range                = range;
     }
 }
 class GunWithAbility extends Gun {
@@ -81,8 +83,9 @@ class GunWithAbility extends Gun {
      * @param {string}           normalName 
      * @param {string}           firingMode 
      * @param {number}           firingRate 
-     * @param {number}           bulletsPerShot 
-     * @param {number}           bulletDamage
+     * @param {number}           bulletsPerShot
+     * @param {number}           normalBulletDamage
+     * @param {number}           headshotBulletDamage
      * @param {number}           pierce 
      * @param {import("@minecraft/server").Vector2} knockbackAmount
      * @param {number}           range
@@ -96,11 +99,11 @@ class GunWithAbility extends Gun {
      * @param {AnimationAttributes[]} animationsAttributes
      * @param {LeftClickAbilityAttributes} leftClickAbilityAttributes
      */
-    constructor(tag, normalName, firingMode, firingRate, bulletsPerShot, bulletDamage, pierce, knockbackAmount, range,
+    constructor(tag, normalName, firingMode, firingRate, bulletsPerShot, normalBulletDamage, headshotBulletDamage, pierce, knockbackAmount, range,
                 ammoType, defaultMagazine, scopeAttributes, 
                 minSpreadDegrees, maxSpreadDegrees, mainRecoilAttributes, residualRecoilAttributes,
                 animationsAttributes, leftClickAbilityAttributes) {
-        super(tag, normalName, firingMode, firingRate, bulletsPerShot, bulletDamage, pierce, knockbackAmount, range,
+        super(tag, normalName, firingMode, firingRate, bulletsPerShot, normalBulletDamage, headshotBulletDamage, pierce, knockbackAmount, range,
               ammoType, defaultMagazine, scopeAttributes, 
               minSpreadDegrees, maxSpreadDegrees, mainRecoilAttributes, residualRecoilAttributes,
               animationsAttributes)
