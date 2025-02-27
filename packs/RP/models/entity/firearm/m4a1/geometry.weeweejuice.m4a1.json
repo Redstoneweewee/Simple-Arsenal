@@ -3710,7 +3710,7 @@
 					"rotation": [-180, 0, 180]
 				},
 				{
-					"name": "bolt_handle",
+					"name": "ejector",
 					"parent": "Body2",
 					"pivot": [-6, 15.475, -6.35],
 					"cubes": [

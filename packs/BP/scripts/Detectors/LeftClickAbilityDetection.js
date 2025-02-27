@@ -9,41 +9,6 @@ import { AnimationTypes } from '../Definitions/AnimationDefinition.js';
 import { automaticReloadDetection } from './AutoReloadDetection.js';
 const Vector = new Vector3();
 
-/**
- * 
- * @param {Player} player 
- */
-/*
-function leftClickAbilityDetection(player) {
-    if(!FirearmUtil.isHoldingFirearmWithAbility(player) && player.getDynamicProperty(Global.PlayerDynamicProperties.script.isHoldingAbilityFirearm) === false) { return; }
-    
-    if(!FirearmUtil.isHoldingFirearmWithAbility(player) && player.getDynamicProperty(Global.PlayerDynamicProperties.script.isHoldingAbilityFirearm) === true) {
-        const leftClickAbilityEntity = Global.playerFirearmAbilityEntities.get(player.id);
-        LoopUtil.stopAsyncLoop(player, Global.playerFirearmAbilityLoopIds);
-        if(leftClickAbilityEntity instanceof Entity) { leftClickAbilityEntity.remove(); }
-        Global.playerFirearmAbilityEntities.delete(player.id);
-        player.setDynamicProperty(Global.PlayerDynamicProperties.script.isHoldingAbilityFirearm, false);
-    }
-    else if(FirearmUtil.isHoldingFirearmWithAbility(player) && player.getDynamicProperty(Global.PlayerDynamicProperties.script.isHoldingAbilityFirearm) !== true) {
-        const leftClickAbilityEntity = player.dimension.spawnEntity("yes:left_click_ability_entity", player.getHeadLocation());
-        Global.playerFirearmAbilityEntities.set(player.id, leftClickAbilityEntity);
-        LoopUtil.startAsyncLoop(player, Global.playerFirearmAbilityLoopIds, function(){ return tpLeftClickAbilityEntity(player, leftClickAbilityEntity); }, 1);
-        player.setDynamicProperty(Global.PlayerDynamicProperties.script.isHoldingAbilityFirearm, true);
-    }
-}
-*/
-
-//export { leftClickAbilityDetection };
-/*
-world.afterEvents.entityHitEntity.subscribe(eventData => {
-    const attacker = eventData.damagingEntity;
-    const target = eventData.hitEntity;
-    if(!(attacker instanceof Player) || target.typeId !== `yes:left_click_ability_entity`) { return; }
-    console.warn(`target: ${target.typeId}`);
-    const player = attacker;
-});
-*/
-
 function onLeftClick(player) {
     const firearmContainerSlot = ItemUtil.getSelectedContainerSlot(player);
     if(firearmContainerSlot === null) { return; }

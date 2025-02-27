@@ -22,7 +22,6 @@ const Vector = new Vector3();
 
 import * as ShootDetection from "./Detectors/ShootDetection.js";
 import * as AutoReloadDetection from "./Detectors/AutoReloadDetection.js";
-import { flashlightTest } from "./flashlight.js";
 
 
 world.afterEvents.itemStartUse.subscribe((eventData) => {
@@ -31,8 +30,6 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
     ShootDetection.shootDetection(player, itemStack);
     FirearmUtil.renewFirearmAmmoOnMagazineChange(player);
     AutoReloadDetection.automaticReloadDetection(player, itemStack, false);
-
-    //flashlightTest(player, itemStack);
 });
 
 
@@ -97,4 +94,8 @@ system.runInterval(() => {
  * |---------------------------------------------------------|
  */
 
+
+/**
+ * Settings and UI stuff run after all other scripts
+ */
 import "./UI/SettingsMessage.js";

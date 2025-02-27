@@ -1,6 +1,6 @@
 import { Player, ItemStack, MolangVariableMap } from '@minecraft/server';
-import { Vector3 } from './Math/Vector3';
-import { Mat3 } from './Math/MADLAD/index.js';
+import { Vector3 } from '../Math/Vector3.js';
+import { Mat3 } from '../Math/MADLAD/index.js';
 
 const angle = 1;
 

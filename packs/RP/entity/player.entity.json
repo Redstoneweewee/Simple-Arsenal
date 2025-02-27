@@ -9,11 +9,14 @@
         "cape": "entity_alphatest",
         "animated": "player_animated",
 				"scope": "entity_emissive_alpha",
-        "outline": "outline"
+        "outline": "outline",
+        "screen_display": "screen_display"
 
       },
       "textures": {
         "cape": "textures/entity/cape_invisible",
+        "normal_hit_marker": "textures/screen_display/normal_hit_marker",
+        "headshot_hit_marker": "textures/screen_display/headshot_hit_marker",
         "gold_outline": "textures/material/gold_outline",
         "blue_outline": "textures/material/blue_outline",
 				"iron_sight": "textures/entity/iron_sight",
@@ -34,6 +37,7 @@
       "geometry": {
         "default": "geometry.humanoid.custom",
         "arms": "geometry.weeweejuice.arms",
+        "screen_display": "geometry.weeweejuice.screen_display",
         "cape": "geometry.cape",
         "outline": "geometry.weeweejuice.player_outline",
 				"akm_iron_sight": "geometry.weeweejuice.akm_iron_sight",
@@ -55,9 +59,6 @@
       "scripts": {
         "scale": "0.9375",
         "should_update_bones_and_effects_offscreen": true,
-        "variables": {
-          "variable.is_holding_firearm": "public"
-        },
         "initialize": [
           "variable.is_holding_right = 0.0;",
           "variable.is_blinking = 0.0;",
@@ -89,6 +90,7 @@
           "variable.item_use_normalized = query.main_hand_item_use_duration / query.main_hand_item_max_duration;",
 
           "v.team                        = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:team');",
+          "v.hit_marker_variant          = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:hit_marker_variant');",
           "v.is_aiming                   = q.is_sneaking;",
           "v.is_holding_firearm          = q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:is_firearm');",
           "v.is_holding_magazine         = q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:is_magazine');",
@@ -141,12 +143,12 @@
           "v.reload_cock_animation_multiplier    = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:reload_cock_animation_multiplier');",
 
 
-          "v.rotation_offset_x  = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:rotation_offset_x')/10;",
-          "v.rotation_offset_y  = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:rotation_offset_y')/10;",
-          "v.rotation_offset_z  = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:rotation_offset_z')/10;",
-          "v.transform_offset_x = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:transform_offset_x')/100;",
-          "v.transform_offset_y = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:transform_offset_y')/100;",
-          "v.transform_offset_z = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:transform_offset_z')/100;"
+          "v.rotation_offset_x  = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:rotation_offset_x')/100;",
+          "v.rotation_offset_y  = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:rotation_offset_y')/100;",
+          "v.rotation_offset_z  = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:rotation_offset_z')/100;",
+          "v.transform_offset_x = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:transform_offset_x')/10000;",
+          "v.transform_offset_y = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:transform_offset_y')/1000;",
+          "v.transform_offset_z = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:transform_offset_z')/1000;"
         ],
         "animate": [
           {
@@ -154,6 +156,9 @@
           },
           {
             "first_person_base": "v.is_first_person && v.is_holding_firearm"
+          },
+          {
+            "hit_marker": "(v.is_paperdoll || q.is_in_ui) ? 0 : v.hit_marker_variant != 'none'"
           },
           {
             "hide_arms": "v.is_holding_firearm"
@@ -239,6 +244,7 @@
         "crawling.legs": "animation.player.crawl.legs",
         "holding_heavy_core": "animation.player.holding_heavy_core",
         
+        "hit_marker": "animation.weeweejuice.hit_marker",
         "player_outline_size": "animation.weeweejuice.player_outline_size",
         "test_movement": "animation.test_entity.move",
 				"first_person_base": "animation.first_person_base",
@@ -339,6 +345,9 @@
         {
           "controller.render.player.arms": "v.is_holding_firearm && !query.is_spectator"
         },
+        {
+          "controller.render.player.hit_markers": "(v.is_paperdoll || q.is_in_ui) ? 0 : q.distance_from_camera <= 1 && v.hit_marker_variant != 'none'"
+        },
         { "controller.render.akm_iron_sight":  "v.is_holding_iron_sight_firearm && q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:akm') && !query.is_spectator" },
         { "controller.render.m4a1_iron_sight": "v.is_holding_iron_sight_firearm && q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:m4a1') && !query.is_spectator" },
         { "controller.render.red_dot_scope": "v.is_holding_red_dot_scope_variant_1_firearm || v.is_holding_red_dot_scope_variant_2_firearm && !query.is_spectator" },
@@ -357,6 +366,7 @@
         { "controller.render.remington870": "q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:remington870') && !query.is_spectator" }
       ],
       "particle_effects": {
+          "crosshair": "yes:crosshair",
           "muzzle_flash": "yes:muzzle_flash",
           "muzzle_blast": "yes:muzzle_blast",
           "bullet_casing": "yes:bullet_casing",

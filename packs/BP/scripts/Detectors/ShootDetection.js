@@ -3,9 +3,9 @@ import { Global } from '../Global.js';
 import { MapUtil, LoopUtil, ItemUtil, FirearmUtil } from "../Utilities.js";
 import { AnimationLink } from '../AnimationLink.js';
 
-import { shoot } from "../Shoot.js";
-import { FiringModes, GunWithAbility } from '../Definitions/FirearmDefinition.js';
-import { SwitchFiringModeAttributes } from '../Definitions/LeftClickAbilityDefinition.js';
+//import { shoot } from "../Shoot.js";
+//import { FiringModes, GunWithAbility } from '../Definitions/FirearmDefinition.js';
+//import { SwitchFiringModeAttributes } from '../Definitions/LeftClickAbilityDefinition.js';
 
 
 //Adds new players to the shootingID dictionary
@@ -38,30 +38,11 @@ function shootDetection(player, itemStack) {
     if(!FirearmUtil.isOffhandAnAmmoType(player))              { console.log("no ammo in offhand"); return; }
     if(!FirearmUtil.isOffhandAmmoTypeCorrect(player))         { console.log("wrong ammo type"); return; }
     if((FirearmUtil.getAmmoCountFromOffhand(player)??0) <= 0) { console.log("out of ammo"); return; }
-    /*
-    player.setDynamicProperty(Global.PlayerDynamicProperties.script.isFirstShot, true);
-
-    if(firearmObject instanceof GunWithAbility && firearmObject.leftClickAbilityAttributes instanceof SwitchFiringModeAttributes) {
-        if(itemStack.getDynamicProperty(Global.ItemAbilityDynamicProperties.currentFiringMode) === FiringModes.auto || (itemStack.getDynamicProperty(Global.ItemAbilityDynamicProperties.currentFiringMode) === undefined && firearmObject.firingMode === FiringModes.auto)) {
-            //LoopUtil.startAsyncLoop(player, Global.playerShootingLoopIds, function(){ return shoot(player, firearmObject); }, firearmObject.firingRate);
-        }
-        else if(itemStack.getDynamicProperty(Global.ItemAbilityDynamicProperties.currentFiringMode) === FiringModes.semi || (itemStack.getDynamicProperty(Global.ItemAbilityDynamicProperties.currentFiringMode) === undefined && firearmObject.firingMode === FiringModes.semi)) {
-            //shoot(player, firearmObject);
-        }
-    }
-    else {
-        if(firearmObject.firingMode === FiringModes.auto) {
-            //LoopUtil.startAsyncLoop(player, Global.playerShootingLoopIds, function(){ return shoot(player, firearmObject); }, firearmObject.firingRate);
-        }
-        else if(firearmObject.firingMode === FiringModes.semi) {
-            //shoot(player, firearmObject);
-        }
-    }
-        */
+    
+    //Shooting is now done in the BHV animation shoot for better fire rate control
+    //this part is here to set the `is_shooting` dynamic property to true
     player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, true);
     AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
-    
-    //console.log(`player ${player.name} is using item ${itemStack.typeId}`);
 }
 
 //---------------------- Ran in Main.js ----------------------

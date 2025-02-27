@@ -10,12 +10,12 @@
 					"rotation": {
 						"0.0": [-10.00924, 61.36743, -51.7],
 						"0.11": [-6.50924, 61.36743, -51.7],
-						"0.25": [-7.365, 61.25, -51.575]
+						"0.25": [-7.50924, 61.36743, -51.7]
 					},
 					"position": {
 						"0.0": [-18.6094, 15.51283, -6.42984],
 						"0.2": [-17.07605, 13.76495, -6.65988],
-						"0.25": [-17.10594, 13.72727, -6.57221]
+						"0.25": [-17.07605, 13.76495, -6.65988]
 					}
 				},
 				"leftArm_custom": {
@@ -30,8 +30,8 @@
 					"position": [0, 0, 0.5]
 				},
 				"arm_iron_sight_pivot": {
-					"rotation": ["3.3+math.abs(0.5*(v.movement_direction_value))", "30*(v.movement_direction_value)", "2*(v.movement_direction_value)"],
-					"position": [0.09, 0, -0.83]
+					"rotation": ["3.68+math.abs(0.68*(v.movement_direction_value))", "1.96+30*(v.movement_direction_value)", "0.06+2.23*(v.movement_direction_value)"],
+					"position": [0, 0.526, -0.845]
 				}
 			}
 		},
@@ -156,7 +156,8 @@
 					"position": [-15.0357, 10.80163, -3.90545]
 				},
 				"arm_hipfire_pivot": {
-					"rotation": [0, "-5+60*(variable.movement_direction_value_fast)", 0]
+					"rotation": [0, "-5+60*(variable.movement_direction_value_fast)", 0],
+					"position": [0, 0, "v.movement_direction_value_fast < 0 ? -v.movement_direction_value_fast*3 : 0"]
 				},
 				"leftArm_custom": {
 					"rotation": ["-4.6060819062 + (math.cos(query.life_time * 75) * 1.4325)-v.tcos0_fast/200", -1.79874, 37.56562],
@@ -2256,11 +2257,11 @@
 					"position": [0, "-v.tcos0/240", 0]
 				},
 				"arm_scope_pivot": {
-					"position": [0, 0, "q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:m4a1') ? 0.5 : 0"]
+					"position": [0, 0, -0.097]
 				},
 				"arm_iron_sight_pivot": {
-					"rotation": ["4+math.abs(0.5*(v.movement_direction_value))", "30*(v.movement_direction_value)", "-0.1+2*(v.movement_direction_value)"],
-					"position": [0.003, 0.526, -0.882]
+					"rotation": ["3.68+math.abs(0.68*(v.movement_direction_value))", "1.96+30*(v.movement_direction_value)", "0.06+2.23*(v.movement_direction_value)"],
+					"position": [0, 0.526, -0.845]
 				}
 			}
 		},

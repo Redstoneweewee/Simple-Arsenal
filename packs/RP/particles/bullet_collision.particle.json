@@ -4,7 +4,7 @@
 		"description": {
 			"identifier": "yes:bullet_collision",
 			"basic_render_parameters": {
-				"material": "outline",
+				"material": "particles_add",
 				"texture": "textures/particle/sparks"
 			}
 		},

@@ -76,7 +76,7 @@ class LoopUtil {
 
     /**
      * @param {Player} player
-     * @param {Map} map - A Global map. Can either be `Global.playerShootingLoopIds` or `Global.playerReloadingLoopIds` for now
+     * @param {Map} map - A Global map. Must be a `Global.playerShootingLoopIds`
      * @param {function} func
      * @param {number} deltaTime
      */
@@ -109,7 +109,7 @@ class LoopUtil {
 
     /**
      * @param {Player} player
-     * @param {Map} map - A Global map. Can either be `Global.playerShootingLoopIds` or `Global.playerReloadingLoopIds` for now
+     * @param {Map} map - A Global map. Must be a `Global.playerShootingLoopIds`
      * @param {number} id
      */
     static #addId(player, map, id) {
@@ -682,7 +682,10 @@ class FirearmUtil {
         FirearmUtil.setWorldAmmoUsingId(firearmId, 0);
         firearmContainerSlot.setDynamicProperty(Global.ItemDynamicProperties.isMagazineEmpty, true);
         firearmContainerSlot.setDynamicProperty(Global.ItemDynamicProperties.magazineTag, newMagazineTag);
-        Global.playerCurrentFirearmItemStack.set(player.id, firearmContainerSlot.getItem());
+        const firearmItemStack = firearmContainerSlot.getItem();
+        if(firearmItemStack !== undefined) {
+            Global.playerCurrentFirearmItemStack.set(player.id, firearmItemStack);
+        }
         player.setDynamicProperty(Global.PlayerDynamicProperties.animation.has_offhand_magazine, true);
         AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.has_offhand_magazine);
         player.setDynamicProperty(Global.PlayerDynamicProperties.animation.should_cock_on_reload, true);
@@ -703,7 +706,10 @@ class FirearmUtil {
         FirearmUtil.setWorldAmmoUsingId(firearmId, 0);
         firearmContainerSlot.setDynamicProperty(Global.ItemDynamicProperties.isMagazineEmpty, false);
         firearmContainerSlot.setDynamicProperty(Global.ItemDynamicProperties.magazineTag, MagazineTags.none);
-        Global.playerCurrentFirearmItemStack.set(player.id, firearmContainerSlot.getItem());
+        const firearmItemStack = firearmContainerSlot.getItem();
+        if(firearmItemStack !== undefined) {
+            Global.playerCurrentFirearmItemStack.set(player.id, firearmItemStack);
+        }
         if(!isSwappingOrReloading) {
             player.setDynamicProperty(Global.PlayerDynamicProperties.animation.has_offhand_magazine, false);
             AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.has_offhand_magazine);
@@ -1050,7 +1056,7 @@ class DamageUtil {
         else {
             target.applyKnockback(knockbackVectorXZ.x, knockbackVectorXZ.z, gun.knockbackAmount.x, gun.knockbackAmount.y);
         }
-        console.log(`applied knockback: ${knockbackVectorXZ.x*gun.knockbackAmount.x}, ${gun.knockbackAmount.y}, ${knockbackVectorXZ.z*gun.knockbackAmount.x}`);
+        //console.log(`applied knockback: ${knockbackVectorXZ.x*gun.knockbackAmount.x}, ${gun.knockbackAmount.y}, ${knockbackVectorXZ.z*gun.knockbackAmount.x}`);
     }
 
     /**

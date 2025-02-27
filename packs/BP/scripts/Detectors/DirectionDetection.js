@@ -4,6 +4,7 @@ import { Global } from '../Global.js';
 import { AnimationLink } from "../AnimationLink.js";
 const Vector = new Vector3();
 
+const hipfireStayTime = 50;
 
 const threshold = 0.1; //A higher threshold = more of it will be center
 const maxSpeed = 0.3;
@@ -19,7 +20,8 @@ const Directions = {
  * @param {Player} player 
  */
 function directionDetection(player) {
-    if(!player.getDynamicProperty(Global.PlayerDynamicProperties.script.isAiming) && !player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting)) { return; }
+    if(!player.getDynamicProperty(Global.PlayerDynamicProperties.script.isAiming) && 
+       system.currentTick - Number(player.getDynamicProperty(Global.PlayerDynamicProperties.script.lastShootTick)) > hipfireStayTime) { return; }
     let viewDirection = new Vector3(player.getViewDirection().x, 0, player.getViewDirection().z).normalize();
     const speed = new Vector3(player.getVelocity().x, 0, player.getVelocity().z).length();
     let velocity = new Vector3(player.getVelocity().x, 0, player.getVelocity().z).normalize(); 
