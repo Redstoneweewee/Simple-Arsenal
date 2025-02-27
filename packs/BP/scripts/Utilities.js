@@ -287,12 +287,12 @@ class ItemUtil {
                 container.addItem(oldItem);
             }
             else {
-                const offset = 1.5;
+                const offset = 2.5;
                 const spawnLocation = new Vector3(player.getHeadLocation().x+player.getViewDirection().x*offset,
                                                 player.getHeadLocation().y+player.getViewDirection().y*offset,
                                                 player.getHeadLocation().z+player.getViewDirection().z*offset, );
                 const itemEntity = player.dimension.spawnItem(oldItem, spawnLocation);
-                itemEntity.applyImpulse(new Vector3(player.getViewDirection().x*0.2,player.getViewDirection().y*0.2,player.getViewDirection().z*0.2));
+                itemEntity.applyImpulse(new Vector3(player.getViewDirection().x*0.3,player.getViewDirection().y*0.3,player.getViewDirection().z*0.3));
             }
             oldItem.amount = 1;
             offhandSlot?.setItem(oldItem);
