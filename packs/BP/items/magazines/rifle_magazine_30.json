@@ -24,7 +24,7 @@
                 "parent": "itemGroup.name.ingot"
             },
             "minecraft:display_name": {
-                "value": "Rifle Magazine [§a30/30 Rounds§f]"
+                "value": "Rifle Magazine [§a30§7/§a30 Rounds§f]"
             },
             "minecraft:allow_off_hand": true,
             "minecraft:should_despawn": {

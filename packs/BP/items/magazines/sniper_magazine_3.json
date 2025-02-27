@@ -24,7 +24,7 @@
                 "parent": "itemGroup.name.ingot"
             },
             "minecraft:display_name": {
-                "value": "Sniper Magazine [§a3/3 Rounds§f]"
+                "value": "Sniper Magazine [§a3§7/§a3 Rounds§f]"
             },
             "minecraft:allow_off_hand": true,
             "minecraft:should_despawn": {

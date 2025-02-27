@@ -24,7 +24,7 @@
                 "parent": "itemGroup.name.ingot"
             },
             "minecraft:display_name": {
-                "value": "§cEmpty§f Pistol Magazine [§c0§a/8 Rounds§f]"
+                "value": "§cEmpty§f Pistol Magazine [§c0§7/§a8 Rounds§f]"
             },
             "minecraft:allow_off_hand": true,
             "minecraft:should_despawn": {

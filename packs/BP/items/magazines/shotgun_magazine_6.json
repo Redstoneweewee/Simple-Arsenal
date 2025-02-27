@@ -24,7 +24,7 @@
                 "parent": "itemGroup.name.ingot"
             },
             "minecraft:display_name": {
-                "value": "Shotgun Shell Batch [§a6/6 Shells§f]"
+                "value": "Shotgun Shell Batch [§a6§7/§a6 Shells§f]"
             },
             "minecraft:allow_off_hand": true,
             "minecraft:should_despawn": {
