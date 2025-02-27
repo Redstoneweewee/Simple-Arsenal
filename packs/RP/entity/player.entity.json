@@ -130,7 +130,7 @@
           "v.should_shotgun_reload_swap    = q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:use_shotgun_reload_swap');",
           "v.should_shotgun_reload_no_swap = q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:use_shotgun_reload_no_swap');",
           "v.should_shotgun_reload_cock    = q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:use_shotgun_reload_cock');",
-
+ 
           "v.is_not_shooting_increment = v.is_shooting ? 0 : v.is_not_shooting_increment >= 1 ? 1 : v.is_not_shooting_increment + 0.008;",
           
           "v.reload_normal_animation_multiplier  = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:reload_normal_animation_multiplier');",
