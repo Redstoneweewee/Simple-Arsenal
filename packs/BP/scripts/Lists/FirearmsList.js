@@ -46,46 +46,6 @@ var ak47Attributes = {
     }
 }
 
-var akmAttributes = {
-    tag:                    "yes:akm",
-    normalName:             "AKM\n§7[Right-Click/Hold to shoot]",
-    fireMode:               Def.FiringModes.auto,
-    fireRate:               600,  //ideally, use multiples of 60
-    bulletsPerShot:         1,
-    bulletDamage:           3,
-    pierce:                 1,
-    knockbackAmount:        Def.KnockbackAmounts.high,
-    range:                  500,
-    animationAttributes: [
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadSwapPubg,   45),
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadNoSwapPubg, 22),
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadCockPubg,   10),
-        new AnimationAttributes(ShootAnimations.rifle.akmShoot)
-    ],
-    ammoType:               Def.AmmoTypes.Rifle,
-    defaultMagazine:        magazinesList['yes:rifle_magazine_30'],
-    scopeAttributes: {
-        slowness:           2,
-        speed:              13,
-        recoilMultiplier:   0.75,
-    },
-    minSpreadDegrees:       0.3,
-    maxSpreadDegrees:       1,
-    recoilAttributes: {
-        mainRecoil: {
-            amountPerShot:      8,
-            minCamerashake:     0.025,
-            maxCamerashake:     0.05,
-            camerashakeTime:    0.05
-        },
-        residualRecoil: {
-            minCamerashake:     0.0001,
-            maxCamerashake:     0.0006,
-            minCamerashakeTime: 4,
-            maxCamerashakeTime: 10
-        }
-    }
-}
 var ar15Attributes = {
     tag:                    "yes:ar15",
     normalName:             "AR-15\n§7[Right-Click/Hold to shoot]",
@@ -418,34 +378,6 @@ const ak47 = new Def.Gun(
                              ak47Attributes.recoilAttributes.residualRecoil.maxCamerashakeTime),
     ak47Attributes.animationAttributes
 );
-const akm = new Def.Gun(
-    akmAttributes.tag,
-    akmAttributes.normalName,
-    akmAttributes.fireMode,
-    akmAttributes.fireRate,
-    akmAttributes.bulletsPerShot,
-    akmAttributes.bulletDamage,
-    akmAttributes.pierce,
-    akmAttributes.knockbackAmount,
-    akmAttributes.range,
-    akmAttributes.ammoType,
-    akmAttributes.defaultMagazine,
-    new Def.ScopeAttributes(akmAttributes.scopeAttributes.slowness, 
-                            akmAttributes.scopeAttributes.speed,
-                            akmAttributes.scopeAttributes.recoilMultiplier),
-    akmAttributes.minSpreadDegrees,
-    akmAttributes.maxSpreadDegrees,
-    new Def.MainRecoilAttributes(akmAttributes.recoilAttributes.mainRecoil.amountPerShot,
-                                 akmAttributes.recoilAttributes.mainRecoil.minCamerashake,
-                                 akmAttributes.recoilAttributes.mainRecoil.maxCamerashake,
-                                 akmAttributes.recoilAttributes.mainRecoil.camerashakeTime,
-                                 akmAttributes.recoilAttributes.mainRecoil.camerashakeTime),
-    new Def.RecoilAttributes(akmAttributes.recoilAttributes.residualRecoil.minCamerashake,
-                             akmAttributes.recoilAttributes.residualRecoil.maxCamerashake,
-                             akmAttributes.recoilAttributes.residualRecoil.minCamerashakeTime,
-                             akmAttributes.recoilAttributes.residualRecoil.maxCamerashakeTime),
-    akmAttributes.animationAttributes
-);
 const ar15 = new Def.Gun(
     ar15Attributes.tag,
     ar15Attributes.normalName,
@@ -657,7 +589,6 @@ const remington870 = new Def.Gun(
 
 const FirearmTags = {
     "yes:ak47":         "yes:ak47",
-    "yes:akm":          "yes:akm",
     "yes:ar15":         "yes:ar15",
     "yes:hk417":        "yes:hk417",
     "yes:mk13":         "yes:mk13",
@@ -668,7 +599,6 @@ const FirearmTags = {
 }
 
 Global.firearms.set(FirearmTags['yes:ak47'],         ak47);
-Global.firearms.set(FirearmTags['yes:akm'],          akm);
 Global.firearms.set(FirearmTags['yes:ar15'],         ar15);
 Global.firearms.set(FirearmTags['yes:hk417'],        hk417);
 Global.firearms.set(FirearmTags['yes:mk13'],         mk13);

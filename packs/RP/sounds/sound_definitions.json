@@ -289,15 +289,6 @@
             }
          ]
       },
-      "firearm.akm_shoot" : {
-         "max_distance" : 200.0,
-         "sounds" : [
-				{
-            "name": "sounds/shoot/akm_shoot",
-            "volume" : 1.0
-            }
-         ]
-      },
       "firearm.ar15_shoot" : {
          "max_distance" : 200.0,
          "sounds" : [

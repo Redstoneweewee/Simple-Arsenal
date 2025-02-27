@@ -7,11 +7,10 @@
              "groups": [
                 {
                    "group_identifier": {
-                      "icon": "yes:akm",
+                      "icon": "yes:ak47",
                       "name": "yes:itemGroup.name.rifles"
                    },
                    "items": [
-                      "yes:akm",
                       "yes:ak47",
                       "yes:ar15",
                       "yes:hk417"

@@ -6,11 +6,6 @@
 			"geometry": "Geometry.ak47",
 			"materials": [ { "*": "Material.firearm" } ]
 		},
-		"controller.render.akm": {
-			"textures": [ "Texture.akm" ],
-			"geometry": "Geometry.akm",
-			"materials": [ { "*": "Material.firearm" } ]
-		},
 		"controller.render.ar15": {
 			"textures": [ "Texture.ar15" ],
 			"geometry": "Geometry.ar15",

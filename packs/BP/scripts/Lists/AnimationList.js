@@ -503,18 +503,6 @@ const ak47ShootAttributes = {
     ],
     animationDefiniton: "animation.ak47_shoot"
 }
-const akmShootAttributes = {
-    duration: 30, //in ticks
-    type:     Def.AnimationTypes.shoot,
-    sounds: [
-        {
-            soundDefinition: "firearm.akm_shoot",
-            timeToPlayInTicks: 0,
-            soundRange: 187.5
-        }
-    ],
-    animationDefiniton: "animation.akm_shoot"
-}
 const ar15ShootAttributes = {
     duration: 30, //in ticks
     type:     Def.AnimationTypes.shoot,
@@ -686,12 +674,6 @@ const ak47Shoot = new Def.Animation(
     ak47ShootAttributes.sounds,
     ak47ShootAttributes.animationDefiniton
 )
-const akmShoot = new Def.Animation(
-    akmShootAttributes.duration,
-    akmShootAttributes.type,
-    akmShootAttributes.sounds,
-    akmShootAttributes.animationDefiniton
-)
 const ar15Shoot = new Def.Animation(
     ar15ShootAttributes.duration,
     ar15ShootAttributes.type,
@@ -770,7 +752,6 @@ const javelinShoot = new Def.Animation(
 const ShootAnimations = {
     rifle: {
         ak47Shoot:          ak47Shoot,
-        akmShoot:           akmShoot,
         ar15Shoot:          ar15Shoot,
         hk417Shoot:         hk417Shoot
     },

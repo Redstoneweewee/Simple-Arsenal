@@ -9,11 +9,6 @@
         "textures/entity/ak47_texture"
       ]
     },
-    "akm": {
-      "textures": [
-        "textures/entity/akm_texture"
-      ]
-    },
     "ar15": {
       "textures": [
         "textures/entity/ar15_texture"
