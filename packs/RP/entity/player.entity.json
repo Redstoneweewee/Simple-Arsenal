@@ -8,11 +8,14 @@
 				"firearm": "entity_alphablend",
         "cape": "entity_alphatest",
         "animated": "player_animated",
-				"scope": "entity_emissive_alpha"
+				"scope": "entity_emissive_alpha",
+        "screen_display": "screen_display"
 
       },
       "textures": {
         "cape": "textures/entity/cape_invisible",
+        "normal_hit_marker": "textures/screen_display/normal_hit_marker",
+        "headshot_hit_marker": "textures/screen_display/headshot_hit_marker",
 				"iron_sight": "textures/entity/iron_sight",
 				"red_dot_scope": "textures/entity/red_dot_scope",
 				"acog": "textures/entity/acog",
@@ -30,6 +33,7 @@
       "geometry": {
         "default": "geometry.humanoid.custom",
         "arms": "geometry.weeweejuice.arms",
+        "screen_display": "geometry.weeweejuice.screen_display",
         "cape": "geometry.cape",
 				"akm_iron_sight": "geometry.weeweejuice.akm_iron_sight",
 				"red_dot_scope": "geometry.weeweejuice.red_dot_scope",
@@ -228,7 +232,7 @@
         "crawling.legs": "animation.player.crawl.legs",
         "holding_heavy_core": "animation.player.holding_heavy_core",
         
-        "test_movement": "animation.test_entity.move",
+        "hit_marker": "animation.weeweejuice.hit_marker",
 				"first_person_base": "animation.first_person_base",
         "third_person_no_crouch": "animation.third_person_no_crouch",
 				"hide_arms": "animation.hide_arms",
@@ -319,6 +323,9 @@
         },
         {
           "controller.render.player.arms": "v.is_holding_firearm && !query.is_spectator"
+        },
+        {
+          "controller.render.player.hit_markers": "(v.is_paperdoll || q.is_in_ui) ? 0 : v.hit_marker_variant != 'none'"
         },
         { "controller.render.akm_iron_sight":  "v.is_holding_iron_sight_firearm && q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:akm') && !query.is_spectator" },
         { "controller.render.red_dot_scope": "v.is_holding_red_dot_scope_variant_1_firearm || v.is_holding_red_dot_scope_variant_2_firearm && !query.is_spectator" },
