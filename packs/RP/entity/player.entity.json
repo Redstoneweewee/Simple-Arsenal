@@ -151,6 +151,9 @@
             "first_person_base": "v.is_first_person && v.is_holding_firearm"
           },
           {
+            "hit_marker": "(v.is_paperdoll || q.is_in_ui) ? 0 : v.hit_marker_variant != 'none'"
+          },
+          {
             "hide_arms": "v.is_holding_firearm"
           },
           {
