@@ -20,7 +20,7 @@
       "properties": {
         "yes:hit_marker_variant": {
           "type": "enum",
-          "values": ["none", "normal", "headshot"],
+          "values": ["none", "normal"],
           "default": "none",
           "client_sync": true
         },

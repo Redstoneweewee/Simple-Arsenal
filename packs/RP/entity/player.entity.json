@@ -15,7 +15,6 @@
       "textures": {
         "cape": "textures/entity/cape_invisible",
         "normal_hit_marker": "textures/screen_display/normal_hit_marker",
-        "headshot_hit_marker": "textures/screen_display/headshot_hit_marker",
 				"iron_sight": "textures/entity/iron_sight",
 				"red_dot_scope": "textures/entity/red_dot_scope",
 				"acog": "textures/entity/acog",
