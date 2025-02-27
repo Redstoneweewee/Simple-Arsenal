@@ -88,47 +88,6 @@ var akmAttributes = {
         }
     }
 }
-var m4a1Attributes = {
-    tag:                    "yes:m4a1",
-    normalName:             "M4A1\n§7[Right-Click/Hold to shoot]",
-    fireMode:               Def.FiringModes.auto,
-    fireRate:               960,  //ideally, use multiples of 60
-    bulletsPerShot:         1,
-    normalBulletDamage:     1,
-    headshotBulletDamage:   9.5,
-    pierce:                 1,
-    knockbackAmount:        Def.KnockbackAmounts.high,
-    range:                  500,
-    animationAttributes: [
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadSwapPubg,   35),
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadNoSwapPubg, 18),
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadCockPubg,   8),
-        new AnimationAttributes(ShootAnimations.rifle.m4a1Shoot1)
-    ],
-    ammoType:               Def.AmmoTypes.Rifle,
-    defaultMagazine:        magazinesList['yes:rifle_magazine_30'],
-    scopeAttributes: {
-        slowness:           2,
-        speed:              13,
-        recoilMultiplier:   0.75,
-    },
-    minSpreadDegrees:       0.15,
-    maxSpreadDegrees:       1,
-    recoilAttributes: {
-        mainRecoil: {
-            amountPerShot:      8,
-            minCamerashake:     0.018,
-            maxCamerashake:     0.05,
-            camerashakeTime:    0.08
-        },
-        residualRecoil: {
-            minCamerashake:     0.0001,
-            maxCamerashake:     0.0006,
-            minCamerashakeTime: 4,
-            maxCamerashakeTime: 10
-        }
-    }
-}
 
 var ar15Attributes = {
     tag:                    "yes:ar15",
@@ -499,35 +458,6 @@ const akm = new Def.Gun(
                              akmAttributes.recoilAttributes.residualRecoil.maxCamerashakeTime),
     akmAttributes.animationAttributes
 );
-const m4a1 = new Def.Gun(
-    m4a1Attributes.tag,
-    m4a1Attributes.normalName,
-    m4a1Attributes.fireMode,
-    m4a1Attributes.fireRate,
-    m4a1Attributes.bulletsPerShot,
-    m4a1Attributes.normalBulletDamage,
-    m4a1Attributes.headshotBulletDamage,
-    m4a1Attributes.pierce,
-    m4a1Attributes.knockbackAmount,
-    m4a1Attributes.range,
-    m4a1Attributes.ammoType,
-    m4a1Attributes.defaultMagazine,
-    new Def.ScopeAttributes(m4a1Attributes.scopeAttributes.slowness, 
-                            m4a1Attributes.scopeAttributes.speed,
-                            m4a1Attributes.scopeAttributes.recoilMultiplier),
-    m4a1Attributes.minSpreadDegrees,
-    m4a1Attributes.maxSpreadDegrees,
-    new Def.MainRecoilAttributes(m4a1Attributes.recoilAttributes.mainRecoil.amountPerShot,
-                                 m4a1Attributes.recoilAttributes.mainRecoil.minCamerashake,
-                                 m4a1Attributes.recoilAttributes.mainRecoil.maxCamerashake,
-                                 m4a1Attributes.recoilAttributes.mainRecoil.camerashakeTime,
-                                 m4a1Attributes.recoilAttributes.mainRecoil.camerashakeTime),
-    new Def.RecoilAttributes(m4a1Attributes.recoilAttributes.residualRecoil.minCamerashake,
-                             m4a1Attributes.recoilAttributes.residualRecoil.maxCamerashake,
-                             m4a1Attributes.recoilAttributes.residualRecoil.minCamerashakeTime,
-                             m4a1Attributes.recoilAttributes.residualRecoil.maxCamerashakeTime),
-    m4a1Attributes.animationAttributes
-);
 const ar15 = new Def.Gun(
     ar15Attributes.tag,
     ar15Attributes.normalName,
@@ -747,7 +677,6 @@ const remington870 = new Def.Gun(
 const FirearmTags = {
     "yes:ak47":         "yes:ak47",
     "yes:akm":          "yes:akm",
-    "yes:m4a1":         "yes:m4a1",
     "yes:ar15":         "yes:ar15",
     "yes:hk417":        "yes:hk417",
     "yes:mk13":         "yes:mk13",
@@ -759,7 +688,6 @@ const FirearmTags = {
 
 Global.firearms.set(FirearmTags['yes:ak47'],         ak47);
 Global.firearms.set(FirearmTags['yes:akm'],          akm);
-Global.firearms.set(FirearmTags['yes:m4a1'],         m4a1);
 Global.firearms.set(FirearmTags['yes:ar15'],         ar15);
 Global.firearms.set(FirearmTags['yes:hk417'],        hk417);
 Global.firearms.set(FirearmTags['yes:mk13'],         mk13);

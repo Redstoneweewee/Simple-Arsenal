@@ -6,11 +6,6 @@
 			"geometry": "Geometry.akm_iron_sight",
 			"materials": [ { "*": "Material.scope" } ]
 		},
-		"controller.render.m4a1_iron_sight": {
-			"textures": [ "Texture.iron_sight" ],
-			"geometry": "Geometry.m4a1_iron_sight",
-			"materials": [ { "*": "Material.scope" } ]
-		},
 		"controller.render.red_dot_scope": {
 			"textures": [ "Texture.red_dot_scope" ],
 			"geometry": "Geometry.red_dot_scope",
