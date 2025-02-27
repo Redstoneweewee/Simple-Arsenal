@@ -18,12 +18,6 @@
         "firearm_left_click": "animation.firearm_left_click"
       },
       "properties": {
-        "yes:team": {
-          "type": "enum",
-          "values": ["gold", "blue"],
-          "default": "gold",
-          "client_sync": true
-        },
         "yes:has_offhand_magazine": {
           "type": "bool",
           "default": false,
