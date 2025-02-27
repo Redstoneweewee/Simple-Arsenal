@@ -24,7 +24,7 @@
                 "parent": "itemGroup.name.ingot"
             },
             "minecraft:display_name": {
-                "value": "SMG Magazine [§a24§7/§a24 Rounds§f]"
+                "value": "SMG Magazine [§a24/24 Rounds§f]"
             },
             "minecraft:allow_off_hand": true,
             "minecraft:should_despawn": {

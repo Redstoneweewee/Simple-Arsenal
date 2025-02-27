@@ -24,7 +24,7 @@
                 "parent": "itemGroup.name.ingot"
             },
             "minecraft:display_name": {
-                "value": "§cEmpty§f P90 Magazine [§c0§7/§a50 Rounds§f]"
+                "value": "§cEmpty§f P90 Magazine [§c0§a/50 Rounds§f]"
             },
             "minecraft:allow_off_hand": true,
             "minecraft:should_despawn": {

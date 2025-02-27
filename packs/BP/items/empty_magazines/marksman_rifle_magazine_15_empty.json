@@ -24,7 +24,7 @@
                 "parent": "itemGroup.name.ingot"
             },
             "minecraft:display_name": {
-                "value": "§cEmpty§f Marksman Rifle Magazine [§c0§7/§a15 Rounds§f]"
+                "value": "§cEmpty§f Marksman Rifle Magazine [§c0§a/15 Rounds§f]"
             },
             "minecraft:allow_off_hand": true,
             "minecraft:should_despawn": {
