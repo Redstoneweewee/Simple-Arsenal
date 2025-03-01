@@ -194,7 +194,10 @@ function tryReplaceOffhandItem(player) {
     if(magazineItemStack === null) { return; }
     const ammoCount = FirearmUtil.getWorldAmmoUsingId(FirearmIdUtil.getFirearmId(firearmItemStack));
     if(ammoCount === null) { return; }
-    FirearmNameUtil.renewMagazineName(magazineItemStack, ammoCount);
-    ItemUtil.trySetDurability(magazineItemStack, ammoCount);
+    const magazineObject = FirearmUtil.getMagazineObjectFromItemStackBoth(magazineItemStack);
+    if(magazineObject && magazineObject.maxAmmo !== ammoCount) {
+        FirearmNameUtil.renewMagazineName(magazineItemStack, ammoCount);
+        ItemUtil.trySetDurability(magazineItemStack, ammoCount);
+    }
     offhandContainerSlot?.setItem(magazineItemStack);
 }

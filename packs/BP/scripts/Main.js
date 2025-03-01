@@ -38,6 +38,7 @@ import * as DirectionDetection from "./Detectors/DirectionDetection.js";
 import * as OffhandStackCheck from "./Detectors/OffhandStackDetection.js";
 import * as AimDetection from "./Detectors/AimDetection.js";
 import * as LeftClickAbilityDetection from "./Detectors/LeftClickAbilityDetection.js";
+import * as LoadMagazineDetection from "./Detectors/LoadMagazineDetection.js";
 import { renewAmmoCount } from "./AmmoText.js";
 import { FirearmUtil } from "./Utilities.js";
 import { AnimationLink } from "./AnimationLink.js";

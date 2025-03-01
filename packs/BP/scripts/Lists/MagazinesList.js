@@ -9,6 +9,7 @@ var magazinesList = {
                                                         AmmoTypes.Rifle,
                                                         30,
                                                         new ItemStack("yes:rifle_magazine_30", 1),
+                                                        Def.BulletTypes.bullet,
                                                         false),
 
     "yes:rifle_magazine_50":           new Def.Magazine("yes:rifle_magazine_50",
@@ -16,6 +17,7 @@ var magazinesList = {
                                                         AmmoTypes.Rifle,
                                                         50,
                                                         new ItemStack("yes:rifle_magazine_50", 1),
+                                                        Def.BulletTypes.bullet,
                                                         false), 
 
     "yes:marksman_rifle_magazine_15":  new Def.Magazine("yes:marksman_rifle_magazine_15",
@@ -23,6 +25,7 @@ var magazinesList = {
                                                         AmmoTypes.MarksmanRifle,
                                                         15,
                                                         new ItemStack("yes:marksman_rifle_magazine_15", 1),
+                                                        Def.BulletTypes.bullet,
                                                         false), 
 
     "yes:smg_magazine_24":             new Def.Magazine("yes:smg_magazine_24",
@@ -30,6 +33,7 @@ var magazinesList = {
                                                         AmmoTypes.Smg,
                                                         24,
                                                         new ItemStack("yes:smg_magazine_24", 1),
+                                                        Def.BulletTypes.bullet,
                                                         false),
 
     "yes:p90_magazine_50":             new Def.Magazine("yes:p90_magazine_50",
@@ -37,6 +41,7 @@ var magazinesList = {
                                                         AmmoTypes.P90,
                                                         50,
                                                         new ItemStack("yes:p90_magazine_50", 1),
+                                                        Def.BulletTypes.bullet,
                                                         false),
 
     "yes:sniper_magazine_3":           new Def.Magazine("yes:sniper_magazine_3",
@@ -44,6 +49,7 @@ var magazinesList = {
                                                         AmmoTypes.Sniper,
                                                         3,
                                                         new ItemStack("yes:sniper_magazine_3", 1),
+                                                        Def.BulletTypes.bullet,
                                                         false),
 
     "yes:pistol_magazine_8":           new Def.Magazine("yes:pistol_magazine_8",
@@ -51,6 +57,7 @@ var magazinesList = {
                                                         AmmoTypes.Pistol,
                                                         8,
                                                         new ItemStack("yes:pistol_magazine_8", 1),
+                                                        Def.BulletTypes.bullet,
                                                         false),
                                                         
     "yes:shotgun_magazine_6":          new Def.Magazine("yes:shotgun_magazine_6",
@@ -58,6 +65,7 @@ var magazinesList = {
                                                         AmmoTypes.Shotgun,
                                                         6,
                                                         new ItemStack("yes:shotgun_magazine_6", 1),
+                                                        Def.BulletTypes.shotgunShell,
                                                         true)
 }
 

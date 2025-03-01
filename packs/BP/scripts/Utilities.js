@@ -791,6 +791,19 @@ class FirearmUtil {
     }
 
     /**
+     * 
+     * @param {ItemStack} itemStack 
+     * @param {string} bulletType - a MagazineDefinition.BulletTypes enum
+     * @returns {boolean}
+     */
+    static isBulletType(itemStack, bulletType) {
+        if(!itemStack.hasTag(bulletType)) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
      * @param {Player} player 
      * @param {Firearm} firearm 
      */
