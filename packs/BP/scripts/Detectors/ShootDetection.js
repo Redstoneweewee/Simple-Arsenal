@@ -50,24 +50,32 @@ export { shootDetection };
 //---------------------- Ran in Main.js ----------------------
 
 
+world.afterEvents.entityDie.subscribe(eventData => {
+    const entity = eventData.deadEntity;
+    if(!(entity instanceof Player)) { return; }
+
+    const itemStack = ItemUtil.getSelectedItemStack(entity);
+    stopShooting(entity, itemStack);
+});
+
 world.afterEvents.itemStopUse.subscribe((eventData) => {
     const player    = eventData.source;
 	const itemStack = eventData.itemStack;
 
+    stopShooting(player, itemStack);
+});
+
+/**
+ * 
+ * @param {Player} player 
+ * @param {ItemStack|null|undefined} itemStack 
+ */
+function stopShooting(player, itemStack) {
     LoopUtil.stopAsyncLoop(player, Global.playerShootingLoopIds);
     player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, false);
     AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
     if(!FirearmUtil.isHoldingFirearm(player)) { return; }
-    if(itemStack === undefined) { return; }
+    if(itemStack === undefined || itemStack === null) { return; }
     const firearmContainerSlot = ItemUtil.getSelectedContainerSlot(player);
     if(firearmContainerSlot !== null) { FirearmUtil.tryCopyWorldAmmoToMainhandFirearm(firearmContainerSlot); }
-
-    
-    //console.log(`player ${player.name} stopped using item ${itemStack.typeId}`);
-});
-
-world.afterEvents.entityDie.subscribe((eventData) => {
-    if(!(eventData.deadEntity instanceof Player)) { return; }
-    const player = eventData.deadEntity;
-    LoopUtil.stopAsyncLoop(player, Global.playerShootingLoopIds);
-});
+}
