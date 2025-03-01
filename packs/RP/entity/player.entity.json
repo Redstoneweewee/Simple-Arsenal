@@ -40,6 +40,7 @@
         "screen_display": "geometry.weeweejuice.screen_display",
         "cape": "geometry.cape",
         "outline": "geometry.weeweejuice.player_outline",
+        "outline_vanilla": "geometry.weeweejuice.player_outline_vanilla",
 				"akm_iron_sight": "geometry.weeweejuice.akm_iron_sight",
 				"m4a1_iron_sight": "geometry.weeweejuice.m4a1_iron_sight",
 				"red_dot_scope": "geometry.weeweejuice.red_dot_scope",
@@ -337,10 +338,10 @@
           "controller.render.player.map": "variable.map_face_icon"
         },
         {
-          "controller.render.yes.entity.gold_outline": "!v.is_first_person && v.team == 'gold' && q.distance_from_camera > 4.5 && !q.is_spectator"
+          "controller.render.yes.entity.outline": "v.is_holding_firearm && !v.is_first_person && v.team != 'none' && q.distance_from_camera > 4.5 && !q.is_spectator"
         },
         {
-          "controller.render.yes.entity.blue_outline": "!v.is_first_person && v.team == 'blue' && q.distance_from_camera > 4.5 && !q.is_spectator"
+          "controller.render.yes.entity.outline_vanilla": "!v.is_holding_firearm && !v.is_first_person && v.team != 'none' && q.distance_from_camera > 4.5 && !q.is_spectator"
         },
         {
           "controller.render.player.arms": "v.is_holding_firearm && !query.is_spectator"
