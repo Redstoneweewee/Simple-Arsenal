@@ -26,13 +26,6 @@
             "minecraft:hand_equipped": true,
             "minecraft:max_stack_size": 1,
             "minecraft:allow_off_hand": false,
-            "minecraft:durability": {
-                "max_durability": 99999,
-                "damage_chance": {
-                    "min": 0,
-                    "max": 0
-                }
-            },
             "minecraft:display_name": {
                 "value": "AKM\n§7[Right-Click/Hold to shoot]\n§7Magazine: §7<§a30 Round Magazine§7>"
             },
