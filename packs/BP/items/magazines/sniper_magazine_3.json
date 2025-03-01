@@ -20,9 +20,6 @@
                 "use_on": ["yes:null_block"]
             },
             "minecraft:max_stack_size": 10,
-            "minecraft:creative_category": {
-                "parent": "itemGroup.name.ingot"
-            },
             "minecraft:display_name": {
                 "value": "Sniper Magazine [§a3§7/§a3 Rounds§f]"
             },
@@ -36,6 +33,14 @@
                     "min": 0,
                     "max": 0
                 }
+            },
+            "minecraft:use_modifiers": {
+                "movement_modifier": 1,
+                "use_duration": 0.05
+            },
+            "minecraft:cooldown": {
+                "category": "yes:sniper_magazine_3",
+                "duration": 0
             }
         }
     }
