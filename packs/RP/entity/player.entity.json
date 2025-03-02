@@ -32,7 +32,8 @@
         "p90": "textures/entity/p90_texture",
         "ump45": "textures/entity/ump45_texture",
         "desert_eagle": "textures/entity/desert_eagle_texture",
-        "remington870": "textures/entity/remington870_texture"
+        "remington870": "textures/entity/remington870_texture",
+        "sg550": "textures/entity/sg550_texture"
       },
       "geometry": {
         "default": "geometry.humanoid.custom",
@@ -55,7 +56,8 @@
         "p90": "geometry.weeweejuice.p90",
         "ump45": "geometry.weeweejuice.ump45",
         "desert_eagle": "geometry.weeweejuice.desert_eagle",
-        "remington870": "geometry.weeweejuice.remington870"
+        "remington870": "geometry.weeweejuice.remington870",
+        "sg550": "geometry.weeweejuice.sg550"
       },
       "scripts": {
         "scale": "0.9375",
@@ -115,7 +117,7 @@
 
 
           "v.is_holding_iron_sight_firearm              = q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:akm', 'yes:m4a1');",
-          "v.is_holding_red_dot_scope_variant_1_firearm = q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:ak47', 'yes:ar15', 'yes:ump45', 'yes:desert_eagle');",
+          "v.is_holding_red_dot_scope_variant_1_firearm = q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:ak47', 'yes:ar15', 'yes:ump45', 'yes:desert_eagle', 'yes:sg550');",
           "v.is_holding_red_dot_scope_variant_2_firearm = q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:p90', 'yes:remington870');",
           "v.is_holding_acog_firearm                    = q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:hk417');",
           "v.is_holding_sniper_scope_firearm            = q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:mk13');",
@@ -364,7 +366,8 @@
         { "controller.render.p90":          "q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:p90') && !query.is_spectator" },
         { "controller.render.ump45":        "q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:ump45') && !query.is_spectator" },
         { "controller.render.desert_eagle": "q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:desert_eagle') && !query.is_spectator" },
-        { "controller.render.remington870": "q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:remington870') && !query.is_spectator" }
+        { "controller.render.remington870": "q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:remington870') && !query.is_spectator" },
+        { "controller.render.sg550": "q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:sg550') && !query.is_spectator" }
       ],
       "particle_effects": {
           "muzzle_flash": "yes:muzzle_flash",
