@@ -195,10 +195,6 @@
 				"reload_open_cock_state" : {
                     "blend_transition": 0.15,
                     "blend_via_shortest_path": true,
-					"animations" : [
-						{ "agm_reload_open_cock_first_person": " v.is_first_person && v.should_agm_reload_cock" },
-						{ "agm_reload_open_cock_third_person": "!v.is_first_person && v.should_agm_reload_cock" }
-					],
 					"transitions" : [
 						{
 							"reload_state" : "v.is_holding_firearm && q.any_animation_finished"
