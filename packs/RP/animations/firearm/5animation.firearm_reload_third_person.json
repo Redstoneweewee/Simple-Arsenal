@@ -826,7 +826,7 @@
 			"loop": "hold_on_last_frame",
 			"animation_length": 1.6,
 			"override_previous_animation": true,
-			"anim_time_update": "q.anim_time + q.delta_time*v.reload_normal_animation_multiplier",
+			"anim_time_update": "q.anim_time + q.delta_time*v.reload_no_swap_animation_multiplier",
 			"bones": {
 				"waist": {
 					"rotation": {

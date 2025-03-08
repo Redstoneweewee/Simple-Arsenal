@@ -92,7 +92,7 @@
 			"loop": "hold_on_last_frame",
 			"animation_length": 0.5,
 			"override_previous_animation": true,
-			"anim_time_update": "q.anim_time + q.delta_time*v.reload_normal_animation_multiplier",
+			"anim_time_update": "q.anim_time + q.delta_time*v.reload_cock_animation_multiplier",
 			"bones": {
 				"movement": {
 					"rotation": [-8.78, 61.5, -51.6],
@@ -289,7 +289,7 @@
 			"loop": "hold_on_last_frame",
 			"animation_length": 0.4,
 			"override_previous_animation": true,
-			"anim_time_update": "q.anim_time + q.delta_time*v.reload_normal_animation_multiplier",
+			"anim_time_update": "q.anim_time + q.delta_time*v.reload_cock_animation_multiplier",
 			"bones": {
 				"movement": {
 					"rotation": [-8.78, 61.5, -51.6],

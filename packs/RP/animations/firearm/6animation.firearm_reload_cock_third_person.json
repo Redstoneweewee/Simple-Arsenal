@@ -307,6 +307,7 @@
 			"loop": "hold_on_last_frame",
 			"animation_length": 0.4,
 			"override_previous_animation": true,
+			"anim_time_update": "q.anim_time + q.delta_time*v.reload_cock_animation_multiplier",
 			"bones": {
 				"rightItem": {
 					"rotation": [8.1512, 12.53305, 3.34278],
