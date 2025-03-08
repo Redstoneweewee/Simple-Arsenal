@@ -13,7 +13,7 @@ import { AnimationLink } from './AnimationLink.js';
 
 
 const humanoidHeadSize = 0.5;
-const playerHeadSize = 1.31;
+const playerHeadSize = 0.5;
 const playerHeightUntilHead = 1.31;
 
 const HitMarkerVariants = {
@@ -331,7 +331,8 @@ function isHeadshot(hitPosition, target, targetHeadPosition) {
     console.log(`distanceFromHead: ${distanceFromHead}`);
     console.log(`distanceFromBottom: ${distanceFromBottom}`);
     if(target instanceof Player) {
-        if(distanceFromHead <= playerHeadSize && distanceFromBottom >= playerHeightUntilHead) {
+        console.log(`distanceFromHead: ${distanceFromHead}, playerHeadSize: ${playerHeadSize}`);
+        if(distanceFromHead <= playerHeadSize) {
             return true;
         }
     }
