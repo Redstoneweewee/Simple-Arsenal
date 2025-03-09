@@ -44,11 +44,19 @@ import { FirearmUtil } from "./Utilities.js";
 import { AnimationLink } from "./AnimationLink.js";
 import { settingsList } from "./Lists/SettingsList.js";
 
+import { teleportHitboxEntity } from "./Hitbox.js";
+
+
+world.getAllPlayers().forEach(player => {
+    teleportHitboxEntity(player);
+});
+
 system.runInterval(() => {
     world.getAllPlayers().forEach(player => {
         DirectionDetection.directionDetection(player);
         OffhandStackCheck.offhandStackCheck(player);
         HoldDetection.holdingFirearmDetectionPart1(player);
+        //test(player);
     });
     for(const func of Global.mainLoops.values()) {
         func(); //runs all main loop functions here

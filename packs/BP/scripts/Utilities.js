@@ -1120,7 +1120,10 @@ class DamageUtil {
             "minecraft:evocation_fang", 
             "minecraft:eye_of_ender_signal", 
             "minecraft:falling_block", 
-            "minecraft:fishing_hook"
+            "minecraft:fishing_hook",
+
+            //for testing
+            //"minecraft:husk",
         ];
     }
     /**

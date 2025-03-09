@@ -1,0 +1,83 @@
+{
+	"format_version": "1.16.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.famas",
+				"visible_bounds_width": 1.0,
+				"visible_bounds_height": 1.0,
+				"visible_bounds_offset": [0, 0, 0],
+				"texture_width": 256,
+				"texture_height": 256
+			},
+			"bones": [
+				{
+					"name": "root",
+					"pivot": [0, 0, 0],
+					"rotation": [0, 0, 0]
+				},
+				{
+					"name": "waist",
+					"parent": "root",
+					"pivot": [0, 12, 0],
+					"rotation": [0, 0, 0]
+				},
+				{
+					"name": "body",
+					"parent": "waist",
+					"pivot": [0, 24, 0],
+					"rotation": [0, 0, 0]
+				},
+				{
+					"name": "movement",
+					"parent": "body",
+					"pivot": [-6, 9.245, -5.115],
+					"rotation": [0, 0, 0]
+				},
+				{
+					"name": "arm_rotate_pivot",
+					"parent": "movement",
+					"pivot": [4, 16.5, 0.5],
+					"rotation": [0, 0, 0]
+				},
+				{
+					"name": "arm_hipfire_pivot",
+					"parent": "arm_rotate_pivot",
+					"pivot": [-3, 21.5, 0],
+					"rotation": [0, 0, 0]
+				},
+				{
+					"name": "arm_scope_pivot",
+					"parent": "arm_hipfire_pivot",
+					"pivot": [-6, 9.245, -5.115],
+					"rotation": [0, 0, 0]
+				},
+				{
+					"name": "arm_recoil_pivot",
+					"parent": "arm_scope_pivot",
+					"pivot": [-6.025, 21.5, -2.875],
+					"rotation": [0, 0, 0]
+				},
+				{
+					"name": "rightArm_custom",
+					"parent": "arm_recoil_pivot",
+					"pivot": [-5, 22, 0],
+					"rotation": [0, 0, 0]
+				},
+				{
+					"name": "rightItem",
+					"parent": "rightArm_custom",
+					"pivot": [-6, 15, 1],
+					"rotation": [0, 0, 0],
+					"locators": {
+						"Node_55": [0, 0, 0],
+						"weapon_root": {
+							"offset": [96, 196, 39.6],
+							"rotation": [-90, 0, 90]
+						}
+					}
+				}
+			]
+		}
+	]
+}

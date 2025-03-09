@@ -204,7 +204,7 @@ function calculateShootDirection(player, firearm) {
     }
 
     let degrees = firearm.minSpreadDegrees + (firearm.maxSpreadDegrees-firearm.minSpreadDegrees)*(recoil/100);
-    if(degrees > firearm.maxSpreadDegrees) { degrees = firearm.maxSpreadDegrees}
+    if(degrees > firearm.maxSpreadDegrees) { degrees = firearm.maxSpreadDegrees; }
     degrees = degrees*recoilMultiplier;
     //console.log(`degrees: ${degrees}`);
     

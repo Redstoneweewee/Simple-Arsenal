@@ -72,8 +72,10 @@ var ak47Attributes = {
         recoilMultiplier:   0.75,
         stopAimOnCooldown: false
     },
-    minSpreadDegrees:       0.2,
-    maxSpreadDegrees:       0.8,
+    //minSpreadDegrees:       0.2,
+    //maxSpreadDegrees:       0.8,
+    minSpreadDegrees:       0,
+    maxSpreadDegrees:       0,
     recoilAttributes: {
         mainRecoil: {
             amountPerShot:      5,

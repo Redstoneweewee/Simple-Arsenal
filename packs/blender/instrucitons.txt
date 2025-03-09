@@ -1,0 +1,12 @@
+1. import model into Blockbench:
+	add textures
+	scale and move to correct place
+	delete all bones
+	export as .glb scale 1
+
+2. create a bedrock entity of just bones, export as .json (just need to do once for each bone change)
+
+3. Into Blender (both)
+	Change all to poly mesh
+	Make sure texture size is correct, turn off generate texture --> automatic UV mapping
+export as .json

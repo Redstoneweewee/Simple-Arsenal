@@ -56,6 +56,11 @@
 			"geometry": "Geometry.sg550",
 			"materials": [ { "*": "Material.firearm" } ]
 		},
+		"controller.render.famas": {
+			"textures": [ "Texture.famas" ],
+			"geometry": "Geometry.famas",
+			"materials": [ { "*": "Material.firearm" } ]
+		},
 		"controller.render.rpg7": {
 			"textures": [ "Texture.rpg7" ],
 			"geometry": "Geometry.rpg7",
