@@ -1,0 +1,5 @@
+-------------------------------------------------------------------------------------------------
+TotalWeight     FirMode FirRate Spread      RelTime DMG     HS Mult     Pierce  MagSize Magazines
+
+[57.500000],	[Auto],	[Slow],	[Medium],	[Fast],	[25],	[1.200000],	[2],	[25]	[Normal, HollowPoint]
+[55.500000],	[Auto],	[Slow],	[Medium],	[Fast],	[25],	[1.200000],	[2],	[25]	[Normal]

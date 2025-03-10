@@ -1,0 +1,34 @@
+# place a - for no restrictions
+
+# Firing Modes (SemiBoltAction, Semi, Burst, Auto, SemiAndBurst, SemiAndAuto, BurstAndAuto, All)
+Auto
+
+# Fire Rates (Slow, Normal, Fast)
+Slow
+
+# Spread (VeryHigh, High, Medium, Low, VeryLow)
+Medium
+
+# Usable Magazines (Normal, HollowPoint, ArmorPiercing, AntiMaterial, Exploding, Incendiary)
+# Normal is always included even if not written here
+HollowPoint
+
+# Reload Time (VerySlow, Slow, Normal, Fast, VeryFast)
+Fast
+
+# Bullet Damage (5 --> 120, increments of 1)
+# Can be expressed in 2 ways:
+# Ex. 25, 26, 27, 28, 29, 30  vs.  {25, 30}
+25
+
+# Headshot Multiplier (1.2 --> 1.8, increments of 0.1)
+1.2
+
+# Pierce (1 --> 4, increments of 1)
+2
+
+# Magazine Size (1 --> 100, increments of 1)
+25
+
+#Total Weight Restriction, default: {0, 999}
+{0, 999}
