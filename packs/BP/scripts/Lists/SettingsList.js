@@ -6,21 +6,10 @@ import { AnimationLink } from '../AnimationLink.js';
 
 const SettingsTypes = {
     MultiplayerSupport: "MultiplayerSupport",
-    CraftingRecipes: "CraftingRecipes",
     GunBreakBlocks: "GunBreakBlocks",
     ShowPlayerOutlines: "ShowPlayerOutlines",
     ShowSettingsOnEnterWorld: "ShowSettingsOnEnterWorld"
 }
-
-/**
- * @returns {boolean}
- */
-function craftingRecipesAvailabilityTest() {
-    if(world.getDynamicProperty(SettingsTypes.CraftingRecipes) === true) {
-        return true;
-    }
-    return false;
-} //not necessary if a DLC download is not needed
 
 class OnChangeSettingsValue {
 
@@ -40,7 +29,6 @@ const settingsList = {
 
     //All settings are declared as their default states
     MultiplayerSupport:       new Def.Settings("Multiplayer Support",                SettingsTypes.MultiplayerSupport,       Def.ToggleTypes.Dropdown, true,  function() { return true; },     null, true),
-    CraftingRecipes:          new Def.Settings("Crafting Recipes",                   SettingsTypes.CraftingRecipes,          Def.ToggleTypes.Dropdown, false, craftingRecipesAvailabilityTest, null, true),
     GunBreakBlocks:           new Def.Settings("Guns Breaking Blocks",               SettingsTypes.GunBreakBlocks,           Def.ToggleTypes.Dropdown, true,  function() { return true; },     null, false),
     ShowPlayerOutlines:       new Def.Settings("Show Player Outlines",               SettingsTypes.ShowPlayerOutlines,       Def.ToggleTypes.Dropdown, true,  function() { return true; },     OnChangeSettingsValue.playerOutlines, false),
     ShowSettingsOnEnterWorld: new Def.Settings("Show Settings After Entering World", SettingsTypes.ShowSettingsOnEnterWorld, Def.ToggleTypes.Dropdown, true,  function() { return true; },     null, false),
