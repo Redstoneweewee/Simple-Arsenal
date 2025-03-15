@@ -11,6 +11,17 @@
 			"textures": [ "v.hit_marker_variant == 'normal' ? texture.normal_hit_marker : texture.headshot_hit_marker" ],
 			"geometry": "Geometry.screen_display",
 			"materials": [ { "*": "Material.screen_display" } ]
+		},
+
+		"controller.render.binding_bone": {
+			"textures": [ "Texture.ak47" ],
+			"geometry": "Geometry.binding_bone",
+			"materials": [ { "*": "Material.default" } ]
+		},
+		"controller.render.binding_geo": {
+			"textures": [ "Texture.ak47" ],
+			"geometry": "Geometry.binding_geo",
+			"materials": [ { "*": "Material.default" } ]
 		}
 	}
 }

@@ -36,6 +36,8 @@
         "sg550": "textures/entity/sg550_texture"
       },
       "geometry": {
+        "binding_bone": "geometry.binding_bone",
+        "binding_geo": "geometry.weeweejuice.binding_geo",
         "default": "geometry.humanoid.custom",
         "arms": "geometry.weeweejuice.arms",
         "screen_display": "geometry.weeweejuice.screen_display",
@@ -75,7 +77,8 @@
           "v.movement_direction_value = 0.0;",
           "v.reload_normal_animation_multiplier = 1.0;",
           "v.reload_no_swap_animation_multiplier = 1.0;",
-          "v.reload_cock_animation_multiplier = 1.0;"
+          "v.reload_cock_animation_multiplier = 1.0;",
+          "v.inc = 1.0;"
         ],
         "pre_animation": [
           "variable.helmet_layer_visible = 1.0;",
@@ -147,6 +150,8 @@
           "v.reload_open_cock_animation_multiplier = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:reload_open_cock_animation_multiplier');",
           "v.reload_cock_animation_multiplier      = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:reload_cock_animation_multiplier');",
 
+          "v.head_matrix = q.bone_orientation_trs('head');",
+          "v.pos_struct =  q.bone_origin('head');",
 
           "v.rotation_offset_x  = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:rotation_offset_x')/100;",
           "v.rotation_offset_y  = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:rotation_offset_y')/100;",
@@ -323,7 +328,6 @@
         "shotgun_reload_cock_first_person":    "animation.shotgun_reload_cock_first_person",
         "shotgun_reload_third_person":         "animation.shotgun_reload_third_person",
         "shotgun_reload_cock_third_person":    "animation.shotgun_reload_cock_third_person"
-
       },
       "render_controllers": [
         {
@@ -369,7 +373,8 @@
         { "controller.render.ump45":        "q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:ump45') && !query.is_spectator" },
         { "controller.render.desert_eagle": "q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:desert_eagle') && !query.is_spectator" },
         { "controller.render.remington870": "q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:remington870') && !query.is_spectator" },
-        { "controller.render.sg550": "q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:sg550') && !query.is_spectator" }
+        { "controller.render.sg550": "q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:sg550') && !query.is_spectator" },
+          "controller.render.binding_bone"
       ],
       "particle_effects": {
           "muzzle_flash": "yes:muzzle_flash",

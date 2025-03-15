@@ -1,0 +1,19 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.rotation_test": {
+			"loop": true,
+			"animation_length": 0.5,
+			"bones": {
+				"bind_geo": {
+					"rotation": [0, 0, 0],
+					"position": ["v.head_matrix", "v.head_matrix", "v.head_matrix"],
+					"scale": {
+						"0.0": [1, 1, 1],
+						"0.5": [1.1, 1.1, 1.1]
+					}
+				}
+			}
+		}
+	}
+}
