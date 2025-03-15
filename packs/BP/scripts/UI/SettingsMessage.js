@@ -29,13 +29,13 @@ const baseMessage = ` §8-------------------------------`+
 //                         `§8------------ §aSettings: §8------------\n`+
 //                         `§8--------------------------------\n\n§r`;
 
-const settingsMesssage = `                  §8.________.           `+
-                         `\n§8   ._________/ §aSettings §8\\_________.\n`+
-                         `   |============================|\n\n§r`;
+const settingsMesssage = `            §8._______________.            `+
+                         `\n§8   ._____/  §e§l<§r§eSAR§l>§r §aSettings  §8\\_____.\n`+
+                         `   |===========================|\n\n§r`;
 
-const settingsMessageEnd = `§8|============================|§r`;
-const settingsMesssagePlayer = `               §8.________.        `+
-                               `\n§8._________/ §aSettings §8\\_________.\n`+
+const settingsMessageEnd = `§8|===========================|§r`;
+const settingsMesssagePlayer = `         §8._______________.            `+
+                         `\n§8._____/  §e§l<§r§eSAR§l>§r §aSettings  §8\\_____.\n`+
                                settingsMessageEnd+'\n\n';
 
 
