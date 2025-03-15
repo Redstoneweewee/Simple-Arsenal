@@ -5,6 +5,7 @@ import * as Def from '../Definitions/SettingsDefinition.js';
 const SettingsTypes = {
     MultiplayerSupport: "MultiplayerSupport",
     CraftingRecipes: "CraftingRecipes",
+    GunBreakBlocks: "GunBreakBlocks",
     ShowSettingsOnEnterWorld: "ShowSettingsOnEnterWorld"
 }
 
@@ -16,15 +17,16 @@ function craftingRecipesAvailabilityTest() {
         return true;
     }
     return false;
-} //not necessary because a DLC download is not needed
+} //not necessary if a DLC download is not needed
 
 
 const settingsList = {
 
     //All settings are declared as their default states
-    MultiplayerSupport:       new Def.Settings("Multiplayer Support",                SettingsTypes.MultiplayerSupport,       Def.ToggleTypes.Dropdown, true,  function() { return true; },     true),
+    MultiplayerSupport:       new Def.Settings("Multiplayer Support",                SettingsTypes.MultiplayerSupport,       Def.ToggleTypes.Dropdown, true,  function() { return true; }, true),
     CraftingRecipes:          new Def.Settings("Crafting Recipes",                   SettingsTypes.CraftingRecipes,          Def.ToggleTypes.Dropdown, false, craftingRecipesAvailabilityTest, true),
-    ShowSettingsOnEnterWorld: new Def.Settings("Show Settings After Entering World", SettingsTypes.ShowSettingsOnEnterWorld, Def.ToggleTypes.Toggle,   true,  function() { return true; }),
+    GunBreakBlocks:           new Def.Settings("Guns Breaking Blocks",               SettingsTypes.GunBreakBlocks,           Def.ToggleTypes.Dropdown, true,  function() { return true; }, false),
+    ShowSettingsOnEnterWorld: new Def.Settings("Show Settings After Entering World", SettingsTypes.ShowSettingsOnEnterWorld, Def.ToggleTypes.Dropdown, true,  function() { return true; }, false),
     
 
     [Symbol.iterator]() {

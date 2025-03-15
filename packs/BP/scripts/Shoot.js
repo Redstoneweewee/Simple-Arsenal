@@ -1,6 +1,6 @@
 import { Direction, Entity, EntityComponentTypes, EntityHealthComponent, GameMode, MolangVariableMap, Player, system, world } from '@minecraft/server';
 import * as FirearmDef from './Definitions/FirearmDefinition.js';
-import { AnimationUtil, DamageUtil, FirearmIdUtil, FirearmUtil, ItemUtil, LoopUtil, NumberUtil, SoundsUtil } from './Utilities.js';
+import { AnimationUtil, DamageUtil, FirearmIdUtil, FirearmUtil, ItemUtil, LoopUtil, NumberUtil, SettingsUtil, SoundsUtil } from './Utilities.js';
 import { Global } from './Global.js';
 import { automaticReloadDetection } from './Detectors/AutoReloadDetection.js';
 import { renewAmmoCount } from './AmmoText.js';
@@ -9,6 +9,7 @@ import { AnimationTypes } from './Definitions/AnimationDefinition.js';
 import { Vector3 } from './Math/Vector3.js';
 import { Mat3, RandVec } from './Math/MADLAD/index.js';
 import { AnimationLink } from './AnimationLink.js';
+import { SettingsTypes } from './Lists/SettingsList.js';
 //import { Mat3, RandVec } from '@madlad3718/mcveclib';
 
 
@@ -111,7 +112,7 @@ function doShootRayCasts(player, gun) {
 
     const blockRayCast = player.dimension.getBlockFromRay(headLocation, shootDirection, { maxDistance: gun.range, includeLiquidBlocks: false, includePassableBlocks: false });
 
-    if(blockRayCast !== undefined) {
+    if(blockRayCast !== undefined && SettingsUtil.getSettingsValue(SettingsTypes.GunBreakBlocks) === 1) {
         const glassBlock = blockRayCast.block;
         try {
             if(glassBlocksList.includes(glassBlock.typeId)) {
