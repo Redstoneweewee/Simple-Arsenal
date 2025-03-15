@@ -93,6 +93,7 @@
           "variable.item_use_normalized = query.main_hand_item_use_duration / query.main_hand_item_max_duration;",
 
           "v.team                        = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:team');",
+          "v.outlines_active             = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:outlines_active');",
           "v.hit_marker_variant          = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:hit_marker_variant');",
           "v.is_aiming                   = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:is_aiming');",
           "v.is_holding_firearm          = q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:is_firearm');",
@@ -181,7 +182,7 @@
             "third_person_no_crouch": "!v.is_first_person && v.is_holding_firearm"
           },
           {
-            "player_outline_size": "!v.is_first_person && !q.is_spectator && q.distance_from_camera > 4.5"
+            "player_outline_size": "!v.is_first_person && !q.is_spectator && v.outlines_active && q.distance_from_camera > 4.5"
           },
           "firearms_controller"
         ]
@@ -342,10 +343,10 @@
           "controller.render.player.map": "variable.map_face_icon"
         },
         {
-          "controller.render.yes.entity.outline": "v.is_holding_firearm && !v.is_first_person && v.team != 'none' && q.distance_from_camera > 4.5 && !q.is_spectator"
+          "controller.render.gold_outline": "!v.is_first_person && v.team == 'gold' && v.outlines_active && q.distance_from_camera > 4.5 && !q.is_spectator"
         },
         {
-          "controller.render.yes.entity.outline_vanilla": "!v.is_holding_firearm && !v.is_first_person && v.team != 'none' && q.distance_from_camera > 4.5 && !q.is_spectator"
+          "controller.render.blue_outline": "!v.is_first_person && v.team == 'blue' && v.outlines_active && q.distance_from_camera > 4.5 && !q.is_spectator"
         },
         {
           "controller.render.player.arms": "v.is_holding_firearm && !query.is_spectator"

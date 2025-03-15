@@ -142,7 +142,7 @@ function showSettingsForm(player) {
                     continue;
                 }
 
-                SettingsUtil.setSettingsValue(setting.name, value)
+                SettingsUtil.setSettingsValue(setting.object, setting.name, value);
                 let activityText = "§r§f[§cInactive§r§f]";
                 if(setting.object.availabilityTest()) {
                     if(!setting.object.onlyActive) {

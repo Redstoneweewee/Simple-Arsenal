@@ -1,7 +1,7 @@
 {
   "format_version": "1.10.0",
   "render_controllers": {
-    "controller.render.yes.entity.outline": {
+    "controller.render.gold_outline": {
       "geometry": "geometry.outline",
       "textures": [ "v.team == 'gold' ? texture.gold_outline : texture.blue_outline" ],
       "ignore_lighting": true,
@@ -11,9 +11,9 @@
         }
       ]
     },
-    "controller.render.yes.entity.outline_vanilla": {
-      "geometry": "geometry.outline_vanilla",
-      "textures": [ "v.team == 'gold' ? texture.gold_outline : texture.blue_outline" ],
+    "controller.render.blue_outline": {
+      "geometry": "geometry.outline",
+      "textures": [ "texture.blue_outline" ],
       "ignore_lighting": true,
       "materials": [
         {

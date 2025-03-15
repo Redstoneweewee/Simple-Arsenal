@@ -7,6 +7,8 @@ import { MagazineTags } from './Lists/MagazinesList.js';
 import { startReloadCooldown } from './Reload.js';
 import { AnimationLink } from './AnimationLink.js';
 import { LeftClickAbilityAttributes, LeftClickAbilityTypes, SwitchFiringModeAttributes, SwitchScopeZoomAttributes } from './Definitions/LeftClickAbilityDefinition.js';
+import { AnimationTypes, ReloadAnimationAttributes } from './Definitions/AnimationDefinition.js';
+import { Settings } from './Definitions/SettingsDefinition.js';
 import { AnimationTypes, ReloadAnimationAttributes, SoundTimeoutIdObject } from './Definitions/AnimationDefinition.js';
 //import { settingsList, SettingsTypes } from './Lists/SettingsList.js';
 const Vector = new Vector3();
@@ -1571,11 +1573,15 @@ class SettingsUtil {
     
     /**
      * 
+     * @param {Settings} setting
      * @param {String} settingType - a settingsType enum
      * @param {Number} value
      */
-    static setSettingsValue(settingType, value) {
+    static setSettingsValue(setting, settingType, value) {
         world.scoreboard.getObjective("Settings")?.setScore(settingType, value);
+        if(setting.onChangeValue != null) {
+            setting.onChangeValue();
+        }
     }
 }
 

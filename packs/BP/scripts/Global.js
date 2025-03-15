@@ -82,11 +82,12 @@ class Global {
             currentFirearmItemStackSaved: "currentFirearmItemStackSaved", //boolean reset across reload
             currentMultipliersSaved:      "currentMultipliersSaved",      //boolean reset across reload
             isHoldingAbilityFirearm:      "isHoldingAbilityFirearm",      //boolean reset across reload
-            lastShootTick:         "lastShootTick",         //number reset across reload
+            lastShootTick:                "lastShootTick",         //number reset across reload
         },  
 
         "animation": {
             team:                       "team",                        //Team enum ("gold" or "blue"), reset across reload
+            outlines_active:            "outlines_active",             //boolean keep across reload
             hit_marker_variant:         "hit_marker_variant",          //HitMarkerVariants enum ("none", "normal", or "headshot"), reset across reload
             has_offhand_magazine:       "has_offhand_magazine",        //boolean keep across reload
             firearm_firing_mode:        "firearm_firing_mode",         //boolean reset across reload
@@ -116,6 +117,7 @@ class Global {
          */
         loadedOffhandMagazine: "loadedOffhandMagazine",
         /** These are tied to loadedOffhandMagazine from HoldDetection() */
+        outlines_active:       "outlines_active",
         has_offhand_magazine:  "has_offhand_magazine",
         should_open_cock_on_reload: "should_open_cock_on_reload",
         should_cock_on_reload: "should_cock_on_reload",

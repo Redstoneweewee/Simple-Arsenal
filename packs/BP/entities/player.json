@@ -24,6 +24,11 @@
           "default": "gold",
           "client_sync": true
         },
+        "yes:outlines_active": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
         "yes:hit_marker_variant": {
           "type": "enum",
           "values": ["none", "normal", "headshot"],
