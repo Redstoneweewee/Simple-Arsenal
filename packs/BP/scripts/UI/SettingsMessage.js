@@ -8,9 +8,9 @@ import { SettingsUtil } from "../Utilities";
 const addonName = `§e§l<§r§eSimple Arsenal§l> §r§h[Base Pack]`;
 const addonNameLeftWhiteSpace = `      `;
 const addonNameRightWhiteSpace = `      `;
-const linkNameRaw = `XLiteMC.com/SA`;
+const linkNameRaw = `XLiteMC.com/SAR`;
 const linkName = `§b${linkNameRaw}§r`;
-const functionName = `§a/function SA_settings§r`;
+const functionName = `§a/function SAR_settings§r`;
 
 const formTitleName = `§8Simple Arsenal Settings:`;
 
@@ -39,10 +39,23 @@ const settingsMesssagePlayer = `               §8.________.        `+
                                settingsMessageEnd+'\n\n';
 
 
+let initialMessage = false;
+world.afterEvents.playerSpawn.subscribe(evetData => {
+    if(!evetData.initialSpawn || initialMessage) { return; }
+    const player = evetData.player;
+    showSettings(player, initialMessage);
+    initialMessage = true;
+});
 world.getAllPlayers().forEach(player => {
+    showSettings(player, initialMessage);
+    initialMessage = true;
+});
+
+
+function showSettings(player, initialMessage) {
     const intervalID = system.runInterval(() => {
         if(new Vector3(player.getVelocity().x, player.getVelocity().y, player.getVelocity().z).length() > 0) {
-            if(SettingsUtil.getSettingsValue(SettingsTypes.ShowSettingsOnEnterWorld) === 1) {
+            if(SettingsUtil.getSettingsValue(SettingsTypes.ShowSettingsOnEnterWorld) === 1 && !initialMessage) {
                 showSettingsForm(player);
             }
             else {
@@ -52,7 +65,7 @@ world.getAllPlayers().forEach(player => {
             system.clearRun(intervalID);
         }
     });
-});
+}
 
 /**
  * 
