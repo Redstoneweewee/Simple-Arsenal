@@ -20,10 +20,7 @@ const baseMessage = ` §8-------------------------------`+
                     `          §rThank you for downloading       \n`+
                     `${addonNameLeftWhiteSpace}${addonName}!${addonNameRightWhiteSpace}`+
                     ` §8-------------------------------\n\n`+
-                    `§rThe base version only has a limited number of features. `+
-                    `To download the rest of the features, go to ${linkName}!!\n\n`+
-                    `Do §aCTRL+A §f& §aCTRL+C §fto copy the link!!\n\n`+
-                    `   ---- §aLink to full downloads: §r----   `;
+                    `§r        ---- §aLink to website: §r----   `;
 
 //const settingsMesssage = `\n§8--------------------------------\n`+
 //                         `§8------------ §aSettings: §8------------\n`+
@@ -62,7 +59,6 @@ function showSettings(player, initialMessage) {
             }
             else {
                 player.sendMessage(`Use '${functionName}' to change settings!`);
-                player.sendMessage(`\nThe base version only has a limited number of features. To download the rest of the features, go to ${linkName}!!\n\n`);
             }
             system.clearRun(intervalID);
         }
@@ -166,7 +162,6 @@ function showSettingsForm(player) {
         }
         if(downloadPrompt !== "") { player.sendMessage("\n"+downloadPrompt); }
         player.sendMessage(`\nUse '${functionName}' to change settings!`);
-        player.sendMessage(`Link to full downloads: ${linkName}`);
         player.sendMessage("\n"+settingsMessageEnd);
     });
 }
