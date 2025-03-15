@@ -44,12 +44,12 @@ import { FirearmUtil } from "./Utilities.js";
 import { AnimationLink } from "./AnimationLink.js";
 import { settingsList } from "./Lists/SettingsList.js";
 
-import { teleportHitboxEntity } from "./Hitbox.js";
+//import { teleportHitboxEntity } from "./Hitbox.js";
 
 
-world.getAllPlayers().forEach(player => {
-    teleportHitboxEntity(player);
-});
+//world.getAllPlayers().forEach(player => {
+//    teleportHitboxEntity(player);
+//});
 
 system.runInterval(() => {
     world.getAllPlayers().forEach(player => {

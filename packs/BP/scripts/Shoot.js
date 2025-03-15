@@ -134,10 +134,13 @@ function doShootRayCasts(player, gun) {
     }
 
     const entityRayCast = player.dimension.getEntitiesFromRay(headLocation, shootDirection, { 
+        includeLiquidBlocks: false,
+        includePassableBlocks: false,
         maxDistance: gun.range, 
         excludeFamilies: DamageUtil.getHitExcludedFamilies(), 
         excludeTypes: DamageUtil.getHitExcludedTypes()
     });
+
 
     let numHit = 0;
     let anyHits = false;
@@ -161,7 +164,7 @@ function doShootRayCasts(player, gun) {
         }
         else { DamageUtil.dealDamageWithMultiplier(target, gun.normalBulletDamage); }
         DamageUtil.dealKnockbackUsingGun(player, target, gun, true);
-        drawHitEntityParticle(player, shootDirection, hitPosition, target, isHeadshotVar);
+        drawHitEntityParticle(player, shootDirection, hitPosition, isHeadshotVar);
         numHit++;
         anyHits = true;
     });
@@ -299,19 +302,16 @@ function drawShootHoleParticle(player, blockDirection, position) {
  * @param {Player}  player 
  * @param {Vector3} direction 
  * @param {Vector3} position 
- * @param {Entity} target 
  * @param {boolean} isHeadshotVar 
  */
-function drawHitEntityParticle(player, direction, position, target, isHeadshotVar) {
+function drawHitEntityParticle(player, direction, position, isHeadshotVar) {
     const vars = new MolangVariableMap();
-    vars.setVector3("direction", direction.multiplyScalar(-1));
+    let particleAmount = 35;
+    if(isHeadshotVar) { particleAmount = 100; }
+    vars.setVector3("direction", direction);
+    vars.setFloat("amount", particleAmount);
     try {
         player.dimension.spawnParticle("yes:bullet_hit_entity", position, vars);
-        if(isHeadshotVar) { 
-            const vars2 = new MolangVariableMap();
-            vars2.setVector3("direction", new Vector3(0, 1, 0));
-            player.dimension.spawnParticle("yes:bullet_hit_entity", target.getHeadLocation(), vars2); 
-        }
     }
     catch {}
 }
@@ -328,10 +328,10 @@ function drawHitEntityParticle(player, direction, position, target, isHeadshotVa
 function isHeadshot(hitPosition, target, targetHeadPosition) {
     const distanceFromHead = new Vector3(hitPosition.x, hitPosition.y, hitPosition.z).sub(targetHeadPosition).length();
     const distanceFromBottom = hitPosition.y - target.location.y;
-    console.log(`distanceFromHead: ${distanceFromHead}`);
-    console.log(`distanceFromBottom: ${distanceFromBottom}`);
+    //console.log(`distanceFromHead: ${distanceFromHead}`);
+    //console.log(`distanceFromBottom: ${distanceFromBottom}`);
     if(target instanceof Player) {
-        console.log(`distanceFromHead: ${distanceFromHead}, playerHeadSize: ${playerHeadSize}`);
+        //console.log(`distanceFromHead: ${distanceFromHead}, playerHeadSize: ${playerHeadSize}`);
         if(distanceFromHead <= playerHeadSize) {
             return true;
         }
