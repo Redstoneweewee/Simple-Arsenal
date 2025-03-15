@@ -13,7 +13,7 @@ if (world.scoreboard.getObjective("Settings") === undefined) {
 for(const settings of settingsList) {
     if(settings === undefined) { continue; }
     if(!world.scoreboard.getObjective("Settings")?.hasParticipant(settings.name)) {
-        SettingsUtil.setSettingsValue(settings.name, settings.object.active ? 1 : 0);
+        SettingsUtil.setSettingsValue(settings.object, settings.name, settings.object.active ? 1 : 0);
     }
     /**
      * Sets all to false before they get loaded by individual DLCs
@@ -22,12 +22,12 @@ for(const settings of settingsList) {
     world.setDynamicProperty(settings.name, false);
  
     if(!settings.object.availabilityTest()) { 
-        SettingsUtil.setSettingsValue(settings.name , 0);
+        SettingsUtil.setSettingsValue(settings.object, settings.name , 0);
         continue; 
     }
     if(settings.object.onlyActive) {
         settings.object.active = true;
-        SettingsUtil.setSettingsValue(settings.name, 1);
+        SettingsUtil.setSettingsValue(settings.object, settings.name, 1);
     }
     else {
         settings.object.active = SettingsUtil.getSettingsValue(settings.name) === 0 ? false : true;
