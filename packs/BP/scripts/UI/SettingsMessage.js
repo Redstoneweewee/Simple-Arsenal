@@ -39,6 +39,8 @@ const settingsMesssagePlayer = `               §8.________.        `+
                                settingsMessageEnd+'\n\n';
 
 
+const beforeSettingName = "\n§l·§r ";
+
 let initialMessage = false;
 world.afterEvents.playerSpawn.subscribe(evetData => {
     if(!evetData.initialSpawn || initialMessage) { return; }
@@ -86,10 +88,10 @@ function showSettingsForm(player) {
         const defaultIndex = setting.object.availabilityTest() ? (score ? 0 : 1) : 0;
         if(first) {
             if(setting.object.toggleType === ToggleTypes.Dropdown) {
-                settingsForm.dropdown(settingsMesssage+setting.object.displayName, options, defaultIndex);
+                settingsForm.dropdown(settingsMesssage+beforeSettingName+setting.object.displayName, options, defaultIndex);
             }
             else if(setting.object.toggleType === ToggleTypes.Toggle) {
-                settingsForm.toggle(settingsMesssage+setting.object.displayName, Boolean(defaultIndex ? 0 : 1));
+                settingsForm.toggle(settingsMesssage+beforeSettingName+setting.object.displayName, Boolean(defaultIndex ? 0 : 1));
             }
             else {
                 console.error("Settings only support dropdowns and toggles at the moment");
@@ -98,10 +100,10 @@ function showSettingsForm(player) {
         }
         else {
             if(setting.object.toggleType === ToggleTypes.Dropdown) {
-                settingsForm.dropdown(setting.object.displayName, options, defaultIndex);
+                settingsForm.dropdown(beforeSettingName+setting.object.displayName, options, defaultIndex);
             }
             else if(setting.object.toggleType === ToggleTypes.Toggle) {
-                settingsForm.toggle(setting.object.displayName, Boolean(defaultIndex ? 0 : 1));
+                settingsForm.toggle(beforeSettingName+setting.object.displayName, Boolean(defaultIndex ? 0 : 1));
             }
             else {
                 console.error("Settings only support dropdowns and toggles at the moment");

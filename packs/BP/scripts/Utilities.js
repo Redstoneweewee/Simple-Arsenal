@@ -7,7 +7,6 @@ import { MagazineTags } from './Lists/MagazinesList.js';
 import { startReloadCooldown } from './Reload.js';
 import { AnimationLink } from './AnimationLink.js';
 import { LeftClickAbilityAttributes, LeftClickAbilityTypes, SwitchFiringModeAttributes, SwitchScopeZoomAttributes } from './Definitions/LeftClickAbilityDefinition.js';
-import { AnimationTypes, ReloadAnimationAttributes } from './Definitions/AnimationDefinition.js';
 import { Settings } from './Definitions/SettingsDefinition.js';
 import { AnimationTypes, ReloadAnimationAttributes, SoundTimeoutIdObject } from './Definitions/AnimationDefinition.js';
 //import { settingsList, SettingsTypes } from './Lists/SettingsList.js';

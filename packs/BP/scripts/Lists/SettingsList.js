@@ -30,7 +30,6 @@ class OnChangeSettingsValue {
             player.setDynamicProperty(Global.PlayerDynamicProperties.animation.outlines_active, active);
             AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.outlines_active);
         });
-        console.log("heyo");
     }
 
 }
