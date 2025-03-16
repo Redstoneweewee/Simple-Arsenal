@@ -1,0 +1,40 @@
+{
+    "format_version": "1.20.10",
+    "minecraft:recipe_shaped": {
+      "description": {
+        "identifier": "yes:polished_wood_plate_cherry"
+      },
+      "tags": [ "crafting_table" ],
+      "pattern": [
+        "XXX",
+        "X#X",
+        "X|X"
+      ],
+      "key": {
+        "X": {
+          "item": "minecraft:honeycomb"
+        },
+        "#": {
+          "item": "minecraft:cherry_wood"
+        },
+        "|": {
+          "item": "minecraft:brush"
+        }
+      },
+      "unlock": [
+        {
+          "item": "minecraft:honeycomb"
+        },
+        {
+          "item": "minecraft:wood"
+        },
+        {
+          "item": "minecraft:brush"
+        }
+      ],
+      "result": {
+        "item": "yes:polished_wood_plate",
+        "count": 1
+      }
+    }
+  }
