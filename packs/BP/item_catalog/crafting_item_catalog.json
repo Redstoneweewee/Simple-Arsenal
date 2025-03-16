@@ -83,6 +83,34 @@
             "category_name": "items",
             "groups": [
                {
+                  "items": [
+                     "yes:raw_aluminum",
+                     "yes:raw_titanium"
+                  ]
+               },
+               {
+                  "group_identifier": {
+                     "icon": "yes:kevlar_sheet",
+                     "name": "yes:itemGroup.name.crafting_materials"
+                  },
+                  "items": [
+                    "yes:polished_wood_plate",
+                    "yes:plastic_sheet",
+                    "yes:kevlar_sheet"
+                  ]
+               },
+               {
+                  "group_identifier": {
+                     "icon": "yes:titanium_ingot",
+                     "name": "yes:itemGroup.name.crafting_alloys"
+                  },
+                  "items": [
+                    "yes:aluminum_ingot",
+                    "yes:steel_ingot",
+                    "yes:titanium_ingot"
+                  ]
+               },
+               {
                   "group_identifier": {
                      "icon": "yes:rifle_magazine_30",
                      "name": "yes:itemGroup.name.magazines"
@@ -97,30 +125,25 @@
                      "yes:pistol_magazine_8",
                      "yes:shotgun_magazine_6"
                   ]
+               },
+               {
+                  "group_identifier": {
+                     "icon": "yes:rifle_magazine_30_empty",
+                     "name": "yes:itemGroup.name.empty_magazines"
+                  },
+                  "items": [
+                    "yes:rifle_magazine_30_empty",
+                    "yes:rifle_magazine_50_empty",
+                    "yes:marksman_rifle_magazine_15_empty",
+                    "yes:smg_magazine_24_empty",
+                    "yes:p90_magazine_50_empty",
+                    "yes:sniper_magazine_3_empty",
+                    "yes:pistol_magazine_8_empty",
+                    "yes:shotgun_magazine_6_empty"
+                  ]
                }
             ]
-         },
-         {
-           "category_name": "items",
-           "groups": [
-              {
-                 "group_identifier": {
-                    "icon": "yes:rifle_magazine_30_empty",
-                    "name": "yes:itemGroup.name.empty_magazines"
-                 },
-                 "items": [
-                   "yes:rifle_magazine_30_empty",
-                   "yes:rifle_magazine_50_empty",
-                   "yes:marksman_rifle_magazine_15_empty",
-                   "yes:smg_magazine_24_empty",
-                   "yes:p90_magazine_50_empty",
-                   "yes:sniper_magazine_3_empty",
-                   "yes:pistol_magazine_8_empty",
-                   "yes:shotgun_magazine_6_empty"
-                 ]
-              }
-           ]
-        }
+         }
        ]
     }
  }

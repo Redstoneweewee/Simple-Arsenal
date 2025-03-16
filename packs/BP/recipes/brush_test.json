@@ -1,0 +1,28 @@
+{
+    "format_version": "1.20.10",
+    "minecraft:recipe_shaped": {
+      "description": {
+        "identifier": "minecraft:brush"
+      },
+      "tags": [ "crafting_table" ],
+      "pattern": [
+        "X"
+      ],
+      "key": {
+        "X": {
+          "item": "minecraft:brush",
+          "data": "q.self->query.remaining_durability"
+        }
+      },
+      "unlock": [
+        {
+          "item": "minecraft:brush"
+        }
+      ],
+      "result": {
+        "item": "minecraft:brush",
+        "count": 1,
+        "data": "q.self->query.remaining_durability"
+      }
+    }
+  }

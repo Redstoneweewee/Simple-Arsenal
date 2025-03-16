@@ -1,0 +1,18 @@
+{
+    "format_version": "1.21.50",
+    "minecraft:item": {
+        "description": {
+            "identifier": "yes:polished_wood_plate",
+            "menu_category": {
+                "category": "items"
+            }
+        },
+        "components": {
+            "minecraft:max_stack_size": 64,
+            "minecraft:display_name": {
+                "value": "Polished Wood Plate [§aTier 1 Material§r]"
+            },
+            "minecraft:icon": "polished_wood_plate"
+        }
+    }
+}
