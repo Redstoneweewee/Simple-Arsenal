@@ -4,6 +4,11 @@
   "padding": 8,
   "num_mip_levels": 4,
   "texture_data": {
+    "firearms_workbench": {
+      "textures": [
+        "textures/blocks/firearms_workbench"
+      ]
+    },
     "ak47": {
       "textures": [
         "textures/entity/ak47_texture"

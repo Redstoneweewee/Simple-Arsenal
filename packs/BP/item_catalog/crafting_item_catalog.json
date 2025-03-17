@@ -84,6 +84,7 @@
             "groups": [
                {
                   "items": [
+                     "yes:firearms_workbench",
                      "yes:raw_aluminum",
                      "yes:raw_titanium"
                   ]

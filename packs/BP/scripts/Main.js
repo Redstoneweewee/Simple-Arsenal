@@ -74,6 +74,10 @@ system.runInterval(() => {
     });
 });
 
+
+
+import "./Blocks/FirearmsWorkbench.js";
+
 //system.runInterval(() => {
 //    world.setDynamicProperty("firearmId:"+getRandomNumber(Math.pow(2,-32),Math.pow(2,32)).toString(), 999);
 //},0);
