@@ -12,12 +12,62 @@
 			},
 			"bones": [
 				{
+					"name": "root",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "waist",
+					"parent": "root",
+					"pivot": [0, 12, 0]
+				},
+				{
+					"name": "body",
+					"parent": "waist",
+					"pivot": [0, 24, 0]
+				},
+				{
+					"name": "movement",
+					"parent": "body",
+					"pivot": [-6, 9.245, -5.115]
+				},
+				{
+					"name": "arm_rotate_pivot",
+					"parent": "movement",
+					"pivot": [4, 16.5, 0.5]
+				},
+				{
+					"name": "arm_hipfire_pivot",
+					"parent": "arm_rotate_pivot",
+					"pivot": [-3, 21.5, 0]
+				},
+				{
+					"name": "arm_iron_sight_pivot",
+					"parent": "arm_hipfire_pivot",
+					"pivot": [-6, 9.245, -4.33]
+				},
+				{
+					"name": "arm_scope_pivot",
+					"parent": "arm_iron_sight_pivot",
+					"pivot": [-6, 9.245, -5.115]
+				},
+				{
+					"name": "arm_recoil_pivot",
+					"parent": "arm_scope_pivot",
+					"pivot": [-6.025, 21.5, -2.875]
+				},
+				{
+					"name": "rightArm_custom",
+					"parent": "arm_recoil_pivot",
+					"pivot": [-5, 22, 0]
+				},
+				{
 					"name": "bind_geo",
-					"pivot": [0, 0, 0],
-					"binding": "'bindingbone'",
+					"parent": "rightArm_custom",
+					"pivot": [-4, 9, 0.2],
+					"rotation": [90, 0, 0],
 					"cubes": [
 						{
-							"origin": [-2, -2, -2],
+							"origin": [-8, 7, -1.8],
 							"size": [4, 4, 4],
 							"uv": {
 								"north": {"uv": [0, 0], "uv_size": [4, 4]},

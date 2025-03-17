@@ -7,7 +7,7 @@
 			"bones": {
 				"bind_geo": {
 					"rotation": [0, 0, 0],
-					"position": ["v.head_matrix", "v.head_matrix", "v.head_matrix"],
+					"position": ["v.tx", "v.ty", "v.tz"],
 					"scale": {
 						"0.0": [1, 1, 1],
 						"0.5": [1.1, 1.1, 1.1]

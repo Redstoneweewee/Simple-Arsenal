@@ -13,9 +13,17 @@
 				"scope": "textures/entity/red_dot_scope",
 				"enchanted": "textures/misc/enchanted_item_glint"
 			},
+			"scripts": {
+			  "animate": [
+          		"rot_test"
+			  ]
+			},
+			"animations": {
+				"rot_test": "animation.rotation_test"
+			},
 			"geometry": {
         		"binding_geo": "geometry.weeweejuice.binding_geo",
-        		"binding_bone": "geometry.binding_bone"
+        		"binding_bone": "geometry.weeweejuice.binding_bone"
 			},
 			"render_controllers": [
 				"controller.render.binding_geo",
