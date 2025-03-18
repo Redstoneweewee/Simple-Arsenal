@@ -8,6 +8,10 @@
 				"scope": "entity_emissive_alpha",
 				"enchanted": "entity_alphablend"
 			},
+			"geometry": {
+        		"binding_geo": "geometry.weeweejuice.binding_geo",
+        		"binding_bone": "geometry.weeweejuice.binding_bone"
+			},
 			"textures": {
 				"ak47": "textures/entity/ak47_texture_new2",
 				"scope": "textures/entity/red_dot_scope",
@@ -20,10 +24,6 @@
 			},
 			"animations": {
 				"rot_test": "animation.rotation_test"
-			},
-			"geometry": {
-        		"binding_geo": "geometry.weeweejuice.binding_geo",
-        		"binding_bone": "geometry.weeweejuice.binding_bone"
 			},
 			"render_controllers": [
 				"controller.render.binding_geo",

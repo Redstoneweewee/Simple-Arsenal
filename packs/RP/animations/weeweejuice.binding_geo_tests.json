@@ -7,7 +7,11 @@
 			"bones": {
 				"bind_geo": {
 					"rotation": [0, 0, 0],
-					"position": ["v.tx", "v.ty", "v.tz"],
+					"position": [
+						"(q.is_in_ui) ? 0 : q.get_default_bone_pivot('weapon_root', 0)",
+						"(q.is_in_ui) ? 0 : q.get_default_bone_pivot('weapon_root', 1)",
+						"(q.is_in_ui) ? 0 : q.get_default_bone_pivot('weapon_root', 2)"
+					],
 					"scale": {
 						"0.0": [1, 1, 1],
 						"0.5": [1.1, 1.1, 1.1]
