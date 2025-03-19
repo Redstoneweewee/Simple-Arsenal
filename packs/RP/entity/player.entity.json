@@ -36,6 +36,7 @@
         "sg550": "textures/entity/sg550_texture"
       },
       "geometry": {
+        "vertical_grip": "geometry.weeweejuice.attachments.vertical_grip",
         "default": "geometry.humanoid.custom",
         "arms": "geometry.weeweejuice.arms",
         "screen_display": "geometry.weeweejuice.screen_display",
@@ -184,10 +185,12 @@
           {
             "player_outline_size": "!v.is_first_person && !q.is_spectator && v.outlines_active && q.distance_from_camera > 4.5"
           },
-          "firearms_controller"
+          "firearms_controller",
+          "vertical_grip.ak47"
         ]
       },
       "animations": {
+        "vertical_grip.ak47": "animation.attachments.vertical_grip.ak47",
         "root": "controller.animation.player.root",
         "base_controller": "controller.animation.player.base",
         "hudplayer": "controller.animation.player.hudplayer",
@@ -370,7 +373,8 @@
         { "controller.render.ump45":        "q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:ump45') && !query.is_spectator" },
         { "controller.render.desert_eagle": "q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:desert_eagle') && !query.is_spectator" },
         { "controller.render.remington870": "q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:remington870') && !query.is_spectator" },
-        { "controller.render.sg550": "q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:sg550') && !query.is_spectator" }
+        { "controller.render.sg550": "q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:sg550') && !query.is_spectator" },
+        "controller.render.attachments.vertical_grip"
       ],
       "particle_effects": {
           "muzzle_flash": "yes:muzzle_flash",

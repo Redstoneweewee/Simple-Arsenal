@@ -4211,6 +4211,19 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "attachments2",
+					"parent": "weapon_root",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "underbarrel2",
+					"parent": "attachments2",
+					"pivot": [-6, 15.825, -8.75],
+					"cubes": [
+						{"origin": [-6.5, 13.325, -9.5], "size": [1, 2.5, 1.5], "uv": [2, 1]}
+					]
 				}
 			]
 		}

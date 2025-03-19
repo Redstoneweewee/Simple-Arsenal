@@ -9,30 +9,14 @@
 	"regolith": {
 		"dataPath": "./packs/data",
 		"filterDefinitions": {
-			"blockbench_convert": {
-				"url": "github.com/Bedrock-OSS/regolith-filters",
-				"version": "1.1.1"
-			},
-			"bump_manifest": {
-				"url": "github.com/Bedrock-OSS/regolith-filters",
-				"version": "1.0.0"
-			},
-			"json_cleaner": {
-				"url": "github.com/Bedrock-OSS/regolith-filters",
-				"version": "1.1.1"
-			},
-			"json_convert": {
-				"url": "github.com/Bedrock-OSS/regolith-filters",
-				"version": "1.0.0"
-			},
-			"texture_convert": {
-				"url": "github.com/Bedrock-OSS/regolith-filters",
-				"version": "1.2.0"
-			},
 			"texture_list": {
 				"url": "github.com/Bedrock-OSS/regolith-filters",
 				"version": "1.1.3"
-			}
+			},
+            "hello_filter": {
+                "runWith": "python",
+                "script": "./filters/attachments/main.py"
+            }
 		},
 		"formatVersion": "1.4.0",
 		"profiles": {
@@ -45,6 +29,9 @@
 				"filters": [
 					{
 						"filter": "texture_list"
+					},
+					{
+						"filter": "hello_filter"
 					}
 				]
 			}

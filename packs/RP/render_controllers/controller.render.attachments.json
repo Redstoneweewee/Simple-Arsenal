@@ -1,0 +1,10 @@
+{
+	"format_version": "1.8.0",
+	"render_controllers": {
+		"controller.render.attachments.vertical_grip": {
+			"textures": [ "Texture.ak47" ],
+			"geometry": "Geometry.vertical_grip",
+			"materials": [ { "*": "Material.firearm" } ]
+		}
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.attachments.vertical_grip.ak47": {
+			"loop": true,
+			"animation_length": 1.5,
+			"bones": {
+				"attachments_weapon_root": {
+					"rotation": [90, 0, 0]
+				},
+				"underbarrel": {
+					"position": [-6, 2.105, 5.6]
+				}
+			}
+		}
+	}
+}
