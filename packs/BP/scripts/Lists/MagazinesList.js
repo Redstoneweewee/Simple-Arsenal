@@ -61,7 +61,7 @@ var magazinesList = {
                                                         false),
                                                         
     "yes:shotgun_magazine_6":          new Def.Magazine("yes:shotgun_magazine_6",
-                                                        "Shotgun Magazine [§a6§7/§a6 Shells§f]",
+                                                        "Shotgun Shell Batch [§a6§7/§a6 Shells§f]",
                                                         AmmoTypes.Shotgun,
                                                         6,
                                                         new ItemStack("yes:shotgun_magazine_6", 1),
