@@ -16,10 +16,7 @@ const SettingsTypes = {
  * @returns {boolean}
  */
 function craftingRecipesAvailabilityTest() {
-    if(world.getDynamicProperty(SettingsTypes.CraftingRecipes) === true) {
-        return true;
-    }
-    return false;
+    return true;
 } //not necessary if a DLC download is not needed
 
 class OnChangeSettingsValue {
