@@ -16,6 +16,10 @@
             }
         },
         "components": {
+            "minecraft:custom_components": [
+                "yes:firearms_workbench_interact"
+            ],
+            "tag:minecraft:is_axe_item_destructible": {},
             "minecraft:collision_box": {
                 "origin": [-8, 0, -8],
                 "size": [6.6, 14, 16]
@@ -27,9 +31,9 @@
             "minecraft:destructible_by_mining": {
                 "seconds_to_destroy": 2
             },
-            "minecraft:destructible_by_explosion": false,
+            "minecraft:destructible_by_explosion": true,
             "minecraft:geometry": "geometry.firearms_workbench_null",
-            "minecraft:loot": "loot_tables/blocks/empty.json",
+            "minecraft:loot": "loot_tables/empty.json",
             "minecraft:material_instances": {
                 "*": {
                     "texture": "firearms_workbench",

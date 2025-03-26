@@ -5,7 +5,7 @@ import { AmmoTypes } from '../Definitions/FirearmDefinition.js';
 
 var magazinesList = {
     "yes:rifle_magazine_30":           new Def.Magazine("yes:rifle_magazine_30",
-                                                        "Rifle Magazine [§a30§7/§a30 Rounds§f]",
+                                                        "Rifle Magazine [§a30§7/§a30 Rounds§f]\n§7[Right-Click/Hold to load ammo in]",
                                                         AmmoTypes.Rifle,
                                                         30,
                                                         new ItemStack("yes:rifle_magazine_30", 1),
@@ -13,7 +13,7 @@ var magazinesList = {
                                                         false),
 
     "yes:rifle_magazine_50":           new Def.Magazine("yes:rifle_magazine_50",
-                                                        "Rifle Magazine [§a50§7/§a50 Rounds§f]",
+                                                        "Rifle Magazine [§a50§7/§a50 Rounds§f]\n§7[Right-Click/Hold to load ammo in]",
                                                         AmmoTypes.Rifle,
                                                         50,
                                                         new ItemStack("yes:rifle_magazine_50", 1),
@@ -21,7 +21,7 @@ var magazinesList = {
                                                         false), 
 
     "yes:marksman_rifle_magazine_15":  new Def.Magazine("yes:marksman_rifle_magazine_15",
-                                                        "Marksman Rifle Magazine [§a15§7/§a15 Rounds§f]",
+                                                        "Marksman Rifle Magazine [§a15§7/§a15 Rounds§f]\n§7[Right-Click/Hold to load ammo in]",
                                                         AmmoTypes.MarksmanRifle,
                                                         15,
                                                         new ItemStack("yes:marksman_rifle_magazine_15", 1),
@@ -29,7 +29,7 @@ var magazinesList = {
                                                         false), 
 
     "yes:smg_magazine_24":             new Def.Magazine("yes:smg_magazine_24",
-                                                        "SMG Magazine [§a24§7/§a24 Rounds§f]",
+                                                        "SMG Magazine [§a24§7/§a24 Rounds§f]\n§7[Right-Click/Hold to load ammo in]",
                                                         AmmoTypes.Smg,
                                                         24,
                                                         new ItemStack("yes:smg_magazine_24", 1),
@@ -37,7 +37,7 @@ var magazinesList = {
                                                         false),
 
     "yes:p90_magazine_50":             new Def.Magazine("yes:p90_magazine_50",
-                                                        "P90 Magazine [§a50§7/§a50 Rounds§f]",
+                                                        "P90 Magazine [§a50§7/§a50 Rounds§f]\n§7[Right-Click/Hold to load ammo in]",
                                                         AmmoTypes.P90,
                                                         50,
                                                         new ItemStack("yes:p90_magazine_50", 1),
@@ -45,7 +45,7 @@ var magazinesList = {
                                                         false),
 
     "yes:sniper_magazine_3":           new Def.Magazine("yes:sniper_magazine_3",
-                                                        "Sniper Magazine [§a3§7/§a3 Rounds§f]",
+                                                        "Sniper Magazine [§a3§7/§a3 Rounds§f]\n§7[Right-Click/Hold to load ammo in]",
                                                         AmmoTypes.Sniper,
                                                         3,
                                                         new ItemStack("yes:sniper_magazine_3", 1),
@@ -53,7 +53,7 @@ var magazinesList = {
                                                         false),
 
     "yes:pistol_magazine_8":           new Def.Magazine("yes:pistol_magazine_8",
-                                                        "Pistol Magazine [§a8§7/§a8 Rounds§f]",
+                                                        "Pistol Magazine [§a8§7/§a8 Rounds§f]\n§7[Right-Click/Hold to load ammo in]",
                                                         AmmoTypes.Pistol,
                                                         8,
                                                         new ItemStack("yes:pistol_magazine_8", 1),
@@ -61,7 +61,7 @@ var magazinesList = {
                                                         false),
                                                         
     "yes:shotgun_magazine_6":          new Def.Magazine("yes:shotgun_magazine_6",
-                                                        "Shotgun Shell Batch [§a6§7/§a6 Shells§f]",
+                                                        "Shotgun Shell Batch [§a6§7/§a6 Shells§f]\n§7[Right-Click/Hold to load ammo in]",
                                                         AmmoTypes.Shotgun,
                                                         6,
                                                         new ItemStack("yes:shotgun_magazine_6", 1),

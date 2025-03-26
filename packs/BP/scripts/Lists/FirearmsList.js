@@ -853,7 +853,7 @@ const FirearmTags = {
     "yes:remington870": "yes:remington870"
 }
 
-Global.firearms.set(FirearmTags['yes:sg550'],         sg550);
+Global.firearms.set(FirearmTags['yes:sg550'],        sg550);
 Global.firearms.set(FirearmTags['yes:ak47'],         ak47);
 Global.firearms.set(FirearmTags['yes:akm'],          akm);
 Global.firearms.set(FirearmTags['yes:m4a1'],         m4a1);

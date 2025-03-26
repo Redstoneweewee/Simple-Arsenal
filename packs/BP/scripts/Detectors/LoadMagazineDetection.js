@@ -3,12 +3,26 @@ import { FirearmNameUtil, FirearmUtil, ItemUtil } from '../Utilities';
 
 world.afterEvents.itemStartUse.subscribe((eventData) => {
 	const magazineItemStack = eventData.itemStack;
+    let isEmpty = false;
+    if(FirearmUtil.getMagazineObjectFromItemStackEmpty(magazineItemStack)) {
+        isEmpty = true;
+    }
+
     const magazineObject = FirearmUtil.getMagazineObjectFromItemStackBoth(magazineItemStack);
     if(magazineObject === null) { return; }
-    if(magazineItemStack.amount > 1) { return; }
+    if(!isEmpty && magazineItemStack.amount > 1) { return; }
 
-    const magazineDurability = ItemUtil.tryGetDurability(magazineItemStack);
-    if(magazineDurability === null || magazineDurability === magazineObject.maxAmmo) { return; }
+    let moveEmptyOff = false;
+    if(isEmpty && magazineItemStack.amount > 1) {
+        moveEmptyOff = true;
+    }
+
+    let magazineDurability = ItemUtil.tryGetDurability(magazineItemStack);
+    if(magazineDurability === magazineObject.maxAmmo) { return; }
+    if(magazineDurability === null && isEmpty) {
+        magazineDurability = 0;
+    }
+    if(magazineDurability === null) { return; }
     
     const player = eventData.source;
     const inv = player.getComponent(EntityComponentTypes.Inventory);
@@ -21,16 +35,39 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
         const bulletItemStack = container.getItem(i);
         if(bulletItemStack === undefined || !FirearmUtil.isBulletType(bulletItemStack, magazineObject.bulletType)) { continue; }
         
-        if(magazineDurability+1 < magazineObject.maxAmmo) {
-            ItemUtil.trySetDurability(magazineItemStack, magazineDurability+1);
-            FirearmNameUtil.renewMagazineName(magazineItemStack,  magazineDurability+1);
+        let addBulletCount = bulletItemStack.amount;
+        let removeBulletCount = bulletItemStack.amount;
+        if(bulletItemStack.amount >= 5) {
+            addBulletCount = 5;
+            removeBulletCount = 5;
+        }
+
+
+        //add up to 5 bullets to magazine
+        if(isEmpty) {
+            let newMagazineItemStack = new ItemStack(magazineObject.tag);
+            ItemUtil.trySetDurability(newMagazineItemStack, addBulletCount);
+            FirearmNameUtil.renewMagazineName(newMagazineItemStack, addBulletCount);
+            container.setItem(player.selectedSlotIndex, newMagazineItemStack);
+        }
+        else if(magazineDurability+addBulletCount < magazineObject.maxAmmo) {
+            ItemUtil.trySetDurability(magazineItemStack, magazineDurability+addBulletCount);
+            FirearmNameUtil.renewMagazineName(magazineItemStack,  magazineDurability+addBulletCount);
             container.setItem(player.selectedSlotIndex, magazineItemStack);
         }
         else {
             container.setItem(player.selectedSlotIndex, magazineObject.itemStack);
+            removeBulletCount = magazineObject.maxAmmo - magazineDurability;
         }
-        if(bulletItemStack.amount >= 2) {
-            bulletItemStack.amount -= 1;
+
+        //move empty stack off & keep only 1 in mainhand
+        if(moveEmptyOff) {
+            container.addItem(new ItemStack(magazineObject.tag+"_empty", magazineItemStack.amount-1));
+        }
+
+        //remove 1 bullet
+        if(bulletItemStack.amount >= removeBulletCount+1) {
+            bulletItemStack.amount -= removeBulletCount;
             container.setItem(i, bulletItemStack);
         }
         else {

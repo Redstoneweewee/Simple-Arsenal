@@ -8,7 +8,17 @@ const Directions = {
     east: "east",
 }
 
+//#region interaction
+world.afterEvents.playerInteractWithBlock.subscribe(eventData => {
+    if(eventData.block.typeId !== "yes:firearms_workbench" && eventData.block.typeId !== "yes:firearms_workbench_side") { return; }
 
+});
+//#endregion
+
+
+
+
+//#region plac/breaking
 world.beforeEvents.playerInteractWithBlock.subscribe(eventData => {
     if(eventData.itemStack?.typeId !== "yes:firearms_workbench") { return; }
     const player = eventData.player;
@@ -142,3 +152,4 @@ function areBlocksAir(dimension, blockLocations) {
     }
     return true;
 }
+//#endregion

@@ -142,6 +142,16 @@
                     "yes:pistol_magazine_8_empty",
                     "yes:shotgun_magazine_6_empty"
                   ]
+               },
+               {
+                  "group_identifier": {
+                     "icon": "yes:bullet",
+                     "name": "yes:itemGroup.name.ammunition"
+                  },
+                  "items": [
+                     "yes:bullet",
+                     "yes:shotgun_shell"
+                  ]
                }
             ]
          }

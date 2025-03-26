@@ -9,6 +9,7 @@ import { AnimationLink } from './AnimationLink.js';
 import { LeftClickAbilityAttributes, LeftClickAbilityTypes, SwitchFiringModeAttributes, SwitchScopeZoomAttributes } from './Definitions/LeftClickAbilityDefinition.js';
 import { Settings } from './Definitions/SettingsDefinition.js';
 import { AnimationTypes, ReloadAnimationAttributes, SoundTimeoutIdObject } from './Definitions/AnimationDefinition.js';
+import { Crafting } from './Definitions/CraftingDefinition.js';
 //import { settingsList, SettingsTypes } from './Lists/SettingsList.js';
 const Vector = new Vector3();
 
@@ -34,6 +35,48 @@ class NumberUtil {
 
 export { NumberUtil };
 
+class StringUtil {
+
+    /**
+     * @param {string|undefined} text
+     * @param {string} color - a section sign color, like §a, §c
+     * @returns {string}
+     */
+    static forceTextColor(text, color) {
+        if(text === undefined) { return ""; }
+        let newText = "";
+        let split = text.split('§');
+        for(let i=0; i<split.length; i++) {
+            if(i != 0) {
+                split[i] = split[i].substring(1);
+            }
+            newText += split[i];
+        }
+        newText = color + newText;
+        return newText;
+    }
+
+
+    /**
+     * @param {string|undefined} text
+     * @param {string|undefined} color - a section sign color, like §a, §c
+     * @param {boolean} removeNewLines
+     * @returns {string}
+     */
+    static reformat(text, color, removeNewLines = false) {
+        if(text === undefined) { return ""; }
+        let output = "";
+        if(color !== undefined) {
+            output = StringUtil.forceTextColor(text, color);
+        }
+        if(removeNewLines) {
+            output = output.split('\n').join(' ');
+        }
+        return output;
+    }
+}
+
+export { StringUtil };
 class IdUtil {
 
     /**
@@ -299,28 +342,6 @@ class ItemUtil {
             offhandSlot?.setItem(oldItem);
         }
     }
-
-    ///**
-    // * 
-    // * @param {ItemStack} itemStack1 
-    // * @param {ItemStack} itemStack2 
-    // * @returns {boolean}
-    // */
-    //static isSameFirearmItemStack(itemStack1, itemStack2) {
-    //    if(itemStack1 === null || itemStack1 === undefined) { return false; }
-    //    if(itemStack2 === null || itemStack2 === undefined) { return false; }
-    //    if(itemStack1.typeId !== itemStack2.typeId) {
-    //        return false;
-    //    }
-    //    for (var property in Global.ItemDynamicProperties) {
-    //        if (Object.prototype.hasOwnProperty.call(Global.ItemDynamicProperties, property)) {
-    //            if(itemStack1.getDynamicProperty(property) !== itemStack2.getDynamicProperty(property)) {
-    //                return false;
-    //            }
-    //        }
-    //    }
-    //    return true;
-    //}
 }
 
 export { ItemUtil };
@@ -1585,3 +1606,56 @@ class SettingsUtil {
 }
 
 export { SettingsUtil };
+
+
+class CraftingUtil {
+
+    /**
+     * 
+     * @param {Player} player 
+     * @param {string} itemTypeId 
+     * @returns {number}
+     */
+    static getItemCountInInventory(player, itemTypeId) {
+        const inv = player.getComponent(EntityComponentTypes.Inventory);
+        if(inv === undefined) { return 0; }
+        if(!(inv instanceof EntityInventoryComponent)) { return 0; }
+        const container = inv.container;
+        if(container === undefined) { return 0; }
+        let output = 0;
+        for(let i=0; i<container.size; i++) {
+            if(container.getSlot(i).getItem() && container.getSlot(i).typeId === itemTypeId) {
+                output += container.getSlot(i).amount;
+            }
+        }
+        return output;
+    }
+
+    /**
+     * Returns false if unsuccessful.
+     * @param {Player} player 
+     * @param {Crafting|undefined} craftingObject 
+     * @returns {boolean}
+     */
+    static craftItem(player, craftingObject) {
+        if(craftingObject === undefined) { return false; }
+        for(const craftingItem of craftingObject.craftingItems) {
+            if(CraftingUtil.getItemCountInInventory(player, craftingItem.itemTypeId) >= craftingItem.amount) {
+                player.runCommand(`clear @s ${craftingItem.itemTypeId} 0 ${craftingItem.amount}`);
+            }
+            else {
+                return false;
+            }
+        }
+
+        const inv = player.getComponent(EntityComponentTypes.Inventory);
+        if(inv === undefined) { return false; }
+        if(!(inv instanceof EntityInventoryComponent)) { return false; }
+        const container = inv.container;
+        if(container === undefined) { return false; }
+        container.addItem(new ItemStack(craftingObject.tag, craftingObject.amount));
+        return true;
+    }
+}
+
+export { CraftingUtil };
