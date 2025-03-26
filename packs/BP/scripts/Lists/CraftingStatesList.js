@@ -3,7 +3,7 @@ import * as Def from "../Definitions/CraftingDefinition.js";
 import { FirearmCraftingObjects, CustomMaterials, MagazineCraftingObjects, AmmunitionCraftingObjects } from "./CraftingList.js";
 import { Global } from "../Global.js";
 import * as ui from "@minecraft/server-ui";
-import { CraftingUtil, StringUtil } from "../Utilities.js";
+import { CraftingUtil, SoundsUtil, StringUtil } from "../Utilities.js";
 
 
 const CraftingMessageTypes = {
@@ -244,7 +244,7 @@ function showConfirmationForm(player, crafingObject) {
             }
             else {
                 player.sendMessage(`§cYou don't have enough materials to craft ${StringUtil.reformat(crafingObject?.name, '§c', true)}!`);
-                player.playSound("note.bass");
+                SoundsUtil.playErrorSound(player);
             }
         }
         return response;
