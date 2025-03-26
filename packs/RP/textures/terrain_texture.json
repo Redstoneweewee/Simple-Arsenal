@@ -9,6 +9,22 @@
         "textures/blocks/firearms_workbench"
       ]
     },
+    "aluminum_ore": {
+      "textures": [
+        "textures/blocks/aluminum_ore"
+      ]
+    },
+    "deepslate_aluminum_ore": {
+      "textures": [
+        "textures/blocks/deepslate_aluminum_ore"
+      ]
+    },
+    "deepslate_titanium_ore": {
+      "textures": [
+        "textures/blocks/deepslate_titanium_ore"
+      ]
+    },
+
     "ak47": {
       "textures": [
         "textures/entity/ak47_texture"

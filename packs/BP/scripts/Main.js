@@ -14,7 +14,7 @@ import "./Teams.js";
 //import "./Detectors/ThirdPersonDetection.js";
 
 
-import { world, system, EffectTypes, ItemStack, EntityComponentTypes, EntityRideableComponent } from '@minecraft/server';
+import { world, system, EffectTypes, ItemStack, EntityComponentTypes, EntityRideableComponent, GameMode } from '@minecraft/server';
 import { Vector3 } from './Math/Vector3.js';
 import { Global } from "./Global.js";
 const Vector = new Vector3();
@@ -43,6 +43,7 @@ import { renewAmmoCount } from "./AmmoText.js";
 import { FirearmUtil } from "./Utilities.js";
 import { AnimationLink } from "./AnimationLink.js";
 import { settingsList } from "./Lists/SettingsList.js";
+import * as Mining from "./Blocks/Mining.js";
 
 //import { teleportHitboxEntity } from "./Hitbox.js";
 
@@ -71,6 +72,11 @@ system.runInterval(() => {
         AimDetection.aimDetection(player);
         FirearmUtil.renewFirearmAmmoOnMagazineChange(player);
         //LeftClickAbilityDetection.leftClickAbilityDetection(player);
+
+        
+        //---------- block & pickaxe destroy time ----------
+        Mining.miningRaycast(player);
+        //--------------------------------------------------
     });
 });
 

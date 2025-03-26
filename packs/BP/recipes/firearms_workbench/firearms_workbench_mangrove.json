@@ -2,7 +2,7 @@
     "format_version": "1.20.10",
     "minecraft:recipe_shaped": {
       "description": {
-        "identifier": "yes:firearms_workbench"
+        "identifier": "yes:firearms_workbench_mangrove"
       },
       "tags": [ "crafting_table" ],
       "pattern": [
@@ -12,7 +12,7 @@
       ],
       "key": {
         "-": {
-          "item": "yes:polished_wood_plate"
+          "item": "minecraft:mangrove_wood"
         },
         "|": {
           "item": "minecraft:iron_ingot"
@@ -23,7 +23,7 @@
       },
       "unlock": [
         {
-          "item": "yes:polished_wood_plate"
+          "item": "minecraft:mangrove_wood"
         },
         {
           "item": "minecraft:iron_ingot"
