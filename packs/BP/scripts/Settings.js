@@ -1,6 +1,7 @@
 import { world, system } from "@minecraft/server";
 import { settingsList, SettingsTypes } from "./Lists/SettingsList.js";
 import { SettingsUtil } from "./Utilities.js";
+import { RestrictedSettings } from "./Definitions/SettingsDefinition.js";
 
 if (world.scoreboard.getObjective("Settings") === undefined) {
     world.scoreboard.addObjective("Settings");
@@ -21,7 +22,7 @@ for(const settings of settingsList) {
      */
     world.setDynamicProperty(settings.name, false);
  
-    if(!settings.object.availabilityTest()) { 
+    if((settings.object instanceof RestrictedSettings) && !settings.object.availabilityTest()) { 
         SettingsUtil.setSettingsValue(settings.object, settings.name , 0);
         continue; 
     }
