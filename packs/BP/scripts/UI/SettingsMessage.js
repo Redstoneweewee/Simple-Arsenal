@@ -181,4 +181,4 @@ function showSettingsForm(player) {
 }
 
 
-export { showSettingsForm };
+export { showSettingsForm, linkName };
