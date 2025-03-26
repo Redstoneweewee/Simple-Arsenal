@@ -163,7 +163,7 @@ function showSettingsForm(player) {
                         activityText = "§r§f[§aActive§r§f]";
                     }
                 //}
-                if(setting.object instanceof RestrictedSettings) {
+                if(setting.object instanceof RestrictedSettings && !setting.object.availabilityTest()) {
                     downloadPrompt += `§l·§r ${setting.object.restrictedMessageText}\n`;
                 }
                 player.sendMessage(`§l·§r ${setting.object.displayName}: ${activityText}`);
