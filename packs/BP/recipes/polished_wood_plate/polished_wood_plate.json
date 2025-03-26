@@ -29,6 +29,9 @@
           "item": "minecraft:wood"
         },
         {
+          "item": "minecraft:log"
+        },
+        {
           "item": "minecraft:brush"
         }
       ],
