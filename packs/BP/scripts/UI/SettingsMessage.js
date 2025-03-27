@@ -5,9 +5,9 @@ import { Vector3 } from "../Math/Vector3";
 import * as ui from "@minecraft/server-ui";
 import { SettingsUtil } from "../Utilities";
 
-const addonName = `§e§l<§r§eSimple Arsenal§l> §r§h[Base Pack]`;
-const addonNameLeftWhiteSpace = `      `;
-const addonNameRightWhiteSpace = `      `;
+const addonName = `§e§l<§r§eSimple Arsenal§l> §r§g[Premium Pack]`;
+const addonNameLeftWhiteSpace = `    `;
+const addonNameRightWhiteSpace = `    `;
 const linkNameRaw = `XLiteMC.com/SAR`;
 const linkName = `§b${linkNameRaw}§r`;
 const functionName = `§a/function SAR_settings§r`;
@@ -20,8 +20,8 @@ const baseMessage = ` §8-------------------------------`+
                     `          §rThank you for downloading       \n`+
                     `${addonNameLeftWhiteSpace}${addonName}!${addonNameRightWhiteSpace}`+
                     ` §8-------------------------------\n\n`+
-                    `§rThe base version only has a limited number of features. `+
-                    `To download the rest of the features, go to ${linkName}!!\n\n`+
+                    `§rThe premium version has the most advanced features possible! `+
+                    `To download §gDLCs§r and §gFeature Packs§r, go to ${linkName}!!\n\n`+
                     `Do §aCTRL+A §f& §aCTRL+C §fto copy the link!!\n\n`+
                     `   ---- §aLink to full downloads: §r----   `;
 
