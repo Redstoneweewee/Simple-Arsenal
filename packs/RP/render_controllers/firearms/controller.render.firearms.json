@@ -51,11 +51,6 @@
 			"geometry": "Geometry.remington870",
 			"materials": [ { "*": "Material.firearm" } ]
 		},
-		"controller.render.sg550": {
-			"textures": [ "Texture.sg550" ],
-			"geometry": "Geometry.sg550",
-			"materials": [ { "*": "Material.firearm" } ]
-		},
 		"controller.render.famas": {
 			"textures": [ "Texture.famas" ],
 			"geometry": "Geometry.famas",
