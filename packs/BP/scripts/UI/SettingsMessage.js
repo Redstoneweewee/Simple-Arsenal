@@ -50,8 +50,11 @@ world.getAllPlayers().forEach(player => {
 
 
 function showSettings(player, initialMessage) {
+    const iVD = player.getViewDirection();
     const intervalID = system.runInterval(() => {
-        if(new Vector3(player.getVelocity().x, player.getVelocity().y, player.getVelocity().z).length() > 0) {
+        const speed = new Vector3(player.getVelocity().x, player.getVelocity().y, player.getVelocity().z).length();
+        const vD = player.getViewDirection();
+        if(speed > 0 || iVD.x !== vD.x || iVD.y !== vD.y || iVD.z !== vD.z) {
             if(SettingsUtil.getSettingsValue(SettingsTypes.ShowSettingsOnEnterWorld) === 1 && !initialMessage) {
                 showSettingsForm(player);
             }
