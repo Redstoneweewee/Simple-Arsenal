@@ -1,5 +1,5 @@
 import { Player, system, world } from "@minecraft/server";
-import { ToggleTypes } from "../Definitions/SettingsDefinition";
+import { RestrictedSettings, ToggleTypes } from "../Definitions/SettingsDefinition";
 import { settingsList, SettingsTypes } from "../Lists/SettingsList";
 import { Vector3 } from "../Math/Vector3";
 import * as ui from "@minecraft/server-ui";
@@ -55,8 +55,11 @@ world.getAllPlayers().forEach(player => {
 
 
 function showSettings(player, initialMessage) {
+    const iVD = player.getViewDirection();
     const intervalID = system.runInterval(() => {
-        if(new Vector3(player.getVelocity().x, player.getVelocity().y, player.getVelocity().z).length() > 0) {
+        const speed = new Vector3(player.getVelocity().x, player.getVelocity().y, player.getVelocity().z).length();
+        const vD = player.getViewDirection();
+        if(speed > 0 || iVD.x !== vD.x || iVD.y !== vD.y || iVD.z !== vD.z) {
             if(SettingsUtil.getSettingsValue(SettingsTypes.ShowSettingsOnEnterWorld) === 1 && !initialMessage) {
                 showSettingsForm(player);
             }
@@ -83,9 +86,15 @@ function showSettingsForm(player) {
     let first = true;
     for(const setting of settingsList) {
         if(setting === undefined) { continue; }
-        const options = setting.object.availabilityTest() ? (setting.object.onlyActive ? ["§qActive"] : ["§qActive", "§mInactive"]) : [`§mDownload §b${setting.object.displayName} Feature Pack §mto activate!`];
         const score = SettingsUtil.getSettingsValue(setting.name);
-        const defaultIndex = setting.object.availabilityTest() ? (score ? 0 : 1) : 0;
+        let options = setting.object.onlyActive ? ["§qActive"] : ["§qActive", "§mInactive"];
+        let defaultIndex = score ? 0 : 1;
+        if(setting.object instanceof RestrictedSettings && !setting.object.availabilityTest()) {
+            options = [setting.object.restrictedDropdownText];
+        }
+        if(setting.object instanceof RestrictedSettings) {
+            defaultIndex = 0;
+        }
         if(first) {
             if(setting.object.toggleType === ToggleTypes.Dropdown) {
                 settingsForm.dropdown(settingsMesssage+beforeSettingName+setting.object.displayName, options, defaultIndex);
@@ -129,11 +138,11 @@ function showSettingsForm(player) {
                      * if available,     0 = active, 1 = inactive
                      * if not available, 0 = inactive
                      */
-                    if(setting.object.availabilityTest()) {
-                        value = formValue ? 0 : 1;
+                    if(setting.object instanceof RestrictedSettings && !setting.object.availabilityTest()) {
+                        value = 0;
                     }
                     else {
-                        value = 0;
+                        value = formValue ? 0 : 1;
                     }
                 }
                 else if(typeof(formValue) === "boolean") {
@@ -146,16 +155,16 @@ function showSettingsForm(player) {
 
                 SettingsUtil.setSettingsValue(setting.object, setting.name, value);
                 let activityText = "§r§f[§cInactive§r§f]";
-                if(setting.object.availabilityTest()) {
+                //if(setting.object instanceof RestrictedSettings && setting.object.availabilityTest()) {
                     if(!setting.object.onlyActive) {
                         activityText = value == 1 ? "§r§f[§aActive§r§f]" : "§r§f[§cInactive§r§f]";
                     }
                     else {
                         activityText = "§r§f[§aActive§r§f]";
                     }
-                }
-                else {
-                    downloadPrompt += `§l·§r §cDownload §b${setting.object.displayName} Feature Pack §cto activate ${setting.object.displayName}!\n`;
+                //}
+                if(setting.object instanceof RestrictedSettings && !setting.object.availabilityTest()) {
+                    downloadPrompt += `§l·§r ${setting.object.restrictedMessageText}\n`;
                 }
                 player.sendMessage(`§l·§r ${setting.object.displayName}: ${activityText}`);
                 index++;
@@ -172,4 +181,4 @@ function showSettingsForm(player) {
 }
 
 
-export { showSettingsForm };
+export { showSettingsForm, linkName };

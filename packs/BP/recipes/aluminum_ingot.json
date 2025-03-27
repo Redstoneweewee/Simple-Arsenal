@@ -27,6 +27,9 @@
         },
         {
           "item": "yes:raw_aluminum"
+        },
+        {
+          "item": "minecraft:blaze_powder"
         }
       ],
       "result": {

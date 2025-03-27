@@ -16,10 +16,7 @@ const SettingsTypes = {
  * @returns {boolean}
  */
 function craftingRecipesAvailabilityTest() {
-    if(world.getDynamicProperty(SettingsTypes.CraftingRecipes) === true) {
-        return true;
-    }
-    return false;
+    return true;
 } //not necessary if a DLC download is not needed
 
 class OnChangeSettingsValue {
@@ -39,11 +36,12 @@ class OnChangeSettingsValue {
 const settingsList = {
 
     //All settings are declared as their default states
-    MultiplayerSupport:       new Def.Settings("Multiplayer Support",                SettingsTypes.MultiplayerSupport,       Def.ToggleTypes.Dropdown, true,  function() { return true; },     null, true),
-    CraftingRecipes:          new Def.Settings("Crafting Recipes",                   SettingsTypes.CraftingRecipes,          Def.ToggleTypes.Dropdown, false, craftingRecipesAvailabilityTest, null, true),
-    GunBreakBlocks:           new Def.Settings("Guns Breaking Blocks",               SettingsTypes.GunBreakBlocks,           Def.ToggleTypes.Dropdown, true,  function() { return true; },     null, false),
-    ShowPlayerOutlines:       new Def.Settings("Show Player Outlines",               SettingsTypes.ShowPlayerOutlines,       Def.ToggleTypes.Dropdown, true,  function() { return true; },     OnChangeSettingsValue.playerOutlines, false),
-    ShowSettingsOnEnterWorld: new Def.Settings("Show Settings After Entering World", SettingsTypes.ShowSettingsOnEnterWorld, Def.ToggleTypes.Dropdown, true,  function() { return true; },     null, false),
+    MultiplayerSupport:       new Def.Settings("Multiplayer Support",                SettingsTypes.MultiplayerSupport,       Def.ToggleTypes.Dropdown, true, null, true),
+    CraftingRecipes:          new Def.RestrictedSettings("Crafting Recipes", "§mDownload the §bSAR Premium Pack §mto activate!", "§cDownload the §bSAR Premium Pack §cto activate Crafting Recipes!",
+                                                                                     SettingsTypes.CraftingRecipes,          Def.ToggleTypes.Dropdown, false, craftingRecipesAvailabilityTest, null, true),
+    GunBreakBlocks:           new Def.Settings("Guns Breaking Blocks",               SettingsTypes.GunBreakBlocks,           Def.ToggleTypes.Dropdown, true, null, false),
+    ShowPlayerOutlines:       new Def.Settings("Show Player Outlines",               SettingsTypes.ShowPlayerOutlines,       Def.ToggleTypes.Dropdown, true, OnChangeSettingsValue.playerOutlines, false),
+    ShowSettingsOnEnterWorld: new Def.Settings("Show Settings After Entering World", SettingsTypes.ShowSettingsOnEnterWorld, Def.ToggleTypes.Dropdown, true, null, false),
     
 
     [Symbol.iterator]() {

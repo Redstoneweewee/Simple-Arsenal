@@ -5,48 +5,6 @@ import { LeftClickAbilityTypes, LeftClickAbilityAttributes, SwitchFiringModeAttr
 import { magazinesList } from './MagazinesList.js';
 import { LeftClickAbilityAnimations, ReloadAnimations, ShootAnimations } from "./AnimationList.js";
 
-var sg550Attributes = {
-    tag:                    "yes:sg550",
-    normalName:             "SG550\n§7[Right-Click/Hold to shoot]",
-    fireMode:               Def.FiringModes.auto,
-    fireRate:               600,  //ideally, use multiples of 60
-    bulletsPerShot:         1,
-    normalBulletDamage:     1.5,
-    headshotBulletDamage:   10,
-    pierce:                 1,
-    knockbackAmount:        Def.KnockbackAmounts.medium,
-    range:                  500,
-    animationAttributes: [
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadSwapMedium,   30),
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadNoSwapMedium, 15),
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadCockLight,    8),
-        new AnimationAttributes(ShootAnimations.rifle.ak47Shoot)
-    ],
-    ammoType:               Def.AmmoTypes.Rifle,
-    defaultMagazine:        magazinesList['yes:rifle_magazine_30'],
-    scopeAttributes: {
-        slowness:           4,
-        speed:              35,
-        recoilMultiplier:   0.75,
-    },
-    minSpreadDegrees:       0.2,
-    maxSpreadDegrees:       0.8,
-    recoilAttributes: {
-        mainRecoil: {
-            amountPerShot:      5,
-            minCamerashake:     0.02,
-            maxCamerashake:     0.04,
-            camerashakeTime:    0.05
-        },
-        residualRecoil: {
-            minCamerashake:     0.0001,
-            maxCamerashake:     0.0006,
-            minCamerashakeTime: 4,
-            maxCamerashakeTime: 10
-        }
-    }
-}
-
 var ak47Attributes = {
     tag:                    "yes:ak47",
     normalName:             "AK-47\n§7[Right-Click/Hold to shoot]",
@@ -496,36 +454,6 @@ var remington870Attributes = {
     }
 }
 
-const sg550 = new Def.Gun(
-    sg550Attributes.tag,
-    sg550Attributes.normalName,
-    sg550Attributes.fireMode,
-    sg550Attributes.fireRate,
-    sg550Attributes.bulletsPerShot,
-    sg550Attributes.normalBulletDamage,
-    sg550Attributes.headshotBulletDamage,
-    sg550Attributes.pierce,
-    sg550Attributes.knockbackAmount,
-    sg550Attributes.range,
-    sg550Attributes.ammoType,
-    sg550Attributes.defaultMagazine,
-    new Def.ScopeAttributes(sg550Attributes.scopeAttributes.slowness, 
-                            sg550Attributes.scopeAttributes.speed,
-                            sg550Attributes.scopeAttributes.recoilMultiplier,
-                            sg550Attributes.scopeAttributes.stopAimOnCooldown),
-    sg550Attributes.minSpreadDegrees,
-    sg550Attributes.maxSpreadDegrees,
-    new Def.MainRecoilAttributes(sg550Attributes.recoilAttributes.mainRecoil.amountPerShot,
-                                 sg550Attributes.recoilAttributes.mainRecoil.minCamerashake,
-                                 sg550Attributes.recoilAttributes.mainRecoil.maxCamerashake,
-                                 sg550Attributes.recoilAttributes.mainRecoil.camerashakeTime,
-                                 sg550Attributes.recoilAttributes.mainRecoil.camerashakeTime),
-    new Def.RecoilAttributes(sg550Attributes.recoilAttributes.residualRecoil.minCamerashake,
-                             sg550Attributes.recoilAttributes.residualRecoil.maxCamerashake,
-                             sg550Attributes.recoilAttributes.residualRecoil.minCamerashakeTime,
-                             sg550Attributes.recoilAttributes.residualRecoil.maxCamerashakeTime),
-    sg550Attributes.animationAttributes
-);
 const ak47 = new Def.Gun(
     ak47Attributes.tag,
     ak47Attributes.normalName,
@@ -840,7 +768,6 @@ const remington870 = new Def.Gun(
 
 
 const FirearmTags = {
-    "yes:sg550":        "yes:sg550",
     "yes:ak47":         "yes:ak47",
     "yes:akm":          "yes:akm",
     "yes:m4a1":         "yes:m4a1",
@@ -853,7 +780,6 @@ const FirearmTags = {
     "yes:remington870": "yes:remington870"
 }
 
-Global.firearms.set(FirearmTags['yes:sg550'],        sg550);
 Global.firearms.set(FirearmTags['yes:ak47'],         ak47);
 Global.firearms.set(FirearmTags['yes:akm'],          akm);
 Global.firearms.set(FirearmTags['yes:m4a1'],         m4a1);

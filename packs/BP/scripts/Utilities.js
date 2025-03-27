@@ -10,6 +10,7 @@ import { LeftClickAbilityAttributes, LeftClickAbilityTypes, SwitchFiringModeAttr
 import { Settings } from './Definitions/SettingsDefinition.js';
 import { AnimationTypes, ReloadAnimationAttributes, SoundTimeoutIdObject } from './Definitions/AnimationDefinition.js';
 import { Crafting } from './Definitions/CraftingDefinition.js';
+import { linkName } from './UI/SettingsMessage.js';
 //import { settingsList, SettingsTypes } from './Lists/SettingsList.js';
 const Vector = new Vector3();
 
@@ -1500,6 +1501,14 @@ class SoundsUtil {
             }
         });
     }
+
+    /**
+     * 
+     * @param {Player} player 
+     */
+    static playErrorSound(player) {
+        player.playSound("note.bass");
+    }
 }
 
 export { SoundsUtil };
@@ -1602,6 +1611,14 @@ class SettingsUtil {
         if(setting.onChangeValue != null) {
             setting.onChangeValue();
         }
+    }
+
+    /**
+     * 
+     * @param {Player} player 
+     */
+    static sendDownloadMessage(player) {
+        player.sendMessage(`Link to full downloads: ${linkName}`);
     }
 }
 
