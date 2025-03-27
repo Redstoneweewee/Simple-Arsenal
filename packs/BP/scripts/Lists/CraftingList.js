@@ -90,22 +90,6 @@ const CustomMaterials = {
 
 
 //Firearm crafting ------------------------------
-const sg550Crafting = {
-    tag: "yes:sg550",
-    name: "SG550",
-    imagePath: "textures/scripting_ui/firearms/sg550",
-    amount: 1,
-    craftingItems: [
-        {
-            material: CustomMaterials.plasticSheet,
-            amount: 1
-        },
-        {
-            material: CustomMaterials.aluminumIngot,
-            amount: 3
-        }
-    ]
-}
 const ak47Crafting = {
     tag: "yes:ak47",
     name: "AK-47",
@@ -292,13 +276,6 @@ const remington870Crafting = {
 }
 
 
-const sg550 = new Def.Crafting(
-    sg550Crafting.tag,
-    sg550Crafting.name,
-    sg550Crafting.imagePath,
-    sg550Crafting.amount,
-    sg550Crafting.craftingItems
-);
 const ak47 = new Def.Crafting(
     ak47Crafting.tag,
     ak47Crafting.name,
@@ -651,17 +628,16 @@ const shotgunShell = new Def.Crafting(
 /** @type {Map<number, Def.Crafting>} */
 const FirearmCraftingObjects = new Map();
 
-FirearmCraftingObjects.set(0,  sg550);
-FirearmCraftingObjects.set(1,  ak47);
-FirearmCraftingObjects.set(2,  akm);
-FirearmCraftingObjects.set(3,  m4a1);
-FirearmCraftingObjects.set(4,  ar15);
-FirearmCraftingObjects.set(5,  hk417);
-FirearmCraftingObjects.set(6,  mk13);
-FirearmCraftingObjects.set(7,  p90);
-FirearmCraftingObjects.set(8,  ump45);
-FirearmCraftingObjects.set(9,  desertEagle);
-FirearmCraftingObjects.set(10, remington870);
+FirearmCraftingObjects.set(0,  ak47);
+FirearmCraftingObjects.set(1,  akm);
+FirearmCraftingObjects.set(2,  m4a1);
+FirearmCraftingObjects.set(3,  ar15);
+FirearmCraftingObjects.set(4,  hk417);
+FirearmCraftingObjects.set(5,  mk13);
+FirearmCraftingObjects.set(6,  p90);
+FirearmCraftingObjects.set(7,  ump45);
+FirearmCraftingObjects.set(8,  desertEagle);
+FirearmCraftingObjects.set(9, remington870);
 
 
 /** @type {Map<number, Def.Crafting>} */
