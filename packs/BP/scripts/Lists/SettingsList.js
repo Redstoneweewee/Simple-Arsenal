@@ -37,7 +37,7 @@ const settingsList = {
 
     //All settings are declared as their default states
     MultiplayerSupport:       new Def.Settings("Multiplayer Support",                SettingsTypes.MultiplayerSupport,       Def.ToggleTypes.Dropdown, true, null, true),
-    CraftingRecipes:          new Def.RestrictedSettings("Crafting Recipes", "§mDownload the §bSAR Premium Pack §mto activate!", "§cDownload the §bSAR Premium Pack §cto activate Crafting Recipes!",
+    CraftingRecipes:          new Def.RestrictedSettings("Crafting Recipes", "§mDownload the §bSAR Premium Pack §mto activate! §r[§gXLiteMC.com/SAR§r]", "§cDownload the §gSAR Premium Pack §cto activate Crafting Recipes!",
                                                                                      SettingsTypes.CraftingRecipes,          Def.ToggleTypes.Dropdown, false, craftingRecipesAvailabilityTest, null, true),
     GunBreakBlocks:           new Def.Settings("Guns Breaking Blocks",               SettingsTypes.GunBreakBlocks,           Def.ToggleTypes.Dropdown, true, null, false),
     ShowPlayerOutlines:       new Def.Settings("Show Player Outlines",               SettingsTypes.ShowPlayerOutlines,       Def.ToggleTypes.Dropdown, true, OnChangeSettingsValue.playerOutlines, false),
