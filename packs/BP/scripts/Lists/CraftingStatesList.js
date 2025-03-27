@@ -259,9 +259,13 @@ function showConfirmationForm(player, crafingObject) {
 function centerInventoryMaterialText(counts) {
 
     let numsLength = "";
+    let index = 0;
     for(const n of counts) {
-        numsLength += n[1];
+        if(index <= 5) { numsLength += n[1]; }
+        else { break; }
+        index++;
     }
+    console.log(`numsLength: ${numsLength}`);
     const offset = Math.trunc((numsLength.length-6)*1.5);
     
     /**
@@ -270,6 +274,7 @@ function centerInventoryMaterialText(counts) {
      */
     let left = "      ";
     let right = "     ";
+    console.log(offset);
     for(let i=0; i<offset; i++) {
         if(i % 2 == 0) { left = left.substring(1); }
         else           { right = right.substring(1); }
