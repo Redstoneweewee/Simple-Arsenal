@@ -259,8 +259,11 @@ function showConfirmationForm(player, crafingObject) {
 function centerInventoryMaterialText(counts) {
 
     let numsLength = "";
+    let index = 0;
     for(const n of counts) {
-        numsLength += n[1];
+        if(index <= 5) { numsLength += n[1]; }
+        else { break; }
+        index++;
     }
     const offset = Math.trunc((numsLength.length-6)*1.5);
     
