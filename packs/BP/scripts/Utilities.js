@@ -638,59 +638,59 @@ class FirearmUtil {
     /**
      * @param {Player} player
      */
-    static renewFirearmAmmoOnMagazineChange(player) {
+    static tryRenewFirearmAmmoOnMagazineChange(player) {
         if(!this.isHoldingFirearm(player)) { return; }
         const firearmContainerSlot = ItemUtil.getSelectedContainerSlot(player);
-        if(firearmContainerSlot === null || firearmContainerSlot === undefined) { return; }
-        const firearmItemStack = firearmContainerSlot?.getItem();
-        if(firearmItemStack === null || firearmItemStack === undefined) { return; }
-        const firearmId = FirearmIdUtil.getFirearmId(firearmItemStack);
-        const currentMagazineTag = firearmItemStack.getDynamicProperty(Global.ItemDynamicProperties.magazineTag);
-        this.tryCopyFirearmAmmoToWorld(player);
-        //console.log("tryCopyFirearmAmmoToWorld");
-        const currentAmmoCount = this.getWorldAmmoUsingId(firearmId)??0;
+        if(firearmContainerSlot === null) { return; }
+        const firearmItemStack = firearmContainerSlot.getItem();
+        if(firearmItemStack === undefined) { return; }
 
-        const isMagazineEmpty = Boolean(firearmContainerSlot.getDynamicProperty(Global.ItemDynamicProperties.isMagazineEmpty));
-        const magazineItemStack = ItemUtil.getPlayerOffhandContainerSlot(player)?.getItem();
+        const firearmId = FirearmIdUtil.getFirearmId(firearmItemStack);
+        const currentMagazineTag = String(firearmItemStack.getDynamicProperty(Global.ItemDynamicProperties.magazineTag));
+        this.tryCopyFirearmAmmoToWorld(player);
+        const currentAmmoCount = this.getWorldAmmoUsingId(firearmId)??0; //Must use world ammo because dynamic prop doesn't change until you stop shooting
+        const isOldMagazineEmpty = Boolean(firearmContainerSlot.getDynamicProperty(Global.ItemDynamicProperties.isMagazineEmpty));
+        const newMagazineItemStack = ItemUtil.getPlayerOffhandContainerSlot(player)?.getItem();
         const oldMagazineTag = String(firearmContainerSlot.getDynamicProperty(Global.ItemDynamicProperties.magazineTag));
-        const newMagazineTag = magazineItemStack ? FirearmUtil.getMagazineObjectFromItemStackBoth(magazineItemStack)?.tag??null : null;
-        if(this.isOffhandAmmoTypeEmptyButCorrect(player) && !isMagazineEmpty && newMagazineTag) {
+        const newMagazineTag = newMagazineItemStack ? FirearmUtil.getMagazineObjectFromItemStackBoth(newMagazineItemStack)?.tag??null : null;
+        if(this.isOffhandAmmoTypeEmptyButCorrect(player) && (!isOldMagazineEmpty || oldMagazineTag !== newMagazineTag) && newMagazineTag) {
             console.log(`1`);
-            //console.log(`set ammoCount to 0 and isMagazineEmpty to ${true}`);
-            this.setFirearmMagazineToEmpty(player, newMagazineTag, firearmContainerSlot, firearmId);
-            return;
-        }
-        else if(this.isOffhandAmmoTypeEmptyButCorrect(player) && newMagazineTag && oldMagazineTag !== newMagazineTag) {
-            console.log(`set ammoCount to 0 and isMagazineEmpty to ${true}`);
-            console.log(`2`);
+            //Only used when OldMagazine == any && newMagazine == empty
             this.setFirearmMagazineToEmpty(player, newMagazineTag, firearmContainerSlot, firearmId);
             return;
         }
         else if(!this.isOffhandAmmoTypeCorrect(player)) {
             if((currentAmmoCount !== 0 || currentMagazineTag !== MagazineTags.none) && !this.isOffhandAmmoTypeEmptyButCorrect(player)) {
+                //Only used when OldMagazine == any && newMagazine == none
                 console.log(`set ammoCount to 0 and magazineType to ${MagazineTags.none}`);
-                console.log(`3`);
+                console.log(`2`);
                 this.setFirearmMagazineToNone(player, firearmContainerSlot, firearmId, false);
             }
             return;
         }
+
+
         if(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading)) { return; }
-        if(magazineItemStack === null || magazineItemStack === undefined) { return; }
+        if(newMagazineItemStack === undefined) { return; }
         const newMagazineAmmoCount = FirearmUtil.getAmmoCountFromOffhand(player);
-        if(newMagazineTag === null || newMagazineTag === undefined) { return; }
+        if(newMagazineTag === null) { return; }
         if(newMagazineAmmoCount !== currentAmmoCount || currentMagazineTag !== newMagazineTag) {
             if(newMagazineAmmoCount === null || newMagazineAmmoCount === undefined) { return; }
-            
+
+            //Is setting up for reload. Gun ammo set to none during reload
+            /**
+             * Instead, we keep the firearm magazine, hold the new magazine in data, and delete any oldMagazine dupes
+             * 1. If on PC, then oldMag --> selectedSLotInv and newMag --> offhand
+             *      so store newMag in data, delete item, and restore oldMag to offhand
+             * 2. If on Mobile, then oldMag --> inv/ground and newMag --> offhand
+             *      so store newMag in data,
+             *      try to delete 1 oldMag from inv
+             *      if unsuccessful, delete as item entity near player instead
+             *      if unsuccessful, throw missing mag error but otherwise whatever
+             *      and finally restore oldMag to offhand
+             */
             this.setFirearmMagazineToNone(player, firearmContainerSlot, firearmId, true);
-            //const itemStack = ItemUtil.getPlayerOffhandContainerSlot(player);
-            //if(itemStack === null) { return; }
-            //const emptyMagazineItemStack = new ItemStack(itemStack.typeId+"_empty", 1);
-            //const magazineContainerSlot = ItemUtil.getPlayerOffhandContainerSlot(player);
-            //magazineContainerSlot?.setItem(emptyMagazineItemStack);
-            //console.log(`starting reload cooldodwn: item: ${itemStack.typeId}`);
-            //system.run(() => {
-                startReloadCooldown(player, newMagazineTag, currentAmmoCount, newMagazineAmmoCount, magazineItemStack);
-            //});
+            startReloadCooldown(player, newMagazineTag, currentAmmoCount, newMagazineAmmoCount, newMagazineItemStack);
         }
     }
 

@@ -28,7 +28,7 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
     const player = eventData.source;
     const itemStack = eventData.itemStack;
     ShootDetection.shootDetection(player, itemStack);
-    FirearmUtil.renewFirearmAmmoOnMagazineChange(player);
+    FirearmUtil.tryRenewFirearmAmmoOnMagazineChange(player);
     AutoReloadDetection.automaticReloadDetection(player, itemStack, false);
 });
 
@@ -70,7 +70,7 @@ system.runInterval(() => {
             FirearmUtil.tryDecreaseRecoil(player);
         }
         AimDetection.aimDetection(player);
-        FirearmUtil.renewFirearmAmmoOnMagazineChange(player);
+        FirearmUtil.tryRenewFirearmAmmoOnMagazineChange(player);
         //LeftClickAbilityDetection.leftClickAbilityDetection(player);
 
         
