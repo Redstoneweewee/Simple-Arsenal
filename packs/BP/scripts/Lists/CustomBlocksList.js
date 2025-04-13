@@ -12,6 +12,7 @@
  * @typedef {Object} BlockLoot 
  * @property {string} typeId
  * @property {number} amount
+ * @property {boolean} affectedByFortune
  */
 
 
@@ -27,7 +28,8 @@ const customBlocks = [
         loot: [
             {
                 typeId: "yes:raw_aluminum",
-                amount: 1
+                amount: 1,
+                affectedByFortune: true
             }
         ]
     },
@@ -39,7 +41,8 @@ const customBlocks = [
         loot: [
             {
                 typeId: "yes:raw_aluminum",
-                amount: 1
+                amount: 1,
+                affectedByFortune: true
             }
         ]
     },
@@ -51,7 +54,8 @@ const customBlocks = [
         loot: [
             {
                 typeId: "yes:raw_titanium",
-                amount: 1
+                amount: 1,
+                affectedByFortune: true
             }
         ]
     }
