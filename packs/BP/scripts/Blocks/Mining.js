@@ -45,7 +45,7 @@ function mining(block, itemStack) {
         })
         pickaxeObject.speedTag = highestLevelTag.tag;
         if(pickaxeObject.speedTag === "none") {
-            console.warn(`${itemStack.typeId} is not a pickaxe`);
+            //console.warn(`${itemStack.typeId} is not a pickaxe`);
         }
         else {
             console.warn(`Pickaxe ${itemStack.typeId} is not defined but has speed tag of ${pickaxeObject.speedTag}`);
@@ -77,7 +77,7 @@ function mining(block, itemStack) {
         harvestable = true;
     }
 
-    console.log(`Pickaxe: ${pickaxeObject.typeId}, block: ${customBlockObject.typeId}, speed: ${speed}, harvestable: ${harvestable}}}`);
+    //console.log(`Pickaxe: ${pickaxeObject.typeId}, block: ${customBlockObject.typeId}, speed: ${speed}, harvestable: ${harvestable}}}`);
     
     if(itemStack.typeId.split(":")[0] !== "minecraft" && itemStack.typeId.split(":")[0] !== "yes") {
         block.setPermutation(BlockPermutation.resolve(block.typeId, { 'yes:harvestable': true, 'yes:speed1': 8+efficiencyAdd, 'yes:speed2': 0, 'yes:speed3': 0, })); //assume that all pickaxes from other addons have a base speed of 8
@@ -105,7 +105,7 @@ world.beforeEvents.playerBreakBlock.subscribe(eventData => {
     if(customBlockObject === undefined) { return; }
 
 
-    console.warn("broke custom block");
+    //console.warn("broke custom block");
     const itemStack = eventData.itemStack;
     if(itemStack === undefined) { return; }
     const blockPremutation = block.permutation;
@@ -117,11 +117,12 @@ world.beforeEvents.playerBreakBlock.subscribe(eventData => {
     const enchantable = itemStack.getComponent(ItemComponentTypes.Enchantable);
     if(!(enchantable instanceof ItemEnchantableComponent)) { return; }
     const silkTouchEnchant = enchantable.getEnchantment("silk_touch");
-    let silkTouch = false;
-    if(silkTouchEnchant) { silkTouch = true; }
+    let silkTouch = (silkTouchEnchant !== undefined) ? true : false;
+    const fortuneEnchant = enchantable.getEnchantment("fortune");
+    let fortuneLevel = (fortuneEnchant !== undefined) ? fortuneEnchant.level : 0;
 
     system.run(() => {
-        dropCustomBlockLoot(player.dimension, centeredLocation, customBlockObject, harvestable, silkTouch);
+        dropCustomBlockLoot(player.dimension, centeredLocation, customBlockObject, harvestable, silkTouch, fortuneLevel);
     });
 });
 
@@ -136,7 +137,7 @@ world.beforeEvents.explosion.subscribe(evenData => {
         const centeredLocation = new Vector3(location.x+0.5, location.y+0.5, location.z+0.5);
 
         system.run(() => {
-            dropCustomBlockLoot(dimension, centeredLocation, customBlockObject, true, false);
+            dropCustomBlockLoot(dimension, centeredLocation, customBlockObject, true, false, 0);
         });
     });
 });
@@ -151,17 +152,46 @@ world.beforeEvents.explosion.subscribe(evenData => {
  * @param {import("../Lists/CustomBlocksList").CustomBlock} customBlockObject 
  * @param {boolean} harvestable 
  * @param {boolean} silkTouch 
+ * @param {number} fortuneLevel 
  */
-function dropCustomBlockLoot(dimension, location, customBlockObject, harvestable, silkTouch) {
-    if(harvestable) {
-        if(!silkTouch) {
-            customBlockObject.loot.forEach(loot => {
-                dimension.spawnItem(new ItemStack(loot.typeId, loot.amount), location);
-            });
-            const xpDrop = NumberUtil.getRandomInteger(customBlockObject.xpMin, customBlockObject.xpMax);
-            for(let i=0; i<xpDrop; i++) {
-                dimension.spawnEntity("minecraft:xp_orb", location);
-            }
+function dropCustomBlockLoot(dimension, location, customBlockObject, harvestable, silkTouch, fortuneLevel) {
+    if(harvestable && !silkTouch) {
+        customBlockObject.loot.forEach(blockLoot => {
+            spawnCustomBlockLoot(dimension, location, blockLoot, fortuneLevel);
+        });
+        const xpDrop = NumberUtil.getRandomInteger(customBlockObject.xpMin, customBlockObject.xpMax);
+        for(let i=0; i<xpDrop; i++) {
+            dimension.spawnEntity("minecraft:xp_orb", location);
         }
     }
+}
+
+/**
+ * @param {Dimension} dimension 
+ * @param {Vector3} location 
+ * @param {import("../Lists/CustomBlocksList").BlockLoot} blockLoot 
+ * @param {number} fortuneLevel 
+ */
+function spawnCustomBlockLoot(dimension, location, blockLoot, fortuneLevel) {
+    let multiplier = 1;
+    if(blockLoot.affectedByFortune) {   
+        switch(fortuneLevel) {
+            case 1:
+                if(NumberUtil.getRandomInteger(1, 3) === 1) { multiplier = 2; }
+                
+                break;
+            
+            case 2:
+                if(NumberUtil.getRandomInteger(1, 4) === 1) { multiplier = 2; }
+                if(NumberUtil.getRandomInteger(1, 4) === 1) { multiplier = 3; }
+                break;
+                
+            case 3:
+                if(NumberUtil.getRandomInteger(1, 5) === 1) { multiplier = 2; }
+                if(NumberUtil.getRandomInteger(1, 5) === 1) { multiplier = 3; }
+                if(NumberUtil.getRandomInteger(1, 5) === 1) { multiplier = 4; }
+                break;
+        }
+    }
+    dimension.spawnItem(new ItemStack(blockLoot.typeId, blockLoot.amount*multiplier), location);
 }
