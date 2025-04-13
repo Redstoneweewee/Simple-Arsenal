@@ -1423,7 +1423,7 @@ class FirearmNameUtil {
         if(magazineItemStack === undefined) { return; }
         const magazineObject = FirearmUtil.getMagazineObjectFromItemStackBoth(magazineItemStack);
         if(magazineObject === null) { return; }
-        const name = magazineObject.name;
+        const name = magazineObject.name.split("\n")[0];
         if(name === undefined) { return; }
         const numbers = name.match(/\d+/g);
         if(numbers === null) { return; }
