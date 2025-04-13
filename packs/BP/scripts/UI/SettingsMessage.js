@@ -8,7 +8,7 @@ import { SettingsUtil } from "../Utilities";
 const addonName = `§e§l<§r§eSimple Arsenal§l> §r§g[Premium Pack]`;
 const addonNameLeftWhiteSpace = `    `;
 const addonNameRightWhiteSpace = `    `;
-const linkNameRaw = `XLiteMC.com/SAR`;
+const linkNameRaw = `XLiteMC.com`;
 const linkName = `§b${linkNameRaw}§r`;
 const functionName = `§a/function SAR_settings§r`;
 
