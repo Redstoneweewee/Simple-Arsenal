@@ -24,13 +24,6 @@
             "tag:fortuneLevelMultiplier:0": {},
 			"minecraft:map_color": "#C1C4CF",
 			"minecraft:loot": "loot_tables/empty.json",
-			"minecraft:geometry": "minecraft:geometry.full_block",
-			"minecraft:material_instances": {
-				"*": {
-					"texture": "aluminum_ore",
-					"render_method": "alpha_test"
-				}
-			},
             "minecraft:display_name": "Aluminum Ore"
 		},
 		"permutations": [ //block hardness: 3

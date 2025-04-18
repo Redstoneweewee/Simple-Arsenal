@@ -3,6 +3,7 @@ import { CustomBlockObjects } from "../Lists/CustomBlocksList";
 import { PickaxeObjects, EfficiencyObjects, PickaxeTagObjects, noPickaxe, noPickaxeTag } from "../Lists/PickaxesList";
 import { ItemUtil, NumberUtil } from "../Utilities";
 import { Vector3 } from "../Math/Vector3";
+import { Pickaxe } from "../Definitions/PickaxeDefinition";
 
 
 /**
@@ -23,6 +24,39 @@ export function miningRaycast(player) {
     }
 }
 
+
+/**
+ * 
+ * @param {ItemStack} itemStack 
+ * @returns {boolean}
+ */
+function tryAddPickaxeIntoList(itemStack) {
+    if(!itemStack.getTags().includes("minecraft:is_pickaxe")) { return false; }
+    itemStack.getTags().forEach(tag => {
+        switch(tag) {
+            case "minecraft:wooden_tier":
+                Pickaxe.addPickaxeToList(itemStack.typeId, 2, "wooden_pick_diggable");
+                return true;
+            case "minecraft:stone_tier":
+                Pickaxe.addPickaxeToList(itemStack.typeId, 4, "stone_pick_diggable");
+                return true;
+            case "minecraft:iron_tier":
+                Pickaxe.addPickaxeToList(itemStack.typeId, 6, "golden_pick_diggable");
+                return true;
+            case "minecraft:golden_tier":
+                Pickaxe.addPickaxeToList(itemStack.typeId, 8, "iron_pick_diggable");
+                return true;
+            case "minecraft:diamond_tier":
+                Pickaxe.addPickaxeToList(itemStack.typeId, 9, "diamond_pick_diggable");
+                return true;
+            case "minecraft:netherite_tier":
+                Pickaxe.addPickaxeToList(itemStack.typeId, 12, "netherite_pick_diggable");
+                return true;
+        }
+    });
+    return false;
+}
+
 /**
  * 
  * @param {Block} block 
@@ -35,20 +69,26 @@ function mining(block, itemStack) {
 
     let pickaxeObject = PickaxeObjects.get(itemStack.typeId);
     if(pickaxeObject === undefined) {
-        //fall back to simple tag checking
-        pickaxeObject = noPickaxe;
-        let highestLevelTag = noPickaxeTag;
-        itemStack.getTags().forEach(tag => {
-            if((PickaxeTagObjects.get(tag)?.harvestLevel??-1) > (highestLevelTag?.harvestLevel??-1)) {
-                highestLevelTag = PickaxeTagObjects.get(tag)??noPickaxeTag;
-            }
-        })
-        pickaxeObject.speedTag = highestLevelTag.tag;
-        if(pickaxeObject.speedTag === "none") {
-            //console.warn(`${itemStack.typeId} is not a pickaxe`);
+        if(tryAddPickaxeIntoList(itemStack)) {
+            pickaxeObject = PickaxeObjects.get(itemStack.typeId);
+            if(pickaxeObject === undefined) { console.error(`function tryAddPickaxeIntoList() failed`); return;}
         }
         else {
-            console.warn(`Pickaxe ${itemStack.typeId} is not defined but has speed tag of ${pickaxeObject.speedTag}`);
+            //fall back to simple tag checking
+            pickaxeObject = noPickaxe;
+            let highestLevelTag = noPickaxeTag;
+            itemStack.getTags().forEach(tag => {
+                if((PickaxeTagObjects.get(tag)?.harvestLevel??-1) > (highestLevelTag?.harvestLevel??-1)) {
+                    highestLevelTag = PickaxeTagObjects.get(tag)??noPickaxeTag;
+                }
+            })
+            pickaxeObject.speedTag = highestLevelTag.tag;
+            if(pickaxeObject.speedTag === "none") {
+                //console.warn(`${itemStack.typeId} is not a pickaxe`);
+            }
+            else {
+                console.warn(`Pickaxe ${itemStack.typeId} is not defined but has speed tag of ${pickaxeObject.speedTag}`);
+            }
         }
     }
 
@@ -79,20 +119,20 @@ function mining(block, itemStack) {
 
     //console.log(`Pickaxe: ${pickaxeObject.typeId}, block: ${customBlockObject.typeId}, speed: ${speed}, harvestable: ${harvestable}}}`);
     
-    if(itemStack.typeId.split(":")[0] !== "minecraft" && itemStack.typeId.split(":")[0] !== "yes") {
-        block.setPermutation(BlockPermutation.resolve(block.typeId, { 'yes:harvestable': true, 'yes:speed1': 8+efficiencyAdd, 'yes:speed2': 0, 'yes:speed3': 0, })); //assume that all pickaxes from other addons have a base speed of 8
+    if(!(itemStack.typeId.startsWith('minecraft') || itemStack.typeId.startsWith('yes'))) {
+        block.setPermutation(BlockPermutation.resolve(block.typeId, { 'yes:harvestable': true, 'yes:speed1': 8+efficiencyAdd, 'yes:speed2': 0, 'yes:speed3': 0 })); //assume that all pickaxes from other addons have a base speed of 8
     }
     else if(!harvestable) {
-        block.setPermutation(BlockPermutation.resolve(block.typeId, { 'yes:harvestable': harvestable, 'yes:speed1': 0, 'yes:speed2': 0, 'yes:speed3': 0, }));
+        block.setPermutation(BlockPermutation.resolve(block.typeId, { 'yes:harvestable': harvestable, 'yes:speed1': 0, 'yes:speed2': 0, 'yes:speed3': 0 }));
     }
     else if(harvestable && speed <= 15) {
-        block.setPermutation(BlockPermutation.resolve(block.typeId, { 'yes:harvestable': harvestable, 'yes:speed1': speed, 'yes:speed2': 0, 'yes:speed3': 0, }));
+        block.setPermutation(BlockPermutation.resolve(block.typeId, { 'yes:harvestable': harvestable, 'yes:speed1': speed, 'yes:speed2': 0, 'yes:speed3': 0 }));
     }
     else if(harvestable && speed >= 16 && speed <= 30) {
-        block.setPermutation(BlockPermutation.resolve(block.typeId, { 'yes:harvestable': harvestable, 'yes:speed1': 0, 'yes:speed2': speed, 'yes:speed3': 0, }));
+        block.setPermutation(BlockPermutation.resolve(block.typeId, { 'yes:harvestable': harvestable, 'yes:speed1': 0, 'yes:speed2': speed, 'yes:speed3': 0 }));
     }
     else if(harvestable && speed >= 31 && speed <= 41) {
-        block.setPermutation(BlockPermutation.resolve(block.typeId, { 'yes:harvestable': harvestable, 'yes:speed1': 0, 'yes:speed2': 0, 'yes:speed3': speed, }));
+        block.setPermutation(BlockPermutation.resolve(block.typeId, { 'yes:harvestable': harvestable, 'yes:speed1': 0, 'yes:speed2': 0, 'yes:speed3': speed }));
     }
 }
 

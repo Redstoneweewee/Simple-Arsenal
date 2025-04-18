@@ -1,0 +1,14 @@
+{
+   "yes:aluminum_ore" : {
+      "sound" : "stone",
+      "textures" : "aluminum_ore"
+   },
+   "yes:deepslate_aluminum_ore" : {
+      "sound" : "stone",
+      "textures" : "deepslate_aluminum_ore"
+   },
+   "yes:deepslate_titanium_ore" : {
+      "sound" : "stone",
+      "textures" : "deepslate_titanium_ore"
+   }
+}

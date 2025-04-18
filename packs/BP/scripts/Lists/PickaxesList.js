@@ -1,14 +1,9 @@
-/**
- * @typedef {Object} Pickaxe
- * @property {string} typeId
- * @property {number} speed
- * @property {string} speedTag
- */
+import { Pickaxe } from "../Definitions/PickaxeDefinition";
 
 /**
  * @type {Array<Pickaxe>}
  */
-const pickaxes = [
+let pickaxes = [
     {
         typeId:  "minecraft:wooden_pickaxe",
         speed: 2,
