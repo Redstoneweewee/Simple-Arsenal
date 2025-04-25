@@ -82,7 +82,7 @@ enum class FiringModes {
 };
 
 
-enum class FireRates {
+enum class firingRates {
     Slow,
     Normal,
     Fast
@@ -129,5 +129,5 @@ enum class ReloadTime {
 //|---------------------------------------|
 //|---------------------------------------|
 
-typedef variant<FiringModes, FireRates, Spread, Magazines, ReloadTime, int, double> attribute;
-using attributeType = variant<FiringModes, FireRates, Spread, Magazines, ReloadTime, int, double>;
+typedef variant<FiringModes, firingRates, Spread, Magazines, ReloadTime, int, double> attribute;
+using attributeType = variant<FiringModes, firingRates, Spread, Magazines, ReloadTime, int, double>;

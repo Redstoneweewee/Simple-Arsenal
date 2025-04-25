@@ -1,40 +1,19 @@
 import { Player } from "@minecraft/server";
-import * as Def from "../Definitions/CraftingDefinition.js";
+import * as Def from "../2Definitions/CraftingDefinition.js";
 import { FirearmCraftingObjects, CustomMaterials, MagazineCraftingObjects, AmmunitionCraftingObjects } from "./CraftingList.js";
 import { Global } from "../Global.js";
 import * as ui from "@minecraft/server-ui";
 import { CraftingUtil, SoundsUtil, StringUtil } from "../Utilities.js";
+import * as Enums from "../1Enums/CraftingStateEnums.js"
 
 
-const CraftingMessageTypes = {
-    Selector:   "Selector",
-    Firearm:    "Firearm",
-    Magazine:   "Magazine",
-    Ammunition: "Ammunition",
-    Confirm:    "Confirm"
-}
-
+/** @type {Record<string, Def.CraftingState>} */
 const CraftingStatesList = {
-    SelectorCraftingState:   new Def.CraftingState(CraftingMessageTypes.Selector, showSelectorForm),
-    FirearmCraftingState:    new Def.CraftingState(CraftingMessageTypes.Firearm, showFirearmsForm),
-    MagazineCraftingState:   new Def.CraftingState(CraftingMessageTypes.Magazine, showMagazinesForm),
-    AmmunitionCraftingState: new Def.CraftingState(CraftingMessageTypes.Ammunition, showAmmunitionForm),
-    ConfirmCraftingState:    new Def.CraftingState(CraftingMessageTypes.Confirm, showConfirmationForm),
-    
-    [Symbol.iterator]() {
-        const entries = Object.entries(this); // Convert object properties to an array
-        let index = 0;
-
-        return {
-            next: () => {
-                while (index < entries.length) {
-                    const [name, object] = entries[index++];
-                    return { value: { name, object }, done: false };
-                }
-                return { done: true };
-            }
-        };
-    }
+    SelectorCraftingState:   new Def.CraftingState(Enums.CraftingMessageTypes.Selector, showSelectorForm),
+    FirearmCraftingState:    new Def.CraftingState(Enums.CraftingMessageTypes.Firearm, showFirearmsForm),
+    MagazineCraftingState:   new Def.CraftingState(Enums.CraftingMessageTypes.Magazine, showMagazinesForm),
+    AmmunitionCraftingState: new Def.CraftingState(Enums.CraftingMessageTypes.Ammunition, showAmmunitionForm),
+    ConfirmCraftingState:    new Def.CraftingState(Enums.CraftingMessageTypes.Confirm, showConfirmationForm),
 }
 
 
@@ -56,11 +35,11 @@ selectorForm.button(`§0> §rCraft Ammunition! §0<`, "textures/scripting_ui/mis
 const firearmTitle = `§jCraft Firearms:`;
 const firearmForm = new ui.ActionFormData().title(firearmTitle);
 
-for(const [tag, object] of FirearmCraftingObjects) {
+for(const object of FirearmCraftingObjects) {
     let text = `§0> §j${object.name} §0<`;
     //let text = `§0> §j${object.name} §0<\n§7Cost: [`;
     //for(const craftingItem of object.craftingItems) {
-    //    text += `§8${craftingItem.amount}${craftingItem.icon} `;
+    //    text += `§8${craftingItem.amount}${craftingItem.hexIcon} `;
     //}
     //text = text.substring(0, text.length-1) + "§7]";
     firearmForm.button(text, object.imagePath);
@@ -72,7 +51,7 @@ for(const [tag, object] of FirearmCraftingObjects) {
 const magazineTitle = `§jCraft Magazines:`;
 const magazineForm = new ui.ActionFormData().title(magazineTitle);
 
-for(const [tag, object] of MagazineCraftingObjects) {
+for(const object of MagazineCraftingObjects) {
     let text = `§r${object.name}`;
     magazineForm.button(text, object.imagePath);
 };
@@ -82,7 +61,7 @@ for(const [tag, object] of MagazineCraftingObjects) {
 const ammunitionTitle = `§jCraft Ammunition:`;
 const ammunitionForm = new ui.ActionFormData().title(ammunitionTitle);
 
-for(const [tag, object] of AmmunitionCraftingObjects) {
+for(const object of AmmunitionCraftingObjects) {
     let text = `§r${object.name}`;
     ammunitionForm.button(text, object.imagePath);
 };
@@ -277,12 +256,12 @@ function centerInventoryMaterialText(counts) {
         if(i % 2 == 0) { left = left.substring(1); }
         else           { right = right.substring(1); }
     }
-    return `§r${left}${counts.polishedWoodPlate}${CustomMaterials.polishedWoodPlate.icon} `+
-                    `${counts.plasticSheet}${CustomMaterials.plasticSheet.icon} `+
-                    `${counts.kevlarSheet}${CustomMaterials.kevlarSheet.icon} `+
-                    `${counts.aluminumIngot}${CustomMaterials.aluminumIngot.icon} `+
-                    `${counts.steelIngot}${CustomMaterials.steelIngot.icon} `+
-                    `${counts.titaniumIngot}${CustomMaterials.titaniumIngot.icon}${right}§r`;
+    return `§r${left}${counts.polishedWoodPlate}${CustomMaterials.polishedWoodPlate.hexIcon} `+
+                    `${counts.plasticSheet}${CustomMaterials.plasticSheet.hexIcon} `+
+                    `${counts.kevlarSheet}${CustomMaterials.kevlarSheet.hexIcon} `+
+                    `${counts.aluminumIngot}${CustomMaterials.aluminumIngot.hexIcon} `+
+                    `${counts.steelIngot}${CustomMaterials.steelIngot.hexIcon} `+
+                    `${counts.titaniumIngot}${CustomMaterials.titaniumIngot.hexIcon}${right}§r`;
 }
 
 
@@ -304,37 +283,37 @@ function getMaterialsNeeded(crafingObject, counts) {
             case "yes:polished_wood_plate":
                 if(counts.polishedWoodPlate >= craftingitem.amount) { output += enough; }
                 else { output += missing; canCraft = false; }
-                output += `${craftingitem.amount} ${CustomMaterials.polishedWoodPlate.icon} §r` + (craftingitem.amount <= 1 ? CustomMaterials.polishedWoodPlate.nameNormal : CustomMaterials.polishedWoodPlate.namePlural) + "\n";
+                output += `${craftingitem.amount} ${CustomMaterials.polishedWoodPlate.hexIcon} §r` + (craftingitem.amount <= 1 ? CustomMaterials.polishedWoodPlate.nameNormal : CustomMaterials.polishedWoodPlate.namePlural) + "\n";
                 break;
                 
             case "yes:plastic_sheet":
                 if(counts.plasticSheet >= craftingitem.amount) { output += enough; }
                 else { output += missing; canCraft = false; }
-                output += `${craftingitem.amount} ${CustomMaterials.plasticSheet.icon} §r` + (craftingitem.amount <= 1 ? CustomMaterials.plasticSheet.nameNormal : CustomMaterials.plasticSheet.namePlural) + "\n";
+                output += `${craftingitem.amount} ${CustomMaterials.plasticSheet.hexIcon} §r` + (craftingitem.amount <= 1 ? CustomMaterials.plasticSheet.nameNormal : CustomMaterials.plasticSheet.namePlural) + "\n";
                 break;
                 
             case "yes:kevlar_sheet":
                 if(counts.kevlarSheet >= craftingitem.amount) { output += enough; }
                 else { output += missing; canCraft = false; }
-                output += `${craftingitem.amount} ${CustomMaterials.kevlarSheet.icon} §r` + (craftingitem.amount <= 1 ? CustomMaterials.kevlarSheet.nameNormal : CustomMaterials.kevlarSheet.namePlural) + "\n";
+                output += `${craftingitem.amount} ${CustomMaterials.kevlarSheet.hexIcon} §r` + (craftingitem.amount <= 1 ? CustomMaterials.kevlarSheet.nameNormal : CustomMaterials.kevlarSheet.namePlural) + "\n";
                 break;
                 
             case "yes:aluminum_ingot":
                 if(counts.aluminumIngot >= craftingitem.amount) { output += enough; }
                 else { output += missing; canCraft = false; }
-                output += `${craftingitem.amount} ${CustomMaterials.aluminumIngot.icon} §r` + (craftingitem.amount <= 1 ? CustomMaterials.aluminumIngot.nameNormal : CustomMaterials.aluminumIngot.namePlural) + "\n";
+                output += `${craftingitem.amount} ${CustomMaterials.aluminumIngot.hexIcon} §r` + (craftingitem.amount <= 1 ? CustomMaterials.aluminumIngot.nameNormal : CustomMaterials.aluminumIngot.namePlural) + "\n";
                 break;
                 
             case "yes:steel_ingot":
                 if(counts.steelIngot >= craftingitem.amount) { output += enough; }
                 else { output += missing; canCraft = false; }
-                output += `${craftingitem.amount} ${CustomMaterials.steelIngot.icon} §r` + (craftingitem.amount <= 1 ? CustomMaterials.steelIngot.nameNormal : CustomMaterials.steelIngot.namePlural) + "\n";
+                output += `${craftingitem.amount} ${CustomMaterials.steelIngot.hexIcon} §r` + (craftingitem.amount <= 1 ? CustomMaterials.steelIngot.nameNormal : CustomMaterials.steelIngot.namePlural) + "\n";
                 break;
                 
             case "yes:titanium_ingot":
                 if(counts.titaniumIngot >= craftingitem.amount) { output += enough; }
                 else { output += missing; canCraft = false; }
-                output += `${craftingitem.amount} ${CustomMaterials.titaniumIngot.icon} §r` + (craftingitem.amount <= 1 ? CustomMaterials.titaniumIngot.nameNormal : CustomMaterials.titaniumIngot.namePlural) + "\n";
+                output += `${craftingitem.amount} ${CustomMaterials.titaniumIngot.hexIcon} §r` + (craftingitem.amount <= 1 ? CustomMaterials.titaniumIngot.nameNormal : CustomMaterials.titaniumIngot.namePlural) + "\n";
                 break;
 
 
@@ -342,19 +321,19 @@ function getMaterialsNeeded(crafingObject, counts) {
             case "minecraft:copper_ingot":
                 if(counts.copperIngot >= craftingitem.amount) { output += enough; }
                 else { output += missing; canCraft = false; }
-                output += `${craftingitem.amount} ${CustomMaterials.copperIngot.icon} §r` + (craftingitem.amount <= 1 ? CustomMaterials.copperIngot.nameNormal : CustomMaterials.copperIngot.namePlural) + "\n";
+                output += `${craftingitem.amount} ${CustomMaterials.copperIngot.hexIcon} §r` + (craftingitem.amount <= 1 ? CustomMaterials.copperIngot.nameNormal : CustomMaterials.copperIngot.namePlural) + "\n";
                 break;
                     
             case "minecraft:gunpowder":
                 if(counts.gunpowder >= craftingitem.amount) { output += enough; }
                 else { output += missing; canCraft = false; }
-                output += `${craftingitem.amount} ${CustomMaterials.gunpowder.icon} §r` + (craftingitem.amount <= 1 ? CustomMaterials.gunpowder.nameNormal : CustomMaterials.gunpowder.namePlural) + "\n";
+                output += `${craftingitem.amount} ${CustomMaterials.gunpowder.hexIcon} §r` + (craftingitem.amount <= 1 ? CustomMaterials.gunpowder.nameNormal : CustomMaterials.gunpowder.namePlural) + "\n";
                 break;
                 
             case "minecraft:iron_ingot":
                 if(counts.ironIngot >= craftingitem.amount) { output += enough; }
                 else { output += missing; canCraft = false; }
-                output += `${craftingitem.amount} ${CustomMaterials.ironIngot.icon} §r` + (craftingitem.amount <= 1 ? CustomMaterials.ironIngot.nameNormal : CustomMaterials.ironIngot.namePlural) + "\n";
+                output += `${craftingitem.amount} ${CustomMaterials.ironIngot.hexIcon} §r` + (craftingitem.amount <= 1 ? CustomMaterials.ironIngot.nameNormal : CustomMaterials.ironIngot.namePlural) + "\n";
                 break;
 
 
@@ -362,13 +341,13 @@ function getMaterialsNeeded(crafingObject, counts) {
             case "yes:bullet":
                 if(counts.bullet >= craftingitem.amount) { output += enough; }
                 else { output += missing; canCraft = false; }
-                output += `${craftingitem.amount} ${CustomMaterials.bullet.icon} §r` + (craftingitem.amount <= 1 ? CustomMaterials.bullet.nameNormal : CustomMaterials.bullet.namePlural) + "\n";
+                output += `${craftingitem.amount} ${CustomMaterials.bullet.hexIcon} §r` + (craftingitem.amount <= 1 ? CustomMaterials.bullet.nameNormal : CustomMaterials.bullet.namePlural) + "\n";
                 break;
 
             case "yes:shotgun_shell":
                 if(counts.shotgunShell >= craftingitem.amount) { output += enough; }
                 else { output += missing; canCraft = false; }
-                output += `${craftingitem.amount} ${CustomMaterials.shotgunShell.icon} §r` + (craftingitem.amount <= 1 ? CustomMaterials.shotgunShell.nameNormal : CustomMaterials.shotgunShell.namePlural) + "\n";
+                output += `${craftingitem.amount} ${CustomMaterials.shotgunShell.hexIcon} §r` + (craftingitem.amount <= 1 ? CustomMaterials.shotgunShell.nameNormal : CustomMaterials.shotgunShell.namePlural) + "\n";
                 break;
 
             default:
@@ -382,4 +361,4 @@ function getMaterialsNeeded(crafingObject, counts) {
 
 
 
-export { CraftingMessageTypes, CraftingStatesList };
+export { CraftingStatesList };

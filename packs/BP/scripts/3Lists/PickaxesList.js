@@ -1,4 +1,4 @@
-import { Pickaxe } from "../Definitions/PickaxeDefinition";
+import { Pickaxe } from "../2Definitions/PickaxeDefinition";
 
 /**
  * @type {Array<Pickaxe>}

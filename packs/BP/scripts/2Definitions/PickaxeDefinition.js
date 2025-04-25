@@ -1,4 +1,4 @@
-import { PickaxeObjects } from "../Lists/PickaxesList";
+import { PickaxeObjects } from "../3Lists/PickaxesList";
 
 class Pickaxe {
 

@@ -152,6 +152,7 @@ world.afterEvents.explosion.subscribe(eventData => {
 function onBreakFirearmsWorkbench(dimension, block, shouldDropBlock) {
     const blockLoc = block.location;
     const blockLocArrayStr = String(world.getDynamicProperty(JSON.stringify(blockLoc)));
+    console.log(`blockLocArrayStr: ${blockLocArrayStr}`);
     if(blockLocArrayStr === undefined) { return; }
     /**@type {Array<Vector3>} */
     const blockLocArray = JSON.parse(blockLocArrayStr);

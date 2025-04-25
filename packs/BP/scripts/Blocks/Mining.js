@@ -1,9 +1,11 @@
 import { world, BlockPermutation, system, Block, ItemStack, ItemComponentTypes, ItemEnchantableComponent, GameMode, Player, Dimension } from "@minecraft/server";
-import { CustomBlockObjects } from "../Lists/CustomBlocksList";
-import { PickaxeObjects, EfficiencyObjects, PickaxeTagObjects, noPickaxe, noPickaxeTag } from "../Lists/PickaxesList";
-import { ItemUtil, NumberUtil } from "../Utilities";
+import { CustomBlocksMap } from "../3Lists/CustomBlocksList";
+import { PickaxeObjects, EfficiencyObjects, PickaxeTagObjects, noPickaxe, noPickaxeTag } from "../3Lists/PickaxesList";
+import { TypeUtil, ItemUtil, NumberUtil } from "../Utilities";
 import { Vector3 } from "../Math/Vector3";
-import { Pickaxe } from "../Definitions/PickaxeDefinition";
+import { Pickaxe } from "../2Definitions/PickaxeDefinition";
+import { BlockLoot, CustomBlock } from "../2Definitions/CustomBlockDefinition";
+import { CustomBlockTypes } from "../1Enums/CustomBlockEnums";
 
 
 /**
@@ -18,7 +20,7 @@ export function miningRaycast(player) {
         const blocks = [blockRayCast.block, blockRayCast.block.above(1)];
         blocks.forEach(block => {
             if(block === undefined) { return; }
-            if(itemStack === null) { return; }
+            if(itemStack === undefined) { return; }
             mining(block, itemStack);
         });
     }
@@ -64,7 +66,7 @@ function tryAddPickaxeIntoList(itemStack) {
  * @returns 
  */
 function mining(block, itemStack) {
-    const customBlockObject = CustomBlockObjects.get(block.typeId);
+    const customBlockObject = TypeUtil.getValueFromMap(CustomBlocksMap, CustomBlockTypes, block.typeId);
     if(customBlockObject === undefined) { return; }
 
     let pickaxeObject = PickaxeObjects.get(itemStack.typeId);
@@ -141,7 +143,7 @@ world.beforeEvents.playerBreakBlock.subscribe(eventData => {
     if(player.getGameMode() === GameMode.creative || player.getGameMode() === GameMode.spectator) { return; }
     const block = eventData.block;
 
-    const customBlockObject = CustomBlockObjects.get(block.typeId);
+    const customBlockObject = TypeUtil.getValueFromMap(CustomBlocksMap, CustomBlockTypes, block.typeId);
     if(customBlockObject === undefined) { return; }
 
 
@@ -170,7 +172,7 @@ world.beforeEvents.explosion.subscribe(evenData => {
     const blocks = evenData.getImpactedBlocks();
     const dimension = evenData.dimension;
     blocks.forEach(block => {
-        const customBlockObject = CustomBlockObjects.get(block.typeId);
+        const customBlockObject = TypeUtil.getValueFromMap(CustomBlocksMap, CustomBlockTypes, block.typeId);
         if(customBlockObject === undefined) { return; }
         
         const location = block.location;
@@ -189,14 +191,14 @@ world.beforeEvents.explosion.subscribe(evenData => {
  * 
  * @param {Dimension} dimension 
  * @param {Vector3} location
- * @param {import("../Lists/CustomBlocksList").CustomBlock} customBlockObject 
+ * @param {CustomBlock} customBlockObject 
  * @param {boolean} harvestable 
  * @param {boolean} silkTouch 
  * @param {number} fortuneLevel 
  */
 function dropCustomBlockLoot(dimension, location, customBlockObject, harvestable, silkTouch, fortuneLevel) {
     if(harvestable && !silkTouch) {
-        customBlockObject.loot.forEach(blockLoot => {
+        customBlockObject.blockLoots.forEach(blockLoot => {
             spawnCustomBlockLoot(dimension, location, blockLoot, fortuneLevel);
         });
         const xpDrop = NumberUtil.getRandomInteger(customBlockObject.xpMin, customBlockObject.xpMax);
@@ -209,7 +211,7 @@ function dropCustomBlockLoot(dimension, location, customBlockObject, harvestable
 /**
  * @param {Dimension} dimension 
  * @param {Vector3} location 
- * @param {import("../Lists/CustomBlocksList").BlockLoot} blockLoot 
+ * @param {BlockLoot} blockLoot 
  * @param {number} fortuneLevel 
  */
 function spawnCustomBlockLoot(dimension, location, blockLoot, fortuneLevel) {

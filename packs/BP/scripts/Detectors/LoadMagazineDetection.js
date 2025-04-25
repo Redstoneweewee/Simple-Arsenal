@@ -9,7 +9,7 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
     }
 
     const magazineObject = FirearmUtil.getMagazineObjectFromItemStackBoth(magazineItemStack);
-    if(magazineObject === null) { return; }
+    if(magazineObject === undefined) { return; }
     if(!isEmpty && magazineItemStack.amount > 1) { return; }
 
     let moveEmptyOff = false;
@@ -32,12 +32,12 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
     if(container === undefined) { return; }
 
     for(let i=0; i<inv.inventorySize; i++) {
-        const bulletItemStack = container.getItem(i);
-        if(bulletItemStack === undefined || !FirearmUtil.isBulletType(bulletItemStack, magazineObject.bulletType)) { continue; }
+        const ammoItemStack = container.getItem(i);
+        if(ammoItemStack === undefined || !FirearmUtil.isFillableAmmoType(ammoItemStack, magazineObject)) { continue; }
         
-        let addBulletCount = bulletItemStack.amount;
-        let removeBulletCount = bulletItemStack.amount;
-        if(bulletItemStack.amount >= 5) {
+        let addBulletCount = ammoItemStack.amount;
+        let removeBulletCount = ammoItemStack.amount;
+        if(ammoItemStack.amount >= 5) {
             addBulletCount = 5;
             removeBulletCount = 5;
         }
@@ -66,9 +66,9 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
         }
 
         //remove 1 bullet
-        if(bulletItemStack.amount >= removeBulletCount+1) {
-            bulletItemStack.amount -= removeBulletCount;
-            container.setItem(i, bulletItemStack);
+        if(ammoItemStack.amount >= removeBulletCount+1) {
+            ammoItemStack.amount -= removeBulletCount;
+            container.setItem(i, ammoItemStack);
         }
         else {
             container.setItem(i);
