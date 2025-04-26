@@ -77,7 +77,7 @@ const efficiencies = [
  */
 
 /**
- * @type {Array<PickaxeTag>}
+ * @type {PickaxeTag[]}
  */
 const pickaxeTags = [
     {

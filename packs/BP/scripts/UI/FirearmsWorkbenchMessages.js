@@ -1,6 +1,6 @@
 import { BlockComponentPlayerInteractEvent, Player, system, world } from "@minecraft/server";
 import { Vector3 } from "../Math/Vector3";
-import { CraftingMessageTypes, CraftingStatesList } from "../3Lists/CraftingStatesList.js";
+import { CraftingStatesList } from "../3Lists/CraftingStatesList.js";
 import { AmmunitionCraftingObjects, FirearmCraftingObjects, MagazineCraftingObjects } from "../3Lists/CraftingList.js";
 import * as ui from "@minecraft/server-ui";
 import { Crafting } from "../2Definitions/CraftingDefinition.js";

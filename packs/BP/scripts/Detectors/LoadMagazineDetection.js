@@ -19,10 +19,10 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
 
     let magazineDurability = ItemUtil.tryGetDurability(magazineItemStack);
     if(magazineDurability === magazineObject.maxAmmo) { return; }
-    if(magazineDurability === null && isEmpty) {
+    if(magazineDurability === undefined && isEmpty) {
         magazineDurability = 0;
     }
-    if(magazineDurability === null) { return; }
+    if(magazineDurability === undefined) { return; }
     
     const player = eventData.source;
     const inv = player.getComponent(EntityComponentTypes.Inventory);
@@ -45,7 +45,7 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
 
         //add up to 5 bullets to magazine
         if(isEmpty) {
-            let newMagazineItemStack = new ItemStack(magazineObject.tag);
+            let newMagazineItemStack = new ItemStack(magazineObject.itemTypeId);
             ItemUtil.trySetDurability(newMagazineItemStack, addBulletCount);
             FirearmNameUtil.renewMagazineName(newMagazineItemStack, addBulletCount);
             container.setItem(player.selectedSlotIndex, newMagazineItemStack);
@@ -62,7 +62,7 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
 
         //move empty stack off & keep only 1 in mainhand
         if(moveEmptyOff) {
-            container.addItem(new ItemStack(magazineObject.tag+"_empty", magazineItemStack.amount-1));
+            container.addItem(new ItemStack(magazineObject.itemTypeId+"_empty", magazineItemStack.amount-1));
         }
 
         //remove 1 bullet

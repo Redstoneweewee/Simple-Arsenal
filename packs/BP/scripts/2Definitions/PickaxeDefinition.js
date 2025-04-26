@@ -3,26 +3,26 @@ import { PickaxeObjects } from "../3Lists/PickaxesList";
 class Pickaxe {
 
     /**
-     * @param {string} typeId
-     * @param {number} speed
-     * @param {string} speedTag
+     * @param {{
+     * typeId:   string,
+     * speed:    number,
+     * speedTag: string
+     * }} def
      */
-    constructor(typeId, speed, speedTag) {
-        this.typeId = typeId;
-        this.speed = speed;
-        this.speedTag = speedTag;
+    constructor(def) {
+        this.typeId   = def.typeId;
+        this.speed    = def.speed;
+        this.speedTag = def.speedTag;
     }
 
 
     
     /**
-     * @param {string} typeId
-     * @param {number} speed
-     * @param {string} speedTag
+     * @param {Pickaxe} def
      */
-    static addPickaxeToList(typeId, speed, speedTag) {
-        const newPickaxe = new Pickaxe(typeId, speed, speedTag);
-        PickaxeObjects.set(typeId, newPickaxe);
+    static addPickaxeToList(def) {
+        const newPickaxe = new Pickaxe(def);
+        PickaxeObjects.set(def.typeId, newPickaxe);
         //console.log(`added pickaxe ${typeId} to list: speed: ${speed}, speedTag: ${speedTag}`);
     }
 }

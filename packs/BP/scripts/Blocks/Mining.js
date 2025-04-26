@@ -37,22 +37,46 @@ function tryAddPickaxeIntoList(itemStack) {
     itemStack.getTags().forEach(tag => {
         switch(tag) {
             case "minecraft:wooden_tier":
-                Pickaxe.addPickaxeToList(itemStack.typeId, 2, "wooden_pick_diggable");
+                Pickaxe.addPickaxeToList({
+                    typeId: itemStack.typeId,
+                    speed: 2,
+                    speedTag: "wooden_pick_diggable"
+                });
                 return true;
             case "minecraft:stone_tier":
-                Pickaxe.addPickaxeToList(itemStack.typeId, 4, "stone_pick_diggable");
+                Pickaxe.addPickaxeToList({
+                    typeId: itemStack.typeId,
+                    speed: 4,
+                    speedTag: "stone_pick_diggable"
+                });
                 return true;
             case "minecraft:iron_tier":
-                Pickaxe.addPickaxeToList(itemStack.typeId, 6, "golden_pick_diggable");
+                Pickaxe.addPickaxeToList({
+                    typeId: itemStack.typeId,
+                    speed: 6,
+                    speedTag: "golden_pick_diggable"
+                });
                 return true;
             case "minecraft:golden_tier":
-                Pickaxe.addPickaxeToList(itemStack.typeId, 8, "iron_pick_diggable");
+                Pickaxe.addPickaxeToList({
+                    typeId: itemStack.typeId,
+                    speed: 8,
+                    speedTag: "iron_pick_diggable"
+                });
                 return true;
             case "minecraft:diamond_tier":
-                Pickaxe.addPickaxeToList(itemStack.typeId, 9, "diamond_pick_diggable");
+                Pickaxe.addPickaxeToList({
+                    typeId: itemStack.typeId,
+                    speed: 9,
+                    speedTag: "diamond_pick_diggable"
+                });
                 return true;
             case "minecraft:netherite_tier":
-                Pickaxe.addPickaxeToList(itemStack.typeId, 12, "netherite_pick_diggable");
+                Pickaxe.addPickaxeToList({
+                    typeId: itemStack.typeId,
+                    speed: 12,
+                    speedTag: "netherite_pick_diggable"
+                });
                 return true;
         }
     });
