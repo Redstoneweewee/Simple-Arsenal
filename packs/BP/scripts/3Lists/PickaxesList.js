@@ -1,39 +1,39 @@
-import { Pickaxe } from "../2Definitions/PickaxeDefinition";
+import * as Def from "../2Definitions/PickaxeDefinition"
 
 /**
- * @type {Array<Pickaxe>}
+ * @type {Array<Def.Pickaxe>}
  */
 let pickaxes = [
-    {
+    new Def.Pickaxe({
         typeId:  "minecraft:wooden_pickaxe",
         speed: 2,
         speedTag: "wooden_pick_diggable"
-    },
-    {
+    }),
+    new Def.Pickaxe({
         typeId:  "minecraft:stone_pickaxe",
         speed: 4,
         speedTag: "stone_pick_diggable"
-    },
-    {
+    }),
+    new Def.Pickaxe({
         typeId:  "minecraft:iron_pickaxe",
         speed: 6,
         speedTag: "iron_pick_diggable"
-    },
-    {
+    }),
+    new Def.Pickaxe({
         typeId:  "minecraft:diamond_pickaxe",
         speed: 8,
         speedTag: "diamond_pick_diggable"
-    },
-    {
+    }),
+    new Def.Pickaxe({
         typeId:  "minecraft:netherite_pickaxe",
         speed: 9,
         speedTag: "netherite_pick_diggable"
-    },
-    {
+    }),
+    new Def.Pickaxe({
         typeId:  "minecraft:golden_pickaxe",
         speed: 12,
         speedTag: "golden_pick_diggable"
-    }
+    })
 ]
 
 /**
@@ -107,7 +107,7 @@ const pickaxeTags = [
 ]
 
 
-/** @type {Map<string, Pickaxe>} */
+/** @type {Map<string, Def.Pickaxe>} */
 const PickaxeObjects = new Map();
 /** @type {Map<number, Efficiency>} */
 const EfficiencyObjects = new Map();
@@ -126,7 +126,7 @@ pickaxeTags.forEach(pickaxeTag => {
 
 
 
-/** @type {Pickaxe} */
+/** @type {Def.Pickaxe} */
 const noPickaxe = {
     typeId:  "none",
     speed: 0,

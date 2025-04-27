@@ -1,11 +1,12 @@
 import { world, BlockPermutation, system, Block, ItemStack, ItemComponentTypes, ItemEnchantableComponent, GameMode, Player, Dimension } from "@minecraft/server";
 import { CustomBlocksMap } from "../3Lists/CustomBlocksList";
 import { PickaxeObjects, EfficiencyObjects, PickaxeTagObjects, noPickaxe, noPickaxeTag } from "../3Lists/PickaxesList";
-import { TypeUtil, ItemUtil, NumberUtil } from "../Utilities";
+import { ItemUtil, NumberUtil } from "../Utilities";
 import { Vector3 } from "../Math/Vector3";
 import { Pickaxe } from "../2Definitions/PickaxeDefinition";
 import { BlockLoot, CustomBlock } from "../2Definitions/CustomBlockDefinition";
 import { CustomBlockTypes } from "../1Enums/CustomBlockEnums";
+import { TypeUtil } from "../UtilitiesInit";
 
 
 /**

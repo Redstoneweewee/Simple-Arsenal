@@ -21,7 +21,7 @@ function onInteract(eventData) {
 
 function enterSelector(player) {
     /** @type {Promise<ui.ActionFormResponse>}*/
-    const resp = CraftingStatesList.SelectorCraftingState.showForm(player);
+    const resp = CraftingStatesList.selectorCraftingState.showForm(player);
     resp.then(response => {
         const selection = response.selection;
         if(selection === undefined) { return; }
@@ -47,7 +47,7 @@ function enterSelector(player) {
  */
 function enterFirearms(player) {
     /** @type {Promise<ui.ActionFormResponse>}*/
-    const resp = CraftingStatesList.FirearmCraftingState.showForm(player);
+    const resp = CraftingStatesList.firearmCraftingState.showForm(player);
     resp.then(response => {
         const selection = response.selection;
         if(response.canceled || selection === undefined) {
@@ -69,7 +69,7 @@ function enterFirearms(player) {
  */
 function enterMagazines(player) {
     /** @type {Promise<ui.ActionFormResponse>}*/
-    const resp = CraftingStatesList.MagazineCraftingState.showForm(player);
+    const resp = CraftingStatesList.magazineCraftingState.showForm(player);
     resp.then(response => {
         const selection = response.selection;
         if(response.canceled || selection === undefined) {
@@ -91,7 +91,7 @@ function enterMagazines(player) {
  */
 function enterAmmunition(player) {
     /** @type {Promise<ui.ActionFormResponse>}*/
-    const resp = CraftingStatesList.AmmunitionCraftingState.showForm(player);
+    const resp = CraftingStatesList.ammunitionCraftingState.showForm(player);
     resp.then(response => {
         const selection = response.selection;
         if(response.canceled || selection === undefined) {
@@ -117,7 +117,7 @@ function enterAmmunition(player) {
  */
 function craftingConfirmation(player, crafingObject, previousStateFunction, stayOnSuccessful) {
     /** @type {Promise<ui.ActionFormResponse>}*/
-    const resp = CraftingStatesList.ConfirmCraftingState.showForm(player, crafingObject);
+    const resp = CraftingStatesList.confirmCraftingState.showForm(player, crafingObject);
     resp.then(response => {
         const selection = response.selection;
         if(response.canceled || selection === undefined) {
