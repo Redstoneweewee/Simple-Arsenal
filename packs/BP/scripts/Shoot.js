@@ -164,10 +164,10 @@ function doShootRayCasts(player, gun) {
         hitPosition = new Vector3(headLocation.x, headLocation.y, headLocation.z).add(new Vector3(shootDirection.x, shootDirection.y, shootDirection.z).multiplyScalar(rayCastHit.distance));
         const isHeadshotVar = isHeadshot(new Vector3(hitPosition.x, hitPosition.y, hitPosition.z), target, new Vector3(target.getHeadLocation().x, target.getHeadLocation().y, target.getHeadLocation().z));
         if(isHeadshotVar) { 
-            DamageUtil.dealDamageWithMultiplier(target, gun.headshotBulletDamage); 
+            DamageUtil.dealDamageWithMultiplier(player, target, gun.headshotBulletDamage); 
             anyHeadshots = true;
         }
-        else { DamageUtil.dealDamageWithMultiplier(target, gun.normalBulletDamage); }
+        else { DamageUtil.dealDamageWithMultiplier(player, target, gun.normalBulletDamage); }
         DamageUtil.dealKnockbackUsingGun(player, target, gun, true);
         drawHitEntityParticle(player, shootDirection, hitPosition, isHeadshotVar);
         numHit++;

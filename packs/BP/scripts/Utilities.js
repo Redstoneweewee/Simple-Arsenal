@@ -1268,23 +1268,25 @@ export { FirearmUtil };
 
 
 class DamageUtil {
+    ///**
+    // * @param {Player} attacker 
+    // * @param {Entity} target 
+    // * @param {number} damage 
+    // */
+    //static dealDamageNoMultiplier(attacker, target, damage) {
+    //    const healthComponent = target.getComponent(EntityComponentTypes.Health);
+    //    if(!(healthComponent instanceof EntityHealthComponent)) { return; }
+
+    //    healthComponent.setCurrentValue(healthComponent.currentValue-damage);
+    //    target.applyDamage(0.001, {cause: EntityDamageCause.override, damagingEntity: attacker});
+    //}
+
     /**
+     * @param {Player} attacker 
      * @param {Entity} target 
      * @param {number} damage 
      */
-    static dealDamageNoMultiplier(target, damage) {
-        const healthComponent = target.getComponent(EntityComponentTypes.Health);
-        if(!(healthComponent instanceof EntityHealthComponent)) { return; }
-
-        healthComponent.setCurrentValue(healthComponent.currentValue-damage);
-        target.applyDamage(0.001, {cause: EntityDamageCause.override});
-    }
-
-    /**
-     * @param {Entity} target 
-     * @param {number} damage 
-     */
-    static dealDamageWithMultiplier(target, damage) {
+    static dealDamageWithMultiplier(attacker, target, damage) {
         const healthComponent = target.getComponent(EntityComponentTypes.Health);
         if(!(healthComponent instanceof EntityHealthComponent)) { return; }
 
