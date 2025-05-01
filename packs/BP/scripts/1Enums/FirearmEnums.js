@@ -2,29 +2,29 @@
 /** 
  * @enum {string}
  * @type {{
- * ak47:         "yes:ak47",
- * akm:          "yes:akm",
- * m4a1:         "yes:m4a1",
- * ar15:         "yes:ar15",
- * hk417:        "yes:hk417",
- * mk13:         "yes:mk13",
- * p90:          "yes:p90",
- * ump45:        "yes:ump45",
- * desertEagle:  "yes:desert_eagle",
- * remington870: "yes:remington870"
+ * AK47:         "yes:ak47",
+ * AKM:          "yes:akm",
+ * M4A1:         "yes:m4a1",
+ * AR15:         "yes:ar15",
+ * HK417:        "yes:hk417",
+ * MK13:         "yes:mk13",
+ * P90:          "yes:p90",
+ * UMP45:        "yes:ump45",
+ * DesertEagle:  "yes:desert_eagle",
+ * Remington870: "yes:remington870"
  * }} 
  * */
 const FirearmTypeIds = {
-   ak47:         "yes:ak47",
-   akm:          "yes:akm",
-   m4a1:         "yes:m4a1",
-   ar15:         "yes:ar15",
-   hk417:        "yes:hk417",
-   mk13:         "yes:mk13",
-   p90:          "yes:p90",
-   ump45:        "yes:ump45",
-   desertEagle:  "yes:desert_eagle",
-   remington870: "yes:remington870"
+   AK47:         "yes:ak47",
+   AKM:          "yes:akm",
+   M4A1:         "yes:m4a1",
+   AR15:         "yes:ar15",
+   HK417:        "yes:hk417",
+   MK13:         "yes:mk13",
+   P90:          "yes:p90",
+   UMP45:        "yes:ump45",
+   DesertEagle:  "yes:desert_eagle",
+   Remington870: "yes:remington870"
 }
 
 

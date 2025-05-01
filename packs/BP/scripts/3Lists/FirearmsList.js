@@ -15,8 +15,8 @@ import { TypeUtil } from '../UtilitiesInit.js';
  * @type {Record<keyof typeof Enums.FirearmTypeIds, Def.Firearm>}
  */
 const FirearmObjects = {
-    ak47: new Def.Gun({
-        itemTypeId:             Enums.FirearmTypeIds.ak47,
+    AK47: new Def.Gun({
+        itemTypeId:             Enums.FirearmTypeIds.AK47,
         normalName:             "AK-47\n§7[Interact to shoot]",
         firingMode:             Enums.FiringModes.Auto,
         firingRate:             600,  //ideally, use multiples of 60
@@ -49,10 +49,10 @@ const FirearmObjects = {
         ],
         magazineAttribute: new Def.MagazineAttribute({
             magazineClass:          MagazineClasses.AR,
-            usableAmmoClasses:      [BulletClasses.normal, BulletClasses.hollowPoint, BulletClasses.exploding],
+            usableAmmoClasses:      [BulletClasses.Normal, BulletClasses.HollowPoint, BulletClasses.Exploding],
             maxMagazineItemStackAmount: 1,
             maxMagazineAmmoCount:   30,
-            defaultMagazine:        MagazineObjects.arMagazine30,
+            defaultMagazine:        MagazineObjects.ARMagazine30,
         }),
         scopeAttribute: new Def.ScopeAttribute({
             slowness:           4,
@@ -76,8 +76,8 @@ const FirearmObjects = {
             })
         })
     }),
-    akm: new Def.Gun({
-        itemTypeId:             Enums.FirearmTypeIds.akm,
+    AKM: new Def.Gun({
+        itemTypeId:             Enums.FirearmTypeIds.AKM,
         normalName:             "AKM\n§7[Interact to shoot]",
         firingMode:               Enums.FiringModes.Auto,
         firingRate:               600,  //ideally, use multiples of 60
@@ -110,10 +110,10 @@ const FirearmObjects = {
         ],
         magazineAttribute: new Def.MagazineAttribute({
             magazineClass:          MagazineClasses.AR,
-            usableAmmoClasses:      [BulletClasses.normal, BulletClasses.armorPiercing],
+            usableAmmoClasses:      [BulletClasses.Normal, BulletClasses.ArmorPiercing],
             maxMagazineItemStackAmount: 1,
             maxMagazineAmmoCount:   30,
-            defaultMagazine:        MagazineObjects.arMagazine30,
+            defaultMagazine:        MagazineObjects.ARMagazine30,
         }),
         scopeAttribute: new Def.ScopeAttribute({
             slowness:           2,
@@ -137,8 +137,8 @@ const FirearmObjects = {
             })
         })
     }),
-    m4a1: new Def.Gun({
-        itemTypeId:             Enums.FirearmTypeIds.m4a1,
+    M4A1: new Def.Gun({
+        itemTypeId:             Enums.FirearmTypeIds.M4A1,
         normalName:             "M4A1\n§7[Interact to shoot]",
         firingMode:               Enums.FiringModes.Auto,
         firingRate:               960,  //ideally, use multiples of 60
@@ -171,10 +171,10 @@ const FirearmObjects = {
         ],
         magazineAttribute: new Def.MagazineAttribute({
             magazineClass:          MagazineClasses.AR,
-            usableAmmoClasses:      [BulletClasses.normal, BulletClasses.armorPiercing, BulletClasses.antiMaterial],
+            usableAmmoClasses:      [BulletClasses.Normal, BulletClasses.ArmorPiercing, BulletClasses.AntiMaterial],
             maxMagazineItemStackAmount: 1,
             maxMagazineAmmoCount:   30,
-            defaultMagazine:        MagazineObjects.arMagazine30,
+            defaultMagazine:        MagazineObjects.ARMagazine30,
         }),
         scopeAttribute: new Def.ScopeAttribute({
             slowness:           2,
@@ -198,8 +198,8 @@ const FirearmObjects = {
             })
         })
     }),
-    ar15: new Def.Gun({
-        itemTypeId:             Enums.FirearmTypeIds.ar15,
+    AR15: new Def.Gun({
+        itemTypeId:             Enums.FirearmTypeIds.AR15,
         normalName:             "AR-15\n§7[Interact to shoot]",
         firingMode:               Enums.FiringModes.Semi,
         firingRate:               0,
@@ -232,10 +232,10 @@ const FirearmObjects = {
         ],
         magazineAttribute: new Def.MagazineAttribute({
             magazineClass:          MagazineClasses.DMR,
-            usableAmmoClasses:      [BulletClasses.normal, BulletClasses.hollowPoint, BulletClasses.armorPiercing],
+            usableAmmoClasses:      [BulletClasses.Normal, BulletClasses.HollowPoint, BulletClasses.ArmorPiercing],
             maxMagazineItemStackAmount: 1,
             maxMagazineAmmoCount:   15,
-            defaultMagazine:        MagazineObjects.dmrMagazine15,
+            defaultMagazine:        MagazineObjects.DMRMagazine15,
         }),
         scopeAttribute: new Def.ScopeAttribute({
             slowness:           4,
@@ -259,13 +259,13 @@ const FirearmObjects = {
             })
         })
     }),
-    hk417: new Def.GunWithAbility({
+    HK417: new Def.GunWithAbility({
         leftClickAbilityAttribute: new SwitchFiringModeAttribute({
             leftClickAbilityType: LeftClickAbilityTypes.SwitchFiringMode,
             alternateFiringMode:  Enums.FiringModes.Auto,
             alternateFiringRate:  300
         }),
-        itemTypeId:             Enums.FirearmTypeIds.hk417,
+        itemTypeId:             Enums.FirearmTypeIds.HK417,
         normalName:             "HK417\n§7[Interact to shoot]",
         firingMode:             Enums.FiringModes.Semi,
         firingRate:             0,
@@ -304,10 +304,10 @@ const FirearmObjects = {
         ],
         magazineAttribute: new Def.MagazineAttribute({
             magazineClass:          MagazineClasses.DMR,
-            usableAmmoClasses:      [BulletClasses.normal, BulletClasses.antiMaterial],
+            usableAmmoClasses:      [BulletClasses.Normal, BulletClasses.AntiMaterial],
             maxMagazineItemStackAmount: 1,
             maxMagazineAmmoCount:   15,
-            defaultMagazine:        MagazineObjects.dmrMagazine15,
+            defaultMagazine:        MagazineObjects.DMRMagazine15,
         }),
         scopeAttribute: new Def.ScopeAttribute({
             slowness:           5,
@@ -331,7 +331,7 @@ const FirearmObjects = {
             })
         })
     }),
-    mk13: new Def.GunWithAbility({
+    MK13: new Def.GunWithAbility({
         leftClickAbilityAttribute: new SwitchScopeZoomAttribute({
             leftClickAbilityType: LeftClickAbilityTypes.SwitchScopeZoom,
             alternateScopeAttribute: new Def.ScopeAttribute({
@@ -341,7 +341,7 @@ const FirearmObjects = {
                 stopAimOnCooldown: false
             })
         }),
-        itemTypeId:             Enums.FirearmTypeIds.mk13,
+        itemTypeId:             Enums.FirearmTypeIds.MK13,
         normalName:             "MK13\n§7[Interact to shoot]",
         firingMode:               Enums.FiringModes.Semi,
         firingRate:               0,
@@ -383,10 +383,10 @@ const FirearmObjects = {
         ],
         magazineAttribute: new Def.MagazineAttribute({
             magazineClass:          MagazineClasses.Sniper,
-            usableAmmoClasses:      [BulletClasses.normal, BulletClasses.antiMaterial],
+            usableAmmoClasses:      [BulletClasses.Normal, BulletClasses.AntiMaterial],
             maxMagazineItemStackAmount: 1,
             maxMagazineAmmoCount:   3,
-            defaultMagazine:        MagazineObjects.sniperMagazine3,
+            defaultMagazine:        MagazineObjects.SniperMagazine3,
         }),
         scopeAttribute: new Def.ScopeAttribute({
             slowness:           5,
@@ -410,8 +410,8 @@ const FirearmObjects = {
             })
         })
     }),
-    p90: new Def.Gun({
-        itemTypeId:             Enums.FirearmTypeIds.p90,
+    P90: new Def.Gun({
+        itemTypeId:             Enums.FirearmTypeIds.P90,
         normalName:             "P90\n§7[Interact to shoot]",
         firingMode:               Enums.FiringModes.Auto,
         firingRate:               1200,  //ideally, use multiples of 60
@@ -444,10 +444,10 @@ const FirearmObjects = {
         ],
         magazineAttribute: new Def.MagazineAttribute({
             magazineClass:          MagazineClasses.P90,
-            usableAmmoClasses:      [BulletClasses.normal, BulletClasses.hollowPoint, BulletClasses.exploding],
+            usableAmmoClasses:      [BulletClasses.Normal, BulletClasses.HollowPoint, BulletClasses.Exploding],
             maxMagazineItemStackAmount: 1,
             maxMagazineAmmoCount:   50,
-            defaultMagazine:        MagazineObjects.p90Magazine50,
+            defaultMagazine:        MagazineObjects.P90Magazine50,
         }),
         scopeAttribute: new Def.ScopeAttribute({
             slowness:           3,
@@ -471,8 +471,8 @@ const FirearmObjects = {
             })
         })
     }),
-    ump45: new Def.Gun({
-        itemTypeId:             Enums.FirearmTypeIds.ump45,
+    UMP45: new Def.Gun({
+        itemTypeId:             Enums.FirearmTypeIds.UMP45,
         normalName:             "UMP-45\n§7[Interact to shoot]",
         firingMode:               Enums.FiringModes.Auto,
         firingRate:               540,  //ideally, use multiples of 60
@@ -501,10 +501,10 @@ const FirearmObjects = {
         ],
         magazineAttribute: new Def.MagazineAttribute({
             magazineClass:          MagazineClasses.SMG,
-            usableAmmoClasses:      [BulletClasses.normal, BulletClasses.armorPiercing],
+            usableAmmoClasses:      [BulletClasses.Normal, BulletClasses.ArmorPiercing],
             maxMagazineItemStackAmount: 1,
             maxMagazineAmmoCount:   24,
-            defaultMagazine:        MagazineObjects.smgMagazine24,
+            defaultMagazine:        MagazineObjects.SMGMagazine24,
         }),
         scopeAttribute: new Def.ScopeAttribute({
             slowness:           3,
@@ -528,8 +528,8 @@ const FirearmObjects = {
             })
         })
     }),
-    desertEagle: new Def.Gun({
-        itemTypeId:             Enums.FirearmTypeIds.desertEagle,
+    DesertEagle: new Def.Gun({
+        itemTypeId:             Enums.FirearmTypeIds.DesertEagle,
         normalName:             "Desert Eagle\n§7[Interact to shoot]",
         firingMode:               Enums.FiringModes.Semi,
         firingRate:               0,
@@ -565,10 +565,10 @@ const FirearmObjects = {
         ],
         magazineAttribute: new Def.MagazineAttribute({
             magazineClass:          MagazineClasses.Pistol,
-            usableAmmoClasses:      [BulletClasses.normal, BulletClasses.antiMaterial, BulletClasses.exploding],
+            usableAmmoClasses:      [BulletClasses.Normal, BulletClasses.AntiMaterial, BulletClasses.Exploding],
             maxMagazineItemStackAmount: 1,
             maxMagazineAmmoCount:   8,
-            defaultMagazine:        MagazineObjects.pistolMagazine8,
+            defaultMagazine:        MagazineObjects.PistolMagazine8,
         }),
         scopeAttribute: new Def.ScopeAttribute({
             slowness:           3,
@@ -592,8 +592,8 @@ const FirearmObjects = {
             })
         })
     }),
-    remington870: new Def.Gun({
-        itemTypeId:             Enums.FirearmTypeIds.remington870,
+    Remington870: new Def.Gun({
+        itemTypeId:             Enums.FirearmTypeIds.Remington870,
         normalName:             "Remington 870\n§7[Interact to shoot]",
         firingMode:               Enums.FiringModes.Semi,
         firingRate:               0,
@@ -625,10 +625,10 @@ const FirearmObjects = {
         ],
         magazineAttribute: new Def.MagazineAttribute({
             magazineClass:          MagazineClasses.Shotgun,
-            usableAmmoClasses:      [ShotgunShellClasses.birdshot, ShotgunShellClasses.buckshot],
+            usableAmmoClasses:      [ShotgunShellClasses.Birdshot, ShotgunShellClasses.Buckshot],
             maxMagazineItemStackAmount: 6,
             maxMagazineAmmoCount:   1,
-            defaultMagazine:        MagazineObjects.shotgunShell,
+            defaultMagazine:        MagazineObjects.ShotgunShell,
         }),
         scopeAttribute: new Def.ScopeAttribute({
             slowness:           3,
