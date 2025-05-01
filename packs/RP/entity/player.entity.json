@@ -36,7 +36,6 @@
         "sg550": "textures/entity/sg550_texture"
       },
       "geometry": {
-        "binding_geo": "geometry.weeweejuice.binding_geo",
         "default": "geometry.humanoid.custom",
         "arms": "geometry.weeweejuice.arms",
         "screen_display": "geometry.weeweejuice.screen_display",
@@ -191,7 +190,6 @@
         ]
       },
       "animations": {
-        "rot_test": "animation.rotation_test",
         "root": "controller.animation.player.root",
         "base_controller": "controller.animation.player.base",
         "hudplayer": "controller.animation.player.hudplayer",
@@ -330,7 +328,6 @@
         "shotgun_reload_cock_third_person":    "animation.shotgun_reload_cock_third_person"
       },
       "render_controllers": [
-          "controller.render.binding_geo",
         {
           "controller.render.player.first_person_spectator": "variable.is_first_person && query.is_spectator"
         },

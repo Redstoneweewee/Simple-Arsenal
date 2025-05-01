@@ -17,11 +17,6 @@
 				"scope": "textures/entity/red_dot_scope",
 				"enchanted": "textures/misc/enchanted_item_glint"
 			},
-			"scripts": {
-			  "animate": [
-          		"rot_test"
-			  ]
-			},
 			"animations": {
 				"rot_test": "animation.rotation_test"
 			},

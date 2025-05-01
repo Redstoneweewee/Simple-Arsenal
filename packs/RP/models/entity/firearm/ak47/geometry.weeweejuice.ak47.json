@@ -4211,6 +4211,12 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "bind_geo",
+					"parent": "scope_pivot",
+					"pivot": [-6, 15.825, -9.1],
+					"rotation": [90, 0, 0]
 				}
 			]
 		}
