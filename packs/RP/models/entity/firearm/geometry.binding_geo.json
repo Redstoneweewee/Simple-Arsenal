@@ -18,74 +18,73 @@
 				{
 					"name": "waist",
 					"parent": "root",
-					"pivot": [0, 12, 0]
+					"pivot": [0, 0, 0]
 				},
 				{
 					"name": "body",
 					"parent": "waist",
-					"pivot": [0, 24, 0]
+					"pivot": [0, 0, 0]
 				},
 				{
 					"name": "movement",
 					"parent": "body",
-					"pivot": [-6, 9.245, -5.115]
+					"pivot": [0, 0, 0]
 				},
 				{
 					"name": "arm_rotate_pivot",
 					"parent": "movement",
-					"pivot": [4, 16.5, 0.5]
+					"pivot": [0, 0, 0]
 				},
 				{
 					"name": "arm_hipfire_pivot",
 					"parent": "arm_rotate_pivot",
-					"pivot": [-3, 21.5, 0]
+					"pivot": [0, 0, 0]
 				},
 				{
 					"name": "arm_scope_pivot",
 					"parent": "arm_hipfire_pivot",
-					"pivot": [-6, 9.245, -5.115]
+					"pivot": [0, 0, 0]
 				},
 				{
 					"name": "arm_recoil_pivot",
 					"parent": "arm_scope_pivot",
-					"pivot": [-6.025, 21.5, -2.875]
+					"pivot": [0, 0, 0]
 				},
 				{
 					"name": "rightArm_custom",
 					"parent": "arm_recoil_pivot",
-					"pivot": [-5, 22, 0]
+					"pivot": [0, 0, 0]
 				},
 				{
 					"name": "rightItem",
 					"parent": "rightArm_custom",
-					"pivot": [-6, 15, 1]
+					"pivot": [0, 0, 0]
 				},
 				{
 					"name": "weapon_root",
 					"parent": "rightItem",
-					"pivot": [-5.7125, 14.02511, -0.29662],
-					"rotation": [90, 0, 0]
+					"pivot": [0, 0, 0]
 				},
 				{
 					"name": "scope_pivot",
 					"parent": "weapon_root",
-					"pivot": [-6, 18.845, -5.075]
+					"pivot": [0, 0, 0]
 				},
 				{
 					"name": "bind_geo",
 					"parent": "scope_pivot",
-					"pivot": [0, 13.75, -14.325],
+					"pivot": [0, 0, 0],
 					"cubes": [
 						{
-							"origin": [-2, 11.75, -18.312],
-							"size": [4, 4, 4],
+							"origin": [-1, -6, -2],
+							"size": [2, 6, 4],
 							"uv": {
-								"north": {"uv": [0, 0], "uv_size": [4, 4]},
-								"east": {"uv": [0, 0], "uv_size": [4, 4]},
-								"south": {"uv": [0, 0], "uv_size": [4, 4]},
-								"west": {"uv": [0, 0], "uv_size": [4, 4]},
-								"up": {"uv": [4, 4], "uv_size": [-4, -4]},
-								"down": {"uv": [4, 4], "uv_size": [-4, -4]}
+								"north": {"uv": [0, 0], "uv_size": [2, 6]},
+								"east": {"uv": [0, 0], "uv_size": [4, 6]},
+								"south": {"uv": [0, 0], "uv_size": [2, 6]},
+								"west": {"uv": [0, 0], "uv_size": [4, 6]},
+								"up": {"uv": [2, 4], "uv_size": [-2, -4]},
+								"down": {"uv": [2, 4], "uv_size": [-2, -4]}
 							}
 						}
 					]
