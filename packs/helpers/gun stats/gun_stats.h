@@ -1,5 +1,5 @@
 /**
-I want you to create a table all possible combinations of assault rifles according to these categories and attributes.
+I want you to create a table all possible combinations of assault ars according to these categories and attributes.
 
 But first, let me explain how the usable magazines work:
 
