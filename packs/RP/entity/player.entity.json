@@ -190,6 +190,7 @@
         ]
       },
       "animations": {
+				"rot_test": "animation.rotation_test",
         "root": "controller.animation.player.root",
         "base_controller": "controller.animation.player.base",
         "hudplayer": "controller.animation.player.hudplayer",
@@ -357,7 +358,7 @@
         },
         { "controller.render.akm_iron_sight":  "v.is_holding_iron_sight_firearm && q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:akm') && !query.is_spectator" },
         { "controller.render.m4a1_iron_sight": "v.is_holding_iron_sight_firearm && q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:m4a1') && !query.is_spectator" },
-        { "controller.render.red_dot_scope": "v.is_holding_red_dot_scope_variant_1_firearm || v.is_holding_red_dot_scope_variant_2_firearm && !query.is_spectator" },
+        //{ "controller.render.red_dot_scope": "v.is_holding_red_dot_scope_variant_1_firearm || v.is_holding_red_dot_scope_variant_2_firearm && !query.is_spectator" },
         { "controller.render.acog":          "v.is_holding_acog_firearm && !query.is_spectator" },
         { "controller.render.sniper_scope":  "v.is_holding_sniper_scope_firearm && !query.is_spectator" },
 

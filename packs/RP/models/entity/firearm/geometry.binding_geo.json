@@ -12,67 +12,7 @@
 			},
 			"bones": [
 				{
-					"name": "root",
-					"pivot": [0, 0, 0]
-				},
-				{
-					"name": "waist",
-					"parent": "root",
-					"pivot": [0, 0, 0]
-				},
-				{
-					"name": "body",
-					"parent": "waist",
-					"pivot": [0, 0, 0]
-				},
-				{
-					"name": "movement",
-					"parent": "body",
-					"pivot": [0, 0, 0]
-				},
-				{
-					"name": "arm_rotate_pivot",
-					"parent": "movement",
-					"pivot": [0, 0, 0]
-				},
-				{
-					"name": "arm_hipfire_pivot",
-					"parent": "arm_rotate_pivot",
-					"pivot": [0, 0, 0]
-				},
-				{
-					"name": "arm_scope_pivot",
-					"parent": "arm_hipfire_pivot",
-					"pivot": [0, 0, 0]
-				},
-				{
-					"name": "arm_recoil_pivot",
-					"parent": "arm_scope_pivot",
-					"pivot": [0, 0, 0]
-				},
-				{
-					"name": "rightArm_custom",
-					"parent": "arm_recoil_pivot",
-					"pivot": [0, 0, 0]
-				},
-				{
-					"name": "rightItem",
-					"parent": "rightArm_custom",
-					"pivot": [0, 0, 0]
-				},
-				{
-					"name": "weapon_root",
-					"parent": "rightItem",
-					"pivot": [0, 0, 0]
-				},
-				{
-					"name": "scope_pivot",
-					"parent": "weapon_root",
-					"pivot": [0, 0, 0]
-				},
-				{
-					"name": "bind_geo",
-					"parent": "scope_pivot",
+					"name": "bind_geo23",
 					"pivot": [0, 0, 0],
 					"cubes": [
 						{
@@ -88,6 +28,11 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "testing_offset",
+					"parent": "bind_geo23",
+					"pivot": [0, 0, 0]
 				}
 			]
 		}

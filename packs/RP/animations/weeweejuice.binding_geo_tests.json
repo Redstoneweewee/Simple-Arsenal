@@ -4,13 +4,16 @@
 		"animation.rotation_test": {
 			"loop": true,
 			"animation_length": 0.5,
+			"override_previous_animation": true,
 			"bones": {
-				"bind_geo": {
-					"rotation": [0, 0, 0],
-					"position": ["q.get_default_bone_pivot('bind_geo', 0)", "q.get_default_bone_pivot('bind_geo', 1)", "q.get_default_bone_pivot('bind_geo', 2)"],
-					"scale": {
-						"0.0": [1, 1, 1],
-						"0.5": [1.1, 1.1, 1.1]
+				"erma": {
+					"position": {
+						"0.0": [0, 0, 0],
+						"0.5": [
+							"query.get_default_bone_pivot('testing_offset', 0)",
+							"query.get_default_bone_pivot('testing_offset', 1)",
+							"query.get_default_bone_pivot('testing_offset', 2)"
+						]
 					}
 				}
 			}

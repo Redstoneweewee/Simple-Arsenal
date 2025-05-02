@@ -5,24 +5,29 @@
 			"identifier": "yes:ak47",
 			"materials": {
 				"default": "entity_alphablend",
+				"firearm": "entity_alphablend",
 				"scope": "entity_emissive_alpha",
 				"enchanted": "entity_alphablend"
 			},
 			"geometry": {
-        		"binding_geo": "geometry.weeweejuice.binding_geo",
-        		"binding_bone": "geometry.weeweejuice.binding_bone"
+        		"ak47": "geometry.weeweejuice.ak47_attachable",
+        		"binding_geo": "geometry.weeweejuice.binding_geo"
 			},
 			"textures": {
-				"ak47": "textures/entity/ak47_texture_new2",
-				"scope": "textures/entity/red_dot_scope",
+				"ak47": "textures/entity/ak47_texture",
 				"enchanted": "textures/misc/enchanted_item_glint"
 			},
 			"animations": {
 				"rot_test": "animation.rotation_test"
 			},
+			"scripts": {
+				"animate": [
+					"rot_test"
+				]
+			},
 			"render_controllers": [
-				"controller.render.binding_geo",
-				"controller.render.binding_bone"
+				"controller.render.ak47",
+				"controller.render.binding_geo"
 			]
 		}
 	}
