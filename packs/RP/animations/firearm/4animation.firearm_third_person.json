@@ -16,11 +16,11 @@
 				"head": {
 					"rotation": ["5.0429+q.target_x_rotation/4", "7.4713+q.target_y_rotation/4", 0.6574]
 				},
-				"leftArm_custom": {
+				"leftArm_unconnected": {
 					"rotation": [-61.18079, 28.13226, 16.6388],
 					"position": [-1.53385, -0.8055, -3.70882]
 				},
-				"rightArm_custom": {
+				"rightArm_and_firearm": {
 					"rotation": [-71.65915, -24.91276, 4.6442],
 					"position": [-0.47311, 1.8613, 1.8996]
 				}
@@ -42,13 +42,13 @@
 					"rotation": ["5.2929+q.target_x_rotation/4", "7.4713+q.target_y_rotation/4+v.tcos02_fast/5", "0.6573974174+v.tcos02_fast/80"],
 					"position": ["-v.tcos02_fast/150", 0, 0]
 				},
-				"rightArm_custom": {
-					"rotation": [-57.54318, -24.5181, "-15.3701035713-v.tcos02_fast/20"],
-					"position": ["-0.6172736047-v.tcos02_fast/175", 1.16024, "1.7793484867+v.tcos02_fast/100"]
-				},
-				"leftArm_custom": {
+				"leftArm_unconnected": {
 					"rotation": [-50.87115, 3.76178, "14.9371-v.tcos02_fast/20"],
 					"position": ["-0.6192844851-v.tcos02_fast/175", -0.41394, "-0.687224761-v.tcos02_fast/100"]
+				},
+				"rightArm_and_firearm": {
+					"rotation": [-57.54318, -24.5181, "-15.3701035713-v.tcos02_fast/20"],
+					"position": ["-0.6172736047-v.tcos02_fast/175", 1.16024, "1.7793484867+v.tcos02_fast/100"]
 				}
 			}
 		},
@@ -67,11 +67,11 @@
 				"head": {
 					"rotation": ["5.1207-q.target_x_rotation/7.5", "-12.4517-q.target_y_rotation/7.5", -1.10692]
 				},
-				"leftArm_custom": {
+				"leftArm_unconnected": {
 					"rotation": [-80.20998, 27.60384, "4.3368+v.tcos02/160"],
 					"position": [-2.15185, "-0.1561-v.tcos0/240", -3.75101]
 				},
-				"rightArm_custom": {
+				"rightArm_and_firearm": {
 					"rotation": [-73.78493, -18.25305, "-10.8783+v.tcos02/160"],
 					"position": [0.10065, "0.2269-v.tcos0/240", 1.89567]
 				}
@@ -93,13 +93,9 @@
 					"rotation": ["5.1207-q.target_x_rotation/7.5", "-12.4517-q.target_y_rotation/7.5", -1.10692],
 					"position": [-0.1203, -1.57291, 0.4974]
 				},
-				"leftArm_custom": {
+				"leftArm_unconnected": {
 					"rotation": [-90.20998, 27.60384, "4.3369+v.tcos02/160"],
 					"position": [-1.58594, "-1.8348-v.tcos0/240", -3.27033]
-				},
-				"rightArm_custom": {
-					"rotation": [-95.7194, -15.79974, "23.5505+v.tcos02/160"],
-					"position": [0.45814, "-0.9868-v.tcos0/240", 2.89765]
 				},
 				"leftLeg": {
 					"rotation": ["variable.tcos0 * -1.4", 0, 0],
@@ -108,6 +104,10 @@
 				"rightLeg": {
 					"rotation": ["variable.tcos0 * 1.4", 0, 0],
 					"position": [0, -1, 0]
+				},
+				"rightArm_and_firearm": {
+					"rotation": [-95.7194, -15.79974, "23.5505+v.tcos02/160"],
+					"position": [0.45814, "-0.9868-v.tcos0/240", 2.89765]
 				}
 			}
 		},
@@ -126,11 +126,11 @@
 				"head": {
 					"rotation": ["5.0429+q.target_x_rotation/4", "7.4713+q.target_y_rotation/4", 0.6574]
 				},
-				"leftArm_custom": {
+				"leftArm_unconnected": {
 					"rotation": [-54.46025, 43.0019, 28.07089],
 					"position": [-1.53385, -0.0555, -2.70882]
 				},
-				"rightArm_custom": {
+				"rightArm_and_firearm": {
 					"rotation": [-71.65915, -24.91276, 4.6442],
 					"position": [-0.47311, 0.3613, -0.1004]
 				}
@@ -152,13 +152,13 @@
 					"rotation": ["5.2929+q.target_x_rotation/4", "7.4713+q.target_y_rotation/4+v.tcos02_fast/5", "0.6573974174+v.tcos02_fast/80"],
 					"position": ["-v.tcos02_fast/150", 0, 0]
 				},
-				"rightArm_custom": {
-					"rotation": [-57.54318, -24.5181, "-15.3701035713-v.tcos02_fast/20"],
-					"position": ["-0.3673-v.tcos02_fast/175", 1.16024, "0.2793+v.tcos02_fast/100"]
-				},
-				"leftArm_custom": {
+				"leftArm_unconnected": {
 					"rotation": [-47.43727, 28.73643, "37.5901-v.tcos02_fast/20"],
 					"position": ["-1.3693-v.tcos02_fast/175", 0.58606, "-0.687224761-v.tcos02_fast/100"]
+				},
+				"rightArm_and_firearm": {
+					"rotation": [-57.54318, -24.5181, "-15.3701035713-v.tcos02_fast/20"],
+					"position": ["-0.3673-v.tcos02_fast/175", 1.16024, "0.2793+v.tcos02_fast/100"]
 				}
 			}
 		},
@@ -177,11 +177,11 @@
 				"head": {
 					"rotation": ["5.1207-q.target_x_rotation/7.5", "-12.4517-q.target_y_rotation/7.5", -1.10692]
 				},
-				"leftArm_custom": {
+				"leftArm_unconnected": {
 					"rotation": [-75.49608, 20.96816, "9.8775+v.tcos02/160"],
 					"position": [-1.83029, "-0.2894-v.tcos0/240", -1.46745]
 				},
-				"rightArm_custom": {
+				"rightArm_and_firearm": {
 					"rotation": [-77.07057, -26.45509, "7.6839+v.tcos02/160"],
 					"position": [1.1987, "0.0094-v.tcos0/240", -2.01623]
 				}
@@ -203,13 +203,9 @@
 					"rotation": ["5.1207-q.target_x_rotation/7.5", "-12.4517-q.target_y_rotation/7.5", -1.10692],
 					"position": [-0.1203, -1.57291, 0.4974]
 				},
-				"leftArm_custom": {
+				"leftArm_unconnected": {
 					"rotation": [-86.92791, 21.86767, "0.2443+v.tcos02/160"],
 					"position": [-2.01317, "-1.1062-v.tcos0/240", -1.35348]
-				},
-				"rightArm_custom": {
-					"rotation": [-100.50747, -33.45042, "32.1615+v.tcos02/160"],
-					"position": [1.22434, "-0.8242-v.tcos0/240", -1.77385]
 				},
 				"leftLeg": {
 					"rotation": ["variable.tcos0 * -1.4", 0, 0],
@@ -218,6 +214,10 @@
 				"rightLeg": {
 					"rotation": ["variable.tcos0 * 1.4", 0, 0],
 					"position": [0, -1, 0]
+				},
+				"rightArm_and_firearm": {
+					"rotation": [-100.50747, -33.45042, "32.1615+v.tcos02/160"],
+					"position": [1.22434, "-0.8242-v.tcos0/240", -1.77385]
 				}
 			}
 		},
@@ -236,11 +236,11 @@
 				"head": {
 					"rotation": ["5.0429+q.target_x_rotation/4", "7.4713+q.target_y_rotation/4", 0.6574]
 				},
-				"leftArm_custom": {
+				"leftArm_unconnected": {
 					"rotation": [-61.18079, 28.13226, 16.6388],
 					"position": [-2.03255, -1.04122, -5.19841]
 				},
-				"rightArm_custom": {
+				"rightArm_and_firearm": {
 					"rotation": [-71.65915, -24.91276, 4.6442],
 					"position": [-0.47311, 1.8613, 1.8996]
 				}
@@ -262,13 +262,13 @@
 					"rotation": ["5.2929+q.target_x_rotation/4", "7.4713+q.target_y_rotation/4+v.tcos02_fast/5", "0.6573974174+v.tcos02_fast/80"],
 					"position": ["-v.tcos02_fast/150", 0, 0]
 				},
-				"rightArm_custom": {
-					"rotation": [-57.54318, -24.5181, "-15.3701035713-v.tcos02_fast/20"],
-					"position": ["-0.6172736047-v.tcos02_fast/175", 1.16024, "1.7793484867+v.tcos02_fast/100"]
-				},
-				"leftArm_custom": {
+				"leftArm_unconnected": {
 					"rotation": [-51.30509, 7.63271, "18.1183-v.tcos02_fast/20"],
 					"position": ["-0.2561-v.tcos02_fast/175", -0.86413, "-1.3734-v.tcos02_fast/100"]
+				},
+				"rightArm_and_firearm": {
+					"rotation": [-57.54318, -24.5181, "-15.3701035713-v.tcos02_fast/20"],
+					"position": ["-0.6172736047-v.tcos02_fast/175", 1.16024, "1.7793484867+v.tcos02_fast/100"]
 				}
 			}
 		},
@@ -287,11 +287,11 @@
 				"head": {
 					"rotation": ["5.1207-q.target_x_rotation/7.5", "-12.4517-q.target_y_rotation/7.5", -1.10692]
 				},
-				"leftArm_custom": {
+				"leftArm_unconnected": {
 					"rotation": [-82.70998, 27.60384, "4.3368+v.tcos02/160"],
 					"position": [-2.24301, "-0.3141-v.tcos0/240", -5.65865]
 				},
-				"rightArm_custom": {
+				"rightArm_and_firearm": {
 					"rotation": [-88.78493, -18.25305, "-10.8783+v.tcos02/160"],
 					"position": [-0.08148, "-0.4541-v.tcos0/240", 2.68826]
 				}
@@ -313,13 +313,9 @@
 					"rotation": ["5.1207-q.target_x_rotation/7.5", "-12.4517-q.target_y_rotation/7.5", -1.10692],
 					"position": [-0.1203, -1.57291, 0.4974]
 				},
-				"leftArm_custom": {
+				"leftArm_unconnected": {
 					"rotation": [-91.96248, 27.72622, "2.518+v.tcos02/160"],
 					"position": [-1.18131, "-1.9401-v.tcos0/240", -5.10182]
-				},
-				"rightArm_custom": {
-					"rotation": [-98.04841, -14.84456, "23.6254+v.tcos02/160"],
-					"position": [0.43639, "-1.1425-v.tcos0/240", 2.98906]
 				},
 				"leftLeg": {
 					"rotation": ["variable.tcos0 * -1.4", 0, 0],
@@ -328,6 +324,10 @@
 				"rightLeg": {
 					"rotation": ["variable.tcos0 * 1.4", 0, 0],
 					"position": [0, -1, 0]
+				},
+				"rightArm_and_firearm": {
+					"rotation": [-98.04841, -14.84456, "23.6254+v.tcos02/160"],
+					"position": [0.43639, "-1.1425-v.tcos0/240", 2.98906]
 				}
 			}
 		}

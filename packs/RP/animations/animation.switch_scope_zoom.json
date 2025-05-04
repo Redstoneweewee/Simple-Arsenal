@@ -23,7 +23,7 @@
 						"0.6": [0, 0, 0]
 					}
 				},
-				"leftArm_custom_pivot2": {
+				"leftArm_unconnected": {
 					"rotation": {
 						"0.0": {
 							"post": [0, 0, 0],
