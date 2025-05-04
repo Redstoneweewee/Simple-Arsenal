@@ -6,20 +6,9 @@
 			"animation_length": 0.34,
 			"override_previous_animation": true,
 			"bones": {
-				"first_person_offset_deprecated": {
-					"rotation": {
-						"0.0": [-14.70332, 37.95231, -73.36054],
-						"0.09": [-8.02, 37.95, -73.36],
-						"0.14": [-6.95332, 37.95231, -73.36054],
-						"0.2": [-7.375, 37.95, -73.36],
-						"0.34": [-8.95332, 37.95231, -73.36054]
-					},
-					"position": {
-						"0.0": [-9.97689, 10.32692, -5.45748],
-						"0.08": [-9.045, 10.33, -5.05],
-						"0.14": [-8.74439, 10.32738, -5.00441],
-						"0.34": [-8.56546, 10.16445, -5.13887]
-					}
+				"first_person_pivot": {
+					"rotation": [20, 0, -20],
+					"position": [-10, 1, -6]
 				},
 				"rightItem": {
 					"rotation": [2.5, 0, 0],
@@ -28,13 +17,19 @@
 				"hipfire_lean_pivot": {
 					"rotation": [0, "5*variable.movement_direction_value_fast", 0]
 				},
-				"leftArm_unconnected": {
-					"rotation": [2.15428, 17.31567, 34.20379],
-					"position": [-5.954, -8.34536, -0.2982]
+				"body_leftArm": {
+					"scale": 0
 				},
 				"bob_pivot": {
 					"rotation": ["(math.cos(query.life_time * 75) * 1.4325)-v.tcos0_fast/100", 0, 0],
 					"position": ["-v.tcos02_fast/200", "-v.tcos0_fast/200", 0]
+				},
+				"magazine_leftArm": {
+					"rotation": [-1.42993, 43.64432, -6.35305],
+					"position": [-5.34211, 0.34202, -8.50558]
+				},
+				"charge_rightArm": {
+					"scale": 0
 				}
 			}
 		},
@@ -47,19 +42,9 @@
 					"rotation": [3.90483, -4.47373, 1.3805],
 					"position": [0, 0, 0]
 				},
-				"first_person_offset_deprecated": {
-					"rotation": {
-						"0.0": [-36.17205, 21.66666, -116.37785],
-						"0.05": [-40.92, 21.67, -116.38],
-						"0.1": [-42.67205, 21.66666, -116.37785],
-						"0.25": [-40.92205, 21.66666, -116.37785]
-					},
-					"position": {
-						"0.0": [-5.76173, 12.01773, -7.24373],
-						"0.05": [-6.28, 11.79, -7.04],
-						"0.1": [-6.78847, 11.55496, -6.93906],
-						"0.25": [-6.9526, 11.52286, -7.02789]
-					}
+				"first_person_pivot": {
+					"rotation": [13.46372, 2.15158, -49.14668],
+					"position": [-13.925, -0.575, -4.9]
 				},
 				"hipfire_lean_pivot": {
 					"rotation": ["-variable.movement_direction_value", 0, 0]
@@ -68,9 +53,15 @@
 					"rotation": ["(math.cos(query.life_time * 75) * 1.4325)", 0, "-v.tcos02_fast/6"],
 					"position": ["1-v.tcos02/150", "1-v.tcos0/150", 0]
 				},
-				"leftArm_unconnected": {
-					"rotation": [0, -5, 87.5],
-					"position": [-2.61593, -15.38214, 0.58939]
+				"body_leftArm": {
+					"scale": 0
+				},
+				"magazine_leftArm": {
+					"rotation": [-1.42993, 43.64432, -6.35305],
+					"position": [-5.34211, 0.34202, -8.50558]
+				},
+				"charge_rightArm": {
+					"scale": 0
 				}
 			}
 		},
@@ -79,21 +70,27 @@
 			"animation_length": 0.4167,
 			"override_previous_animation": true,
 			"bones": {
-				"first_person_offset_deprecated": {
-					"rotation": [-8.78, 61.5, -51.6],
-					"position": [-15.0357, 10.80163, -3.90545]
-				},
 				"hipfire_lean_pivot": {
 					"rotation": [0, "-5+60*(variable.movement_direction_value_fast)", 0],
 					"position": [0, 0, "v.movement_direction_value_fast < 0 ? -v.movement_direction_value_fast*3 : 0"]
 				},
-				"leftArm_unconnected": {
-					"rotation": [-4.60608, -1.79874, 37.56562],
-					"position": [-6.51824, -9.86349, 1.41499]
+				"body_leftArm": {
+					"scale": 0
 				},
 				"bob_pivot": {
 					"rotation": ["(math.cos(query.life_time * 75) * 1.4325)-v.tcos0_fast/200", 0, 0],
 					"position": ["-v.tcos02_fast/400", "-v.tcos0_fast/400", 0]
+				},
+				"first_person_pivot": {
+					"rotation": [0.4098, -4.73657, -0.0223],
+					"position": [-6.725, 3.1, -4.375]
+				},
+				"magazine_leftArm": {
+					"rotation": [-1.42993, 43.64432, -6.35305],
+					"position": [-5.34211, 0.34202, -8.50558]
+				},
+				"charge_rightArm": {
+					"scale": 0
 				}
 			}
 		},
@@ -106,19 +103,9 @@
 					"rotation": [3.90483, -4.47373, 1.3805],
 					"position": [0, 0, 0]
 				},
-				"first_person_offset_deprecated": {
-					"rotation": {
-						"0.0": [-36.17205, 21.66666, -116.37785],
-						"0.05": [-40.92, 21.67, -116.38],
-						"0.1": [-42.67205, 21.66666, -116.37785],
-						"0.25": [-40.92205, 21.66666, -116.37785]
-					},
-					"position": {
-						"0.0": [-5.76173, 12.01773, -7.24373],
-						"0.05": [-6.28, 11.79, -7.04],
-						"0.1": [-6.78847, 11.55496, -6.93906],
-						"0.25": [-6.9526, 11.52286, -7.02789]
-					}
+				"first_person_pivot": {
+					"rotation": [13.46372, 2.15158, -49.14668],
+					"position": [-13.925, -0.575, -4.9]
 				},
 				"hipfire_lean_pivot": {
 					"rotation": ["-variable.movement_direction_value", 0, 0]
@@ -127,9 +114,15 @@
 					"rotation": ["(math.cos(query.life_time * 75) * 1.4325)", 0, "-v.tcos02_fast/6"],
 					"position": ["1-v.tcos02/150", "1-v.tcos0/150", 0]
 				},
-				"leftArm_unconnected": {
-					"rotation": [-2.5, -5, 87.5],
-					"position": [-2.9204, -8.4157, -0.0207]
+				"body_leftArm": {
+					"scale": 0
+				},
+				"magazine_leftArm": {
+					"rotation": [-8.15556, 65.8984, -13.83115],
+					"position": [-3.82807, 0.61906, -4.38145]
+				},
+				"charge_rightArm": {
+					"scale": 0
 				}
 			}
 		},
@@ -138,20 +131,9 @@
 			"animation_length": 0.34,
 			"override_previous_animation": true,
 			"bones": {
-				"first_person_offset_deprecated": {
-					"rotation": {
-						"0.0": [-14.70332, 37.95231, -73.36054],
-						"0.09": [-8.02, 37.95, -73.36],
-						"0.14": [-6.95332, 37.95231, -73.36054],
-						"0.2": [-7.375, 37.95, -73.36],
-						"0.34": [-8.95332, 37.95231, -73.36054]
-					},
-					"position": {
-						"0.0": [-9.97689, 10.32692, -5.45748],
-						"0.08": [-9.045, 10.33, -5.05],
-						"0.14": [-8.74439, 10.32738, -5.00441],
-						"0.34": [-8.56546, 10.16445, -5.13887]
-					}
+				"first_person_pivot": {
+					"rotation": [20, 0, -20],
+					"position": [-10, 1, -6]
 				},
 				"rightItem": {
 					"rotation": [2.5, 0, 0],
@@ -160,13 +142,19 @@
 				"hipfire_lean_pivot": {
 					"rotation": [0, "5*variable.movement_direction_value_fast", 0]
 				},
-				"leftArm_unconnected": {
-					"rotation": [3.6913, 16.93568, 39.42081],
-					"position": [-6.4661, -2.6216, -0.2164]
+				"body_leftArm": {
+					"scale": 0
 				},
 				"bob_pivot": {
 					"rotation": ["(math.cos(query.life_time * 75) * 1.4325)-v.tcos0_fast/100", 0, 0],
 					"position": ["-v.tcos02_fast/200", "-v.tcos0_fast/200", 0]
+				},
+				"magazine_leftArm": {
+					"rotation": [-8.15556, 65.8984, -13.83115],
+					"position": [-3.82807, 0.61906, -4.38145]
+				},
+				"charge_rightArm": {
+					"scale": 0
 				}
 			}
 		},
@@ -174,20 +162,26 @@
 			"loop": "hold_on_last_frame",
 			"override_previous_animation": true,
 			"bones": {
-				"first_person_offset_deprecated": {
-					"rotation": [-8.78, 61.5, -51.6],
-					"position": [-15.0357, 10.80163, -3.90545]
+				"first_person_pivot": {
+					"rotation": [0.4098, -4.73657, -0.0223],
+					"position": [-6.725, 3.1, -4.375]
 				},
 				"hipfire_lean_pivot": {
 					"rotation": [0, "-5+60*(variable.movement_direction_value_fast)", 0]
 				},
-				"leftArm_unconnected": {
-					"rotation": [-2.6061, -1.79874, 37.56562],
-					"position": [-6.2951, -5.4651, 0.212]
+				"body_leftArm": {
+					"scale": 0
 				},
 				"bob_pivot": {
 					"rotation": ["(math.cos(query.life_time * 75) * 1.4325)-v.tcos0_fast/200", 0, 0],
 					"position": ["-v.tcos02_fast/400", "-v.tcos0_fast/400", 0]
+				},
+				"magazine_leftArm": {
+					"rotation": [-8.15556, 65.8984, -13.83115],
+					"position": [-3.82807, 0.61906, -4.38145]
+				},
+				"charge_rightArm": {
+					"scale": 0
 				}
 			}
 		},
@@ -196,20 +190,9 @@
 			"animation_length": 0.34,
 			"override_previous_animation": true,
 			"bones": {
-				"first_person_offset_deprecated": {
-					"rotation": {
-						"0.0": [-14.70332, 37.95231, -73.36054],
-						"0.09": [-8.02, 37.95, -73.36],
-						"0.14": [-6.95332, 37.95231, -73.36054],
-						"0.2": [-7.375, 37.95, -73.36],
-						"0.34": [-8.95332, 37.95231, -73.36054]
-					},
-					"position": {
-						"0.0": [-9.97689, 10.32692, -5.45748],
-						"0.08": [-9.045, 10.33, -5.05],
-						"0.14": [-8.74439, 10.32738, -5.00441],
-						"0.34": [-8.56546, 10.16445, -5.13887]
-					}
+				"first_person_pivot": {
+					"rotation": [20, 0, -20],
+					"position": [-10, 1, -6]
 				},
 				"rightItem": {
 					"rotation": [2.5, 0, 0],
@@ -218,13 +201,19 @@
 				"hipfire_lean_pivot": {
 					"rotation": [0, "5*variable.movement_direction_value_fast", 0]
 				},
-				"leftArm_unconnected": {
-					"rotation": [2.15428, 17.31567, 34.20379],
-					"position": ["-6.2518 + (math.cos(query.life_time * 75) * 0.2)-v.tcos02_fast/200", -9.5006, -0.3498]
+				"body_leftArm": {
+					"scale": 0
 				},
 				"bob_pivot": {
 					"rotation": ["(math.cos(query.life_time * 75) * 1.4325)-v.tcos0_fast/100", 0, 0],
 					"position": ["-v.tcos02_fast/200", "-v.tcos0_fast/200", 0]
+				},
+				"magazine_leftArm": {
+					"rotation": [-12.74469, 31.77471, -23.44428],
+					"position": [-5.9991, 0.43394, -9.41966]
+				},
+				"charge_rightArm": {
+					"scale": 0
 				}
 			}
 		},
@@ -237,19 +226,9 @@
 					"rotation": [3.90483, -4.47373, 1.3805],
 					"position": [0, 0, 0]
 				},
-				"first_person_offset_deprecated": {
-					"rotation": {
-						"0.0": [-36.17205, 21.66666, -116.37785],
-						"0.05": [-40.92, 21.67, -116.38],
-						"0.1": [-42.67205, 21.66666, -116.37785],
-						"0.25": [-40.92205, 21.66666, -116.37785]
-					},
-					"position": {
-						"0.0": [-5.76173, 12.01773, -7.24373],
-						"0.05": [-6.28, 11.79, -7.04],
-						"0.1": [-6.78847, 11.55496, -6.93906],
-						"0.25": [-6.9526, 11.52286, -7.02789]
-					}
+				"first_person_pivot": {
+					"rotation": [13.46372, 2.15158, -49.14668],
+					"position": [-13.925, -0.575, -4.9]
 				},
 				"hipfire_lean_pivot": {
 					"rotation": ["-variable.movement_direction_value", 0, 0]
@@ -258,9 +237,15 @@
 					"rotation": ["(math.cos(query.life_time * 75) * 1.4325)", 0, "-v.tcos02_fast/6"],
 					"position": ["1-v.tcos02/150", "1-v.tcos0/150", 0]
 				},
-				"leftArm_unconnected": {
-					"rotation": [0, -5, 87.5],
-					"position": [-2.6086, -16.1753, 0.13247]
+				"body_leftArm": {
+					"scale": 0
+				},
+				"magazine_leftArm": {
+					"rotation": [-12.74469, 31.77471, -23.44428],
+					"position": [-5.9991, 0.43394, -9.41966]
+				},
+				"charge_rightArm": {
+					"scale": 0
 				}
 			}
 		},
@@ -268,20 +253,26 @@
 			"loop": "hold_on_last_frame",
 			"override_previous_animation": true,
 			"bones": {
-				"first_person_offset_deprecated": {
-					"rotation": [-8.78, 61.5, -51.6],
-					"position": [-15.0357, 10.80163, -3.90545]
+				"first_person_pivot": {
+					"rotation": [0.4098, -4.73657, -0.0223],
+					"position": [-6.725, 3.1, -4.375]
 				},
 				"hipfire_lean_pivot": {
 					"rotation": [0, "-5+60*(variable.movement_direction_value_fast)", 0]
 				},
-				"leftArm_unconnected": {
-					"rotation": [-4.60608, -1.79874, 37.56562],
-					"position": [-6.436, -9.8289, 0.0182]
+				"body_leftArm": {
+					"scale": 0
 				},
 				"bob_pivot": {
 					"rotation": ["(math.cos(query.life_time * 75) * 1.4325)-v.tcos0_fast/200", 0, 0],
 					"position": ["-v.tcos02_fast/400", "-v.tcos0_fast/400", 0]
+				},
+				"magazine_leftArm": {
+					"rotation": [-12.74469, 31.77471, -23.44428],
+					"position": [-5.9991, 0.43394, -9.41966]
+				},
+				"charge_rightArm": {
+					"scale": 0
 				}
 			}
 		},
@@ -290,7 +281,7 @@
 			"animation_length": 0.25,
 			"override_previous_animation": true,
 			"bones": {
-				"first_person_offset_deprecated": {
+				"first_person_pivot": {
 					"rotation": {
 						"0.0": [-10.00924, 61.36743, -51.7],
 						"0.12": [-8.55, 61.37, -51.7],
@@ -305,7 +296,7 @@
 				"aim_lean_pivot": {
 					"rotation": [0, "30*(v.movement_direction_value)", 0]
 				},
-				"leftArm_unconnected": {
+				"body_leftArm": {
 					"rotation": [3.15426, 4.95712, 27.52832],
 					"position": [-7.61122, -8.4365, -0.42207]
 				},
@@ -320,7 +311,7 @@
 			"animation_length": 0.25,
 			"override_previous_animation": true,
 			"bones": {
-				"first_person_offset_deprecated": {
+				"first_person_pivot": {
 					"rotation": {
 						"0.0": [-7.50924, 61.36743, -51.7],
 						"0.25": [-3.909, 61.36743, -51.7]
@@ -334,7 +325,7 @@
 				"aim_lean_pivot": {
 					"rotation": [0, "8*(v.movement_direction_value)", 0]
 				},
-				"leftArm_unconnected": {
+				"body_leftArm": {
 					"rotation": [3.15426, 4.95712, 27.52832],
 					"position": [-7.61122, -8.4365, -0.42207]
 				}
@@ -345,7 +336,7 @@
 			"animation_length": 0.25,
 			"override_previous_animation": true,
 			"bones": {
-				"first_person_offset_deprecated": {
+				"first_person_pivot": {
 					"rotation": {
 						"0.0": [-10.00924, 61.36743, -51.7],
 						"0.11": [-6.50924, 61.36743, -51.7],
@@ -360,7 +351,7 @@
 				"aim_lean_pivot": {
 					"rotation": [0.3, "30*(v.movement_direction_value)", 0]
 				},
-				"leftArm_unconnected": {
+				"body_leftArm": {
 					"rotation": [3.15426, 4.95712, 27.52832],
 					"position": [-7.33096, -1.8929, -0.71121]
 				},
@@ -376,7 +367,7 @@
 			"override_previous_animation": true,
 			"anim_time_update": "q.anim_time + q.delta_time*v.reload_no_swap_animation_multiplier",
 			"bones": {
-				"first_person_offset_deprecated": {
+				"first_person_pivot": {
 					"rotation": [-8.78, 61.5, -51.6],
 					"position": [-15.0357, 10.80163, -3.90545]
 				},
@@ -398,7 +389,7 @@
 				"aim_lean_pivot": {
 					"rotation": [0.3, "30*(v.movement_direction_value)", 0]
 				},
-				"leftArm_unconnected": {
+				"body_leftArm": {
 					"rotation": [3.15426, 4.95712, 27.52832],
 					"position": [-7.61122, -1.6865, -0.42207]
 				}
@@ -409,29 +400,28 @@
 			"animation_length": 0.25,
 			"override_previous_animation": true,
 			"bones": {
-				"first_person_offset_deprecated": {
-					"rotation": {
-						"0.0": [-10.00924, 61.36743, -51.7],
-						"0.11": [-6.50924, 61.36743, -51.7],
-						"0.25": [-7.50924, 61.36743, -51.7]
-					},
-					"position": {
-						"0.0": [-18.6094, 15.51283, -6.42984],
-						"0.2": [-17.07605, 13.76495, -6.65988],
-						"0.25": [-17.07605, 13.76495, -6.65988]
-					}
+				"first_person_pivot": {
+					"position": [-4, 7.385, -5.94]
 				},
-				"leftArm_unconnected": {
-					"rotation": [3.15426, 4.95712, 27.52832],
-					"position": [-7.61122, -8.4365, -0.42207]
+				"body_leftArm": {
+					"scale": 0
 				},
 				"aim_lean_pivot": {
-					"rotation": ["3.68+math.abs(0.68*(v.movement_direction_value))", "1.96+30*(v.movement_direction_value)", "0.06+2.23*(v.movement_direction_value)"],
-					"position": [0, 0.526, "-0.097+v.transform_offset_y"]
+					"rotation": [0, "30*(v.movement_direction_value)", 0]
 				},
 				"bob_pivot": {
 					"rotation": [0, 0, "v.tcos02/160"],
 					"position": [0, "-v.tcos0/240", 0]
+				},
+				"aim_offset": {
+					"position": [0, 0, -0.8]
+				},
+				"magazine_leftArm": {
+					"rotation": [-1.42993, 43.64432, -6.35305],
+					"position": [-5.34211, 0.34202, -8.50558]
+				},
+				"charge_rightArm": {
+					"scale": 0
 				}
 			}
 		},
@@ -440,7 +430,7 @@
 			"animation_length": 0.25,
 			"override_previous_animation": true,
 			"bones": {
-				"first_person_offset_deprecated": {
+				"first_person_pivot": {
 					"rotation": {
 						"0.0": [-10.00924, 61.36743, -51.7],
 						"0.11": [-6.50924, 61.36743, -51.7],
@@ -452,7 +442,7 @@
 						"0.25": [-17.07605, 13.76495, -6.65988]
 					}
 				},
-				"leftArm_unconnected": {
+				"body_leftArm": {
 					"rotation": [3.15426, 4.95712, 27.52832],
 					"position": [-7.61122, -8.4365, -0.42207]
 				},
@@ -471,29 +461,25 @@
 			"animation_length": 0.25,
 			"override_previous_animation": true,
 			"bones": {
-				"first_person_offset_deprecated": {
-					"rotation": {
-						"0.0": [-10.00924, 61.36743, -51.7],
-						"0.11": [-6.50924, 61.36743, -51.7],
-						"0.25": [-7.50924, 61.36743, -51.7]
-					},
-					"position": {
-						"0.0": [-18.6094, 15.51283, -6.42984],
-						"0.2": [-17.07605, 13.76495, -6.65988],
-						"0.25": [-17.07605, 13.76495, -6.65988]
-					}
+				"first_person_pivot": {
+					"position": [-4, 7.385, -5.94]
 				},
 				"aim_lean_pivot": {
-					"rotation": [0.272, "30*(v.movement_direction_value)", 0],
-					"position": [0, 0, 0]
+					"rotation": [0, "30*(v.movement_direction_value)", 0]
 				},
-				"leftArm_unconnected": {
-					"rotation": [3.15426, 4.95712, 27.52832],
-					"position": [-7.61122, -8.4365, -0.42207]
+				"body_leftArm": {
+					"scale": 0
 				},
 				"bob_pivot": {
 					"rotation": [0, 0, "v.tcos02/160"],
 					"position": [0, "-v.tcos0/240", 0]
+				},
+				"magazine_leftArm": {
+					"rotation": [-1.42993, 43.64432, -6.35305],
+					"position": [-5.34211, 0.34202, -8.50558]
+				},
+				"charge_rightArm": {
+					"scale": 0
 				}
 			}
 		}

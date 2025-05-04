@@ -23,7 +23,7 @@
 						"0.6": [0, 0, 0]
 					}
 				},
-				"leftArm_unconnected": {
+				"body_leftArm": {
 					"rotation": {
 						"0.0": {
 							"post": [0, 0, 0],

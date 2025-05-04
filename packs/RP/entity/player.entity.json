@@ -151,10 +151,10 @@
           "v.reload_open_cock_animation_multiplier = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:reload_open_cock_animation_multiplier');",
           "v.reload_cock_animation_multiplier      = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:reload_cock_animation_multiplier');",
 
-          "v.rotation_offset_x  = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:rotation_offset_x')/100;",
-          "v.rotation_offset_y  = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:rotation_offset_y')/100;",
-          "v.rotation_offset_z  = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:rotation_offset_z')/100;",
-          "v.transform_offset_x = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:transform_offset_x')/10000;",
+          "v.rotation_offset_x  = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:rotation_offset_x')/10;",
+          "v.rotation_offset_y  = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:rotation_offset_y')/10;",
+          "v.rotation_offset_z  = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:rotation_offset_z')/10;",
+          "v.transform_offset_x = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:transform_offset_x')/1000;",
           "v.transform_offset_y = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:transform_offset_y')/1000;",
           "v.transform_offset_z = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:transform_offset_z')/1000;"
         ],

@@ -20,7 +20,7 @@
 						]
 					}
 				},
-				"bolt_handle": {
+				"charging_handle": {
 					"position": {
 						"0.0": [0, 0, 1.97],
 						"0.02": {
@@ -35,7 +35,7 @@
 						"0.13": [0, 0, 0]
 					}
 				},
-				"weapon_root": {
+				"firearm": {
 					"position": {
 						"0.0": [0, 0, 0],
 						"0.02": [0, 0, "0.002*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
@@ -78,7 +78,7 @@
 						]
 					}
 				},
-				"bolt_handle": {
+				"charging_handle": {
 					"position": {
 						"0.0": [0, 0, 1.97],
 						"0.02": {
@@ -93,7 +93,7 @@
 						"0.13": [0, 0, 0]
 					}
 				},
-				"weapon_root": {
+				"firearm": {
 					"position": {
 						"0.0": [0, 0, 0],
 						"0.02": [0, 0, "0.002*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
@@ -136,7 +136,7 @@
 						]
 					}
 				},
-				"bolt_handle": {
+				"charging_handle": {
 					"position": {
 						"0.0": [0, 0, 1.97],
 						"0.02": {
@@ -151,7 +151,7 @@
 						"0.13": [0, 0, 0]
 					}
 				},
-				"weapon_root": {
+				"firearm": {
 					"position": {
 						"0.0": [0, 0, 0],
 						"0.02": [0, 0, "0.003*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
@@ -194,7 +194,7 @@
 						]
 					}
 				},
-				"bolt_handle": {
+				"charging_handle": {
 					"position": {
 						"0.0": [0, 0, 1.97],
 						"0.02": {
@@ -209,7 +209,7 @@
 						"0.13": [0, 0, 0]
 					}
 				},
-				"weapon_root": {
+				"firearm": {
 					"position": {
 						"0.0": [0, 0, 0],
 						"0.02": [0, 0, 0]
@@ -267,7 +267,7 @@
 						"0.13": [0, 0, 0]
 					}
 				},
-				"weapon_root": {
+				"firearm": {
 					"rotation": {
 						"0.0": [0, 0, 0],
 						"0.02": [0, 0, 0]
@@ -314,7 +314,7 @@
 						]
 					}
 				},
-				"weapon_root": {
+				"firearm": {
 					"position": {
 						"0.0": [0, 0, 0],
 						"0.02": [0, 0, "0.003*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
@@ -357,7 +357,7 @@
 						]
 					}
 				},
-				"bolt_handle": {
+				"charging_handle": {
 					"position": {
 						"0.0": [0, 0, 1.97],
 						"0.02": {
@@ -372,7 +372,7 @@
 						"0.13": [0, 0, 0]
 					}
 				},
-				"weapon_root": {
+				"firearm": {
 					"position": {
 						"0.0": [0, 0, 0],
 						"0.02": [0, 0, "0.002*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
@@ -452,7 +452,7 @@
 						"0.32": [0, 0, 0]
 					}
 				},
-				"weapon_root": {
+				"firearm": {
 					"rotation": {
 						"0.0": [0, 0, 0],
 						"0.01": ["-v.recoil/3*(math.pow(((q.anim_time-0.3 > 0 ? 0 : q.anim_time-0.3)/-0.3),4))", 0, 0]
@@ -503,7 +503,7 @@
 						]
 					}
 				},
-				"weapon_root": {
+				"firearm": {
 					"rotation": {
 						"0.0": [0, 0, 0],
 						"0.01": ["-v.recoil/3*(math.pow(((q.anim_time-0.3 > 0 ? 0 : q.anim_time-0.3)/-0.3),4))", 0, 0]
@@ -658,7 +658,7 @@
 						"0.55": [0, 0, 0]
 					}
 				},
-				"weapon_root": {
+				"firearm": {
 					"rotation": {
 						"0.0": [0, 0, 0],
 						"0.01": ["(v.recoil < 70 ? 70 : v.recoil)/-30*(math.pow(((q.anim_time-0.8 > 0 ? 0 : q.anim_time-0.8)/-0.8),4))", 0, 0]
@@ -712,7 +712,7 @@
 						]
 					}
 				},
-				"weapon_root": {
+				"firearm": {
 					"rotation": {
 						"0.0": [0, 0, 0],
 						"0.01": ["(v.recoil < 70 ? 70 : v.recoil)/-30*(math.pow(((q.anim_time-0.8 > 0 ? 0 : q.anim_time-0.8)/-0.8),4))", 0, 0]
@@ -838,7 +838,7 @@
 						"0.9": [0, 0, 0]
 					}
 				},
-				"bolt": {
+				"charge": {
 					"rotation": {
 						"0.2": [0, 0, 0],
 						"0.35": {
