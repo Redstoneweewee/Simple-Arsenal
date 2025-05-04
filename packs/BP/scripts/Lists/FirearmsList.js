@@ -59,7 +59,7 @@ var ak47Attributes = {
     knockbackAmount:        Def.KnockbackAmounts.medium,
     range:                  500,
     animationAttributes: [
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadSwapMedium,   30),
+        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadSwapMedium,   300),
         new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadNoSwapMedium, 15),
         new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadCockLight,    8),
         new AnimationAttributes(ShootAnimations.rifle.ak47Shoot)

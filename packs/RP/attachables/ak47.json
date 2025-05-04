@@ -10,7 +10,6 @@
 				"enchanted": "entity_alphablend"
 			},
 			"geometry": {
-        		"ak47": "geometry.weeweejuice.ak47_attachable",
         		"binding_geo": "geometry.weeweejuice.binding_geo"
 			},
 			"textures": {
@@ -26,7 +25,6 @@
 				]
 			},
 			"render_controllers": [
-				"controller.render.ak47",
 				"controller.render.binding_geo"
 			]
 		}

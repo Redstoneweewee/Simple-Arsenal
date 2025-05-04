@@ -25,7 +25,7 @@
             },
             "minecraft:allow_off_hand": true,
             "minecraft:should_despawn": {
-                "value": false
+                "value": true
             },
             "minecraft:durability": {
                 "max_durability": 30,
