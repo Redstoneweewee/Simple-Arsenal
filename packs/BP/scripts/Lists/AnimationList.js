@@ -115,7 +115,7 @@ const rifleReloadNoSwapPubgAttributes = {
 }
 
 const rifleReloadCockLightAttributes = {
-    duration: 10, //in ticks
+    duration: 20, //in ticks
     type:     Def.AnimationTypes.reloadCock,
     sounds: [
         {
@@ -131,7 +131,7 @@ const rifleReloadCockLightAttributes = {
     ]
 }
 const rifleReloadCockHeavyAttributes = {
-    duration: 10, //in ticks
+    duration: 20, //in ticks
     type:     Def.AnimationTypes.reloadCock,
     sounds: [
         {
@@ -147,7 +147,7 @@ const rifleReloadCockHeavyAttributes = {
     ]
 }
 const rifleReloadCockPubgAttributes = {
-    duration: 10, //in ticks
+    duration: 20, //in ticks
     type:     Def.AnimationTypes.reloadCock,
     sounds: [
         {

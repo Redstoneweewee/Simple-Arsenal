@@ -61,7 +61,7 @@ var ak47Attributes = {
     animationAttributes: [
         new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadSwapMedium,   30),
         new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadNoSwapMedium, 15),
-        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadCockLight,    8),
+        new ReloadAnimationAttributes(ReloadAnimations.rifle.reloadCockLight,    20),
         new AnimationAttributes(ShootAnimations.rifle.ak47Shoot)
     ],
     ammoType:               Def.AmmoTypes.Rifle,
