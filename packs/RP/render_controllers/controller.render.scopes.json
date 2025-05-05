@@ -14,7 +14,12 @@
 		"controller.render.red_dot_scope": {
 			"textures": [ "Texture.red_dot_scope" ],
 			"geometry": "Geometry.red_dot_scope",
-			"materials": [ { "*": "Material.scope" } ]
+			"materials": [ { "*": "Material.red_dot_scope" } ]
+		},
+		"controller.render.red_dot_scope_outside": {
+			"textures": [ "Texture.red_dot_scope_outside" ],
+			"geometry": "Geometry.red_dot_scope_outside",
+			"materials": [ { "*": "Material.red_dot_scope_outside" } ]
 		},
 		"controller.render.acog": {
 			"textures": [ "Texture.acog" ],
@@ -25,6 +30,12 @@
 			"textures": [ "Texture.sniper_scope" ],
 			"geometry": "Geometry.sniper_scope",
 			"materials": [ { "*": "Material.scope" } ]
+		},
+		
+		"controller.render.scope_dot": {
+			"textures": [ "Texture.scope_dot" ],
+			"geometry": "Geometry.scope_dot",
+			"materials": [ { "*": "Material.scope_dot" } ]
 		}
 	}
 }

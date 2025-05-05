@@ -6,14 +6,22 @@
 			"materials": {
 				"default": "entity_alphablend",
 				"firearm": "entity_alphablend",
-				"scope": "entity_emissive_alpha",
+				"red_dot_scope": "entity_alphablend",
+				"red_dot_scope_outside": "entity_custom",
+				"scope_dot": "entity_emissive_alpha",
 				"enchanted": "entity_alphablend"
 			},
 			"geometry": {
-        		"binding_geo": "geometry.weeweejuice.binding_geo"
+        		"binding_geo": "geometry.weeweejuice.binding_geo",
+        		"red_dot_scope": "geometry.weeweejuice.red_dot_scope",
+        		"red_dot_scope_outside": "geometry.weeweejuice.red_dot_scope_outside",
+        		"scope_dot": "geometry.weeweejuice.scope_dot"
 			},
 			"textures": {
 				"ak47": "textures/entity/ak47_texture",
+				"red_dot_scope": "textures/entity/ak47_texture",
+				"red_dot_scope_outside": "textures/entity/ak47_texture",
+				"scope_dot": "textures/entity/red_dot_scope",
 				"enchanted": "textures/misc/enchanted_item_glint"
 			},
 			"animations": {
@@ -25,7 +33,10 @@
 				]
 			},
 			"render_controllers": [
-				"controller.render.binding_geo"
+				"controller.render.binding_geo",
+				"controller.render.red_dot_scope",
+				"controller.render.scope_dot",
+				"controller.render.red_dot_scope_outside"
 			]
 		}
 	}

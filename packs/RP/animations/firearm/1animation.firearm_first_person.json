@@ -8,7 +8,7 @@
 			"bones": {
 				"first_person_pivot": {
 					"rotation": [20, 0, -20],
-					"position": [-10, 1, -6]
+					"position": [-10, 1, -6.75]
 				},
 				"rightItem": {
 					"rotation": [2.5, 0, 0],
@@ -25,7 +25,7 @@
 					"position": ["-v.tcos02_fast/200", "-v.tcos0_fast/200", 0]
 				},
 				"magazine_leftArm": {
-					"rotation": [-1.42993, 43.64432, -6.35305],
+					"rotation": [-1.43, 43.64, -6.35],
 					"position": [-5.34211, 0.34202, -8.50558]
 				},
 				"charge_rightArm": {
@@ -44,7 +44,7 @@
 				},
 				"first_person_pivot": {
 					"rotation": [13.46372, 2.15158, -49.14668],
-					"position": [-13.925, -0.575, -4.9]
+					"position": [-13.925, -0.575, -5.65]
 				},
 				"hipfire_lean_pivot": {
 					"rotation": ["-variable.movement_direction_value", 0, 0]
@@ -105,7 +105,7 @@
 				},
 				"first_person_pivot": {
 					"rotation": [13.46372, 2.15158, -49.14668],
-					"position": [-13.925, -0.575, -4.9]
+					"position": [-13.925, -0.575, -5.65]
 				},
 				"hipfire_lean_pivot": {
 					"rotation": ["-variable.movement_direction_value", 0, 0]
@@ -133,7 +133,7 @@
 			"bones": {
 				"first_person_pivot": {
 					"rotation": [20, 0, -20],
-					"position": [-10, 1, -6]
+					"position": [-10, 1, -6.75]
 				},
 				"rightItem": {
 					"rotation": [2.5, 0, 0],
@@ -192,7 +192,7 @@
 			"bones": {
 				"first_person_pivot": {
 					"rotation": [20, 0, -20],
-					"position": [-10, 1, -6]
+					"position": [-10, 1, -6.75]
 				},
 				"rightItem": {
 					"rotation": [2.5, 0, 0],
@@ -228,7 +228,7 @@
 				},
 				"first_person_pivot": {
 					"rotation": [13.46372, 2.15158, -49.14668],
-					"position": [-13.925, -0.575, -4.9]
+					"position": [-13.925, -0.575, -5.65]
 				},
 				"hipfire_lean_pivot": {
 					"rotation": ["-variable.movement_direction_value", 0, 0]

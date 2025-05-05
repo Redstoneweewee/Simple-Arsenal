@@ -66,8 +66,13 @@
 					"pivot": [-6.025, 21.5, -2.875]
 				},
 				{
-					"name": "body_rightArm",
+					"name": "rightArm_and_firearm",
 					"parent": "recoil_pivot",
+					"pivot": [-5, 22, 0]
+				},
+				{
+					"name": "body_rightArm",
+					"parent": "rightArm_and_firearm",
 					"pivot": [-5, 22, 0],
 					"cubes": [
 						{
@@ -99,7 +104,7 @@
 				},
 				{
 					"name": "rightItem",
-					"parent": "body_rightArm",
+					"parent": "rightArm_and_firearm",
 					"pivot": [-6, 15, 1]
 				},
 				{

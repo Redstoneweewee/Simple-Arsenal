@@ -93,7 +93,7 @@
 				"magazine": {
 					"scale": 1
 				},
-				"body_rightArm": {
+				"rightArm_and_firearm": {
 					"rotation": [-75.71239, -29.89333, 29.41491],
 					"position": [-0.47311, 1.8613, 1.8996]
 				},
@@ -196,7 +196,7 @@
 				"magazine": {
 					"scale": 1
 				},
-				"body_rightArm": {
+				"rightArm_and_firearm": {
 					"rotation": [-75.71239, -29.89333, 29.41491],
 					"position": [-0.47311, 1.8613, 1.8996]
 				},
@@ -309,7 +309,7 @@
 						"0.5": [0, 0, 0]
 					}
 				},
-				"body_rightArm": {
+				"rightArm_and_firearm": {
 					"rotation": [-68.99247, -20.5598, 15.29902],
 					"position": [0.19179, 0.56443, -0.72262]
 				},
@@ -422,7 +422,7 @@
 						"0.4": [0, 0, 0]
 					}
 				},
-				"body_rightArm": {
+				"rightArm_and_firearm": {
 					"rotation": {
 						"0.0": [-71.65915, -24.91276, 4.6442],
 						"0.12": [-71.65915, -24.91276, 4.6442],
