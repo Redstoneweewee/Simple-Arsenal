@@ -257,6 +257,42 @@
       },
 
 
+      "firearm.awm_reload_out" : {
+         "max_distance" : 80.0,
+         "sounds" : [
+				{
+            "name": "sounds/reload/sniper/awm_out",
+            "volume" : 1.0
+            }
+         ]
+      },
+      "firearm.awm_reload_in" : {
+         "max_distance" : 80.0,
+         "sounds" : [
+				{
+            "name": "sounds/reload/sniper/awm_in",
+            "volume" : 1.0
+            }
+         ]
+      },
+      "firearm.awm_reload_bolt_pull_toward" : {
+         "max_distance" : 80.0,
+         "sounds" : [
+				{
+            "name": "sounds/reload/sniper/awm_reload_bolt_pull_toward",
+            "volume" : 1.0
+            }
+         ]
+      },
+      "firearm.awm_reload_bolt_pull_away" : {
+         "max_distance" : 80.0,
+         "sounds" : [
+				{
+            "name": "sounds/reload/sniper/awm_reload_bolt_pull_away",
+            "volume" : 1.0
+            }
+         ]
+      },
       "firearm.sniper_reload_bolt_pull_toward" : {
          "max_distance" : 80.0,
          "sounds" : [
@@ -415,6 +451,15 @@
          "sounds" : [
 				{
             "name": "sounds/shoot/mk13_shoot",
+            "volume" : 3.0
+            }
+         ]
+      },
+      "firearm.awm_shoot" : {
+         "max_distance" : 200.0,
+         "sounds" : [
+				{
+            "name": "sounds/shoot/awm_shoot",
             "volume" : 3.0
             }
          ]

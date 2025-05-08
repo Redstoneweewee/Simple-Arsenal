@@ -202,6 +202,26 @@ const mk13Crafting = {
         }
     ]
 }
+const awmCrafting = {
+    tag: "yes:awm",
+    name: "AWM",
+    imagePath: "textures/scripting_ui/firearms/awm",
+    amount: 1,
+    craftingItems: [
+        {
+            material: CustomMaterials.polishedWoodPlate,
+            amount: 1
+        },
+        {
+            material: CustomMaterials.aluminumIngot,
+            amount: 12
+        },
+        {
+            material: CustomMaterials.titaniumIngot,
+            amount: 2
+        }
+    ]
+}
 const p90Crafting = {
     tag: "yes:p90",
     name: "P90",
@@ -317,6 +337,13 @@ const mk13 = new Def.Crafting(
     mk13Crafting.imagePath,
     mk13Crafting.amount,
     mk13Crafting.craftingItems
+);
+const awm = new Def.Crafting(
+    awmCrafting.tag,
+    awmCrafting.name,
+    awmCrafting.imagePath,
+    awmCrafting.amount,
+    awmCrafting.craftingItems
 );
 const p90 = new Def.Crafting(
     p90Crafting.tag,
@@ -469,6 +496,26 @@ const sniperMagazine3Crafting = {
         }
     ]
 }
+const sniperMagazine6Crafting = {
+    tag: "yes:sniper_magazine_6",
+    name: "Sniper Magazine\n[§q6 Rounds§r]",
+    imagePath: "textures/scripting_ui/magazines/sniper_6",
+    amount: 1,
+    craftingItems: [
+        {
+            material: CustomMaterials.plasticSheet,
+            amount: 2
+        },
+        {
+            material: CustomMaterials.aluminumIngot,
+            amount: 2
+        },
+        {
+            material: CustomMaterials.bullet,
+            amount: 6
+        }
+    ]
+}
 const pistolMagazine8Crafting = {
     tag: "yes:pistol_magazine_8",
     name: "Pistol Magazine\n[§q8 Rounds§r]",
@@ -544,6 +591,13 @@ const sniperMagazine3 = new Def.Crafting(
     sniperMagazine3Crafting.imagePath,
     sniperMagazine3Crafting.amount,
     sniperMagazine3Crafting.craftingItems
+);
+const sniperMagazine6 = new Def.Crafting(
+    sniperMagazine6Crafting.tag,
+    sniperMagazine6Crafting.name,
+    sniperMagazine6Crafting.imagePath,
+    sniperMagazine6Crafting.amount,
+    sniperMagazine6Crafting.craftingItems
 );
 const pistolMagazine8 = new Def.Crafting(
     pistolMagazine8Crafting.tag,
@@ -634,10 +688,11 @@ FirearmCraftingObjects.set(2,  m4a1);
 FirearmCraftingObjects.set(3,  ar15);
 FirearmCraftingObjects.set(4,  hk417);
 FirearmCraftingObjects.set(5,  mk13);
-FirearmCraftingObjects.set(6,  p90);
-FirearmCraftingObjects.set(7,  ump45);
-FirearmCraftingObjects.set(8,  desertEagle);
-FirearmCraftingObjects.set(9, remington870);
+FirearmCraftingObjects.set(6,  awm);
+FirearmCraftingObjects.set(7,  p90);
+FirearmCraftingObjects.set(8,  ump45);
+FirearmCraftingObjects.set(9,  desertEagle);
+FirearmCraftingObjects.set(10, remington870);
 
 
 /** @type {Map<number, Def.Crafting>} */
@@ -649,8 +704,9 @@ MagazineCraftingObjects.set(2,  DMRMagazine15);
 MagazineCraftingObjects.set(3,  SMGMagazine24);
 MagazineCraftingObjects.set(4,  P90Magazine50);
 MagazineCraftingObjects.set(5,  sniperMagazine3);
-MagazineCraftingObjects.set(6,  pistolMagazine8);
-MagazineCraftingObjects.set(7,  shotgunMagazine6);
+MagazineCraftingObjects.set(6,  sniperMagazine6);
+MagazineCraftingObjects.set(7,  pistolMagazine8);
+MagazineCraftingObjects.set(8,  shotgunMagazine6);
 
 
 /** @type {Map<number, Def.Crafting>} */

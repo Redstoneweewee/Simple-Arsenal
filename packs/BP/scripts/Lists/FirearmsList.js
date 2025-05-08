@@ -283,6 +283,50 @@ var mk13Attributes = {
     }
 }
 
+var awmAttributes = {
+    tag:                    "yes:awm",
+    normalName:             "AWM\n§7[Right-Click/Hold to shoot]",
+    fireMode:               Def.FiringModes.semi,
+    fireRate:               0,
+    bulletsPerShot:         1,
+    normalBulletDamage:     12,
+    headshotBulletDamage:   20,
+    pierce:                 2,
+    knockbackAmount:        Def.KnockbackAmounts.high,
+    range:                  500,
+    animationAttributes: [
+        new ReloadAnimationAttributes(ReloadAnimations.sniper.awmReloadSwap,   50),
+        new ReloadAnimationAttributes(ReloadAnimations.sniper.awmReloadNoSwap, 32),
+        new ReloadAnimationAttributes(ReloadAnimations.sniper.awmReloadCock,   12),
+        new AnimationAttributes(ShootAnimations.sniper.awmShootWithAmmo), 
+        new AnimationAttributes(ShootAnimations.sniper.awmShootOutOfAmmo)
+    ],
+    ammoType:               Def.AmmoTypes.Sniper,
+    defaultMagazine:        magazinesList['yes:sniper_magazine_6'],
+    scopeAttributes: {
+        slowness:           5,
+        speed:              95,
+        recoilMultiplier:   0.75,
+        stopAimOnCooldown:  false
+    },
+    minSpreadDegrees:       0.1,
+    maxSpreadDegrees:       0.3,
+    recoilAttributes: {
+        mainRecoil: {
+            amountPerShot:      40,
+            minCamerashake:     0.04,
+            maxCamerashake:     0.08,
+            camerashakeTime:    0.05,
+        },
+        residualRecoil: {
+            minCamerashake:     0.0001,
+            maxCamerashake:     0.0006,
+            minCamerashakeTime: 4,
+            maxCamerashakeTime: 10
+        }
+    }
+}
+
 var p90Attributes = {
     tag:                    "yes:p90",
     normalName:             "P90\n§7[Right-Click/Hold to shoot]",
@@ -642,6 +686,36 @@ const mk13 = new Def.GunWithAbility(
                                   mk13Attributes.defaultScopeAttributes,
                                   mk13Attributes.alternateScopeAttributes)
 );
+const awm = new Def.Gun(
+    awmAttributes.tag,
+    awmAttributes.normalName,
+    awmAttributes.fireMode,
+    awmAttributes.fireRate,
+    awmAttributes.bulletsPerShot,
+    awmAttributes.normalBulletDamage,
+    awmAttributes.headshotBulletDamage,
+    awmAttributes.pierce,
+    awmAttributes.knockbackAmount,
+    awmAttributes.range,
+    awmAttributes.ammoType,
+    awmAttributes.defaultMagazine,
+    new Def.ScopeAttributes(awmAttributes.scopeAttributes.slowness, 
+                            awmAttributes.scopeAttributes.speed,
+                            awmAttributes.scopeAttributes.recoilMultiplier,
+                            awmAttributes.scopeAttributes.stopAimOnCooldown),
+    awmAttributes.minSpreadDegrees,
+    awmAttributes.maxSpreadDegrees,
+    new Def.MainRecoilAttributes(awmAttributes.recoilAttributes.mainRecoil.amountPerShot,
+                                 awmAttributes.recoilAttributes.mainRecoil.minCamerashake,
+                                 awmAttributes.recoilAttributes.mainRecoil.maxCamerashake,
+                                 awmAttributes.recoilAttributes.mainRecoil.camerashakeTime,
+                                 awmAttributes.recoilAttributes.mainRecoil.camerashakeTime),
+    new Def.RecoilAttributes(awmAttributes.recoilAttributes.residualRecoil.minCamerashake,
+                             awmAttributes.recoilAttributes.residualRecoil.maxCamerashake,
+                             awmAttributes.recoilAttributes.residualRecoil.minCamerashakeTime,
+                             awmAttributes.recoilAttributes.residualRecoil.maxCamerashakeTime),
+    awmAttributes.animationAttributes
+);
 const p90 = new Def.Gun(
     p90Attributes.tag,
     p90Attributes.normalName,
@@ -773,6 +847,7 @@ const FirearmTags = {
     "yes:m4a1":         "yes:m4a1",
     "yes:ar15":         "yes:ar15",
     "yes:hk417":        "yes:hk417",
+    "yes:awm":          "yes:awm",
     "yes:mk13":         "yes:mk13",
     "yes:p90":          "yes:p90",
     "yes:ump45":        "yes:ump45",
@@ -785,6 +860,7 @@ Global.firearms.set(FirearmTags['yes:akm'],          akm);
 Global.firearms.set(FirearmTags['yes:m4a1'],         m4a1);
 Global.firearms.set(FirearmTags['yes:ar15'],         ar15);
 Global.firearms.set(FirearmTags['yes:hk417'],        hk417);
+Global.firearms.set(FirearmTags['yes:awm'],          awm);
 Global.firearms.set(FirearmTags['yes:mk13'],         mk13);
 Global.firearms.set(FirearmTags['yes:p90'],          p90);
 Global.firearms.set(FirearmTags['yes:ump45'],        ump45);

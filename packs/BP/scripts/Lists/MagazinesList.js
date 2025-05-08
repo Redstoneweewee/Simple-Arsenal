@@ -52,6 +52,14 @@ var magazinesList = {
                                                         Def.BulletTypes.bullet,
                                                         false),
 
+    "yes:sniper_magazine_6":           new Def.Magazine("yes:sniper_magazine_6",
+                                                        "Sniper Magazine [§a6§7/§a6 Rounds§f]\n§7[Right-Click/Hold to load ammo in]",
+                                                        AmmoTypes.Sniper,
+                                                        6,
+                                                        new ItemStack("yes:sniper_magazine_6", 1),
+                                                        Def.BulletTypes.bullet,
+                                                        false),
+
     "yes:pistol_magazine_8":           new Def.Magazine("yes:pistol_magazine_8",
                                                         "Pistol Magazine [§a8§7/§a8 Rounds§f]\n§7[Right-Click/Hold to load ammo in]",
                                                         AmmoTypes.Pistol,
@@ -78,6 +86,7 @@ const MagazineTags = {
     "yes:smg_magazine_24":            "yes:smg_magazine_24",
     "yes:p90_magazine_50":            "yes:p90_magazine_50",
     "yes:sniper_magazine_3":          "yes:sniper_magazine_3",
+    "yes:sniper_magazine_6":          "yes:sniper_magazine_6",
     "yes:pistol_magazine_8":          "yes:pistol_magazine_8",
     "yes:shotgun_magazine_6":         "yes:shotgun_magazine_6"
 }
@@ -89,6 +98,7 @@ Global.magazines.set(MagazineTags["yes:marksman_rifle_magazine_15"], magazinesLi
 Global.magazines.set(MagazineTags["yes:smg_magazine_24"],            magazinesList["yes:smg_magazine_24"]);
 Global.magazines.set(MagazineTags["yes:p90_magazine_50"],            magazinesList["yes:p90_magazine_50"]);
 Global.magazines.set(MagazineTags["yes:sniper_magazine_3"],          magazinesList["yes:sniper_magazine_3"]);
+Global.magazines.set(MagazineTags["yes:sniper_magazine_6"],          magazinesList["yes:sniper_magazine_6"]);
 Global.magazines.set(MagazineTags["yes:pistol_magazine_8"],          magazinesList["yes:pistol_magazine_8"]);
 Global.magazines.set(MagazineTags["yes:shotgun_magazine_6"],         magazinesList["yes:shotgun_magazine_6"]);
 

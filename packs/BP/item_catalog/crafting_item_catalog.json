@@ -40,10 +40,11 @@
              "groups": [
                 {
                    "group_identifier": {
-                      "icon": "yes:mk13",
+                      "icon": "yes:awm",
                       "name": "yes:itemGroup.name.snipers"
                    },
                    "items": [
+                      "yes:awm",
                       "yes:mk13"
                    ]
                 }
@@ -123,6 +124,7 @@
                      "yes:smg_magazine_24",
                      "yes:p90_magazine_50",
                      "yes:sniper_magazine_3",
+                     "yes:sniper_magazine_6",
                      "yes:pistol_magazine_8",
                      "yes:shotgun_magazine_6"
                   ]
@@ -139,6 +141,7 @@
                     "yes:smg_magazine_24_empty",
                     "yes:p90_magazine_50_empty",
                     "yes:sniper_magazine_3_empty",
+                    "yes:sniper_magazine_6_empty",
                     "yes:pistol_magazine_8_empty",
                     "yes:shotgun_magazine_6_empty"
                   ]
