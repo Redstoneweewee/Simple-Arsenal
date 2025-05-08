@@ -7,18 +7,18 @@
       "tags": [ "crafting_table" ],
       "pattern": [
         "III",
-        "PTP",
-        "NTN"
+        "DTD",
+        "ICI"
       ],
       "key": {
         "I": {
           "item": "minecraft:iron_ingot"
         },
-        "P": {
-          "item": "minecraft:prismarine_shard"
+        "D": {
+          "item": "minecraft:diamond"
         },
-        "N": {
-          "item": "minecraft:netherite_scrap"
+        "C": {
+          "item": "minecraft:coal"
         },
         "T": {
           "item": "yes:raw_titanium"
@@ -29,10 +29,10 @@
           "item": "minecraft:iron_ingot"
         },
         {
-          "item": "minecraft:prismarine_shard"
+          "item": "minecraft:diamond"
         },
         {
-          "item": "minecraft:netherite_scrap"
+          "item": "minecraft:coal"
         },
         {
           "item": "yes:raw_titanium"
@@ -40,7 +40,7 @@
       ],
       "result": {
         "item": "yes:titanium_ingot",
-        "count": 2
+        "count": 1
       }
     }
   }
