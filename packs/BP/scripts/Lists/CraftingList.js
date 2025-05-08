@@ -404,7 +404,7 @@ const rifleMagazine50Crafting = {
     craftingItems: [
         {
             material: CustomMaterials.plasticSheet,
-            amount: 1
+            amount: 2
         },
         {
             material: CustomMaterials.aluminumIngot,
