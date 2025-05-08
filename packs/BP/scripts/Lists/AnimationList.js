@@ -163,6 +163,34 @@ const rifleReloadCockPubgAttributes = {
     ]
 }
 
+const awmReloadSwapAttributes = {
+    duration: 40, //in ticks
+    type:     Def.AnimationTypes.reloadSwap,
+    sounds: [
+        {
+            soundDefinition: "firearm.awm_reload_out",
+            timeToPlayInTicks: 14,
+            soundRange: 40
+        },
+        {
+            soundDefinition: "firearm.awm_reload_in",
+            timeToPlayInTicks: 22,
+            soundRange: 40
+        }
+    ]
+}
+
+const awmReloadNoSwapAttributes = {
+    duration: 20, //in ticks
+    type:     Def.AnimationTypes.reloadNoSwap,
+    sounds: [
+        {
+            soundDefinition: "firearm.awm_reload_in",
+            timeToPlayInTicks: 13,
+            soundRange: 40
+        }
+    ]
+}
 const sniperReloadCockAttributes = {
     duration: 10, //in ticks
     type:     Def.AnimationTypes.reloadCock,
@@ -174,6 +202,24 @@ const sniperReloadCockAttributes = {
         },
         {
             soundDefinition: "firearm.sniper_reload_bolt_pull_away",
+            timeToPlayInTicks: 6,
+            soundRange: 40
+        }
+    ],
+    animationDefiniton: "animation.mk13_shoot_with_ammo"
+}
+
+const awmReloadCockAttributes = {
+    duration: 10, //in ticks
+    type:     Def.AnimationTypes.reloadCock,
+    sounds: [
+        {
+            soundDefinition: "firearm.awm_reload_bolt_pull_toward",
+            timeToPlayInTicks: 2,
+            soundRange: 40
+        },
+        {
+            soundDefinition: "firearm.awm_reload_bolt_pull_away",
             timeToPlayInTicks: 6,
             soundRange: 40
         }
@@ -395,10 +441,26 @@ const rifleReloadCockPubg = new Def.Animation(
     rifleReloadCockPubgAttributes.type,
     rifleReloadCockPubgAttributes.sounds
 )
+
+const awmReloadSwap = new Def.Animation(
+    awmReloadSwapAttributes.duration,
+    awmReloadSwapAttributes.type,
+    awmReloadSwapAttributes.sounds
+)
+const awmReloadNoSwap = new Def.Animation(
+    awmReloadNoSwapAttributes.duration,
+    awmReloadNoSwapAttributes.type,
+    awmReloadNoSwapAttributes.sounds
+)
 const sniperReloadCock = new Def.Animation(
     sniperReloadCockAttributes.duration,
     sniperReloadCockAttributes.type,
     sniperReloadCockAttributes.sounds
+)
+const awmReloadCock = new Def.Animation(
+    awmReloadCockAttributes.duration,
+    awmReloadCockAttributes.type,
+    awmReloadCockAttributes.sounds
 )
 
 
@@ -463,7 +525,10 @@ const ReloadAnimations = {
         reloadCockPubg:    rifleReloadCockPubg
     },
     sniper: {
-        sniperReloadCock: sniperReloadCock
+        awmReloadSwap:    awmReloadSwap,
+        awmReloadNoSwap:  awmReloadNoSwap,
+        sniperReloadCock: sniperReloadCock,
+        awmReloadCock:    awmReloadCock
     },
     smg: {
         p90ReloadSwap:   p90ReloadSwap,
@@ -609,6 +674,40 @@ const mk13ShootOutOfAmmoAttributes = {
     ],
     animationDefiniton: "animation.mk13_shoot_out_of_ammo"
 }
+const awmShootWithAmmoAttributes = {
+    duration: 30, //in ticks
+    type:     Def.AnimationTypes.shootWithAmmo,
+    sounds: [
+        {
+            soundDefinition: "firearm.awm_shoot",
+            timeToPlayInTicks: 0,
+            soundRange: 225
+        },
+        {
+            soundDefinition: "firearm.awm_reload_bolt_pull_toward",
+            timeToPlayInTicks: 6,
+            soundRange: 40
+        },
+        {
+            soundDefinition: "firearm.awm_reload_bolt_pull_away",
+            timeToPlayInTicks: 11,
+            soundRange: 40
+        }
+    ],
+    animationDefiniton: "animation.awm_shoot_with_ammo"
+}
+const awmShootOutOfAmmoAttributes = {
+    duration: 30, //in ticks
+    type:     Def.AnimationTypes.shootOutOfAmmo,
+    sounds: [
+        {
+            soundDefinition: "firearm.awm_shoot",
+            timeToPlayInTicks: 0,
+            soundRange: 225
+        }
+    ],
+    animationDefiniton: "animation.awm_shoot_out_of_ammo"
+}
 const remington870ShootWithAmmoAttributes = {
     duration: 30, //in ticks
     type:     Def.AnimationTypes.shootWithAmmo,
@@ -747,6 +846,18 @@ const mk13ShootOutOfAmmo = new Def.Animation(
     mk13ShootOutOfAmmoAttributes.sounds,
     mk13ShootOutOfAmmoAttributes.animationDefiniton
 )
+const awmShootWithAmmo = new Def.Animation(
+    awmShootWithAmmoAttributes.duration,
+    awmShootWithAmmoAttributes.type,
+    awmShootWithAmmoAttributes.sounds,
+    awmShootWithAmmoAttributes.animationDefiniton
+)
+const awmShootOutOfAmmo = new Def.Animation(
+    awmShootOutOfAmmoAttributes.duration,
+    awmShootOutOfAmmoAttributes.type,
+    awmShootOutOfAmmoAttributes.sounds,
+    awmShootOutOfAmmoAttributes.animationDefiniton
+)
 const remington870ShootWithAmmo = new Def.Animation(
     remington870ShootWithAmmoAttributes.duration,
     remington870ShootWithAmmoAttributes.type,
@@ -799,7 +910,9 @@ const ShootAnimations = {
     },
     sniper: {
         mk13ShootWithAmmo: mk13ShootWithAmmo,
-        mk13ShootOutOfAmmo: mk13ShootOutOfAmmo
+        mk13ShootOutOfAmmo: mk13ShootOutOfAmmo,
+        awmShootWithAmmo: awmShootWithAmmo,
+        awmShootOutOfAmmo: awmShootOutOfAmmo
     },
     shotgun: {
         remington870ShootWithAmmo:  remington870ShootWithAmmo,

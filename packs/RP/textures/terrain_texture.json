@@ -55,6 +55,11 @@
         "textures/entity/mk13_texture"
       ]
     },
+    "awm": {
+      "textures": [
+        "textures/entity/awm_texture"
+      ]
+    },
     "ump45": {
       "textures": [
         "textures/entity/ump45_texture"
