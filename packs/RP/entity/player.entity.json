@@ -4,8 +4,8 @@
     "description": {
       "identifier": "minecraft:player",
       "materials": {
-        "default": "outline_base",
-				"firearm": "entity_alphablend",
+        "default": "entity_alphatest",
+				"firearm": "entity_alphatest",
         "cape": "entity_alphatest",
         "animated": "player_animated",
 				"scope": "entity_emissive_alpha",
