@@ -26,60 +26,70 @@
 					"pivot": [0, 24, 0]
 				},
 				{
-					"name": "movement",
+					"name": "first_person_pivot",
 					"parent": "body",
-					"pivot": [-6, 9.245, -5.115]
+					"pivot": [0, 22, 0]
 				},
 				{
-					"name": "arm_rotate_pivot",
-					"parent": "movement",
-					"pivot": [4, 16.5, 0.5]
+					"name": "bob_pivot",
+					"parent": "first_person_pivot",
+					"pivot": [0, 22, 0]
 				},
 				{
-					"name": "arm_hipfire_pivot",
-					"parent": "arm_rotate_pivot",
+					"name": "hipfire_lean_pivot",
+					"parent": "bob_pivot",
 					"pivot": [-3, 21.5, 0]
 				},
 				{
-					"name": "arm_scope_pivot",
-					"parent": "arm_hipfire_pivot",
+					"name": "aim_lean_pivot",
+					"parent": "hipfire_lean_pivot",
 					"pivot": [-6, 9.245, -5.115]
 				},
 				{
-					"name": "arm_recoil_pivot",
-					"parent": "arm_scope_pivot",
+					"name": "aim_offset",
+					"parent": "aim_lean_pivot",
+					"pivot": [-6, 9.245, -5.115]
+				},
+				{
+					"name": "recoil_pivot",
+					"parent": "aim_offset",
 					"pivot": [-6.025, 21.5, -2.875]
 				},
 				{
-					"name": "rightArm_custom",
-					"parent": "arm_recoil_pivot",
+					"name": "rightArm_and_firearm",
+					"parent": "recoil_pivot",
 					"pivot": [-5, 22, 0]
 				},
 				{
 					"name": "rightItem",
-					"parent": "rightArm_custom",
+					"parent": "rightArm_and_firearm",
 					"pivot": [-6, 15, 1]
 				},
 				{
-					"name": "weapon_root",
+					"name": "firearm",
 					"parent": "rightItem",
-					"pivot": [-5.70781, 13.75, -0.275],
+					"pivot": [-6, 15, 1],
 					"rotation": [90, 0, 0]
 				},
 				{
+					"name": "other_firearm_parts",
+					"parent": "firearm",
+					"pivot": [-6, 21.1155, -4.7557]
+				},
+				{
 					"name": "acog_scope",
-					"parent": "weapon_root",
-					"pivot": [-5.99531, 17.95896, -2.71094]
+					"parent": "other_firearm_parts",
+					"pivot": [-5.99531, 20.48396, -2.63594]
 				},
 				{
 					"name": "dot2",
 					"parent": "acog_scope",
-					"pivot": [-5.76286, 15.02188, -1.11094],
+					"pivot": [-5.76286, 17.54688, -1.03594],
 					"cubes": [
 						{
-							"origin": [-6.00776, 18.57296, -4.79881],
+							"origin": [-6.00776, 21.09796, -4.72381],
 							"size": [0.05466, 0.01987, 0.02981],
-							"pivot": [-6.004, 18.58411, -4.70937],
+							"pivot": [-6.004, 21.10911, -4.63437],
 							"rotation": [0, 0, 45],
 							"uv": {
 								"north": {"uv": [127, 0], "uv_size": [1, 1]},
@@ -91,7 +101,7 @@
 							}
 						},
 						{
-							"origin": [-6.00553, 18.1234, -4.79881],
+							"origin": [-6.00553, 20.6484, -4.72381],
 							"size": [0.00994, 0.40992, 0.02981],
 							"uv": {
 								"north": {"uv": [127, 1], "uv_size": [1, 127]},
@@ -103,7 +113,7 @@
 							}
 						},
 						{
-							"origin": [-6.03137, 18.49357, -4.79881],
+							"origin": [-6.03137, 21.01857, -4.72381],
 							"size": [0.06161, 0.00745, 0.02981],
 							"uv": {
 								"north": {"uv": [127, 7], "uv_size": [1, 1]},
@@ -115,7 +125,7 @@
 							}
 						},
 						{
-							"origin": [-6.02889, 18.43891, -4.79881],
+							"origin": [-6.02889, 20.96391, -4.72381],
 							"size": [0.05664, 0.00745, 0.02981],
 							"uv": {
 								"north": {"uv": [127, 26], "uv_size": [1, 1]},
@@ -127,7 +137,7 @@
 							}
 						},
 						{
-							"origin": [-6.0264, 18.36686, -4.79881],
+							"origin": [-6.0264, 20.89186, -4.72381],
 							"size": [0.05167, 0.00745, 0.02981],
 							"uv": {
 								"north": {"uv": [127, 45], "uv_size": [1, 1]},
@@ -139,7 +149,7 @@
 							}
 						},
 						{
-							"origin": [-6.02143, 18.28736, -4.79881],
+							"origin": [-6.02143, 20.81236, -4.72381],
 							"size": [0.04174, 0.00745, 0.02981],
 							"uv": {
 								"north": {"uv": [127, 72], "uv_size": [1, 1]},
@@ -151,7 +161,7 @@
 							}
 						},
 						{
-							"origin": [-6.01647, 18.1234, -4.79881],
+							"origin": [-6.01647, 20.6484, -4.72381],
 							"size": [0.0318, 0.00745, 0.02981],
 							"uv": {
 								"north": {"uv": [127, 127], "uv_size": [1, 1]},
@@ -163,9 +173,9 @@
 							}
 						},
 						{
-							"origin": [-6.03552, 18.54315, -4.79881],
+							"origin": [-6.03552, 21.06815, -4.72381],
 							"size": [0.05466, 0.01987, 0.02981],
-							"pivot": [-6.02679, 18.55429, -4.70937],
+							"pivot": [-6.02679, 21.07929, -4.63437],
 							"rotation": [0, 0, -45],
 							"uv": {
 								"north": {"uv": [127, 0], "uv_size": [1, 1]},

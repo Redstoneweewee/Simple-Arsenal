@@ -58,64 +58,8 @@
 					]
 				},
 				{
-					"name": "movement",
-					"parent": "body",
-					"pivot": [-5.625, 9.72969, -4.79531]
-				},
-				{
-					"name": "arm_rotate_pivot",
-					"parent": "movement",
-					"pivot": [3.75, 16.53125, 0.46875]
-				},
-				{
-					"name": "arm_hipfire_pivot",
-					"parent": "arm_rotate_pivot",
-					"pivot": [-2.8125, 21.21875, 0]
-				},
-				{
-					"name": "arm_iron_sight_pivot",
-					"parent": "arm_hipfire_pivot",
-					"pivot": [-5.625, 9.72969, -4.05937]
-				},
-				{
-					"name": "arm_scope_pivot",
-					"parent": "arm_iron_sight_pivot",
-					"pivot": [-5.625, 9.72969, -4.79531]
-				},
-				{
-					"name": "arm_recoil_pivot",
-					"parent": "arm_scope_pivot",
-					"pivot": [-5.64844, 21.21875, -2.69531]
-				},
-				{
-					"name": "leftArm_custom",
-					"parent": "arm_recoil_pivot",
-					"pivot": [4.6875, 21.6875, 0]
-				},
-				{
-					"name": "leftArm_custom_pivot2",
-					"parent": "leftArm_custom",
-					"pivot": [4.6875, 21.6875, 0],
-					"cubes": [
-						{"origin": [3.75, 12.3125, -1.875], "size": [3.75, 11.25, 3.75], "uv": [0, 0]}
-					]
-				},
-				{
-					"name": "leftSleeve_custom",
-					"parent": "leftArm_custom_pivot2",
-					"pivot": [4.6875, 21.6875, 0],
-					"cubes": [
-						{"origin": [3.76562, 12.32813, -1.85937], "size": [3.71875, 11.21875, 3.71875], "inflate": 0.25, "uv": [0, 0]}
-					]
-				},
-				{
-					"name": "leftItem",
-					"parent": "leftArm_custom",
-					"pivot": [5.625, 15.125, 0.9375]
-				},
-				{
 					"name": "leftArm",
-					"parent": "arm_recoil_pivot",
+					"parent": "body",
 					"pivot": [4.6875, 21.6875, 0],
 					"cubes": [
 						{"origin": [3.75, 12.3125, -1.875], "size": [3.75, 11.25, 3.75], "uv": [32, 48]}
@@ -131,7 +75,7 @@
 				},
 				{
 					"name": "rightArm",
-					"parent": "arm_recoil_pivot",
+					"parent": "body",
 					"pivot": [-4.6875, 21.6875, 0],
 					"cubes": [
 						{"origin": [-7.5, 12.3125, -1.875], "size": [3.75, 11.25, 3.75], "uv": [40, 16]}
@@ -146,25 +90,127 @@
 					]
 				},
 				{
-					"name": "rightArm_custom",
-					"parent": "arm_recoil_pivot",
-					"pivot": [-4.6875, 21.6875, 0],
-					"cubes": [
-						{"origin": [-7.5, 12.3125, -1.875], "size": [3.75, 11.25, 3.75], "uv": [0, 0]}
-					]
+					"name": "first_person_pivot",
+					"parent": "body",
+					"pivot": [0, 21.6875, 0]
 				},
 				{
-					"name": "rightSleeve_custom",
-					"parent": "rightArm_custom",
+					"name": "bob_pivot",
+					"parent": "first_person_pivot",
+					"pivot": [0, 21.6875, 0]
+				},
+				{
+					"name": "hipfire_lean_pivot",
+					"parent": "bob_pivot",
+					"pivot": [-2.8125, 21.21875, 0]
+				},
+				{
+					"name": "aim_lean_pivot",
+					"parent": "hipfire_lean_pivot",
+					"pivot": [-5.625, 9.72969, -4.79531]
+				},
+				{
+					"name": "aim_offset",
+					"parent": "aim_lean_pivot",
+					"pivot": [-5.625, 9.72969, -4.79531]
+				},
+				{
+					"name": "recoil_pivot",
+					"parent": "aim_offset",
+					"pivot": [-5.64844, 21.21875, -2.69531]
+				},
+				{
+					"name": "rightArm_and_firearm",
+					"parent": "recoil_pivot",
+					"pivot": [-4.6875, 21.6875, 0]
+				},
+				{
+					"name": "body_rightArm",
+					"parent": "rightArm_and_firearm",
 					"pivot": [-4.6875, 21.6875, 0],
 					"cubes": [
+						{"origin": [-7.5, 12.3125, -1.875], "size": [3.75, 11.25, 3.75], "uv": [0, 0]},
 						{"origin": [-7.48438, 12.32813, -1.85937], "size": [3.71875, 11.21875, 3.71875], "inflate": 0.25, "uv": [0, 0]}
 					]
 				},
 				{
 					"name": "rightItem",
-					"parent": "rightArm_custom",
+					"parent": "rightArm_and_firearm",
 					"pivot": [-5.625, 15.125, 0.9375]
+				},
+				{
+					"name": "firearm",
+					"parent": "rightItem",
+					"pivot": [-5.625, 15.125, 0.9375],
+					"rotation": [90, 0, 0]
+				},
+				{
+					"name": "leftArm_and_magazine",
+					"parent": "firearm",
+					"pivot": [4.6875, 16.0625, 7.5]
+				},
+				{
+					"name": "magazine_leftArm",
+					"parent": "leftArm_and_magazine",
+					"pivot": [4.6875, 16.0625, 7.5],
+					"cubes": [
+						{
+							"origin": [3.75, 6.6875, 5.625],
+							"size": [3.75, 11.25, 3.75],
+							"pivot": [4.6875, 16.0625, 7.5],
+							"rotation": [-90, 0, 0],
+							"uv": [0, 0]
+						},
+						{
+							"origin": [3.76562, 6.70313, 5.64063],
+							"size": [3.71875, 11.21875, 3.71875],
+							"inflate": 0.25,
+							"pivot": [4.6875, 16.0625, 7.5],
+							"rotation": [-90, 0, 0],
+							"uv": [0, 0]
+						}
+					]
+				},
+				{
+					"name": "rightArm_and_charge",
+					"parent": "firearm",
+					"pivot": [-4.6875, 16.0625, 7.5]
+				},
+				{
+					"name": "charge_rightArm",
+					"parent": "rightArm_and_charge",
+					"pivot": [-4.6875, 16.0625, 7.5],
+					"cubes": [
+						{
+							"origin": [-7.5, 6.6875, 5.625],
+							"size": [3.75, 11.25, 3.75],
+							"pivot": [-4.6875, 16.0625, 7.5],
+							"rotation": [-90, 0, 0],
+							"uv": [0, 0]
+						},
+						{
+							"origin": [-7.48438, 6.70313, 5.64063],
+							"size": [3.71875, 11.21875, 3.71875],
+							"inflate": 0.25,
+							"pivot": [-4.6875, 16.0625, 7.5],
+							"rotation": [-90, 0, 0],
+							"uv": [0, 0]
+						}
+					]
+				},
+				{
+					"name": "body_leftArm",
+					"parent": "recoil_pivot",
+					"pivot": [4.6875, 21.6875, 0],
+					"cubes": [
+						{"origin": [3.75, 12.3125, -1.875], "size": [3.75, 11.25, 3.75], "uv": [0, 0]},
+						{"origin": [3.76562, 12.32813, -1.85937], "size": [3.71875, 11.21875, 3.71875], "inflate": 0.25, "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "leftItem",
+					"parent": "body_leftArm",
+					"pivot": [5.625, 15.125, 0.9375]
 				},
 				{
 					"name": "leftLeg",

@@ -54,17 +54,17 @@ import * as Enums from "../1Enums/AnimationEnums.js";
 const StaticReloadAnimations = {
     sniper: {
         awmReloadSwap: new Def.StaticAnimation({
-            duration: 40, //in ticks
+            duration: 45, //in ticks
             type:     Enums.AnimationTypes.ReloadSwap,
             animationSounds: [
                 {
                     soundId: "firearm.awm_reload_out",
-                    timeout: 14,
+                    timeout: 8,
                     soundRange: 40
                 },
                 {
                     soundId: "firearm.awm_reload_in",
-                    timeout: 22,
+                    timeout: 31,
                     soundRange: 40
                 }
             ]
@@ -75,39 +75,39 @@ const StaticReloadAnimations = {
             animationSounds: [
                 {
                     soundId: "firearm.awm_reload_in",
-                    timeout: 13,
+                    timeout: 7,
                     soundRange: 40
                 }
             ]
         }),
         awmReloadCock: new Def.StaticAnimation({
-            duration: 10, //in ticks
+            duration: 20, //in ticks
             type:     Enums.AnimationTypes.ReloadCock,
             animationSounds: [
                 {
                     soundId: "firearm.awm_reload_bolt_pull_toward",
-                    timeout: 2,
+                    timeout: 8,
                     soundRange: 40
                 },
                 {
                     soundId: "firearm.awm_reload_bolt_pull_away",
-                    timeout: 6,
+                    timeout: 12,
                     soundRange: 40
                 }
             ]
         }),
         sniperReloadCock: new Def.StaticAnimation({
-            duration: 10, //in ticks
+            duration: 20, //in ticks
             type:     Enums.AnimationTypes.ReloadCock,
             animationSounds: [
                 {
                     soundId: "firearm.sniper_reload_bolt_pull_toward",
-                    timeout: 2,
+                    timeout: 8,
                     soundRange: 40
                 },
                 {
                     soundId: "firearm.sniper_reload_bolt_pull_away",
-                    timeout: 6,
+                    timeout: 12,
                     soundRange: 40
                 }
             ]
@@ -115,65 +115,65 @@ const StaticReloadAnimations = {
     },
     ar: {
         reloadSwapLight: new Def.StaticAnimation({
-            duration: 40, //in ticks
+            duration: 45, //in ticks
             type:     Enums.AnimationTypes.ReloadSwap,
             animationSounds: [
                 {
                     soundId: "firearm.ar_reload_magazine_out_light",
-                    timeout: 14,
+                    timeout: 8,
                     soundRange: 40
                 },
                 {
                     soundId: "firearm.ar_reload_magazine_in_light",
-                    timeout: 22,
+                    timeout: 31,
                     soundRange: 40
                 }
             ]
         }),
         reloadSwapMedium: new Def.StaticAnimation({
-            duration: 40, //in ticks
+            duration: 45, //in ticks
             type:     Enums.AnimationTypes.ReloadSwap,
             animationSounds: [
                 {
                     soundId: "firearm.ar_reload_magazine_out_medium",
-                    timeout: 14,
+                    timeout: 8,
                     soundRange: 40
                 },
                 {
                     soundId: "firearm.ar_reload_magazine_in_medium",
-                    timeout: 22,
+                    timeout: 31,
                     soundRange: 40
                 }
             ]
         }),
         reloadSwapHeavy: new Def.StaticAnimation({
-            duration: 40, //in ticks
+            duration: 45, //in ticks
             type:     Enums.AnimationTypes.ReloadSwap,
             animationSounds: [
                 {
                     soundId: "firearm.ar_reload_magazine_out_heavy",
-                    timeout: 14,
+                    timeout: 8,
                     soundRange: 40
                 },
                 {
                     soundId: "firearm.ar_reload_magazine_in_heavy",
-                    timeout: 22,
+                    timeout: 31,
                     soundRange: 40
                 }
             ]
         }),
         reloadSwapPubg: new Def.StaticAnimation({
-            duration: 40, //in ticks
+            duration: 45, //in ticks
             type:     Enums.AnimationTypes.ReloadSwap,
             animationSounds: [
                 {
                     soundId: "firearm.ar_reload_magazine_out_pubg",
-                    timeout: 14,
+                    timeout: 8,
                     soundRange: 40
                 },
                 {
                     soundId: "firearm.ar_reload_magazine_in_pubg",
-                    timeout: 22,
+                    timeout: 31,
                     soundRange: 40
                 }
             ]
@@ -184,7 +184,7 @@ const StaticReloadAnimations = {
             animationSounds: [
                 {
                     soundId: "firearm.ar_reload_magazine_in_light",
-                    timeout: 13,
+                    timeout: 7,
                     soundRange: 40
                 }
             ]
@@ -195,7 +195,7 @@ const StaticReloadAnimations = {
             animationSounds: [
                 {
                     soundId: "firearm.ar_reload_magazine_in_medium",
-                    timeout: 13,
+                    timeout: 7,
                     soundRange: 40
                 }
             ]
@@ -206,7 +206,7 @@ const StaticReloadAnimations = {
             animationSounds: [
                 {
                     soundId: "firearm.ar_reload_magazine_in_heavy",
-                    timeout: 13,
+                    timeout: 7,
                     soundRange: 40
                 }
             ]
@@ -217,55 +217,55 @@ const StaticReloadAnimations = {
             animationSounds: [
                 {
                     soundId: "firearm.ar_reload_magazine_in_pubg",
-                    timeout: 13,
+                    timeout: 7,
                     soundRange: 40
                 }
             ]
         }),
         reloadCockLight: new Def.StaticAnimation({
-            duration: 10, //in ticks
+            duration: 20, //in ticks
             type:     Enums.AnimationTypes.ReloadCock,
             animationSounds: [
                 {
                     soundId: "firearm.ar_reload_magazine_cock_toward_light",
-                    timeout: 2,
+                    timeout: 8,
                     soundRange: 40
                 },
                 {
                     soundId: "firearm.ar_reload_magazine_cock_away_light",
-                    timeout: 6,
+                    timeout: 12,
                     soundRange: 40
                 }
             ]
         }),
         reloadCockHeavy: new Def.StaticAnimation({
-            duration: 10, //in ticks
+            duration: 20, //in ticks
             type:     Enums.AnimationTypes.ReloadCock,
             animationSounds: [
                 {
                     soundId: "firearm.ar_reload_magazine_cock_toward_heavy",
-                    timeout: 2,
+                    timeout: 8,
                     soundRange: 40
                 },
                 {
                     soundId: "firearm.ar_reload_magazine_cock_away_heavy",
-                    timeout: 6,
+                    timeout: 12,
                     soundRange: 40
                 }
             ]
         }),
         reloadCockPubg: new Def.StaticAnimation({
-            duration: 10, //in ticks
+            duration: 20, //in ticks
             type:     Enums.AnimationTypes.ReloadCock,
             animationSounds: [
                 {
                     soundId: "firearm.ar_reload_magazine_cock_toward_pubg",
-                    timeout: 2,
+                    timeout: 8,
                     soundRange: 40
                 },
                 {
                     soundId: "firearm.ar_reload_magazine_cock_away_pubg",
-                    timeout: 6,
+                    timeout: 12,
                     soundRange: 40
                 }
             ]

@@ -26,58 +26,68 @@
 					"pivot": [0, 24, 0]
 				},
 				{
-					"name": "movement",
+					"name": "first_person_pivot",
 					"parent": "body",
-					"pivot": [-6, 9.245, -5.115]
+					"pivot": [0, 22, 0]
 				},
 				{
-					"name": "arm_rotate_pivot",
-					"parent": "movement",
-					"pivot": [4, 16.5, 0.5]
+					"name": "bob_pivot",
+					"parent": "first_person_pivot",
+					"pivot": [0, 22, 0]
 				},
 				{
-					"name": "arm_hipfire_pivot",
-					"parent": "arm_rotate_pivot",
+					"name": "hipfire_lean_pivot",
+					"parent": "bob_pivot",
 					"pivot": [-3, 21.5, 0]
 				},
 				{
-					"name": "arm_scope_pivot",
-					"parent": "arm_hipfire_pivot",
+					"name": "aim_lean_pivot",
+					"parent": "hipfire_lean_pivot",
 					"pivot": [-6, 9.245, -5.115]
 				},
 				{
-					"name": "arm_recoil_pivot",
-					"parent": "arm_scope_pivot",
+					"name": "aim_offset",
+					"parent": "aim_lean_pivot",
+					"pivot": [-6, 9.245, -5.115]
+				},
+				{
+					"name": "recoil_pivot",
+					"parent": "aim_offset",
 					"pivot": [-6.025, 21.5, -2.875]
 				},
 				{
-					"name": "rightArm_custom",
-					"parent": "arm_recoil_pivot",
+					"name": "rightArm_and_firearm",
+					"parent": "recoil_pivot",
 					"pivot": [-5, 22, 0]
 				},
 				{
 					"name": "rightItem",
-					"parent": "rightArm_custom",
+					"parent": "rightArm_and_firearm",
 					"pivot": [-6, 15, 1]
 				},
 				{
-					"name": "weapon_root",
+					"name": "firearm",
 					"parent": "rightItem",
-					"pivot": [-5.71719, 11.7, -0.27344],
+					"pivot": [-6, 15, 1],
 					"rotation": [90, 0, 0]
 				},
 				{
+					"name": "other_firearm_parts",
+					"parent": "firearm",
+					"pivot": [-6, 21.1155, -4.7557]
+				},
+				{
 					"name": "sniper_scope",
-					"parent": "weapon_root",
-					"pivot": [-5.99531, 15.90896, -3.64844]
+					"parent": "other_firearm_parts",
+					"pivot": [-5.99531, 20.48396, -5.67344]
 				},
 				{
 					"name": "glass3",
 					"parent": "sniper_scope",
-					"pivot": [-6.05352, 16.54883, -7.275],
+					"pivot": [-6.05352, 21.12383, -9.3],
 					"cubes": [
 						{
-							"origin": [-6.55726, 15.99625, -7.04284],
+							"origin": [-6.55726, 20.57125, -9.06784],
 							"size": [1.11354, 1.09653, 0],
 							"uv": {
 								"north": {"uv": [256, 256], "uv_size": [0, 0]},
