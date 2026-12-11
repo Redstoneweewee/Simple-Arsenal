@@ -22,9 +22,11 @@ const Directions = {
 function directionDetection(player) {
     if(!player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_aiming) && 
        system.currentTick - Number(player.getDynamicProperty(Global.PlayerDynamicProperties.script.lastShootTick)) > hipfireStayTime) { return; }
-    let viewDirection = new Vector3(player.getViewDirection().x, 0, player.getViewDirection().z).normalize();
-    const speed = new Vector3(player.getVelocity().x, 0, player.getVelocity().z).length();
-    let velocity = new Vector3(player.getVelocity().x, 0, player.getVelocity().z).normalize(); 
+    const view = player.getViewDirection();
+    const vel = player.getVelocity();
+    let viewDirection = new Vector3(view.x, 0, view.z).normalize();
+    const speed = new Vector3(vel.x, 0, vel.z).length();
+    let velocity = new Vector3(vel.x, 0, vel.z).normalize();
     //velocity.multiplyScalar(speed);
     //let dotLength = Math.round(velocity.dot(viewDirection) * speed * 100)/100;
     let crossLength = Math.round(velocity.cross(viewDirection).y * speed * 100)/100;

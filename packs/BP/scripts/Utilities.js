@@ -191,29 +191,88 @@ export { LoopUtil };
 
 
 class ItemUtil {
-    /**
-     * @param {Player} player 
-     * @returns {ItemStack|undefined}
+    /*
+     * Performance: the held item is read 15-20 times per player per tick. Looking up the inventory
+     * component and container each time was ~40% of the addon's script time, so the container and
+     * offhand slot handles are cached per player (they are live views and stay valid while the
+     * player entity exists), and the held item's typeId is memoized for the current tick.
      */
-    static getSelectedItemStack(player) {
+    /** @type {Map<string, import('@minecraft/server').Container>} */
+    static #containers = new Map();
+    /** @type {Map<string, ContainerSlot>} */
+    static #offhandSlots = new Map();
+    /** @type {Map<string, {tick: number, slot: number, typeId: string|undefined}>} */
+    static #heldTypeIds = new Map();
+
+    /**
+     * @param {Player} player
+     * @param {boolean} refresh - drop the cached handle first
+     * @returns {import('@minecraft/server').Container|undefined}
+     */
+    static #getContainer(player, refresh = false) {
+        if(!refresh) {
+            const cached = ItemUtil.#containers.get(player.id);
+            if(cached !== undefined) { return cached; }
+        }
+        ItemUtil.#containers.delete(player.id);
         const inv = player.getComponent(EntityComponentTypes.Inventory);
-        if(inv === undefined) { return; }
         if(!(inv instanceof EntityInventoryComponent)) { return; }
         const container = inv.container;
         if(container === undefined) { return; }
-        return container.getSlot(player.selectedSlotIndex).getItem();
+        ItemUtil.#containers.set(player.id, container);
+        return container;
     }
-    
+
+    /** Forget cached handles of a player who left (ids can come back as a new entity). */
+    static forgetPlayer(playerId) {
+        ItemUtil.#containers.delete(playerId);
+        ItemUtil.#offhandSlots.delete(playerId);
+        ItemUtil.#heldTypeIds.delete(playerId);
+    }
+
+    /**
+     * Call after script code changes items in a player's inventory, so this tick's memoized
+     * held-item typeId is not reused.
+     * @param {Player} player
+     */
+    static invalidateHeldItem(player) {
+        ItemUtil.#heldTypeIds.delete(player.id);
+    }
+
+    /**
+     * @param {Player} player
+     * @returns {ItemStack|undefined}
+     */
+    static getSelectedItemStack(player) {
+        const container = ItemUtil.#getContainer(player);
+        if(container === undefined) { return; }
+        try { return container.getItem(player.selectedSlotIndex); }
+        catch { return ItemUtil.#getContainer(player, true)?.getItem(player.selectedSlotIndex); } // stale handle
+    }
+
+    /**
+     * typeId of the held item, read at most once per tick per selected slot.
+     * @param {Player} player
+     * @returns {string|undefined}
+     */
+    static getSelectedItemTypeId(player) {
+        const tick = system.currentTick;
+        const slot = player.selectedSlotIndex;
+        const memo = ItemUtil.#heldTypeIds.get(player.id);
+        if(memo !== undefined && memo.tick === tick && memo.slot === slot) { return memo.typeId; }
+        const typeId = ItemUtil.getSelectedItemStack(player)?.typeId;
+        ItemUtil.#heldTypeIds.set(player.id, { tick, slot, typeId });
+        return typeId;
+    }
+
     /**
      * Only use ContainerSlot when needing to .getItem() or .setItem(). Do not alter directly.
-     * @param {Player} player 
+     * @param {Player} player
      * @returns {ContainerSlot?}
      */
     static getSelectedContainerSlot(player) {
-        const inv = player.getComponent(EntityComponentTypes.Inventory);
-        if(inv === undefined) { return null; }
-        if(!(inv instanceof EntityInventoryComponent)) { return null; }
-        const container = inv.container;
+        let container = ItemUtil.#getContainer(player);
+        if(container !== undefined && !container.isValid()) { container = ItemUtil.#getContainer(player, true); }
         if(container === undefined) { return null; }
         return container.getSlot(player.selectedSlotIndex)??null;
     }
@@ -328,10 +387,14 @@ class ItemUtil {
      * @returns {ContainerSlot?}
      */
     static getPlayerOffhandContainerSlot(player) {
+        const cached = ItemUtil.#offhandSlots.get(player.id);
+        if(cached !== undefined && cached.isValid()) { return cached; }
+        ItemUtil.#offhandSlots.delete(player.id);
         const equippable = player.getComponent(EntityComponentTypes.Equippable);
         if(equippable === undefined) { return null; }
         if(!(equippable instanceof EntityEquippableComponent)) { return null; }
         const offhand = equippable.getEquipmentSlot(EquipmentSlot.Offhand);
+        if(offhand) { ItemUtil.#offhandSlots.set(player.id, offhand); }
         return offhand??null;
     }
 
@@ -364,6 +427,7 @@ class ItemUtil {
      */
     static addItemStackIntoInventory(player, itemStack) {
         if(itemStack === undefined) { return; }
+        ItemUtil.invalidateHeldItem(player);
         const inv = player.getComponent(EntityComponentTypes.Inventory);
         if(!(inv instanceof EntityInventoryComponent)) { return; }
         const container = inv.container;
@@ -435,6 +499,7 @@ class ItemUtil {
      */
     static removeItemStackFromInventory(player, itemStack) {
         if(itemStack === undefined) { return; }
+        ItemUtil.invalidateHeldItem(player);
         const inv = player.getComponent(EntityComponentTypes.Inventory);
         if(!(inv instanceof EntityInventoryComponent)) { return; }
         const container = inv.container;
@@ -485,6 +550,7 @@ class ItemUtil {
 }
 
 export { ItemUtil };
+world.afterEvents.playerLeave.subscribe(eventData => ItemUtil.forgetPlayer(eventData.playerId));
 
 
 
@@ -711,9 +777,9 @@ class FirearmUtil {
      * @returns {boolean}
      */
     static isHoldingFirearm(player) {
-        const itemStack = ItemUtil.getSelectedItemStack(player);
-        if(itemStack === undefined) { return false; }
-        const firearmTypeId = TypeUtil.getValueFromList(FirearmTypeIds, itemStack.typeId);
+        const typeId = ItemUtil.getSelectedItemTypeId(player);
+        if(typeId === undefined) { return false; }
+        const firearmTypeId = TypeUtil.getValueFromList(FirearmTypeIds, typeId);
         if(firearmTypeId === undefined) { return false; }
         if(Global.firearms.has(firearmTypeId)) { return true; }
         return false;
@@ -1728,6 +1794,7 @@ class AnimationUtil {
             if(startDelay <= 0 && attributes.staticAnimation.animationId != undefined) { player.playAnimation(attributes.staticAnimation.animationId); }
             else {
                 const delayId = system.runTimeout(() => {
+                    if(!player.isValid()) { return; } // player left before the delay ran
                     if(attributes.staticAnimation.animationId != undefined) {
                         player.playAnimation(attributes.staticAnimation.animationId);
                     }
@@ -1741,6 +1808,7 @@ class AnimationUtil {
             attributes.staticAnimation.animationSounds.forEach(sound => {
                 const timeoutTime = Math.floor(sound.timeout/timeMultiplier);
                 const timeoutId = system.runTimeout(() => {
+                    if(!player.isValid()) { return; } // player left before the sound was due
                     SoundsUtil.playSound(player, sound.soundId, player.getHeadLocation(), sound.soundRange, 1, 0.9, 1.1);
                 }, timeoutTime+startDelay);
                 timeoutObjects.push(new SoundTimeoutIdObject({

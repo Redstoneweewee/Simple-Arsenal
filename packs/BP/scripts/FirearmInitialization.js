@@ -15,7 +15,7 @@ function tryInitializeFirearm(player) {
     const id = FirearmIdUtil.getFirearmId(firearmItemStack);
     if(findFirearmIdInWorldDynamicProperties(id)) { return; }
     const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(firearmItemStack);
-    this.initializeFirearm(player, firearmObject, ItemUtil.getSelectedContainerSlot(player));
+    initializeFirearm(player, firearmObject, ItemUtil.getSelectedContainerSlot(player));
 }
 
 
@@ -50,14 +50,9 @@ function initializeFirearm(player, firearm, firearmContainerSlot) {
 
 function findFirearmIdInWorldDynamicProperties(firearmId) {
     if(Number.isNaN(firearmId) || firearmId === undefined) { return false; }
-    const worldProperties = world.getDynamicPropertyIds();
-    
-    for(let i=0; i<worldProperties.length; i++) {
-        if(firearmId === FirearmIdUtil.firearmIdStringToNumber(worldProperties[i])) {
-            return true;
-        }
-    }
-    return false;
+    // Direct lookup of "firearmId:<id>". Scanning world.getDynamicPropertyIds() every tick grew
+    // with every gun ever created in the world.
+    return world.getDynamicProperty(FirearmIdUtil.firearmIdToString(firearmId)) !== undefined;
 }
 
 

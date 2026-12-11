@@ -1,0 +1,24 @@
+{
+    "format_version": 2,
+    "header": {
+        "name": "Simple Arsenal Tests (dev only, never ship)",
+        "description": "GameTests and load generator for Simple Arsenal. Needs the Beta APIs experiment.",
+        "uuid": "b8df1b53-dde0-4cf8-a44a-d1eef94fedf1",
+        "version": [1, 0, 0],
+        "min_engine_version": [1, 21, 0]
+    },
+    "modules": [
+        {
+            "type": "script",
+            "language": "javascript",
+            "uuid": "a5bdcbf1-4d3d-437c-9781-52d3f0e2b01f",
+            "entry": "scripts/main.js",
+            "version": [1, 0, 0]
+        }
+    ],
+    "dependencies": [
+        { "module_name": "@minecraft/server", "version": "2.13.0-beta" },
+        { "module_name": "@minecraft/server-gametest", "version": "1.0.0-beta" },
+        { "module_name": "@minecraft/debug-utilities", "version": "1.0.0-beta" }
+    ]
+}

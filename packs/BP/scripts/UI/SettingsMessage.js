@@ -58,6 +58,8 @@ world.getAllPlayers().forEach(player => {
 function showSettings(player, initialMessage) {
     const iVD = player.getViewDirection();
     const intervalID = system.runInterval(() => {
+        // Player left before moving: stop, or this interval throws every tick forever.
+        if(!player.isValid()) { system.clearRun(intervalID); return; }
         const speed = new Vector3(player.getVelocity().x, player.getVelocity().y, player.getVelocity().z).length();
         const vD = player.getViewDirection();
         if(speed > 0 || iVD.x !== vD.x || iVD.y !== vD.y || iVD.z !== vD.z) {

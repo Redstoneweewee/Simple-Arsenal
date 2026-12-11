@@ -73,6 +73,7 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
         else {
             container.setItem(i);
         }
+        ItemUtil.invalidateHeldItem(player);
         break;
     }  
 });

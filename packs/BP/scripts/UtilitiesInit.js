@@ -87,8 +87,7 @@ class TypeUtil {
      */
     static getValueFromMap(map, enumObj, input) {
         // Step 1: Check if input is a valid enum value
-        const enumValues = Object.values(enumObj);
-        if (!enumValues.includes(input)) return undefined;
+        if (!TypeUtil.#enumValueSet(enumObj).has(input)) return undefined;
 
         // Step 2: Safely access the map (TS knows input is EnumValue<TEnum> here)
         return map.get(/** @type {EnumValue<TEnum>} */(input));
@@ -102,10 +101,24 @@ class TypeUtil {
      * @returns {T | undefined} - The matching enum value, or undefined if not found.
      */
     static getValueFromList(enumObj, str) {
-        for (const key in enumObj) {
-            if (enumObj[key] === str) return enumObj[key];
+        return TypeUtil.#enumValueSet(enumObj).has(str) ? str : undefined;
+    }
+
+    /** @type {WeakMap<object, Set<unknown>>} */
+    static #enumValueSets = new WeakMap();
+    /**
+     * Values of an enum object as a Set, built once per enum. These lookups run many times per
+     * player per tick, so a Set beats scanning the enum each call. Enums are never mutated.
+     * @param {object} enumObj
+     * @returns {Set<unknown>}
+     */
+    static #enumValueSet(enumObj) {
+        let set = TypeUtil.#enumValueSets.get(enumObj);
+        if (set === undefined) {
+            set = new Set(Object.values(enumObj));
+            TypeUtil.#enumValueSets.set(enumObj, set);
         }
-        return undefined;
+        return set;
     }
 
 
