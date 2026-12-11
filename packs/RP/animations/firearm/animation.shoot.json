@@ -299,28 +299,6 @@
 			"animation_length": 1.5,
 			"override_previous_animation": true,
 			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"bones": {
-				"arm_recoil_pivot": {
-					"rotation": {
-						"0.0": [0, 0, 0],
-						"0.02": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
-					},
-					"position": {
-						"0.0": [0, 0, 0],
-						"0.02": [
-							0,
-							"v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0",
-							"(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"
-						]
-					}
-				},
-				"weapon_root": {
-					"position": {
-						"0.0": [0, 0, 0],
-						"0.02": [0, 0, "0.003*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
-					}
-				}
-			},
 			"particle_effects": {
 				"0.0": [
 					{
@@ -336,14 +314,9 @@
 						"locator": "p90_muzzle"
 					}
 				]
-			}
-		},
-		"animation.ump45_shoot": {
-			"animation_length": 1.5,
-			"override_previous_animation": true,
-			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			},
 			"bones": {
-				"arm_recoil_pivot": {
+				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
 						"0.02": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
@@ -357,28 +330,18 @@
 						]
 					}
 				},
-				"bolt_handle": {
-					"position": {
-						"0.0": [0, 0, 1.97],
-						"0.02": {
-							"pre": [0, 0, 3.57372],
-							"post": [0, 0, 3.57372],
-							"lerp_mode": "catmullrom"
-						},
-						"0.04": {
-							"post": [0, 0, 2.745],
-							"lerp_mode": "catmullrom"
-						},
-						"0.13": [0, 0, 0]
-					}
-				},
-				"weapon_root": {
+				"firearm": {
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, 0, "0.002*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
+						"0.02": [0, 0, "0.003*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
 					}
 				}
-			},
+			}
+		},
+		"animation.ump45_shoot": {
+			"animation_length": 1.5,
+			"override_previous_animation": true,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
 			"particle_effects": {
 				"0.0": [
 					{
@@ -394,6 +357,43 @@
 						"locator": "ump45_muzzle"
 					}
 				]
+			},
+			"bones": {
+				"recoil_pivot": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.02": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+					},
+					"position": {
+						"0.0": [0, 0, 0],
+						"0.02": [
+							0,
+							"v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0",
+							"(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"
+						]
+					}
+				},
+				"charging_handle": {
+					"position": {
+						"0.0": [0, 0, 1.97],
+						"0.02": {
+							"pre": [0, 0, 3.57372],
+							"post": [0, 0, 3.57372],
+							"lerp_mode": "catmullrom"
+						},
+						"0.04": {
+							"post": [0, 0, 2.745],
+							"lerp_mode": "catmullrom"
+						},
+						"0.13": [0, 0, 0]
+					}
+				},
+				"firearm": {
+					"position": {
+						"0.0": [0, 0, 0],
+						"0.02": [0, 0, "0.002*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
+					}
+				}
 			}
 		},
 		"animation.desert_eagle_shoot_with_ammo": {
@@ -538,8 +538,28 @@
 		"animation.remington870_shoot_with_ammo": {
 			"animation_length": 1.5,
 			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "remington870_muzzle"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "remington870_muzzle"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "remington870_muzzle"
+					}
+				],
+				"0.35": {
+					"effect": "shotgun_bullet_casing",
+					"locator": "remington870_shell_eject"
+				}
+			},
 			"bones": {
-				"arm_recoil_pivot": {
+				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
 						"0.02": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
@@ -551,63 +571,6 @@
 							"v.is_first_person ? 0.04*(v.is_aiming ? 0.75 : 1)*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0",
 							"(!v.is_first_person) ? 0.04*(v.is_aiming ? 0.75 : 1)*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"
 						]
-					}
-				},
-				"leftArm_custom_pivot2": {
-					"rotation": {
-						"0.0": [0, 0, 0],
-						"0.2": {
-							"pre": [-10.81284, -4.23033, 16.63781],
-							"post": [-10.81284, -4.23033, 16.63781],
-							"lerp_mode": "catmullrom"
-						},
-						"0.25": {
-							"post": [-10.81284, -4.23033, 16.63781],
-							"lerp_mode": "catmullrom"
-						},
-						"0.35": {
-							"post": [-10.81284, -4.23033, 16.63781],
-							"lerp_mode": "catmullrom"
-						},
-						"0.44": {
-							"post": [-10.81284, -4.23033, 16.63781],
-							"lerp_mode": "catmullrom"
-						},
-						"0.55": {
-							"post": [-10.81284, -4.23033, 16.63781],
-							"lerp_mode": "catmullrom"
-						},
-						"0.64": {
-							"post": [-7.5, 0, 0],
-							"lerp_mode": "catmullrom"
-						},
-						"0.75": [0, 0, 0]
-					},
-					"position": {
-						"0.0": [0, 0, 0],
-						"0.2": [2.37248, -2.05402, 1.22329],
-						"0.25": {
-							"pre": [2.04678, -1.64914, 1.24807],
-							"post": [2.04678, -1.64914, 1.24807],
-							"lerp_mode": "catmullrom"
-						},
-						"0.35": {
-							"post": [0.99739, 0.40723, 1.44994],
-							"lerp_mode": "catmullrom"
-						},
-						"0.44": {
-							"post": [0.99739, 0.40723, 1.44994],
-							"lerp_mode": "catmullrom"
-						},
-						"0.55": {
-							"post": [2.37248, -2.05402, 1.22329],
-							"lerp_mode": "catmullrom"
-						},
-						"0.64": {
-							"post": [0.9, -1.01294, 1.20722],
-							"lerp_mode": "catmullrom"
-						},
-						"0.75": [0, 0, 0]
 					}
 				},
 				"rightItem": {
@@ -658,7 +621,7 @@
 						"0.55": [0, 0, 0]
 					}
 				},
-				"weapon_root": {
+				"firearm": {
 					"rotation": {
 						"0.0": [0, 0, 0],
 						"0.01": ["(v.recoil < 70 ? 70 : v.recoil)/-30*(math.pow(((q.anim_time-0.8 > 0 ? 0 : q.anim_time-0.8)/-0.8),4))", 0, 0]
@@ -671,62 +634,128 @@
 							"0.0003*(v.recoil < 70 ? 70 : v.recoil)*(math.pow(((q.anim_time-0.8 > 0 ? 0 : q.anim_time-0.8)/-0.8),8))"
 						]
 					}
-				}
-			},
-			"particle_effects": {
-				"0.0": [
-					{
-						"effect": "muzzle_flash",
-						"locator": "remington870_muzzle"
+				},
+				"magazine_leftArm": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.2": {
+							"post": [3.4356, 22.4777, 31.3708],
+							"lerp_mode": "catmullrom"
+						},
+						"0.25": {
+							"post": [3.4356, 22.4777, 31.3708],
+							"lerp_mode": "catmullrom"
+						},
+						"0.35": {
+							"post": [3.4356, 22.4777, 31.3708],
+							"lerp_mode": "catmullrom"
+						},
+						"0.44": {
+							"post": [3.4356, 22.4777, 31.3708],
+							"lerp_mode": "catmullrom"
+						},
+						"0.55": {
+							"post": [3.4356, 22.4777, 31.3708],
+							"lerp_mode": "catmullrom"
+						},
+						"0.64": {
+							"post": [2.0216, 5.7692, 25.7131],
+							"lerp_mode": "catmullrom"
+						},
+						"0.75": [0, 0, 0]
 					},
-					{
-						"effect": "muzzle_blast",
-						"locator": "remington870_muzzle"
-					},
-					{
-						"effect": "muzzle_blast",
-						"locator": "remington870_muzzle"
+					"position": {
+						"0.0": [0, 0, 0],
+						"0.2": {
+							"post": [0.1084, -1.5806, -3.5358],
+							"lerp_mode": "catmullrom"
+						},
+						"0.25": {
+							"post": [0.0937, -1.6275, -3.018],
+							"lerp_mode": "catmullrom"
+						},
+						"0.35": {
+							"post": [0.493, -1.9607, -0.7596],
+							"lerp_mode": "catmullrom"
+						},
+						"0.44": {
+							"post": [0.493, -1.9607, -0.7596],
+							"lerp_mode": "catmullrom"
+						},
+						"0.55": {
+							"post": [0.1084, -1.5806, -3.5358],
+							"lerp_mode": "catmullrom"
+						},
+						"0.64": {
+							"post": [-0.4264, -1.6019, -1.8137],
+							"lerp_mode": "catmullrom"
+						},
+						"0.75": [0, 0, 0]
 					}
-				],
-				"0.35": {
-					"effect": "shotgun_bullet_casing",
-					"locator": "remington870_shell_eject"
+				},
+				"body_leftArm": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.2": {
+							"post": [-5.13, 15.6668, 8.6416],
+							"lerp_mode": "catmullrom"
+						},
+						"0.25": {
+							"post": [-5.13, 15.6668, 8.6416],
+							"lerp_mode": "catmullrom"
+						},
+						"0.35": {
+							"post": [-5.13, 15.6668, 8.6416],
+							"lerp_mode": "catmullrom"
+						},
+						"0.44": {
+							"post": [-5.13, 15.6668, 8.6416],
+							"lerp_mode": "catmullrom"
+						},
+						"0.55": {
+							"post": [-5.13, 15.6668, 8.6416],
+							"lerp_mode": "catmullrom"
+						},
+						"0.64": {
+							"post": [-7.5, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"0.75": [0, 0, 0]
+					},
+					"position": {
+						"0.0": [0, 0, 0],
+						"0.2": {
+							"post": [1.1153, -1.5629, -2.7672],
+							"lerp_mode": "catmullrom"
+						},
+						"0.25": {
+							"post": [1.0165, -1.5285, -2.2577],
+							"lerp_mode": "catmullrom"
+						},
+						"0.35": {
+							"post": [1.0481, -1.47, 0.0589],
+							"lerp_mode": "catmullrom"
+						},
+						"0.44": {
+							"post": [1.0481, -1.47, 0.0589],
+							"lerp_mode": "catmullrom"
+						},
+						"0.55": {
+							"post": [1.1153, -1.5629, -2.7672],
+							"lerp_mode": "catmullrom"
+						},
+						"0.64": {
+							"post": [0.3016, -1.3527, -1.1717],
+							"lerp_mode": "catmullrom"
+						},
+						"0.75": [0, 0, 0]
+					}
 				}
 			}
 		},
 		"animation.remington870_shoot_out_of_ammo": {
 			"animation_length": 1.5,
 			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"bones": {
-				"arm_recoil_pivot": {
-					"rotation": {
-						"0.0": [0, 0, 0],
-						"0.02": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
-					},
-					"position": {
-						"0.0": [0, 0, 0],
-						"0.02": [
-							0,
-							"v.is_first_person ? 0.04*(v.is_aiming ? 0.75 : 1)*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0",
-							"(!v.is_first_person) ? 0.04*(v.is_aiming ? 0.75 : 1)*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"
-						]
-					}
-				},
-				"weapon_root": {
-					"rotation": {
-						"0.0": [0, 0, 0],
-						"0.01": ["(v.recoil < 70 ? 70 : v.recoil)/-30*(math.pow(((q.anim_time-0.8 > 0 ? 0 : q.anim_time-0.8)/-0.8),4))", 0, 0]
-					},
-					"position": {
-						"0.0": [0, 0, 0],
-						"0.01": [
-							0,
-							"-0.003*(v.recoil < 70 ? 70 : v.recoil)*(math.pow(((q.anim_time-0.8 > 0 ? 0 : q.anim_time-0.8)/-0.8),8))",
-							"0.0003*(v.recoil < 70 ? 70 : v.recoil)*(math.pow(((q.anim_time-0.8 > 0 ? 0 : q.anim_time-0.8)/-0.8),8))"
-						]
-					}
-				}
-			},
 			"particle_effects": {
 				"0.0": [
 					{
@@ -742,6 +771,36 @@
 						"locator": "remington870_muzzle"
 					}
 				]
+			},
+			"bones": {
+				"recoil_pivot": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.02": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+					},
+					"position": {
+						"0.0": [0, 0, 0],
+						"0.02": [
+							0,
+							"v.is_first_person ? 0.04*(v.is_aiming ? 0.75 : 1)*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0",
+							"(!v.is_first_person) ? 0.04*(v.is_aiming ? 0.75 : 1)*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"
+						]
+					}
+				},
+				"firearm": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.01": ["(v.recoil < 70 ? 70 : v.recoil)/-30*(math.pow(((q.anim_time-0.8 > 0 ? 0 : q.anim_time-0.8)/-0.8),4))", 0, 0]
+					},
+					"position": {
+						"0.0": [0, 0, 0],
+						"0.01": [
+							0,
+							"-0.003*(v.recoil < 70 ? 70 : v.recoil)*(math.pow(((q.anim_time-0.8 > 0 ? 0 : q.anim_time-0.8)/-0.8),8))",
+							"0.0003*(v.recoil < 70 ? 70 : v.recoil)*(math.pow(((q.anim_time-0.8 > 0 ? 0 : q.anim_time-0.8)/-0.8),8))"
+						]
+					}
+				}
 			}
 		},
 		"animation.mk13_shoot_with_ammo": {
@@ -953,8 +1012,18 @@
 		"animation.awm_shoot_with_ammo": {
 			"animation_length": 1.5,
 			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": {
+					"effect": "muzzle_flash",
+					"locator": "awm_muzzle"
+				},
+				"0.23": {
+					"effect": "sniper_bullet_casing",
+					"locator": "awm_shell_eject"
+				}
+			},
 			"bones": {
-				"arm_recoil_pivot": {
+				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
 						"0.02": ["-v.recoil/90*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
@@ -1017,7 +1086,7 @@
 					},
 					"position": [0, 0, 0]
 				},
-				"bolt_handle": {
+				"charging_handle": {
 					"position": {
 						"0.0": [0, 0, 0],
 						"0.15": [0, 0, 0.33],
@@ -1033,53 +1102,89 @@
 						"0.6": [0, 0, 0]
 					}
 				},
-				"leftArm_custom_pivot2": {
+				"magazine_leftArm": {
 					"rotation": {
 						"0.0": [0, 0, 0],
 						"0.15": {
-							"pre": [-17.66511, 2.88616, 46.57725],
-							"post": [-17.66511, 2.88616, 46.57725],
+							"post": [-59.1912, 38.379, -32.3857],
 							"lerp_mode": "catmullrom"
 						},
 						"0.3": {
-							"post": [-15.81317, 24.06582, 38.98952],
+							"post": [-76.4273, 16.7069, -54.0423],
 							"lerp_mode": "catmullrom"
 						},
 						"0.39": {
-							"post": [-15.81317, 24.06582, 38.98952],
+							"post": [-76.4273, 16.7069, -54.0423],
 							"lerp_mode": "catmullrom"
 						},
 						"0.6": {
-							"post": [-17.66511, 2.88616, 46.57725],
+							"post": [-59.1912, 38.379, -32.3857],
 							"lerp_mode": "catmullrom"
 						},
 						"0.8": [0, 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.15": [3.02919, 1.54285, -0.3398],
+						"0.15": {
+							"post": [2.1834, -1.6358, -1.9657],
+							"lerp_mode": "catmullrom"
+						},
 						"0.3": {
-							"pre": [2.17439, 3.33148, -1.32635],
-							"post": [2.17439, 3.33148, -1.32635],
+							"post": [2.6623, -0.7697, 0.0151],
 							"lerp_mode": "catmullrom"
 						},
 						"0.39": {
-							"post": [2.17439, 3.33148, -1.32635],
+							"post": [2.6623, -0.7697, 0.0151],
 							"lerp_mode": "catmullrom"
 						},
-						"0.6": [3.16686, 1.36556, -0.32438],
+						"0.6": {
+							"post": [2.1839, -1.6413, -2.1907],
+							"lerp_mode": "catmullrom"
+						},
 						"0.8": [0, 0, 0]
 					}
-				}
-			},
-			"particle_effects": {
-				"0.0": {
-					"effect": "muzzle_flash",
-					"locator": "awm_muzzle"
 				},
-				"0.23": {
-					"effect": "sniper_bullet_casing",
-					"locator": "awm_shell_eject"
+				"body_leftArm": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.15": {
+							"post": [-6.2125, 45.9597, 15.1028],
+							"lerp_mode": "catmullrom"
+						},
+						"0.3": {
+							"post": [-56.6754, 35.5182, -42.2828],
+							"lerp_mode": "catmullrom"
+						},
+						"0.39": {
+							"post": [-56.6754, 35.5182, -42.2828],
+							"lerp_mode": "catmullrom"
+						},
+						"0.6": {
+							"post": [-6.2125, 45.9597, 15.1028],
+							"lerp_mode": "catmullrom"
+						},
+						"0.8": [0, 0, 0]
+					},
+					"position": {
+						"0.0": [0, 0, 0],
+						"0.15": {
+							"post": [3.3976, 0.3412, -0.1075],
+							"lerp_mode": "catmullrom"
+						},
+						"0.3": {
+							"post": [3.4757, 1.6153, 1.7019],
+							"lerp_mode": "catmullrom"
+						},
+						"0.39": {
+							"post": [3.4757, 1.6153, 1.7019],
+							"lerp_mode": "catmullrom"
+						},
+						"0.6": {
+							"post": [3.4363, 0.2928, -0.3238],
+							"lerp_mode": "catmullrom"
+						},
+						"0.8": [0, 0, 0]
+					}
 				}
 			}
 		},
@@ -1126,22 +1231,6 @@
 		"animation.awm_shoot_out_of_ammo": {
 			"animation_length": 1.5,
 			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"bones": {
-				"arm_recoil_pivot": {
-					"rotation": {
-						"0.0": [0, 0, 0],
-						"0.02": ["-v.recoil/90*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
-					},
-					"position": {
-						"0.0": [0, 0, 0],
-						"0.02": [
-							0,
-							"v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))/(v.is_aiming ? 4 : 1) : 0",
-							"(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))/(v.is_aiming ? 4 : 1) : 0"
-						]
-					}
-				}
-			},
 			"particle_effects": {
 				"0.0": [
 					{
@@ -1161,6 +1250,22 @@
 						"locator": "mk13_muzzle"
 					}
 				]
+			},
+			"bones": {
+				"recoil_pivot": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.02": ["-v.recoil/90*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+					},
+					"position": {
+						"0.0": [0, 0, 0],
+						"0.02": [
+							0,
+							"v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))/(v.is_aiming ? 4 : 1) : 0",
+							"(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))/(v.is_aiming ? 4 : 1) : 0"
+						]
+					}
+				}
 			}
 		}
 	}
