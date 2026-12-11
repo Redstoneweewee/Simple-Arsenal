@@ -1,5 +1,5 @@
 /**
-I want you to create a table all possible combinations of assault rifles according to these categories and attributes.
+I want you to create a table all possible combinations of assault ars according to these categories and attributes.
 
 But first, let me explain how the usable magazines work:
 
@@ -82,7 +82,7 @@ enum class FiringModes {
 };
 
 
-enum class FireRates {
+enum class firingRates {
     Slow,
     Normal,
     Fast
@@ -129,5 +129,5 @@ enum class ReloadTime {
 //|---------------------------------------|
 //|---------------------------------------|
 
-typedef variant<FiringModes, FireRates, Spread, Magazines, ReloadTime, int, double> attribute;
-using attributeType = variant<FiringModes, FireRates, Spread, Magazines, ReloadTime, int, double>;
+typedef variant<FiringModes, firingRates, Spread, Magazines, ReloadTime, int, double> attribute;
+using attributeType = variant<FiringModes, firingRates, Spread, Magazines, ReloadTime, int, double>;

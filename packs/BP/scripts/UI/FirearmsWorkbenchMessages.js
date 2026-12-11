@@ -1,9 +1,9 @@
 import { BlockComponentPlayerInteractEvent, Player, system, world } from "@minecraft/server";
 import { Vector3 } from "../Math/Vector3";
-import { CraftingMessageTypes, CraftingStatesList } from "../Lists/CraftingStatesList.js";
-import { AmmunitionCraftingObjects, FirearmCraftingObjects, MagazineCraftingObjects } from "../Lists/CraftingList.js";
+import { CraftingStatesList } from "../3Lists/CraftingStatesList.js";
+import { AmmunitionCraftingObjects, FirearmCraftingObjects, MagazineCraftingObjects } from "../3Lists/CraftingList.js";
 import * as ui from "@minecraft/server-ui";
-import { Crafting } from "../Definitions/CraftingDefinition.js";
+import { Crafting } from "../2Definitions/CraftingDefinition.js";
 
 //exported to Customcomponents/Components.js
 
@@ -21,7 +21,7 @@ function onInteract(eventData) {
 
 function enterSelector(player) {
     /** @type {Promise<ui.ActionFormResponse>}*/
-    const resp = CraftingStatesList.SelectorCraftingState.showForm(player);
+    const resp = CraftingStatesList.selectorCraftingState.showForm(player);
     resp.then(response => {
         const selection = response.selection;
         if(selection === undefined) { return; }
@@ -47,14 +47,14 @@ function enterSelector(player) {
  */
 function enterFirearms(player) {
     /** @type {Promise<ui.ActionFormResponse>}*/
-    const resp = CraftingStatesList.FirearmCraftingState.showForm(player);
+    const resp = CraftingStatesList.firearmCraftingState.showForm(player);
     resp.then(response => {
         const selection = response.selection;
         if(response.canceled || selection === undefined) {
             enterSelector(player);
             return;
         }
-        const craftingObject = FirearmCraftingObjects.get(selection);
+        const craftingObject = FirearmCraftingObjects.at(selection);
         console.log(`selection: ${selection}, obj: ${craftingObject?.name}`);
         if(craftingObject === undefined) {
             enterSelector(player);
@@ -69,14 +69,14 @@ function enterFirearms(player) {
  */
 function enterMagazines(player) {
     /** @type {Promise<ui.ActionFormResponse>}*/
-    const resp = CraftingStatesList.MagazineCraftingState.showForm(player);
+    const resp = CraftingStatesList.magazineCraftingState.showForm(player);
     resp.then(response => {
         const selection = response.selection;
         if(response.canceled || selection === undefined) {
             enterSelector(player);
             return;
         }
-        const craftingObject = MagazineCraftingObjects.get(selection);
+        const craftingObject = MagazineCraftingObjects.at(selection);
         console.log(`selection: ${selection}, obj: ${craftingObject?.name}`);
         if(craftingObject === undefined) {
             enterSelector(player);
@@ -91,14 +91,14 @@ function enterMagazines(player) {
  */
 function enterAmmunition(player) {
     /** @type {Promise<ui.ActionFormResponse>}*/
-    const resp = CraftingStatesList.AmmunitionCraftingState.showForm(player);
+    const resp = CraftingStatesList.ammunitionCraftingState.showForm(player);
     resp.then(response => {
         const selection = response.selection;
         if(response.canceled || selection === undefined) {
             enterSelector(player);
             return;
         }
-        const craftingObject = AmmunitionCraftingObjects.get(selection);
+        const craftingObject = AmmunitionCraftingObjects.at(selection);
         console.log(`selection: ${selection}, obj: ${craftingObject?.name}`);
         if(craftingObject === undefined) {
             enterSelector(player);
@@ -117,7 +117,7 @@ function enterAmmunition(player) {
  */
 function craftingConfirmation(player, crafingObject, previousStateFunction, stayOnSuccessful) {
     /** @type {Promise<ui.ActionFormResponse>}*/
-    const resp = CraftingStatesList.ConfirmCraftingState.showForm(player, crafingObject);
+    const resp = CraftingStatesList.confirmCraftingState.showForm(player, crafingObject);
     resp.then(response => {
         const selection = response.selection;
         if(response.canceled || selection === undefined) {

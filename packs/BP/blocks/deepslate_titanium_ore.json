@@ -24,13 +24,6 @@
             "tag:fortuneLevelMultiplier:0": {},
 			"minecraft:map_color": "#55607F",
 			"minecraft:loot": "loot_tables/empty.json",
-			"minecraft:geometry": "minecraft:geometry.full_block",
-			"minecraft:material_instances": {
-				"*": {
-					"texture": "deepslate_titanium_ore",
-					"render_method": "alpha_test"
-				}
-			},
             "minecraft:display_name": "Deepslate Titanium Ore"
 		},
 		"permutations": [ //block hardness: 20

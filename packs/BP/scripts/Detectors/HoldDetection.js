@@ -3,10 +3,10 @@ import { FirearmIdUtil, FirearmNameUtil, FirearmUtil, ItemUtil } from "../Utilit
 import * as FirearmInit from '../FirearmInitialization.js';
 import { Global } from '../Global.js';
 import { Vector3 } from '../Math/Vector3.js';
-import { MagazineTags } from '../Lists/MagazinesList.js';
 import { renewAmmoCount } from '../AmmoText.js';
 import { AnimationLink } from '../AnimationLink.js';
-import { AnimationTypes } from '../Definitions/AnimationDefinition.js';
+import { AnimationTypes } from '../1Enums/AnimationEnums.js';
+import { MagazineTypeIds, MagazineTypes } from '../1Enums/MagazineEnums.js';
 
 
 
@@ -86,7 +86,7 @@ function trySaveCurrentFirearmId(player) {
     if(player.getDynamicProperty(Global.PlayerDynamicProperties.script.currentFirearmIdSaved)) { return; }
     player.setDynamicProperty(Global.PlayerDynamicProperties.script.currentFirearmIdSaved, true);
     const firearmItemStack = ItemUtil.getSelectedItemStack(player);
-    if(firearmItemStack === null) { return; }
+    if(firearmItemStack === undefined) { return; }
     const firearmId = FirearmIdUtil.getFirearmId(firearmItemStack);
     //wait one tick to save for other functions to test for item switch
     system.runTimeout(() => {
@@ -115,11 +115,13 @@ function trySaveCurrentFirearmItemStack(player) {
     if(player.getDynamicProperty(Global.PlayerDynamicProperties.script.currentFirearmItemStackSaved)) { return; }
     player.setDynamicProperty(Global.PlayerDynamicProperties.script.currentFirearmItemStackSaved, true);
     const firearmItemStack = ItemUtil.getSelectedItemStack(player);
-    if(firearmItemStack === null) { return; }
+    if(firearmItemStack === undefined) { return; }
     Global.playerCurrentFirearmItemStack.set(player.id, firearmItemStack);
     const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(firearmItemStack);
-    if(firearmObject === null) { return; }
-    FirearmUtil.setPlayerFiringModeAndFireRate(player, firearmObject);
+    if(firearmObject === undefined) { return; }
+    const firearmContainerSlot = ItemUtil.getSelectedContainerSlot(player);
+    if(firearmContainerSlot === null) { return; }
+    FirearmUtil.setPlayerFiringModeAndfiringRate(player, firearmObject, firearmContainerSlot);
     //FirearmUtil.printFirearmDynamicProperties(firearmItemStack);
 }
 
@@ -140,14 +142,11 @@ function tryResetOffhandItem(player) {
     const offhandSlot = ItemUtil.getPlayerOffhandContainerSlot(player);
     
     const firearmItemStack = Global.playerCurrentFirearmItemStack.get(player.id);
-    if(firearmItemStack === null || firearmItemStack === undefined) { return; }
-    const magazineTag = firearmItemStack.getDynamicProperty(Global.ItemDynamicProperties.magazineTag);
-
+    if(firearmItemStack === undefined) { return; }
+    const magazineTypeId = firearmItemStack.getDynamicProperty(Global.FirearmDynamicProperties.magazineTypeId);
+    //console.log(FirearmUtil.getWorldAmmoUsingId(FirearmIdUtil.getFirearmId(firearmItemStack)));
     //if no magazine then don't delete offhand item
-    if(magazineTag === MagazineTags.none) {
-        player.setDynamicProperty(Global.PlayerDynamicProperties.script.loadedOffhandMagazine, false);
-        return;
-    }
+    if(magazineTypeId === MagazineTypeIds.None) { return; }
     offhandSlot?.setItem();
 }
 
@@ -159,24 +158,24 @@ function tryReplaceOffhandItem(player) {
     if(player.getDynamicProperty(Global.PlayerDynamicProperties.script.loadedOffhandMagazine)) { return; }
     player.setDynamicProperty(Global.PlayerDynamicProperties.script.loadedOffhandMagazine, true);
     const firearmItemStack = ItemUtil.getSelectedItemStack(player);
-    if(firearmItemStack === null) { return; }
+    if(firearmItemStack === undefined) { return; }
     const offhandContainerSlot = ItemUtil.getPlayerOffhandContainerSlot(player);
+    if(offhandContainerSlot === null) { return; }
 
-    const magazineTag = String(firearmItemStack.getDynamicProperty(Global.ItemDynamicProperties.magazineTag));
+    const magazineTypeId = String(firearmItemStack.getDynamicProperty(Global.FirearmDynamicProperties.magazineTypeId));
 
     const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(firearmItemStack);
-    if(firearmObject) {
-        for(const attribute of firearmObject.animationsAttributes) {
-            if(attribute.animation.type === AnimationTypes.reloadOpenCock) {
-                player.setDynamicProperty(Global.PlayerDynamicProperties.animation.should_open_cock_on_reload, true);
-                AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.should_open_cock_on_reload);
-                break;
-            }
+    if(firearmObject === undefined) { return; }
+    for(const attribute of firearmObject.animationAttributes) {
+        if(attribute.staticAnimation.type === AnimationTypes.ReloadOpenCock) {
+            player.setDynamicProperty(Global.PlayerDynamicProperties.animation.should_open_cock_on_reload, true);
+            AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.should_open_cock_on_reload);
+            break;
         }
     }
 
     //If no magazine then don't do anything
-    if(magazineTag === MagazineTags.none) {
+    if(magazineTypeId === MagazineTypeIds.None) {
         player.setDynamicProperty(Global.PlayerDynamicProperties.script.loadedOffhandMagazine, true);
 
         player.setDynamicProperty(Global.PlayerDynamicProperties.animation.should_cock_on_reload, true);
@@ -186,33 +185,41 @@ function tryReplaceOffhandItem(player) {
         return;
     }
 
-    ItemUtil.moveOldOffhandItemOff(player, false);
+    ItemUtil.moveOldOffhandItemOff(player);
     
     player.setDynamicProperty(Global.PlayerDynamicProperties.animation.has_offhand_magazine, true);
     AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.has_offhand_magazine);
-    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.should_cock_on_reload, false);
-    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.should_cock_on_reload);
-    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_has_ammo, true);
-    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.firearm_has_ammo);
     
     let magazineItemStack;
-    const isMagazineEmpty = Boolean(firearmItemStack.getDynamicProperty(Global.ItemDynamicProperties.isMagazineEmpty));
-    if(isMagazineEmpty) {
-        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_has_ammo, false);
+    const isMagazineEmpty = Boolean(firearmItemStack.getDynamicProperty(Global.FirearmDynamicProperties.isMagazineEmpty));
+    if(!isMagazineEmpty) {
+        try { magazineItemStack = new ItemStack(magazineTypeId, firearmObject?.magazineAttribute.maxMagazineItemStackAmount); }
+        catch { magazineItemStack = new ItemStack(firearmObject?.magazineAttribute.defaultMagazine.itemTypeId, firearmObject?.magazineAttribute.maxMagazineItemStackAmount); }
+        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.should_cock_on_reload, false);
+        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.should_cock_on_reload);
+        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_has_ammo, true);
         AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.firearm_has_ammo);
-        try { magazineItemStack = new ItemStack(magazineTag+"_empty", 1); }
-        catch { console.error(`Magazine ${magazineTag} does not have an empty counterpart.`); return; }
     }
     else { 
-        magazineItemStack = new ItemStack(magazineTag, 1);
+        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.should_cock_on_reload, true);
+        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.should_cock_on_reload);
+        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_has_ammo, false);
+        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.firearm_has_ammo);
+        try { magazineItemStack = new ItemStack(magazineTypeId+"_empty", 1); }
+        catch { console.error(`Magazine ${magazineTypeId} does not have an empty counterpart.`); return; }
     }
-    if(magazineItemStack === null) { return; }
     const ammoCount = FirearmUtil.getWorldAmmoUsingId(FirearmIdUtil.getFirearmId(firearmItemStack));
-    if(ammoCount === null) { return; }
+    if(ammoCount === undefined) { return; }
     const magazineObject = FirearmUtil.getMagazineObjectFromItemStackBoth(magazineItemStack);
     if(magazineObject && magazineObject.maxAmmo !== ammoCount) {
         FirearmNameUtil.renewMagazineName(magazineItemStack, ammoCount);
-        ItemUtil.trySetDurability(magazineItemStack, ammoCount);
+        if(magazineObject.magazineType === MagazineTypes.DurabilityBased) {
+            ItemUtil.trySetDurability(magazineItemStack, ammoCount);
+        }
+        else if(magazineObject.magazineType === MagazineTypes.StackBased && ammoCount === 0) { return; }
+        else if(magazineObject.magazineType === MagazineTypes.StackBased) {
+            magazineItemStack.amount = ammoCount;
+        }
     }
-    offhandContainerSlot?.setItem(magazineItemStack);
+    offhandContainerSlot.setItem(magazineItemStack);
 }

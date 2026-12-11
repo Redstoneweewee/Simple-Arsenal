@@ -1,19 +1,21 @@
 import { ItemStack } from "@minecraft/server";
-import { Firearm } from "./Definitions/FirearmDefinition";
-import { Magazine } from "./Definitions/MagazineDefinition";
+import { Firearm } from "./2Definitions/FirearmDefinition";
+import { Magazine } from "./2Definitions/MagazineDefinition";
+import { FirearmTypeIds } from "./1Enums/FirearmEnums";
+import { MagazineTypeIds } from "./1Enums/MagazineEnums";
 
 class Global {
     /**
      * A dictionary of all guns
-     * `key: FirearmTags enum {string}`, `value: Firearm Object {Firearm}`
-     * @type {Map<string, Firearm>}
+     * `key: FirearmTypeIds enum {string}`, `value: Firearm Object {Firearm}`
+     * @type {Map<typeof FirearmTypeIds[keyof typeof FirearmTypeIds], Firearm>}
      */
     static firearms = new Map();
 
     /**
      * A dictionary of all guns
-     * `key: MagazineTags enum {string}`, `value: Magazine Object {Magazine}`
-     * @type {Map<string, Magazine>}
+     * `key: MagazineTypeIds enum {string}`, `value: Magazine Object {Magazine}`
+     * @type {Map<typeof MagazineTypeIds[keyof typeof MagazineTypeIds], Magazine>}
      */
     static magazines = new Map();
 
@@ -128,7 +130,7 @@ class Global {
     /**
      * An enum of all item dynamic properties
      */
-    static ItemDynamicProperties = {
+    static FirearmDynamicProperties = {
         id: "id",                          //number
         /**
          * Is a less accurate rep of ammoCount compared to world ammoCount, but is used after world reload.
@@ -138,8 +140,15 @@ class Global {
          *   2. When the player stops shooting
          */
         ammoCount: "ammoCount",            //number {}
-        magazineTag: "magazineTag",        //MagazineTags enum {string}
+        magazineTypeId: "magazineTypeId",        //MagazineTypeIds enum {string}
         isMagazineEmpty: "isMagazineEmpty" //boolean
+    }
+
+    /**
+     * An enum of all item dynamic properties
+     */
+    static MagazineDynamicProperties = {
+        ammoClass: "ammoClass",  //an AmmoClass enum {string}
     }
 
     /**

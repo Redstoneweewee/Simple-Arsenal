@@ -1,15 +1,19 @@
-import { Direction, Entity, EntityComponentTypes, EntityHealthComponent, GameMode, MolangVariableMap, Player, system, world } from '@minecraft/server';
-import * as FirearmDef from './Definitions/FirearmDefinition.js';
-import { AnimationUtil, DamageUtil, FirearmIdUtil, FirearmUtil, ItemUtil, LoopUtil, NumberUtil, SettingsUtil, SoundsUtil } from './Utilities.js';
+import { Direction, Entity, EntityComponentTypes, EntityHealthComponent, MolangVariableMap, Player, system, world } from '@minecraft/server';
+import * as FirearmDef from './2Definitions/FirearmDefinition.js';
+import { AnimationUtil, DamageUtil, FirearmUtil, ItemUtil, NumberUtil } from './Utilities.js';
 import { Global } from './Global.js';
-import { automaticReloadDetection } from './Detectors/AutoReloadDetection.js';
+//import { automaticMagazineSwap } from './Detectors/AutoMagSwapDetection.js';
+import * as Reload from './Reload.js';
 import { renewAmmoCount } from './AmmoText.js';
-import { glassBlocksList } from './Lists/glassBlocksList.js';
-import { AnimationTypes } from './Definitions/AnimationDefinition.js';
+import { glassBlocks } from './1Enums/GlassBlockArrays.js';
+import { AnimationTypes } from './1Enums/AnimationEnums.js';
 import { Vector3 } from './Math/Vector3.js';
 import { Mat3, RandVec } from './Math/MADLAD/index.js';
 import { AnimationLink } from './AnimationLink.js';
-import { SettingsTypes } from './Lists/SettingsList.js';
+import { excludedFamilies, excludedGameModes, excludedTypes } from './1Enums/HitExclusionArrays.js';
+import { ReloadTypes } from './1Enums/ReloadEnums.js';
+import { SettingsTypes } from './1Enums/SettingsEnums.js';
+import { SettingsUtil } from './UtilitiesInit.js';
 //import { Mat3, RandVec } from '@madlad3718/mcveclib';
 
 
@@ -30,11 +34,11 @@ const HitMarkerVariants = {
  */
 function shoot(player, firearm) {
     const ammoCount = FirearmUtil.getAmmoCountFromOffhand(player);
-    if(ammoCount === null || ammoCount <= 0 || player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading)) { 
-        LoopUtil.stopAsyncLoop(player, Global.playerShootingLoopIds);
+    if(ammoCount === undefined || ammoCount <= 0 || player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading)) { 
+        //LoopUtil.stopAsyncLoop(player, Global.playerShootingLoopIds);
         const firearmItemStack = ItemUtil.getSelectedItemStack(player);
-        if(firearmItemStack !== null) {
-            automaticReloadDetection(player, firearmItemStack, false);
+        if(firearmItemStack !== undefined) { //Need this here for when the player right-clicks when the magazine is empty & they weren't shooting just before
+            Reload.tryAutomaticReload(player, ReloadTypes.Normal);
         }
         renewAmmoCount(player);
         console.log("out of ammo");
@@ -72,13 +76,13 @@ function shootGun(player, gun) {
     const newAmmoCount = FirearmUtil.tryConsumeFirearmAmmo(player, gun, 1);
     FirearmUtil.tryAddScreenshakeRecoil(player, gun);
     
-    let playedSound = AnimationUtil.playAnimationWithSound(player, gun, AnimationTypes.shoot) === undefined ? false : true;
+    let playedSound = AnimationUtil.playAnimationWithSound(player, gun, AnimationTypes.Shoot) === undefined ? false : true;
     if(!playedSound) {
-        if(newAmmoCount !== null && newAmmoCount > 0) {
-            AnimationUtil.playAnimationWithSound(player, gun, AnimationTypes.shootWithAmmo);
+        if(newAmmoCount !== undefined && newAmmoCount > 0) {
+            AnimationUtil.playAnimationWithSound(player, gun, AnimationTypes.ShootWithAmmo);
         }
         else if(newAmmoCount === 0) {
-            AnimationUtil.playAnimationWithSound(player, gun, AnimationTypes.shootOutOfAmmo);
+            AnimationUtil.playAnimationWithSound(player, gun, AnimationTypes.ShootOutOfAmmo);
         }
     }
     //player.setDynamicProperty(Global.PlayerDynamicProperties.script.isFirstShot, false);
@@ -115,7 +119,7 @@ function doShootRayCasts(player, gun) {
     if(blockRayCast !== undefined && SettingsUtil.getSettingsValue(SettingsTypes.GunBreakBlocks) === 1) {
         const glassBlock = blockRayCast.block;
         try {
-            if(glassBlocksList.includes(glassBlock.typeId)) {
+            if(glassBlocks.includes(glassBlock.typeId)) {
                 player.dimension.runCommand(`setblock ${glassBlock.location.x} ${glassBlock.location.y} ${glassBlock.location.z} air destroy`);
                 glassHit++;
             }
@@ -138,8 +142,8 @@ function doShootRayCasts(player, gun) {
         includeLiquidBlocks: false,
         includePassableBlocks: false,
         maxDistance: gun.range, 
-        excludeFamilies: DamageUtil.getHitExcludedFamilies(), 
-        excludeTypes: DamageUtil.getHitExcludedTypes()
+        excludeFamilies: excludedFamilies, 
+        excludeTypes: excludedTypes
     });
 
 
@@ -150,7 +154,7 @@ function doShootRayCasts(player, gun) {
         if(numHit >= gun.pierce) { return; }
         const target = rayCastHit.entity;
         if(target === player) { return; }
-        if(target instanceof Player && (DamageUtil.getHitExcludeGameModes().includes(target.getGameMode()) || world.gameRules.pvp === false)) { return; }
+        if(target instanceof Player && (excludedGameModes.includes(target.getGameMode()) || world.gameRules.pvp === false)) { return; }
         const healthComponent = target.getComponent(EntityComponentTypes.Health);
         if(healthComponent instanceof EntityHealthComponent) { 
             if(healthComponent.currentValue <= 0) { return; }
@@ -160,10 +164,10 @@ function doShootRayCasts(player, gun) {
         hitPosition = new Vector3(headLocation.x, headLocation.y, headLocation.z).add(new Vector3(shootDirection.x, shootDirection.y, shootDirection.z).multiplyScalar(rayCastHit.distance));
         const isHeadshotVar = isHeadshot(new Vector3(hitPosition.x, hitPosition.y, hitPosition.z), target, new Vector3(target.getHeadLocation().x, target.getHeadLocation().y, target.getHeadLocation().z));
         if(isHeadshotVar) { 
-            DamageUtil.dealDamageWithMultiplier(target, gun.headshotBulletDamage); 
+            DamageUtil.dealDamageWithMultiplier(player, target, gun.headshotBulletDamage); 
             anyHeadshots = true;
         }
-        else { DamageUtil.dealDamageWithMultiplier(target, gun.normalBulletDamage); }
+        else { DamageUtil.dealDamageWithMultiplier(player, target, gun.normalBulletDamage); }
         DamageUtil.dealKnockbackUsingGun(player, target, gun, true);
         drawHitEntityParticle(player, shootDirection, hitPosition, isHeadshotVar);
         numHit++;
@@ -177,7 +181,7 @@ function doShootRayCasts(player, gun) {
         const lastBlockRayCast = player.dimension.getBlockFromRay(headLocation, shootDirection, { maxDistance: gun.range, includeLiquidBlocks: false, includePassableBlocks: false  });
         let isGlassBlock = false;
         try {
-            if(lastBlockRayCast !== undefined) { isGlassBlock = glassBlocksList.includes(lastBlockRayCast.block.typeId); }
+            if(lastBlockRayCast !== undefined) { isGlassBlock = glassBlocks.includes(lastBlockRayCast.block.typeId); }
         }
         catch {}
         if(!isGlassBlock) {
@@ -200,11 +204,11 @@ function calculateShootDirection(player, firearm) {
 
 
     let recoil = Number(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.recoil));
-    if(recoil === undefined || recoil === null || Number.isNaN(recoil)) { recoil = 0; }
+    if(Number.isNaN(recoil)) { recoil = 0; }
     
     let recoilMultiplier = 1.0;
     if(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_aiming)) {
-        recoilMultiplier = firearm.scopeAttributes.recoilMultiplier;
+        recoilMultiplier = firearm.scopeAttribute.recoilMultiplier;
     }
 
     let degrees = firearm.minSpreadDegrees + (firearm.maxSpreadDegrees-firearm.minSpreadDegrees)*(recoil/100);
@@ -257,7 +261,7 @@ function drawSparkParticle(player, direction, position) {
 /**
  * 
  * @param {Player}  player 
- * @param {Direction | null} blockDirection 
+ * @param {Direction?} blockDirection 
  * @param {Vector3} position 
  */
 function drawShootHoleParticle(player, blockDirection, position) {

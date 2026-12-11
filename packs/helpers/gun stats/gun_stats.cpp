@@ -30,8 +30,8 @@ inline std::string toString(attributeType attribute) {
         FiringModes mode = std::get<FiringModes>(attribute);
         return string(magic_enum::enum_name(mode));
     }
-    else if (std::holds_alternative<FireRates>(attribute)) {
-        FireRates mode = std::get<FireRates>(attribute);
+    else if (std::holds_alternative<firingRates>(attribute)) {
+        firingRates mode = std::get<firingRates>(attribute);
         return string(magic_enum::enum_name(mode));
     }
     else if (std::holds_alternative<Spread>(attribute)) {
@@ -67,7 +67,7 @@ class FirearmAttribute {
     FirearmAttribute& operator=(int v) { mAttribute = v; return *this; }
     FirearmAttribute& operator=(double v) { mAttribute = v; return *this; }
     FirearmAttribute& operator=(FiringModes v) { mAttribute = v; return *this; }
-    FirearmAttribute& operator=(FireRates v) { mAttribute = v; return *this; }
+    FirearmAttribute& operator=(firingRates v) { mAttribute = v; return *this; }
     FirearmAttribute& operator=(Spread v) { mAttribute = v; return *this; }
     FirearmAttribute& operator=(Magazines v) { mAttribute = v; return *this; }
     FirearmAttribute& operator=(ReloadTime v) { mAttribute = v; return *this; }
@@ -108,9 +108,9 @@ vector<vector<FirearmAttribute>> firearmAttributesMatrix = {
       FirearmAttribute(FiringModes::BurstAndAuto, 8), 
       FirearmAttribute(FiringModes::All, 15) },
 
-    { FirearmAttribute(FireRates::Slow, 0), //1 Fire Rate
-      FirearmAttribute(FireRates::Normal, 10), 
-      FirearmAttribute(FireRates::Fast, 20) },
+    { FirearmAttribute(firingRates::Slow, 0), //1 Fire Rate
+      FirearmAttribute(firingRates::Normal, 10), 
+      FirearmAttribute(firingRates::Fast, 20) },
     
     { FirearmAttribute(Spread::VeryHigh, 0), //2 Spread
       FirearmAttribute(Spread::High, 2), 
@@ -164,7 +164,7 @@ vector<vector<FirearmAttribute>> firearmAttributesMatrix = {
 class Firearm {
     public:
     FiringModes firingMode;
-    FireRates fireRate;
+    firingRates firingRate;
     Spread spread;
     vector<Magazines> magazines;
     ReloadTime reloadTime;
@@ -185,7 +185,7 @@ class Firearm {
     }
     Firearm(vector<vector<FirearmAttribute>> firearmAttributes) {
         firingMode = firearmAttributes[0][0].get<FiringModes>();
-        fireRate   = firearmAttributes[1][0].get<FireRates>();
+        firingRate   = firearmAttributes[1][0].get<firingRates>();
         spread     = firearmAttributes[2][0].get<Spread>();
         for(int i=0; i<firearmAttributes[3].size(); i++) {
             magazines.push_back(firearmAttributes[3][i].get<Magazines>());
@@ -207,7 +207,7 @@ class Firearm {
         if(pretty) {
             output += "totalWeight: " + toString(totalWeight) + "\n";
             output += "firingMode: " + toString(firingMode) + "\n";
-            output += "fireRate: " + toString(fireRate) + "\n";
+            output += "firingRate: " + toString(firingRate) + "\n";
             output += "spread: " + toString(spread) + "\n";
     
             output += "Magazines: [";
@@ -226,7 +226,7 @@ class Firearm {
         else {
             output += "[" + toString(totalWeight) + "],\t";
             output += "[" + toString(firingMode) + "],\t";
-            output += "[" + toString(fireRate) + "],\t";
+            output += "[" + toString(firingRate) + "],\t";
             output += "[" + toString(spread) + "],\t";
             output += "[" + toString(reloadTime) + "],\t";
             output += "[" + toString(bulletDamage) + "],\t";
@@ -256,12 +256,12 @@ FiringModes toFiringMode(const std::string& str) {
     }
     throw runtime_error("could not convert enum to FiringModes");
 }
-FireRates toFireRate(const std::string& str) {
-    auto mode = magic_enum::enum_cast<FireRates>(str);
+firingRates tofiringRate(const std::string& str) {
+    auto mode = magic_enum::enum_cast<firingRates>(str);
     if (mode) {
         return *mode;
     }
-    throw runtime_error("could not convert enum to FireRates");
+    throw runtime_error("could not convert enum to firingRates");
 }
 Spread toSpread(const std::string& str) {
     auto mode = magic_enum::enum_cast<Spread>(str);
@@ -320,7 +320,7 @@ int main() {
     size_t index = 0;
     
     unordered_set<FiringModes> set0;
-    unordered_set<FireRates> set1;
+    unordered_set<firingRates> set1;
     unordered_set<Spread> set2;
     unordered_set<Magazines> set3;
     unordered_set<ReloadTime> set4;
@@ -354,9 +354,9 @@ int main() {
             
             case 1: //Fire Rate
             lineRestrictions = splitString(line, ",");
-            for(string rest : lineRestrictions) { set1.insert(toFireRate(rest)); }
+            for(string rest : lineRestrictions) { set1.insert(tofiringRate(rest)); }
             for(FirearmAttribute at : usingMatrix[1]) {
-                if(set1.find(at.get<FireRates>()) != set1.end()) {
+                if(set1.find(at.get<firingRates>()) != set1.end()) {
                     actualMatrix[1].push_back(at);
                 }
             }

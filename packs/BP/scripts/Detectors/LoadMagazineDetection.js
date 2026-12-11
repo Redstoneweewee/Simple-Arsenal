@@ -9,7 +9,7 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
     }
 
     const magazineObject = FirearmUtil.getMagazineObjectFromItemStackBoth(magazineItemStack);
-    if(magazineObject === null) { return; }
+    if(magazineObject === undefined) { return; }
     if(!isEmpty && magazineItemStack.amount > 1) { return; }
 
     let moveEmptyOff = false;
@@ -19,10 +19,10 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
 
     let magazineDurability = ItemUtil.tryGetDurability(magazineItemStack);
     if(magazineDurability === magazineObject.maxAmmo) { return; }
-    if(magazineDurability === null && isEmpty) {
+    if(magazineDurability === undefined && isEmpty) {
         magazineDurability = 0;
     }
-    if(magazineDurability === null) { return; }
+    if(magazineDurability === undefined) { return; }
     
     const player = eventData.source;
     const inv = player.getComponent(EntityComponentTypes.Inventory);
@@ -32,12 +32,12 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
     if(container === undefined) { return; }
 
     for(let i=0; i<inv.inventorySize; i++) {
-        const bulletItemStack = container.getItem(i);
-        if(bulletItemStack === undefined || !FirearmUtil.isBulletType(bulletItemStack, magazineObject.bulletType)) { continue; }
+        const ammoItemStack = container.getItem(i);
+        if(ammoItemStack === undefined || !FirearmUtil.isFillableAmmoType(ammoItemStack, magazineObject)) { continue; }
         
-        let addBulletCount = bulletItemStack.amount;
-        let removeBulletCount = bulletItemStack.amount;
-        if(bulletItemStack.amount >= 5) {
+        let addBulletCount = ammoItemStack.amount;
+        let removeBulletCount = ammoItemStack.amount;
+        if(ammoItemStack.amount >= 5) {
             addBulletCount = 5;
             removeBulletCount = 5;
         }
@@ -45,7 +45,7 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
 
         //add up to 5 bullets to magazine
         if(isEmpty) {
-            let newMagazineItemStack = new ItemStack(magazineObject.tag);
+            let newMagazineItemStack = new ItemStack(magazineObject.itemTypeId);
             ItemUtil.trySetDurability(newMagazineItemStack, addBulletCount);
             FirearmNameUtil.renewMagazineName(newMagazineItemStack, addBulletCount);
             container.setItem(player.selectedSlotIndex, newMagazineItemStack);
@@ -62,13 +62,13 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
 
         //move empty stack off & keep only 1 in mainhand
         if(moveEmptyOff) {
-            container.addItem(new ItemStack(magazineObject.tag+"_empty", magazineItemStack.amount-1));
+            container.addItem(new ItemStack(magazineObject.itemTypeId+"_empty", magazineItemStack.amount-1));
         }
 
         //remove 1 bullet
-        if(bulletItemStack.amount >= removeBulletCount+1) {
-            bulletItemStack.amount -= removeBulletCount;
-            container.setItem(i, bulletItemStack);
+        if(ammoItemStack.amount >= removeBulletCount+1) {
+            ammoItemStack.amount -= removeBulletCount;
+            container.setItem(i, ammoItemStack);
         }
         else {
             container.setItem(i);
@@ -76,27 +76,3 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
         break;
     }  
 });
-
-
-/*
-world.afterEvents.itemStartUse.subscribe((eventData) => {
-    const itemStack = eventData.itemStack;
-    let attributes = "\n";
-    attributes += `amount: ${itemStack.amount}\n`;
-    attributes += `getCanDestroy: ${itemStack.getCanDestroy()}\n`;
-    attributes += `getCanPlaceOn: ${itemStack.getCanPlaceOn()}\n`;
-    attributes += `components: [`;
-    itemStack.getComponents().forEach(comp => { attributes += `${comp.typeId}, `; });
-    attributes += `]\n`;
-    attributes += `getDynamicPropertyIds: ${itemStack.getDynamicPropertyIds()}\n`;
-    attributes += `getLore: ${itemStack.getLore()}\n`;
-    attributes += `tags: ${itemStack.getTags()}\n`;
-    attributes += `isStackable: ${itemStack.isStackable}\n`;
-    attributes += `keepOnDeath: ${itemStack.keepOnDeath}\n`;
-    attributes += `lockMode: ${itemStack.lockMode}\n`;
-    attributes += `maxAmount: ${itemStack.maxAmount}\n`;
-    attributes += `nameTag: ${itemStack.nameTag}\n`;
-    attributes += `typeId: ${itemStack.typeId}\n`;
-    console.log(`attributes: ${attributes}`);
-});
-*/
