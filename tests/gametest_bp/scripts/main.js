@@ -6,7 +6,7 @@ import "./tests/magazines.test.js";
 
 // Driven from the BDS console by tests/harness/bds.py:
 //   scriptevent satest:run [nameFilter]
-//   scriptevent satest:load <players> <idle|hold|fire|mixed>
+//   scriptevent satest:load <players> <idle|hold|fire|mixed> [x y z]
 //   scriptevent satest:stats <begin|end>
 //   scriptevent satest:unload
 system.afterEvents.scriptEventReceive.subscribe((e) => {
@@ -14,7 +14,12 @@ system.afterEvents.scriptEventReceive.subscribe((e) => {
     try {
         switch (e.id) {
             case "satest:run": runTests(world.getDimension("overworld"), arg); break;
-            case "satest:load": { const [n, sc] = arg.split(/\s+/); load(Number(n) || 8, sc || "mixed"); break; }
+            case "satest:load": {
+                const [n, sc, x, y, z] = arg.split(/\s+/);
+                const origin = z !== undefined ? { x: Number(x), y: Number(y), z: Number(z) } : undefined;
+                load(Number(n) || 8, sc || "mixed", origin);
+                break;
+            }
             case "satest:stats": stats(arg); break;
             case "satest:unload": unload(); log("UNLOADED"); break;
         }

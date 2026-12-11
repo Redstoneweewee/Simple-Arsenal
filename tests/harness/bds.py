@@ -4,6 +4,7 @@ Usage (from the repo root, Python 3.10+, stdlib only):
   python -I tests/harness/bds.py setup            # create/refresh the test world + install packs
   python -I tests/harness/bds.py test [filter]    # run GameTests, exit 1 on any failure
   python -I tests/harness/bds.py profile [--players N] [--seconds S]
+  python -I tests/harness/bds.py profile --world <world folder> [--at X Y Z]   # profile a copy of a real world
   python -I tests/harness/bds.py exec "cmd" ...   # start server, run console commands, print output
 
 BDS location: env SA_BDS_DIR, else ../bds-<version> next to the repo (newest wins).
@@ -71,6 +72,15 @@ WORLD_DIR = BDS / "worlds" / WORLD
 
 
 # ---------------------------------------------------------------- server process
+def _cpu_seconds(proc):
+    """User + kernel CPU time of a child process (Windows)."""
+    import ctypes
+    from ctypes import wintypes
+    c, e, k, u = (wintypes.FILETIME() for _ in range(4))
+    ctypes.windll.kernel32.GetProcessTimes(wintypes.HANDLE(int(proc._handle)), ctypes.byref(c), ctypes.byref(e), ctypes.byref(k), ctypes.byref(u))
+    return sum((t.dwHighDateTime << 32 | t.dwLowDateTime) for t in (k, u)) / 1e7
+
+
 class Server:
     def __init__(self, log_name="server.log", echo=False):
         OUT.mkdir(parents=True, exist_ok=True)
@@ -217,7 +227,24 @@ def setup(fresh=False):
     install_packs()
 
 
-def prepare_world(srv):
+def use_world_copy(src):
+    """Replace the harness world with a copy of `src` (the original is only read)."""
+    write_server_properties()
+    if WORLD_DIR.exists():
+        shutil.rmtree(WORLD_DIR)
+    shutil.copytree(src, WORLD_DIR, ignore=shutil.ignore_patterns("LOCK"))
+    ensure_world()
+    install_packs()
+
+
+def prepare_world(srv, at=None):
+    if at is not None:
+        # a real world: keep its own gamerules, just keep the chunks around the spot loaded
+        x, _, z = (int(float(v)) for v in at)
+        srv.send("tickingarea remove_all")
+        srv.send(f"tickingarea add circle {x} 0 {z} 4 satest true")
+        srv.drain(8)
+        return
     for cmd in ("gamerule domobspawning false", "gamerule dodaylightcycle false", "gamerule doweathercycle false",
                 "gamerule sendcommandfeedback true", "time set noon", "weather clear",
                 "tickingarea remove_all", "tickingarea add 0 -64 0 143 0 143 satest"):
@@ -271,19 +298,32 @@ def _profiles():
 
 def cmd_profile(args):
     import profile_report
-    setup(fresh=True)
+    at = args.at
+    if args.world:
+        if at is None:
+            import worldscan
+            p = worldscan.nbt.loads(worldscan.read_db(Path(args.world) / "db")[b"~local_player"])[1]
+            at = [round(c) for c in p["Pos"][1][1]]
+            at[1] -= 1  # Pos is eye height
+        use_world_copy(args.world)
+        print(f"[harness] profiling a copy of {args.world} at {at}")
+    else:
+        setup(fresh=True)
     lines = []
     with Server("profile.log") as srv:
-        prepare_world(srv)
+        prepare_world(srv, at if args.world else None)
         srv.drain(3)
-        srv.send(f"scriptevent satest:load {args.players} {args.scenario}")
+        where = f" {at[0]} {at[1]} {at[2]}" if at else ""
+        srv.send(f"scriptevent satest:load {args.players} {args.scenario}{where}")
         srv.wait_for(r"\[SATEST\] LOAD READY", 60, collect=lines)
         srv.drain(args.warmup)
         before = set(_profiles())
         srv.send("script profiler start")
         srv.drain(1)
         srv.send(f"scriptevent satest:stats begin")
+        cpu0, t0 = _cpu_seconds(srv.proc), time.time()
         lines += srv.drain(args.seconds)
+        cpu1, t1 = _cpu_seconds(srv.proc), time.time()
         srv.send(f"scriptevent satest:stats end")
         srv.send("script profiler stop")
         lines += srv.drain(5)
@@ -293,6 +333,8 @@ def cmd_profile(args):
     stats = [l[l.index("[SATEST]"):] for l in lines if "[SATEST] STATS" in l]
     for l in stats:
         print(l)
+    print(f"[harness] server process CPU: {cpu1 - cpu0:.1f} s over {t1 - t0:.1f} s = {100 * (cpu1 - cpu0) / (t1 - t0):.0f}% of one core "
+          f"(everything: scripts, entities, redstone, chunk loading, profiler)")
     if not new:
         print("No .cpuprofile was written. Profiler output lines:")
         for l in lines:
@@ -322,6 +364,8 @@ def main():
     p.add_argument("--seconds", type=int, default=20)
     p.add_argument("--warmup", type=int, default=5)
     p.add_argument("--top", type=int, default=25)
+    p.add_argument("--world", help="profile a copy of this world folder instead of the flat test world")
+    p.add_argument("--at", nargs=3, metavar=("X", "Y", "Z"), help="where the bots spawn (default: the world's local player)")
     e = sub.add_parser("exec")
     e.add_argument("commands", nargs="*")
     e.add_argument("--wait", type=float, default=3)

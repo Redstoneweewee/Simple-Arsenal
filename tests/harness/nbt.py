@@ -22,7 +22,7 @@ class _Reader:
 
     def string(self):
         n = self.take("<H")
-        s = self.d[self.p:self.p + n].decode("utf-8")
+        s = self.d[self.p:self.p + n].decode("utf-8", "surrogateescape")  # some entity strings are raw bytes
         self.p += n
         return s
 
@@ -49,7 +49,7 @@ class _Reader:
 
 
 def _w_string(s):
-    b = s.encode("utf-8")
+    b = s.encode("utf-8", "surrogateescape")
     return struct.pack("<H", len(b)) + b
 
 

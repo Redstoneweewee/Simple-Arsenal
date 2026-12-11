@@ -19,12 +19,15 @@ function rolesFor(scenario, i) {
     return ["holder", "aimer", "auto", "semi"][i % 4]; // mixed
 }
 
-export function load(count, scenario) {
+/** origin: optional {x,y,z}; bots spawn in a small grid there instead of the test area. */
+export function load(count, scenario, origin) {
     unload();
     const dim = world.getDimension("overworld");
     for (let i = 0; i < count; i++) {
         const role = rolesFor(scenario, i);
-        const loc = { dimension: dim, x: 20 + (i % 8) * 4, y: -60, z: 20 + Math.floor(i / 8) * 6 };
+        const loc = origin
+            ? { dimension: dim, x: origin.x + (i % 4), y: origin.y, z: origin.z + Math.floor(i / 4) }
+            : { dimension: dim, x: 20 + (i % 8) * 4, y: -60, z: 20 + Math.floor(i / 8) * 6 };
         const sp = spawnSimulatedPlayer(loc, `bot${i}`, GameMode.Survival);
         const pool = role === "auto" ? AUTO : role === "aimer" ? SCOPED : SEMI;
         const [gun, mag] = pool[i % pool.length];
