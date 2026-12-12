@@ -109,3 +109,8 @@ Never leave a commit where a gun has neither its old nor a new animation.
   `packs/RP/animations/firearm/generated.<gun>.json`, the lists in `player.entity.json` and the controller, and the arm tracks of the
   pump/bolt shoot animations; `check.mjs` plays the result back and passes. Old files 1-6 are removed. Computer control was not
   granted (nobody at the PC), so nothing is checked in game yet. Left: look at every reload once more, BDS test, README, report.
+- 2026-12-11 22:35: steps 5-7, 9 and 10 done, README written, `check.mjs` finds no problems, moving and turning an anchor tested on
+  the AK-47 and restored. Step 8 (in game) NOT done: the request for computer control was not answered while the user slept.
+  BDS tests not run: `packs/BP` has no changes on this branch, and a server does not load animations.
+  Open for the user: look at it in game, then delete this file. The item tags `yes:use_*_animations` and `yes:use_*_reload_*`
+  are no longer read by anything and were left in `packs/BP/items`.

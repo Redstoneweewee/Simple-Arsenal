@@ -56,14 +56,20 @@ export class Stage {
 	}
 
 	has(name) { return !!this.anchors[name]; }
-	isTurned(name) { return this.anchors[name].rotation?.some(v => Math.abs(v) > 0.01); }
+	// How far the locator is turned, as a rotation in gun space. Nothing if it isn't.
+	turnOf(name) {
+		const { bone, rotation } = this.anchors[name];
+		if (!rotation?.some(v => Math.abs(v) > 0.01)) return null;
+		const of = rotationOnly(matMul(this.toGun, this.rest.get(bone)));
+		return chain(of, fileRotation(rotation), invertRigid(of));
+	}
 
 	// Position of an anchor in gun space, with moving parts where `parts` puts them.
 	anchorMatrix(name, parts = {}) {
 		const a = this.anchors[name];
 		if (!a) throw new Error(`anchor_${name} is missing`);
 		const bone = matMul(this.toGun, this.model.matrix(a.bone, parts));
-		return chain(bone, translation(flip(a.position)), fileRotation(a.rotation || [0, 0, 0]));
+		return chain(bone, translation(flip(a.position)));
 	}
 	anchorInGun(name, parts) { const m = this.anchorMatrix(name, parts); return [m[3], m[7], m[11]]; }
 

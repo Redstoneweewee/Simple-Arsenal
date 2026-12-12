@@ -122,7 +122,7 @@ for (const gun of GUN_LIST) for (const person of ['first', 'third']) {
 		else if (line.end === 'ready') join('end of the swap and start of the cock', end, visual(play('cock', 0)), 1);
 		else join('end and hold', end, rest, 0.3);
 		// the cut end of an arm must stay out of sight
-		if (person === 'first') for (let t = 0; t <= line.length; t += 1 / 30) for (const side of Object.keys(HANDS)) {
+		if (person === 'first') for (const side of Object.keys(HANDS)) for (let t = 0; t <= line.length; t += 1 / 30) {
 			const p = apply(WORLD_TO_VIEW, palm(side, play(clip, t)).end), k = Math.tan(35 * Math.PI / 180);
 			const inside = p[2] < -0.1 && Math.abs(p[1] / p[2]) < k * 0.97 && Math.abs(p[0] / p[2]) < k * 16 / 9;
 			if (inside) { report(`${name}: the cut end of the ${side} arm is on screen at ${t.toFixed(2)} s`); break; }

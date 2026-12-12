@@ -11,12 +11,13 @@ export const HANDS = {
 	right: { bone: 'charge_rightArm', grip: 'grip_right' }
 };
 
-// Hand frame in gun space. The forearm points from the palm to `shoulder` (view space), unless the
-// locator itself is turned: then its green axis says where the forearm goes.
+// Hand frame in gun space. The forearm points from the palm to `shoulder` (view space). A locator that is
+// turned in Blockbench turns the whole arm around the palm by the same amount.
 function handFrame(stage, palm, locator, gun, shoulder, up) {
-	if (locator && stage.isTurned(locator.name)) { const m = [...locator.frame]; m[3] = palm[0]; m[7] = palm[1]; m[11] = palm[2]; return m; }
 	const back = invertRigid(rotationOnly(gun));
-	return armFrame(palm, applyDir(back, sub(shoulder, apply(gun, palm))), applyDir(back, up));
+	const frame = armFrame(palm, applyDir(back, sub(shoulder, apply(gun, palm))), applyDir(back, up));
+	if (!locator?.turn) return frame;
+	return chain(translation(palm), locator.turn, translation(mul(palm, -1)), frame);
 }
 
 // How the hands hold this gun whenever nothing special happens. In first person that is fixed to the gun, so
@@ -29,7 +30,7 @@ export function restingArms(stage, pose) {
 	const { shoulders, poses } = stage.settings, gun = stage.gunMatrix(poses[pose]), out = {};
 	for (const [side, { grip }] of Object.entries(HANDS)) {
 		const frame = stage.anchorMatrix(grip);
-		out[side] = handFrame(stage, position(frame), { name: grip, frame }, gun, shoulders[side], [0, 1, 0]);
+		out[side] = handFrame(stage, position(frame), { turn: stage.turnOf(grip) }, gun, shoulders[side], [0, 1, 0]);
 	}
 	return cache[pose] = out;
 }
@@ -59,7 +60,7 @@ function magazineFrame(stage, place, gun) {
 function handPlace(stage, place, gun, parts) {
 	if (place.view) return { palm: apply(invertRigid(gun), place.view), reach: place.reach || 0, size: place.size };
 	const name = place.on || place, frame = stage.anchorMatrix(name, parts);
-	return { palm: place.offset ? add(position(frame), place.offset) : position(frame), reach: stage.settings.reach[name] || 0, size: stage.settings.size[name], locator: { name, frame } };
+	return { palm: place.offset ? add(position(frame), place.offset) : position(frame), reach: stage.settings.reach[name] || 0, size: stage.settings.size[name], locator: { turn: stage.turnOf(name) } };
 }
 
 // Position along a list of stays [{ on, from, to }]: at rest on each place from `from` to `to`, and on the
