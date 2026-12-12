@@ -114,3 +114,9 @@ Never leave a commit where a gun has neither its old nor a new animation.
   BDS tests not run: `packs/BP` has no changes on this branch, and a server does not load animations.
   Open for the user: look at it in game, then delete this file. The item tags `yes:use_*_animations` and `yes:use_*_reload_*`
   are no longer read by anything and were left in `packs/BP/items`.
+- 2026-12-11 22:50: second try at the game. Approvals were given, but Windows was locked by then: apps don't redraw and input is refused
+  until it is unlocked, so still NOTHING seen in game or in Blockbench. Done without a screen, in a separate copy of the server (port 19262):
+  18 of 18 server tests pass; with a bot, `should_cock_on_reload` is set before `is_reloading` for an empty reload (ak47, desert_eagle, p90, mk13,
+  remington870), so the `_empty` clips can be chosen in time. Clips play at the game's scaled speed: the AK swap takes 1.5 s in game, not 2.25.
+  Ready for the next try, in the session scratchpad: `serve.py <version>` (server, packs with their own UUIDs) and `driver/` (`scriptevent at:gun`,
+  `at:loop swap|empty|noswap|shoot`, `at:aim`). Use a higher version number every time. `open_application` starts a second Minecraft: use the open one.
