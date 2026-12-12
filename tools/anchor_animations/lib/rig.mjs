@@ -1,0 +1,121 @@
+// Bones, poses and animation playback, the way the game does it.
+import { readJson } from './json.mjs';
+import { IDENTITY, chain, matMul, translation, scaling, fileRotation, flip, add, apply } from './math.mjs';
+
+export class Model {
+	constructor(files) {
+		this.bones = new Map(); // merged skeleton of all files
+		this.parts = [];        // { name, bones: [...with cubes] } one per geometry
+		for (const file of [].concat(files)) {
+			for (const geo of readJson(file)['minecraft:geometry']) {
+				this.parts.push({ name: geo.description.identifier, size: [geo.description.texture_width, geo.description.texture_height], bones: geo.bones });
+				for (const b of geo.bones) {
+					const known = this.bones.get(b.name);
+					if (known) { Object.assign(known.locators, b.locators); continue; }
+					this.bones.set(b.name, { name: b.name, parent: b.parent, pivot: b.pivot || [0, 0, 0], rotation: b.rotation || [0, 0, 0], locators: { ...b.locators } });
+				}
+			}
+		}
+	}
+
+	// pose: { bone: { rotation, position, scale } } in file values. Returns Map bone -> scene matrix.
+	matrices(pose = {}) {
+		const done = new Map();
+		const visit = name => {
+			if (done.has(name)) return done.get(name);
+			const b = this.bones.get(name);
+			const m = matMul(b.parent ? visit(b.parent) : IDENTITY, this.local(name, pose[name]));
+			done.set(name, m);
+			return m;
+		};
+		for (const name of this.bones.keys()) visit(name);
+		return done;
+	}
+
+	matrix(name, pose) {
+		let m = IDENTITY;
+		for (let b = this.bones.get(name); b; b = this.bones.get(b.parent)) m = matMul(this.local(b.name, pose[b.name]), m);
+		return m;
+	}
+
+	// Transform of one bone relative to its parent.
+	local(name, p) {
+		const b = this.bones.get(name), pivot = flip(b.pivot);
+		const rot = p?.rotation ? add(b.rotation, p.rotation) : b.rotation;
+		let m = translation(add(pivot, p?.position ? flip(p.position) : [0, 0, 0]));
+		m = matMul(m, fileRotation(rot));
+		if (p?.scale !== undefined) {
+			const s = Array.isArray(p.scale) ? p.scale : [p.scale, p.scale, p.scale];
+			if (s.some(v => v !== 1)) m = matMul(m, scaling(s));
+		}
+		return matMul(m, translation(pivot.map(v => -v)));
+	}
+
+	point(name, filePoint, pose) { return apply(this.matrix(name, pose), flip(filePoint)); }
+	isUnder(name, ancestor) {
+		for (let b = this.bones.get(name); b; b = this.bones.get(b.parent)) if (b.name === ancestor) return true;
+		return false;
+	}
+}
+
+// ---- Molang, enough for this pack ----
+const deg = Math.PI / 180;
+const MATH = {
+	cos: x => Math.cos(x * deg), sin: x => Math.sin(x * deg), atan: x => Math.atan(x) / deg,
+	pow: Math.pow, sqrt: Math.sqrt, abs: Math.abs, exp: Math.exp, min: Math.min, max: Math.max,
+	clamp: (x, a, b) => Math.max(a, Math.min(b, x)), mod: (a, b) => a % b, lerp: (a, b, t) => a + (b - a) * t
+};
+const cache = new Map();
+const zeroes = o => new Proxy(o, { get: (t, k) => k in t ? t[k] : 0, has: () => true });
+export function molang(expr, vars = {}) {
+	if (typeof expr === 'number') return expr;
+	if (!cache.has(expr)) {
+		const js = expr.replace(/\b(variable|query)\./gi, s => s[0].toLowerCase() + '.').replace(/\b(v|q|math)\.([a-z_]\w*)/gi, (s, a, b) => a.toLowerCase() + '.' + b.toLowerCase());
+		cache.set(expr, new Function('v', 'q', 'math', 'return +(' + js + ')'));
+	}
+	return cache.get(expr)(zeroes(vars.v || {}), zeroes(vars.q || {}), MATH);
+}
+
+const vec = (v, vars) => (Array.isArray(v) ? v : [v, v, v]).map(x => molang(x, vars));
+const isKeyed = t => t && typeof t === 'object' && !Array.isArray(t);
+
+// Value of one channel at `time`, including the game's quirk that a smooth key without "pre" is
+// approached as if pre were 0.
+export function sampleTrack(track, time, vars) {
+	if (!isKeyed(track)) return vec(track, vars);
+	const keys = Object.entries(track).map(([t, k]) => {
+		const o = isKeyed(k);
+		return { t: +t, smooth: o && k.lerp_mode === 'catmullrom', pre: o ? (k.pre ?? null) : k, post: o ? (k.post ?? k.pre) : k };
+	}).sort((a, b) => a.t - b.t);
+	if (time <= keys[0].t) return vec(keys[0].t === time ? keys[0].post : (keys[0].pre ?? 0), vars);
+	const last = keys[keys.length - 1];
+	if (time >= last.t) return vec(last.post, vars);
+	let i = 0;
+	while (keys[i + 1].t <= time) i++;
+	const a = keys[i], b = keys[i + 1], f = (time - a.t) / (b.t - a.t);
+	const A = vec(a.post, vars);
+	const B = vec(b.pre ?? (b.smooth && a.smooth ? b.post : 0), vars);
+	if (!a.smooth && !b.smooth) return A.map((v, k) => v + (B[k] - v) * f);
+	const P = keys[i - 1] ? vec(keys[i - 1].post, vars) : A, N = keys[i + 2] ? vec(keys[i + 2].pre ?? keys[i + 2].post, vars) : B;
+	return A.map((v, k) => {
+		const p0 = P[k], p1 = v, p2 = B[k], p3 = N[k];
+		return 0.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f * f * f);
+	});
+}
+
+// Pose of an animation at `time`. Later animations in a list override the same channel, or add to it
+// when they don't have override_previous_animation.
+export function samplePose(animations, time, vars = {}) {
+	const pose = {};
+	for (const anim of [].concat(animations)) {
+		const env = { v: vars.v, q: { anim_time: time, ...vars.q } };
+		for (const [bone, channels] of Object.entries(anim.bones || {})) {
+			const out = pose[bone] ??= {};
+			for (const [channel, track] of Object.entries(channels)) {
+				const value = sampleTrack(track, time, env);
+				out[channel] = channel !== 'scale' && out[channel] && !anim.override_previous_animation ? add(out[channel], value) : value;
+			}
+		}
+	}
+	return pose;
+}
