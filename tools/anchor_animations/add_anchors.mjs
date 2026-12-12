@@ -10,17 +10,17 @@ import { apply, flip, invertRigid } from './lib/math.mjs';
 // The right side of the gun is the more negative x here (as in the geometry JSON).
 const F = 'firearm', M = 'magazine', C = 'charging_handle';
 export const FIRST_GUESS = {
-	ak47: { grip_right: [F, -6, 16.3, 0.3], grip_left: [F, -5.8, 17.5, -8.6], magazine: [M, -6, 15.0, -5.6], charge: [C, -7.6, 19.4, -3.4], sight: [F, -6, 21.12, -4.7] },
-	akm: { grip_right: [F, -6, 16.3, 0.6], grip_left: [F, -5.8, 17.4, -9.4], magazine: [M, -6, 14.8, -5.4], charge: [C, -7.4, 19.0, -5.9], sight: [F, -6, 20.32, -5.5] },
-	m4a1: { grip_right: [F, -6, 16.2, 0.7], grip_left: [F, -5.8, 17.6, -8.4], magazine: [M, -6, 14.9, -4.0], charge: [C, -6, 19.9, 0.8], sight: [F, -6, 20.84, -1.4] },
-	ar15: { grip_right: [F, -6, 16.2, 0.0], grip_left: [F, -5.8, 17.5, -10.0], magazine: [M, -6, 15.0, -4.1], charge: [C, -6, 19.9, 0.5], sight: [F, -6, 21.12, -4.7] },
-	hk417: { grip_right: [F, -6, 16.2, 0.3], grip_left: [F, -5.8, 17.5, -10.2], magazine: [M, -6, 15.5, -4.2], charge: [C, -6, 19.9, 1.3], sight: [F, -6, 21.12, -0.9] },
-	mk13: { grip_right: [F, -6, 16.8, 0.7], grip_left: [F, -5.8, 17.4, -8.8], magazine: [M, -6, 16.9, -4.0], charge: ['bolt_handle', -7.6, 18.5, -2.2], sight: [F, -6, 21.12, -9.3] },
-	awm: { grip_right: [F, -6, 16.8, 0.8], grip_left: [F, -5.8, 17.5, -10.2], magazine: [M, -6, 16.9, -4.2], charge: ['bolt', -7.4, 19.2, -2.4], sight: [F, -6, 21.12, -9.3] },
-	p90: { grip_right: [F, -6, 16.0, -0.4], grip_left: [F, -5.8, 16.0, -4.4], magazine: [M, -6, 19.6, 0.6], charge: [C, -5.2, 17.75, -4.6], sight: [F, -6, 21.12, -4.7], smack: [F, -6, 20.2, 0.2] },
-	ump45: { grip_right: [F, -6, 15.9, 1.3], grip_left: [F, -5.8, 17.3, -7.4], magazine: [M, -6, 13.2, -4.8], sight: [F, -6, 21.12, -4.7] },
-	desert_eagle: { grip_right: [F, -6.1, 16.8, 0.3], grip_left: [F, -5.2, 16.4, -0.6], magazine: [M, -6, 15.0, 0.1], charge: [C, -6, 20.0, 0.2], sight: [F, -6, 21.12, -4.7] },
-	remington870: { grip_right: [F, -6, 18.1, 1.4], grip_left: ['slide', -5.8, 17.7, -11.8], magazine: [M, -6, 18.4, -7.2], sight: [F, -6, 21.12, -4.7], shell_port: [F, -6, 18.2, -4.6] }
+	ak47: { grip_right: [F, -6, 16.3, 0.3], grip_left: [F, -5.8, 17.5, -8.6], magazine: [M, -6, 13.6, -6.3], charge: [C, -7.6, 19.4, -3.4], sight: [F, -6, 21.12, -4.7] },
+	akm: { grip_right: [F, -6, 16.3, 0.6], grip_left: [F, -5.8, 17.4, -9.4], magazine: [M, -6, 13.1, -6.3], charge: [C, -7.4, 19.0, -5.9], sight: [F, -6, 20.32, -5.5] },
+	m4a1: { grip_right: [F, -6, 16.2, 0.7], grip_left: [F, -5.8, 17.6, -8.4], magazine: [M, -6, 13.7, -4.4], charge: [C, -6, 19.9, 0.8], sight: [F, -6, 20.84, -1.4] },
+	ar15: { grip_right: [F, -6, 16.2, 0.0], grip_left: [F, -5.8, 17.5, -10.0], magazine: [M, -6, 14.0, -4.4], charge: [C, -6, 19.9, 0.5], sight: [F, -6, 21.12, -4.7] },
+	hk417: { grip_right: [F, -6, 16.2, 0.3], grip_left: [F, -5.8, 17.5, -10.2], magazine: [M, -6, 14.4, -4.5], charge: [C, -6, 19.9, 1.3], sight: [F, -6, 21.12, -0.9] },
+	mk13: { grip_right: [F, -6, 16.8, 0.7], grip_left: [F, -5.8, 17.4, -8.8], magazine: [M, -6, 16.6, -4.0], charge: ['bolt_handle', -7.6, 18.5, -2.2], sight: [F, -6, 21.12, -9.3] },
+	awm: { grip_right: [F, -6, 16.8, 0.8], grip_left: [F, -5.8, 17.5, -10.2], magazine: [M, -6, 16.6, -4.4], charge: ['bolt', -7.4, 19.2, -2.4], sight: [F, -6, 21.12, -9.3] },
+	p90: { grip_right: [F, -6, 16.0, -0.4], grip_left: [F, -5.8, 16.0, -4.4], magazine: [M, -6, 19.2, -0.8], charge: [C, -5.2, 17.75, -4.6], sight: [F, -6, 21.12, -4.7], smack: [F, -6, 20.2, 0.2] },
+	ump45: { grip_right: [F, -6, 15.9, 1.3], grip_left: [F, -5.8, 17.3, -7.4], magazine: [M, -6, 11.4, -4.8], sight: [F, -6, 21.12, -4.7] },
+	desert_eagle: { grip_right: [F, -6.1, 16.8, 0.3], grip_left: [F, -5.2, 16.4, -0.6], magazine: [M, -6, 15.1, -0.4], charge: [C, -6, 20.0, 0.2], sight: [F, -6, 21.12, -4.7] },
+	remington870: { grip_right: [F, -6, 16.8, 1.6], grip_left: ['slide', -5.8, 17.7, -11.8], magazine: [M, -6, 18.4, -7.2], sight: [F, -6, 21.12, -4.7], shell_port: [F, -6, 18.2, -4.6] }
 };
 
 const args = process.argv.slice(2), reset = args.includes('--reset');

@@ -1,0 +1,121 @@
+// Everything about the animations that is not an anchor. Run generate.mjs after a change.
+//
+// A gun gets "defaults", then its class, then its own entry; only write down what differs.
+//
+// Poses are [yaw, pitch, roll, x, y, z]:
+//   yaw    + turns the muzzle to the left, pitch + lifts it, roll + tips the top of the gun to the left (degrees)
+//   x y z  where the gun is on screen: right, up, towards you (so -10 is ten units in front of the eye)
+{
+	"defaults": {
+		"poses": {
+			"hold":    [20, -22.5, 0, 2.6, -6.5, -9.9],      // relaxed, muzzle low
+			"run":     [48, -17.5, 2.5, 1.0, -6.6, -10.1],
+			"hipfire": [0, -0.4, 9.7, 2.5, -5.0, -6.4],       // while shooting from the hip
+			"reload":      [14, 22, -34, 2.6, -5.2, -10.5],   // magazine comes out
+			"reload_high": [20, 40, -52, 2.0, -4.2, -10.0],   // waiting for the new one
+			"reload_seat": [12, 28, -40, 2.5, -4.9, -10.4],   // new one goes in
+			"ready":       [12, 14, -30, 2.8, -4.8, -12.2],    // between magazine and charging handle
+			"charge":      [10, 8, -26, 2.8, -4.8, -12.6]
+		},
+		// Where the shoulders are, seen from the eye. The forearms point there.
+		"shoulders": { "left": [-9, -22, 0], "right": [9, -24, 3] },   // add an anchor name to let the forearm come from elsewhere there
+		// How far the fist stays behind an anchor, so that fingertips and not the whole fist are on it.
+		"reach": { "magazine": 1.4, "charge": 1.2, "smack": 1, "shell_port": 1.4 },
+		// Thickness of the arm at an anchor (1 = normal). A full fist hides small parts.
+		"size": { "charge": 0.6 },
+		// How the gun reacts: frequency = quickness, damping below 1 = overshoot.
+		"spring": { "frequency": 3.4, "damping": 0.72 },
+		"magazine": {
+			"out": [0, -4.2, 0.2],       // pulled out of the well: right, up, towards you
+			"rock": 0,                   // degrees the magazine swings while it comes out (AK)
+			"hinge": [-6, 18, -5]        // point it swings around, as in Blockbench
+		},
+		"belt": [-9, -13, -8],          // where new magazines come from, below the screen
+		"eye_relief": 5.8,              // distance between the eye and the sight anchor while aiming
+
+		// What differs in third person. Positions are now in the body: 0 is between the feet, y = 22 is
+		// shoulder height, and -z is in front of the chest.
+		"third": {
+			"poses": {
+				"hold":    [21, -28, -7.3, 3.0, 21.7, -6.5],
+				"run":     [51.4, -32.6, -36.1, 1.7, 20.5, -4.5],
+				"hipfire": [12.8, -5.2, -7, 2.65, 22.0, -6.4],
+				"aim":     [12.3, -2.7, 11.7, 1.45, 21.55, -5.4],
+				"reload":      [24, 6, -25, 2.2, 20.4, -7.5],
+				"reload_high": [27, 16, -32, 2.0, 20.8, -7.5],
+				"reload_seat": [24, 10, -28, 2.2, 20.6, -7.5],
+				"ready":       [22, -8, -16, 2.5, 20.8, -7.5],
+				"charge":      [22, -10, -12, 2.5, 20.8, -7.0]
+			},
+			"shoulders": { "left": [-5, 22, 0], "right": [5, 22, 0], "charge": null, "magazine": null, "smack": null },
+			"reach": { "magazine": 0.8, "charge": 0.5, "smack": 0, "shell_port": 0.8 },
+			"size": { "charge": 1, "magazine": 1, "smack": 1 },
+			"belt": [-6, 11, -2]
+		}
+	},
+	"classes": {
+		"ar": { "reload": "magazine", "shoulders": { "charge": [-15, -22, -4] }, "reach": { "charge": 1.7 }, "charge": { "hand": "left", "travel": 2.8 } },
+		"ak": { "reload": "magazine", "charge": { "hand": "left", "travel": 2.8 }, "magazine": { "out": [0, -3.4, -1.2], "rock": -28, "hinge": [-6, 18, -7] } },
+		"smg": { "reload": "magazine" },
+		"bolt": {
+			"reload": "magazine", "eye_relief": 1.2,
+			"charge": { "hand": "right", "travel": 2.1, "lift": ["charging_handle", 45], "after_shot": [0.2, 0.9] },   // after_shot: when the hand is on the bolt in animation.shoot.json
+			"poses": {
+				"reload": [16, 26, -30, 2.4, -5.4, -10.5], "reload_high": [18, 38, -40, 2.0, -5.0, -10.0], "reload_seat": [14, 30, -34, 2.4, -5.2, -10.3],
+				"charge": [10, -2, 24, 1.8, -5.4, -11.0]
+			},
+			"third": { "poses": { "charge": [20, -14, 10, 2.6, 21.2, -6.6] } }
+		},
+		"p90": {
+			"reload": "p90", "eye_relief": 5.4,
+			"poses": {
+				"reload": [24, -4, -22, 3.4, -6.4, -15.0], "reload_high": [28, 4, -28, 3.8, -6.0, -15.0], "reload_seat": [24, -2, -22, 3.4, -6.2, -14.6],
+				"ready": [18, 0, -26, 3.0, -5.8, -13.0], "charge": [16, 2, -28, 3.0, -5.6, -12.4]
+			},
+			"shoulders": { "magazine": [-16, -22, -2], "smack": [-17, -22, 0], "charge": [-15, -22, -2] },
+			"size": { "magazine": 0.8, "smack": 0.8 },
+			"third": { "poses": {
+				"reload": [28, -14, -8, 1.6, 20.6, -8.5], "reload_high": [30, -6, -14, 1.6, 20.6, -8.5], "reload_seat": [28, -12, -8, 1.6, 20.6, -8.5],
+				"ready": [24, -14, -14, 2.0, 20.6, -8], "charge": [24, -14, -16, 2.0, 20.6, -7.6]
+			} },
+			 "charge": { "hand": "left", "travel": 2.45 }, "magazine": { "out": [0, 3.2, 1.5], "rock": 14, "hinge": [-6, 18.5, -5] }
+		},
+		"pistol": {
+			"reload": "pistol",
+			"poses": {
+				"reload": [16, 26, -36, 3.2, -2.9, -12.0], "reload_high": [18, 30, -42, 3.2, -2.5, -12.0], "reload_seat": [16, 30, -40, 3.2, -2.8, -11.6],
+				"ready": [16, 8, -16, 2.8, -5.0, -14.0], "charge": [14, 8, -18, 2.8, -5.0, -14.0]
+			},
+			 "charge": { "hand": "left", "travel": 2.5 }, "magazine": { "out": [0, -5, 0.6] },
+			"shoulders": { "charge": [-18, -18, -8] }, "reach": { "charge": 1.8 },
+			"third": { "poses": {
+				"hold": [21, -28, -7.3, 3.0, 20.2, -8.5], "run": [43.8, -36.8, -31.8, 1.9, 19.9, -7.0], "hipfire": [12.2, -5.1, 6.5, 0.1, 20.3, -10.1], "aim": [12.5, -2.5, 8.3, -0.6, 21.0, -10.0],
+				"reload": [24, 10, -26, 1.2, 20.4, -8.8], "reload_high": [25, 14, -30, 1.2, 20.8, -8.8], "reload_seat": [24, 12, -28, 1.2, 20.6, -8.6],
+				"ready": [20, -6, -10, 1.0, 20.4, -9.0], "charge": [20, -8, -10, 1.0, 20.4, -8.8]
+			} }
+		},
+		"shotgun": {
+			"reload": "shotgun", "eye_relief": 5.4,
+			"reach": { "magazine": 2.1, "shell_port": 1.8 },
+			"poses": { "reload": [18, 12, -42, 2.8, -4.8, -10.5], "reload_seat": [18, 14, -46, 2.8, -4.6, -10.6], "ready": [12, 0, -20, 2.5, -5.4, -9.8], "charge": [8, 2, -8, 2.4, -5.4, -8.8] },
+			"third": { "poses": {
+				"hipfire": [12.5, -5.1, -9, 3.1, 22.0, -5.9], "aim": [12.5, -2.5, 17.7, 1.7, 21.5, -5.3],
+				"reload": [22, -6, -34, 2.0, 20.6, -7.5], "reload_seat": [22, -4, -38, 2.0, 20.8, -7.5]
+			} },
+			 "charge": { "hand": "left", "travel": 2 }
+		}
+	},
+	"guns": {
+		"ak47": { "class": "ak" },
+		"akm": { "class": "ak", "eye_relief": 6.6 },
+		"m4a1": { "class": "ar", "eye_relief": 3.4 },
+		"ar15": { "class": "ar" },
+		"hk417": { "class": "ar", "eye_relief": 1.6 },
+		"mk13": { "class": "bolt" },
+		"awm": { "class": "bolt", "charge": { "lift": ["bolt", -52.5], "after_shot": [0.1, 0.7] } },
+		"p90": { "class": "p90" },
+		"ump45": { "class": "smg" },
+		"desert_eagle": { "class": "pistol" },
+		"remington870": { "class": "shotgun" }
+	}
+}

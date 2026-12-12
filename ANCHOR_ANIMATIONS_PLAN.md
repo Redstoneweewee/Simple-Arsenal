@@ -105,3 +105,7 @@ Never leave a commit where a gun has neither its old nor a new animation.
   the screen centre in the preview, so the math matches the game camera. `add_anchors.mjs` placed first guesses on all guns.
   Design: in first person both arms are children of the gun (`magazine_leftArm`, `charge_rightArm`) and ALL gun motion goes into
   `first_person_pivot`, so hands stay attached through every blend; only the `magazine` bone is used for the travelling magazine.
+- 2026-12-11 22:25 (clock time): steps 5-7 and the third-person set are built and hooked up. `generate.mjs` writes
+  `packs/RP/animations/firearm/generated.<gun>.json`, the lists in `player.entity.json` and the controller, and the arm tracks of the
+  pump/bolt shoot animations; `check.mjs` plays the result back and passes. Old files 1-6 are removed. Computer control was not
+  granted (nobody at the PC), so nothing is checked in game yet. Left: look at every reload once more, BDS test, README, report.
