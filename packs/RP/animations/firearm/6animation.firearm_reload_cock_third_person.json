@@ -5,7 +5,7 @@
 			"loop": "hold_on_last_frame",
 			"animation_length": 0.5,
 			"override_previous_animation": true,
-			"anim_time_update": "q.anim_time + q.delta_time*v.reload_cock_animation_multiplier*0.5",
+			"anim_time_update": "q.anim_time + q.delta_time*v.reload_cock_animation_multiplier*10/20",
 			"bones": {
 				"rightItem": {
 					"rotation": {
@@ -399,6 +399,7 @@
 						"0.0": [0, 0, 0],
 						"0.12": [0, 0, 0],
 						"0.2": {
+							"pre": [-0.75, 0, 0],
 							"post": [-0.75, 0, 0],
 							"lerp_mode": "catmullrom"
 						},
@@ -412,6 +413,7 @@
 						"0.0": [0, 0, 0],
 						"0.12": [0, 0, 0],
 						"0.2": {
+							"pre": [0, 0.0048, 0.172],
 							"post": [0, 0.0048, 0.172],
 							"lerp_mode": "catmullrom"
 						},

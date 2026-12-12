@@ -33,7 +33,8 @@
 				"hold_state" : {
 					"animations" : [
 						{ "ar_hold_first_person":   " v.is_first_person && v.should_use_ar_animations" },
-						{ "ar_hold_third_person":   "!v.is_first_person && v.should_use_ar_animations" },
+						{ "p90_hold_first_person":   " v.is_first_person && v.should_use_p90_animations" },
+						{ "ar_hold_third_person":   "!v.is_first_person && (v.should_use_ar_animations || v.should_use_p90_animations)" },
 						{ "pistol_hold_first_person":  " v.is_first_person && v.should_use_pistol_animations" },
 						{ "pistol_hold_third_person":  "!v.is_first_person && v.should_use_pistol_animations" },
 						{ "shotgun_hold_first_person": " v.is_first_person && v.should_use_shotgun_animations" },
@@ -66,7 +67,8 @@
 				"hold_run_state" : {
 					"animations" : [
 						{ "ar_hold_run_first_person":   " v.is_first_person && v.should_use_ar_animations" },
-						{ "ar_hold_run_third_person":   "!v.is_first_person && v.should_use_ar_animations" },
+						{ "p90_hold_run_first_person":   " v.is_first_person && v.should_use_p90_animations" },
+						{ "ar_hold_run_third_person":   "!v.is_first_person && (v.should_use_ar_animations || v.should_use_p90_animations)" },
 						{ "pistol_hold_run_first_person":  " v.is_first_person && v.should_use_pistol_animations" },
 						{ "pistol_hold_run_third_person":  "!v.is_first_person && v.should_use_pistol_animations" },
 						{ "shotgun_hold_run_first_person": " v.is_first_person && v.should_use_shotgun_animations" },
@@ -100,9 +102,11 @@
 				"hipfire_fast_transition_state" : {
 					"animations" : [
 						{ "ar_hold_first_person":       " v.is_first_person && !v.is_running && v.should_use_ar_animations" },
+						{ "p90_hold_first_person":       " v.is_first_person && !v.is_running && v.should_use_p90_animations" },
 						{ "ar_hold_run_first_person":   " v.is_first_person &&  v.is_running && v.should_use_ar_animations" },
-						{ "ar_hold_third_person": 	   "!v.is_first_person && !v.is_running && v.should_use_ar_animations" },
-						{ "ar_hold_run_third_person":   "!v.is_first_person &&  v.is_running && v.should_use_ar_animations" },
+						{ "p90_hold_run_first_person":   " v.is_first_person &&  v.is_running && v.should_use_p90_animations" },
+						{ "ar_hold_third_person": 	   "!v.is_first_person && !v.is_running && (v.should_use_ar_animations || v.should_use_p90_animations)" },
+						{ "ar_hold_run_third_person":   "!v.is_first_person &&  v.is_running && (v.should_use_ar_animations || v.should_use_p90_animations)" },
 						{ "pistol_hold_first_person":      " v.is_first_person && !v.is_running && v.should_use_pistol_animations" },
 						{ "pistol_hold_run_first_person":  " v.is_first_person &&  v.is_running && v.should_use_pistol_animations" },
 						{ "pistol_hold_third_person": 	   "!v.is_first_person && !v.is_running && v.should_use_pistol_animations" },
@@ -121,7 +125,8 @@
 				"hipfire_state" : {
 					"animations" : [
 						{ "ar_hipfire_first_person":   " v.is_first_person && v.should_use_ar_animations" },
-						{ "ar_hipfire_third_person":   "!v.is_first_person && v.should_use_ar_animations" },
+						{ "p90_hipfire_first_person":   " v.is_first_person && v.should_use_p90_animations" },
+						{ "ar_hipfire_third_person":   "!v.is_first_person && (v.should_use_ar_animations || v.should_use_p90_animations)" },
 						{ "pistol_hipfire_first_person":  " v.is_first_person && v.should_use_pistol_animations" },
 						{ "pistol_hipfire_third_person":  "!v.is_first_person && v.should_use_pistol_animations" },
 						{ "shotgun_hipfire_first_person": " v.is_first_person && v.should_use_shotgun_animations" },
@@ -158,10 +163,12 @@
 						{ "akm_aim_iron_sight_first_person":       " v.is_first_person && v.is_holding_iron_sight_firearm              && q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:akm')" },
 						{ "m4a1_aim_iron_sight_first_person":      " v.is_first_person && v.is_holding_iron_sight_firearm              && q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:m4a1')" },
 						{ "ar_aim_red_dot_scope_first_person":  " v.is_first_person && v.is_holding_red_dot_scope_variant_1_firearm && (v.should_use_ar_animations || v.should_use_shotgun_animations)" },
-						{ "ar_aim_acog_first_person": 		   " v.is_first_person && v.is_holding_red_dot_scope_variant_2_firearm && (v.should_use_ar_animations || v.should_use_shotgun_animations)" },
+						{ "ar_aim_acog_first_person": 		   " v.is_first_person && v.is_holding_red_dot_scope_variant_2_firearm && v.should_use_ar_animations" },
+						{ "shotgun_aim_acog_first_person": 		   " v.is_first_person && v.is_holding_red_dot_scope_variant_2_firearm && v.should_use_shotgun_animations" },
+						{ "p90_aim_acog_first_person": 		   " v.is_first_person && v.is_holding_red_dot_scope_variant_2_firearm && v.should_use_p90_animations" },
 						{ "ar_aim_acog_first_person": 		   " v.is_first_person && v.is_holding_acog_firearm                    && (v.should_use_ar_animations || v.should_use_shotgun_animations)" },
 						{ "ar_aim_sniper_scope_first_person":   " v.is_first_person && v.is_holding_sniper_scope_firearm            && (v.should_use_ar_animations || v.should_use_shotgun_animations)" },
-						{ "ar_aim_third_person":				   "!v.is_first_person && v.should_use_ar_animations" },
+						{ "ar_aim_third_person":				   "!v.is_first_person && (v.should_use_ar_animations || v.should_use_p90_animations)" },
 						{ "pistol_aim_red_dot_scope_first_person": " v.is_first_person && v.is_holding_red_dot_scope_variant_1_firearm && v.should_use_pistol_animations" },
 						{ "pistol_aim_acog_first_person": 		   " v.is_first_person && v.is_holding_red_dot_scope_variant_2_firearm && v.should_use_pistol_animations" },
 						{ "pistol_aim_third_person":			   "!v.is_first_person && v.should_use_pistol_animations" },

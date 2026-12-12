@@ -125,6 +125,7 @@
 
           "v.should_use_ar_animations   = q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:use_ar_animations');",
           "v.should_use_pistol_animations  = q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:use_pistol_animations');",
+          "v.should_use_p90_animations     = q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:use_p90_animations');",
           "v.should_use_shotgun_animations = q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:use_shotgun_animations');",
 
           "v.should_ar_reload_swap      = q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:use_ar_reload_swap');",
@@ -283,6 +284,10 @@
         "shotgun_hipfire_first_person":  "animation.shotgun_hipfire_first_person",
         "shotgun_hipfire_third_person":  "animation.shotgun_hipfire_third_person",
 
+        "p90_hold_first_person":     "animation.p90_hold_first_person",
+        "p90_hold_run_first_person": "animation.p90_hold_run_first_person",
+        "p90_hipfire_first_person":  "animation.p90_hipfire_first_person",
+
         "akm_aim_iron_sight_first_person":    "animation.akm_aim_iron_sight_first_person",
         "m4a1_aim_iron_sight_first_person":   "animation.m4a1_aim_iron_sight_first_person",
         "ar_aim_red_dot_scope_first_person": "animation.ar_aim_red_dot_scope_first_person",
@@ -295,6 +300,8 @@
         "pistol_aim_third_person":               "animation.pistol_aim_third_person",
         
         "shotgun_aim_third_person":               "animation.shotgun_aim_third_person",
+        "shotgun_aim_acog_first_person": "animation.shotgun_aim_acog_first_person",
+        "p90_aim_acog_first_person":     "animation.p90_aim_acog_first_person",
 
 
 

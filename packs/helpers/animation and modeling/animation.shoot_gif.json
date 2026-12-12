@@ -14,11 +14,11 @@
 					"rotation": ["-2.3781-q.target_x_rotation/7.5", "-12.6637-q.target_y_rotation/7.5", -1.09823],
 					"position": [0.00944, -1.52124, -0.08612]
 				},
-				"leftArm_custom": {
+				"body_leftArm": {
 					"rotation": [-98.47807, 27.73807, "-1.132+v.tcos02/160"],
 					"position": [-1.57085, "-1.0356-v.tcos0/240", -3.30357]
 				},
-				"rightArm_custom": {
+				"rightArm_and_firearm": {
 					"rotation": [-95.18872, -12.27695, "0.4281+v.tcos02/160"],
 					"position": [0.45814, "-0.9868-v.tcos0/240", 2.89765]
 				},
@@ -33,7 +33,7 @@
 				"root": {
 					"rotation": [-7.5, 10, 0]
 				},
-				"arm_recoil_pivot": {
+				"recoil_pivot": {
 					"rotation": {
 						"0.98": [0, 0, 0],
 						"1.0": [
@@ -75,7 +75,7 @@
 						]
 					}
 				},
-				"weapon_root": {
+				"firearm": {
 					"position": {
 						"0.98": [0, 0, 0],
 						"1.0": [0, 0, 0],
@@ -85,7 +85,7 @@
 						"2.0": [0, 0, 0]
 					}
 				},
-				"bolt_handle": {
+				"charging_handle": {
 					"position": {
 						"0.98": {
 							"pre": [0, 0, 0],
@@ -131,6 +131,12 @@
 						},
 						"2.13": [0, 0, 0]
 					}
+				},
+				"magazine_leftArm": {
+					"scale": 0
+				},
+				"charge_rightArm": {
+					"scale": 0
 				}
 			},
 			"particle_effects": {
