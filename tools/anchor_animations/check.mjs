@@ -71,6 +71,19 @@ for (const gun of GUN_LIST) for (const person of ['first', 'third']) {
 			if (off > 0.01) report(`${gun}: the sight is ${off.toFixed(3)} beside the centre`);
 		}
 	}
+	// The hand on the bolt or pump after a shot. This comes on top of hipfire or aim.
+	const shot = all[`animation.${gun}_shoot_with_ammo`];
+	if (shot && ['bolt', 'shotgun'].includes(settings.class)) {
+		const [side, on, from, to] = settings.class === 'bolt' ? ['right', 'charge', ...settings.charge.after_shot] : ['left', 'grip_left', 0, 1.2];
+		const env = { v: { ...vars.v, is_first_person: person === 'first' ? 1 : 0, recoil: 50 }, q: vars.q }, reach = settings.reach[on] || 0;
+		for (const clip of ['hipfire', 'aim']) for (let t = from; t <= to; t += 1 / 30) {
+			const under = [person === 'first' ? base : { bones: {} }, all['animation.' + shortName(gun, clip, person)]];
+			const d = gap(side, on, samplePose([...under, shot], t, env));
+			worst(`${person} person, hand to bolt or pump after a shot (${clip})`, d, `${gun} at ${t.toFixed(2)}`);
+			// in third person the arm of the aim pose is another one than the one this was made for
+			if (d > (person === 'third' && clip === 'aim' ? 2.5 : 0.4)) { report(`${gun} ${clip} ${person} person: the hand is ${d.toFixed(2)} away from ${on} at ${t.toFixed(2)} s after a shot`); break; }
+		}
+	}
 	const visual = pose => ({ ...Object.fromEntries(Object.keys(HANDS).map(s => [s, palm(s, pose).at])), muzzle: apply(model.matrix('firearm', pose), flip([-6, 19, -15])) });
 	const step = (a, b) => Math.max(...Object.keys(a).map(k => dist(a[k], b[k])));
 	for (const [clip, line] of Object.entries(lines)) {

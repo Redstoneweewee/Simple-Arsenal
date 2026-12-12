@@ -59,6 +59,7 @@
 		"smg": { "reload": "magazine" },
 		"bolt": {
 			"reload": "magazine", "eye_relief": 1.2,
+			"shoulders": { "charge": [26, -13, -3] }, "reach": { "charge": 1.9 },
 			"charge": { "hand": "right", "travel": 2.1, "lift": ["charging_handle", 45], "after_shot": [0.2, 0.9] },   // after_shot: when the hand is on the bolt in animation.shoot.json
 			"poses": {
 				"reload": [16, 26, -30, 2.4, -5.4, -10.5], "reload_high": [18, 38, -40, 2.0, -5.0, -10.0], "reload_seat": [14, 30, -34, 2.4, -5.2, -10.3],

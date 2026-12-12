@@ -42,7 +42,7 @@ const or = a => a.join('|');
 export function hookUp(clips) {
 	const guns = Object.keys(clips), persons = ['first', 'third'];
 	let text = fs.readFileSync(ENTITY, 'utf8');
-	text = replaceLines(text, /"v\.firearm_index\s*=/, ['"v.firearm_index = ' + guns.map((g, i) => `q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:${g}') ? ${i + 1} : `).join('') + '0;"'], 'v.firearm_index');
+	text = replaceLines(text, /"v\.firearm_index\s*=/, ['"v.firearm_index = ' + guns.map((g, i) => `${i + 1}*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:${g}')`).join(' + ') + ';"'], 'v.firearm_index');
 	const owned = new RegExp(`^\\s*"(${or(guns)})_(${or(Object.values(STATIC))}|reload_\\w+)_(first|third)_person"`);
 	text = replaceLines(text, owned, guns.flatMap(g => persons.flatMap(p => clips[g].map(c => { const n = shortName(g, c, p); return `"${n}": "animation.${n}"`; }))), 'the animation names');
 	let changed = save(ENTITY, text);
