@@ -101,3 +101,7 @@ Never leave a commit where a gun has neither its old nor a new animation.
 ## Progress log (newest last; update before every commit)
 
 - 2026-12-11: branch created, brief written. No generator code yet. Next: step 1.
+- 2026-12-11 22:30: steps 1-4 done. `lib/` holds math, rig playback, renderer, anchor reader; existing ADS poses land on
+  the screen centre in the preview, so the math matches the game camera. `add_anchors.mjs` placed first guesses on all guns.
+  Design: in first person both arms are children of the gun (`magazine_leftArm`, `charge_rightArm`) and ALL gun motion goes into
+  `first_person_pivot`, so hands stay attached through every blend; only the `magazine` bone is used for the travelling magazine.
