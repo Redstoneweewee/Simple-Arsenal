@@ -55,15 +55,23 @@ const THIRD_STILL = { rightItem: STILL.rightItem, body_leftArm: STILL.body_leftA
 const AIM_PIVOT = [-4, 7.385, -5.91]; // everything swings around this point while aiming
 const LOOP = { loop: 'hold_on_last_frame', override_previous_animation: true };
 
+// The body of a pose, turned to the right by the stance while the head keeps looking ahead.
+function body(stage, name) {
+	const { waist, head } = BODY[name], turn = stage.settings.stance[name] ?? stage.settings.stance.hold;
+	const plus = (value, by) => by ? (typeof value === 'number' ? value + by : `${by}+${value}`) : value;
+	const yaw = (bone, by) => ({ ...bone, rotation: [bone.rotation[0], plus(bone.rotation[1], by), bone.rotation[2]] });
+	return { waist: yaw(waist, turn), head: yaw(head, -turn) };
+}
+
 // Bones that a reload adds to what its timeline moves.
-export const reloadBase = stage => stage.person === 'first' ? { ...SWAY.hold, ...STILL } : { ...BODY.reload, ...THIRD_STILL };
+export const reloadBase = stage => stage.person === 'first' ? { ...SWAY.hold, ...STILL } : { ...body(stage, 'reload'), ...THIRD_STILL };
 
 export function staticClips(stage) {
 	const out = {};
 	if (stage.person === 'third') {
 		for (const name of ['hold', 'run', 'hipfire', 'aim']) {
 			const p = stage.moverValues(stage.gunMatrix(stage.settings.poses[name]), [-70, -25, 0]);
-			out[name] = { ...LOOP, bones: { ...BODY[name], rightArm_and_firearm: { rotation: round(p.rotation), position: round(p.position) }, ...THIRD_STILL, ...restingArmValues(stage, name) } };
+			out[name] = { ...LOOP, bones: { ...body(stage, name), rightArm_and_firearm: { rotation: round(p.rotation), position: round(p.position) }, ...THIRD_STILL, ...restingArmValues(stage, name) } };
 		}
 		return out;
 	}

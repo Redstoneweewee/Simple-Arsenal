@@ -41,6 +41,7 @@ Moving an anchor never moves the gun, except for `anchor_sight` while aiming.
 
 - `settings.json`: gun positions on screen, weight and overshoot, magazine path, shoulders, eye distance. Per gun, per class,
   or for all.
+  `third.stance` is how far the body stands turned to the right of the gun in third person, so that both arms reach.
 - `lib/timelines.mjs`: what happens when. Times marked with a sound belong to
   `packs/BP/scripts/3Lists/AnimationList.js`, change them together.
 - `add_anchors.mjs`: the first guess for the anchors. `--reset` puts them back there.

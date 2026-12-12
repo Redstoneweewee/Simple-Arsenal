@@ -120,3 +120,10 @@ Never leave a commit where a gun has neither its old nor a new animation.
   remington870), so the `_empty` clips can be chosen in time. Clips play at the game's scaled speed: the AK swap takes 1.5 s in game, not 2.25.
   Ready for the next try, in the session scratchpad: `serve.py <version>` (server, packs with their own UUIDs) and `driver/` (`scriptevent at:gun`,
   `at:loop swap|empty|noswap|shoot`, `at:aim`). Use a higher version number every time. `open_application` starts a second Minecraft: use the open one.
+- 2026-12-12 07:20: step 8 done, seen in Minecraft on the separate local server. First person: hold and aim of all 11 guns (every sight centred);
+  reloads of ak47, desert_eagle, p90, mk13, remington870, m4a1, ump45, awm; shots of remington870 and awm. Third person: hold and aim of all 11,
+  reloads of ak47, m4a1, remington870, desert_eagle, aimed shots of mk13 and awm. Fixed: while aiming in third person the arms stood off the
+  shoulders, so the body now stands turned to the right of the gun (`third.stance`). After the fix the aim was looked at again on ak47, mk13,
+  remington870, p90, awm. Still off a little: the Remington's left arm, its pump is further away than an arm is long.
+  A copy of the AK-47 model opens in Blockbench and shows the anchors.
+  Not seen in game: running, hipfire, walking, and the reloads of akm, ar15 and hk417. This file can be deleted.
