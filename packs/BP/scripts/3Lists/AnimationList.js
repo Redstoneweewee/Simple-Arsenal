@@ -54,7 +54,7 @@ import * as Enums from "../1Enums/AnimationEnums.js";
 const StaticReloadAnimations = {
     sniper: {
         awmReloadSwap: new Def.StaticAnimation({
-            duration: 45, //in ticks
+            duration: 37, //in ticks
             type:     Enums.AnimationTypes.ReloadSwap,
             animationSounds: [
                 {
@@ -70,12 +70,12 @@ const StaticReloadAnimations = {
             ]
         }),
         awmReloadNoSwap: new Def.StaticAnimation({
-            duration: 20, //in ticks
+            duration: 16, //in ticks
             type:     Enums.AnimationTypes.ReloadNoSwap,
             animationSounds: [
                 {
                     soundId: "firearm.awm_reload_in",
-                    timeout: 7,
+                    timeout: 10,
                     soundRange: 40
                 }
             ]
@@ -86,12 +86,12 @@ const StaticReloadAnimations = {
             animationSounds: [
                 {
                     soundId: "firearm.awm_reload_bolt_pull_toward",
-                    timeout: 8,
+                    timeout: 10,
                     soundRange: 40
                 },
                 {
                     soundId: "firearm.awm_reload_bolt_pull_away",
-                    timeout: 12,
+                    timeout: 14,
                     soundRange: 40
                 }
             ]
@@ -102,12 +102,12 @@ const StaticReloadAnimations = {
             animationSounds: [
                 {
                     soundId: "firearm.sniper_reload_bolt_pull_toward",
-                    timeout: 8,
+                    timeout: 10,
                     soundRange: 40
                 },
                 {
                     soundId: "firearm.sniper_reload_bolt_pull_away",
-                    timeout: 12,
+                    timeout: 14,
                     soundRange: 40
                 }
             ]
@@ -115,7 +115,7 @@ const StaticReloadAnimations = {
     },
     ar: {
         reloadSwapLight: new Def.StaticAnimation({
-            duration: 45, //in ticks
+            duration: 37, //in ticks
             type:     Enums.AnimationTypes.ReloadSwap,
             animationSounds: [
                 {
@@ -131,7 +131,7 @@ const StaticReloadAnimations = {
             ]
         }),
         reloadSwapMedium: new Def.StaticAnimation({
-            duration: 45, //in ticks
+            duration: 37, //in ticks
             type:     Enums.AnimationTypes.ReloadSwap,
             animationSounds: [
                 {
@@ -147,7 +147,7 @@ const StaticReloadAnimations = {
             ]
         }),
         reloadSwapHeavy: new Def.StaticAnimation({
-            duration: 45, //in ticks
+            duration: 37, //in ticks
             type:     Enums.AnimationTypes.ReloadSwap,
             animationSounds: [
                 {
@@ -163,7 +163,7 @@ const StaticReloadAnimations = {
             ]
         }),
         reloadSwapPubg: new Def.StaticAnimation({
-            duration: 45, //in ticks
+            duration: 37, //in ticks
             type:     Enums.AnimationTypes.ReloadSwap,
             animationSounds: [
                 {
@@ -179,93 +179,93 @@ const StaticReloadAnimations = {
             ]
         }),
         reloadNoSwapLight: new Def.StaticAnimation({
-            duration: 20, //in ticks
+            duration: 16, //in ticks
             type:     Enums.AnimationTypes.ReloadNoSwap,
             animationSounds: [
                 {
                     soundId: "firearm.ar_reload_magazine_in_light",
-                    timeout: 7,
+                    timeout: 10,
                     soundRange: 40
                 }
             ]
         }),
         reloadNoSwapMedium: new Def.StaticAnimation({
-            duration: 20, //in ticks
+            duration: 16, //in ticks
             type:     Enums.AnimationTypes.ReloadNoSwap,
             animationSounds: [
                 {
                     soundId: "firearm.ar_reload_magazine_in_medium",
-                    timeout: 7,
+                    timeout: 10,
                     soundRange: 40
                 }
             ]
         }),
         reloadNoSwapHeavy: new Def.StaticAnimation({
-            duration: 20, //in ticks
+            duration: 16, //in ticks
             type:     Enums.AnimationTypes.ReloadNoSwap,
             animationSounds: [
                 {
                     soundId: "firearm.ar_reload_magazine_in_heavy",
-                    timeout: 7,
+                    timeout: 10,
                     soundRange: 40
                 }
             ]
         }),
         reloadNoSwapPubg: new Def.StaticAnimation({
-            duration: 20, //in ticks
+            duration: 16, //in ticks
             type:     Enums.AnimationTypes.ReloadNoSwap,
             animationSounds: [
                 {
                     soundId: "firearm.ar_reload_magazine_in_pubg",
-                    timeout: 7,
+                    timeout: 10,
                     soundRange: 40
                 }
             ]
         }),
         reloadCockLight: new Def.StaticAnimation({
-            duration: 20, //in ticks
+            duration: 17, //in ticks
             type:     Enums.AnimationTypes.ReloadCock,
             animationSounds: [
                 {
                     soundId: "firearm.ar_reload_magazine_cock_toward_light",
-                    timeout: 8,
+                    timeout: 10,
                     soundRange: 40
                 },
                 {
                     soundId: "firearm.ar_reload_magazine_cock_away_light",
-                    timeout: 12,
+                    timeout: 14,
                     soundRange: 40
                 }
             ]
         }),
         reloadCockHeavy: new Def.StaticAnimation({
-            duration: 20, //in ticks
+            duration: 17, //in ticks
             type:     Enums.AnimationTypes.ReloadCock,
             animationSounds: [
                 {
                     soundId: "firearm.ar_reload_magazine_cock_toward_heavy",
-                    timeout: 8,
+                    timeout: 10,
                     soundRange: 40
                 },
                 {
                     soundId: "firearm.ar_reload_magazine_cock_away_heavy",
-                    timeout: 12,
+                    timeout: 14,
                     soundRange: 40
                 }
             ]
         }),
         reloadCockPubg: new Def.StaticAnimation({
-            duration: 20, //in ticks
+            duration: 17, //in ticks
             type:     Enums.AnimationTypes.ReloadCock,
             animationSounds: [
                 {
                     soundId: "firearm.ar_reload_magazine_cock_toward_pubg",
-                    timeout: 8,
+                    timeout: 10,
                     soundRange: 40
                 },
                 {
                     soundId: "firearm.ar_reload_magazine_cock_away_pubg",
-                    timeout: 12,
+                    timeout: 14,
                     soundRange: 40
                 }
             ]
@@ -273,7 +273,7 @@ const StaticReloadAnimations = {
     },
     smg: {
         p90ReloadSwap: new Def.StaticAnimation({
-            duration: 45, //in ticks
+            duration: 44, //in ticks
             type:     Enums.AnimationTypes.ReloadSwap,
             animationSounds: [
                 {
@@ -294,7 +294,7 @@ const StaticReloadAnimations = {
             ]
         }),
         p90ReloadNoSwap: new Def.StaticAnimation({
-            duration: 32, //in ticks
+            duration: 30, //in ticks
             type:     Enums.AnimationTypes.ReloadNoSwap,
             animationSounds: [
                 {
@@ -310,17 +310,17 @@ const StaticReloadAnimations = {
             ]
         }),
         p90ReloadCock: new Def.StaticAnimation({
-            duration: 10, //in ticks
+            duration: 13, //in ticks
             type:     Enums.AnimationTypes.ReloadCock,
             animationSounds: [
                 {
                     soundId: "firearm.p90_reload_cock_toward",
-                    timeout: 2,
+                    timeout: 5,
                     soundRange: 40
                 },
                 {
                     soundId: "firearm.p90_reload_cock_away",
-                    timeout: 8,
+                    timeout: 11,
                     soundRange: 40
                 }
             ]
@@ -328,7 +328,7 @@ const StaticReloadAnimations = {
     },
     pistol: {
         reloadSwap: new Def.StaticAnimation({
-            duration: 40, //in ticks
+            duration: 32, //in ticks
             type:     Enums.AnimationTypes.ReloadSwap,
             animationSounds: [
                 {
@@ -338,39 +338,34 @@ const StaticReloadAnimations = {
                 },
                 {
                     soundId: "firearm.pistol_reload_magazine_in",
-                    timeout: 23,
-                    soundRange: 40
-                }
-            ]
-        }),
-        reloadNoSwap: new Def.StaticAnimation({
-            duration: 20, //in ticks
-            type:     Enums.AnimationTypes.ReloadNoSwap,
-            animationSounds: [
-                {
-                    soundId: "firearm.p90_reload_magazine_in",
-                    timeout: 18,
-                    soundRange: 40
-                },
-                {
-                    soundId: "firearm.p90_reload_smack_magazine",
                     timeout: 25,
                     soundRange: 40
                 }
             ]
         }),
+        reloadNoSwap: new Def.StaticAnimation({
+            duration: 16, //in ticks
+            type:     Enums.AnimationTypes.ReloadNoSwap,
+            animationSounds: [
+                {
+                    soundId: "firearm.pistol_reload_magazine_in",
+                    timeout: 10,
+                    soundRange: 40
+                }
+            ]
+        }),
         reloadCock: new Def.StaticAnimation({
-            duration: 10, //in ticks
+            duration: 13, //in ticks
             type:     Enums.AnimationTypes.ReloadCock,
             animationSounds: [
                 {
                     soundId: "firearm.pistol_reload_cock_toward",
-                    timeout: 2,
+                    timeout: 6,
                     soundRange: 40
                 },
                 {
                     soundId: "firearm.pistol_reload_cock_away",
-                    timeout: 6,
+                    timeout: 10,
                     soundRange: 40
                 }
             ]
@@ -389,17 +384,17 @@ const StaticReloadAnimations = {
             ]
         }),
         shotgunReloadCock: new Def.StaticAnimation({
-            duration: 8, //in ticks
+            duration: 10, //in ticks
             type:     Enums.AnimationTypes.ReloadCock,
             animationSounds: [
                 {
                     soundId: "firearm.shotgun_reload_cock_toward",
-                    timeout: 2,
+                    timeout: 4,
                     soundRange: 40
                 },
                 {
                     soundId: "firearm.shotgun_reload_cock_away",
-                    timeout: 6,
+                    timeout: 8,
                     soundRange: 40
                 }
             ]

@@ -21,6 +21,12 @@ Leave the name away to do all guns. Node.js is all it needs. Then look at the re
 node tools/anchor_animations/preview.mjs preview.png ak47:hold:0 ak47:swap ak47:cock
 ```
 
+`'akm:hipfire>swap'` and `'akm:cock>aim'` draw the blend into and out of a reload, as the game does it:
+
+```powershell
+node tools/anchor_animations/preview.mjs preview.png 'm4a1:hipfire>swap' 'm4a1:swap>hipfire' 'akm:cock>aim'
+```
+
 ```powershell
 node tools/anchor_animations/check.mjs
 ```
@@ -62,13 +68,23 @@ and to `settings.json` with a class, give the item the tag `yes:<gun>`, and run 
 - In first person both visible arms (`magazine_leftArm`, `charge_rightArm`) are children of the gun, and all gun movement is in
   `first_person_pivot`. So the hands can't slip off while the game blends between animations. `body_leftArm` and
   `body_rightArm` are hidden. Third person uses the same two arms, with the gun moved by `rightArm_and_firearm`.
-- Swaps of most guns exist twice: `_empty` keeps the gun up because a cock follows (`v.should_cock_on_reload`).
+- No reload clip contains the hold pose. It starts and ends with the gun raised, and the controller blends straight between that and
+  whatever the player does: hold, run, hipfire or aim. A cock starts exactly where swap and no_swap end, so it isn't blended at all.
+  Only the pistol has `_empty` clips, because its slide stays back (`v.should_cock_on_reload`).
+- A blend time belongs to the state that is **left**, so every pose has a twin state (`hold_to_reload_state`, ...) that shows the
+  same animation for one frame and leaves with the blend into the reload. The way out is the `blend_transition` of `reload_state` and
+  `reload_cock_state`. It can be a curve: time to share of the old pose.
+- The game drops a blend that is interrupted and jumps. So `v.reload_blend_out` in `player.entity.json` keeps the controller from
+  changing pose again until the blend out of a reload is over. Change it together with that blend; `check.mjs` compares them.
 - A bolt on the right side (AK, sniper rifles) is worked by the right hand, a T-handle, slide or the P90's handle by the left one:
   `charge.hand` in `settings.json`.
 - The gun follows its poses through a spring, with a push when a magazine comes out or hits home. The push goes the way the magazine
   moves (`push` in `lib/timelines.mjs`), so a tilted gun isn't pushed straight up.
-- Every clip that doesn't loop holds its last pose for one more second (`BUFFER` in `lib/clip.mjs`), so that it is still playing while
-  the controller blends into the next animation. The reload itself ends where it did; its time comes from the scripts.
+- The shotgun's swap clip plays once per shell. The script flips `yes:reload_restart` at every shell, and the client starts the clip
+  over (`v.reload_shell_start`). It must not loop by itself: it would begin another shell while the controller blends out.
+- Every reload clip holds its last pose for one more second (`BUFFER` in `lib/clip.mjs`), so that it is still playing while
+  the controller blends into the next animation. The time of a reload comes from `scaleDurationToValue` in `FirearmsList.js`: a clip is
+  stretched or squeezed into it. So a clip's `length` in `lib/timelines.mjs` and its `duration` in `AnimationList.js` (ticks) have to be equal.
 - Movements are written as smooth keys (`catmullrom`, "Smooth" in Blockbench), as few as follow the planned movement closely. The
   game has no Bezier keys. Four things it gets wrong, which `smoothKeys` in `lib/motion.mjs` avoids: a first smooth key, or one after a
   linear key, needs `pre` as well as `post`; smooth keys don't work next to formulas (so the arm tracks in `animation.shoot.json` are

@@ -15,8 +15,9 @@ const HIDDEN = { magazine_old: { scale: 0 }, magazine_new: { scale: 0 } };
 export function clipsOf(stage, namesOnly) {
 	const out = namesOnly ? { hold: 0, run: 0, hipfire: 0, aim: 0 } : staticClips(stage);
 	for (const [name, line] of Object.entries(reloadClips(stage))) out[name] = namesOnly ? 0 : {
-		loop: line.loop || 'hold_on_last_frame', animation_length: clipLength(line), override_previous_animation: true,
-		anim_time_update: `q.anim_time + q.delta_time*${SPEED[name.replace('_empty', '')]}`,
+		loop: 'hold_on_last_frame', animation_length: clipLength(line), override_previous_animation: true,
+		// A repeated clip starts over whenever the script says so (yes:reload_restart), and waits in its last pose until then.
+		anim_time_update: line.repeat ? `(q.life_time - v.reload_shell_start)*${SPEED[name]}` : `q.anim_time + q.delta_time*${SPEED[name.replace('_empty', '')]}`,
 		bones: { ...reloadBase(stage), ...HIDDEN, ...buildClip(stage, line).bones }
 	};
 	return out;

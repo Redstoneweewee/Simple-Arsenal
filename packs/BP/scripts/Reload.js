@@ -403,7 +403,7 @@ function handleReloadAnimation(player, newMagazineTypeId, oldAmmoCount, newAmmoC
             
             const attribute = FirearmUtil.tryGetAnimationAttribute(firearmObject, [AnimationTypes.ReloadBoth, AnimationTypes.ReloadNoSwap]);
             if(attribute instanceof ScaledAnimation) {
-                let noSwapMultiplier = Number(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.reload_normal_animation_multiplier));
+                let noSwapMultiplier = Number(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.reload_no_swap_animation_multiplier));
                 if(Number.isNaN(noSwapMultiplier) ) { noSwapMultiplier = 1.0; }
                 let idObjs = AnimationUtil.playAnimationWithSound(player, firearmObject, AnimationTypes.ReloadNoSwap, noSwapMultiplier, reloadTimeInTicks);
                 if(idObjs !== undefined) { soundTimeoutIdObjects = [...soundTimeoutIdObjects, ...idObjs]; }
@@ -456,6 +456,9 @@ function handleReloadAnimation(player, newMagazineTypeId, oldAmmoCount, newAmmoC
     AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_reloading);
     player.setDynamicProperty(Global.PlayerDynamicProperties.animation.should_start_cock, false);
     AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.should_start_cock);
+    //A shotgun comes through here once per shell. The client restarts the animation on every change of this value
+    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.reload_restart, player.getDynamicProperty(Global.PlayerDynamicProperties.animation.reload_restart) !== true);
+    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.reload_restart);
 
     //
 

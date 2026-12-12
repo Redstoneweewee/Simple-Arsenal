@@ -90,6 +90,11 @@
           "default": false,
           "client_sync": true
         },
+        "yes:reload_restart": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
         "yes:should_keep_bolt_open": {
           "type": "bool",
           "default": false,

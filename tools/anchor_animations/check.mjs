@@ -8,8 +8,8 @@ import { openStage, GUN_LIST } from './lib/settings.mjs';
 import { reloadClips } from './lib/timelines.mjs';
 import { HANDS, clipLength } from './lib/clip.mjs';
 import { ARMS, FIRST_PERSON_BASE, WORLD_TO_VIEW } from './lib/stage.mjs';
-import { samplePose } from './lib/rig.mjs';
-import { shortName } from './lib/write.mjs';
+import { samplePose, mixPoses, blendOf } from './lib/rig.mjs';
+import { shortName, USUAL_SPEED } from './lib/write.mjs';
 import { apply, applyDir, chain, dist, dot, fileRotation, flip, mul, norm, sub, translation } from './lib/math.mjs';
 
 const problems = [], notes = {}, report = m => problems.push(m);
@@ -37,6 +37,10 @@ const text = fs.readFileSync(path.join(RP, 'entity/player.entity.json'), 'utf8')
 const set = new Set([...text.matchAll(/\b(?:v|variable)\.(\w+)\s*=[^=]/gi)].map(m => m[1].toLowerCase()));
 for (const m of new Set([...JSON.stringify(firearms).matchAll(/\bv\.(\w+)/g)].map(m => m[1]))) if (!set.has(m.toLowerCase()) && m !== 'is_first_person') report(`the controller uses v.${m}, which nothing sets`);
 
+// Nothing may interrupt the blend out of a reload: the game would jump to the pose it was blending to.
+const guard = +text.match(/v\.reload_blend_out\s*=\s*v\.is_reloading \? ([\d.]+)/)?.[1], blendIn = blendOf(firearms.states.hold_to_reload_state), blendOut = blendOf(firearms.states.reload_state);
+for (const s of ['reload_state', 'reload_cock_state']) if (!(guard >= blendOf(firearms.states[s]).length)) report(`v.reload_blend_out is shorter than the blend of ${s}`);
+
 // 2. Movement
 const vars = { v: { is_first_person: 1 }, q: { life_time: 1.2 } };
 const base = { override_previous_animation: true, bones: FIRST_PERSON_BASE };
@@ -54,6 +58,10 @@ for (const gun of GUN_LIST) for (const person of ['first', 'third']) {
 		const { bone } = HANDS[side], arm = ARMS[bone], m = model.matrix(bone, pose);
 		return { at: apply(m, flip(arm.palm)), elbow: norm(applyDir(m, flip(arm.elbow))), corners: ends[side].map(c => apply(m, c)) };
 	};
+	const onScreen = pose => Object.keys(HANDS).some(side => palm(side, pose).corners.map(c => apply(WORLD_TO_VIEW, c)).some(p => {
+		const k = Math.tan(35 * Math.PI / 180);
+		return p[2] < -0.1 && Math.abs(p[1] / p[2]) < k * 0.97 && Math.abs(p[0] / p[2]) < k * 16 / 9;
+	}));
 	// distance between the palm and where it should be on an anchor
 	const gap = (side, on, pose) => {
 		const name = on.on || on, a = stage.anchors[name], m = model.matrix(a.bone, pose), { at, elbow } = palm(side, pose);
@@ -144,22 +152,39 @@ for (const gun of GUN_LIST) for (const person of ['first', 'third']) {
 			if (d > 150) report(`${name}: ${k} starts, stops or turns abruptly at ${(i / 100).toFixed(2)} s`);
 		}
 		// clips have to fit together
-		const end = visual(play(clip, line.length)), start = visual(play(clip, 0)), rest = visual(play('hold', 0));
+		const end = visual(play(clip, line.length)), start = visual(play(clip, 0));
 		const join = (what, a, b, max) => { const d = step(a, b); worst(`${person} person, ${what}`, d, name); if (d > max) report(`${name}: ${what} differ by ${d.toFixed(2)}`); };
-		if (!line.loop) { // the extra time at the end, see clipLength
+		{ // the extra time at the end, see clipLength
 			const still = pose => ({ ...visual(pose), ...(stage.has('magazine') ? { magazine: apply(model.matrix('magazine', pose), flip(stage.anchors.magazine.position)) } : {}) });
 			const first = still(play(clip, line.length));
 			for (let t = line.length; t <= a.animation_length; t += 0.05) join('pose during the extra time at the end', first, still(play(clip, t)), 0.03);
 		}
-		if (line.loop) join('start and end of the loop', start, end, 0.3);
-		else if (line.end === 'ready') join('end of the swap and start of the cock', end, visual(play('cock', 0)), 1);
-		else join('end and hold', end, rest, 0.3);
-		// the cut end of an arm must stay out of sight
-		if (person === 'first') for (const side of Object.keys(HANDS)) for (let t = 0; t <= line.length; t += 1 / 100) {
-			const k = Math.tan(35 * Math.PI / 180), inside = palm(side, play(clip, t)).corners.map(c => apply(WORLD_TO_VIEW, c))
-				.some(p => p[2] < -0.1 && Math.abs(p[1] / p[2]) < k * 0.97 && Math.abs(p[0] / p[2]) < k * 16 / 9);
-			if (inside) { report(`${name}: the cut end of the ${side} arm is on screen at ${t.toFixed(2)} s`); break; }
+		if (line.repeat) join('end of one round and start of the next', start, end, 0.3);
+		if (lines.cock && clip !== 'cock') {
+			const still = pose => ({ ...visual(pose), ...(stage.has('magazine') ? { magazine: apply(model.matrix('magazine', pose), flip(stage.anchors.magazine.position)) } : {}) });
+			join('end of the swap and start of the cock', still(play(clip, line.length)), still(play('cock', 0)), 0.05);
 		}
+		// Blends into and out of the reload, as the game draws them.
+		for (const other of ['hold', 'run', 'hipfire', 'aim']) for (const way of ['into', 'out of']) {
+			if (way === 'into' && clip === 'cock') continue;
+			const { share, length } = way === 'into' ? blendIn : blendOut, at = t => way === 'into'
+				? mixPoses(play(other, 0), play(clip, t * USUAL_SPEED), share(t)) : mixPoses(play(clip, line.length), play(other, 0), share(t));
+			const where = `${gun} ${way === 'into' ? other + ' > ' + clip : clip + ' > ' + other}`;
+			let before = visual(at(0));
+			for (let t = 0.01; t <= length + 0.005; t += 0.01) {
+				const pose = at(t), now = visual(pose);
+				worst(`${person} person, fastest movement per 0.01 s in a blend`, step(before, now), `${where} at ${t.toFixed(2)}`);
+				before = now;
+				if (person === 'first' && onScreen(pose)) { report(`${where}: the cut end of an arm is on screen ${t.toFixed(2)} s into the blend`); break; }
+				// A hand that keeps holding the same grip must not slide off it.
+				for (const [side, { grip }] of Object.entries(HANDS)) {
+					const stays = line[side], same = !stays || (way === 'into' ? stays[0].on === grip && t * USUAL_SPEED <= stays[0].to : stays[stays.length - 1].on === grip);
+					if (same) worst(`${person} person, hand to grip in a blend`, gap(side, grip, pose), `${where} ${side} at ${t.toFixed(2)}`);
+				}
+			}
+		}
+		// the cut end of an arm must stay out of sight
+		if (person === 'first') for (let t = clip === 'cock' ? 0 : blendIn.length * USUAL_SPEED; t <= line.length; t += 1 / 100) if (onScreen(play(clip, t))) { report(`${name}: the cut end of an arm is on screen at ${t.toFixed(2)} s`); break; }
 	}
 }
 for (const [k, v] of Object.entries(notes)) console.log(`${k}: at most ${v.value.toFixed(3)} (${v.where})`);

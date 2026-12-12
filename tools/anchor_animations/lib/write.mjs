@@ -2,12 +2,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { RP } from './guns.mjs';
-import { formatJson, parseJson } from './json.mjs';
+import { formatJson, parseJson, readJson } from './json.mjs';
 
 const ENTITY = path.join(RP, 'entity/player.entity.json');
 const CONTROLLER = path.join(RP, 'animation_controllers/controller.animation.firearms.json');
 export const SHOOT = path.join(RP, 'animations/firearm/animation.shoot.json');
 export const generatedFile = gun => path.join(RP, 'animations/firearm', `generated.${gun}.json`);
+export const controllerStates = () => readJson(CONTROLLER).animation_controllers['controller.animation.firearms'].states;
+export const USUAL_SPEED = 1.25; // how fast reloads play in game, roughly; it depends on the gun
 const STATIC = { hold: 'hold', run: 'hold_run', hipfire: 'hipfire', aim: 'aim' };
 export const shortName = (gun, clip, person) => `${gun}_${STATIC[clip] || 'reload_' + clip}_${person}_person`;
 
@@ -64,7 +66,9 @@ export function hookUp(clips) {
 	const states = {
 		hold_state: rows('hold'), hold_run_state: rows('run'),
 		hipfire_fast_transition_state: [...rows('hold', ' && !v.is_running'), ...rows('run', ' && v.is_running')],
-		hipfire_state: rows('hipfire'), aim_state: rows('aim'), reload_state: reload, reload_cock_state: rows('cock')
+		hipfire_state: rows('hipfire'), aim_state: rows('aim'), reload_state: reload, reload_cock_state: rows('cock'),
+		hold_to_reload_state: rows('hold'), run_to_reload_state: rows('run'), hipfire_to_reload_state: rows('hipfire'),
+		aim_to_reload_state: rows('aim'), reload_to_cock_state: rows('cock')
 	};
 	text = fs.readFileSync(CONTROLLER, 'utf8');
 	for (const [state, list] of Object.entries(states)) {

@@ -3,10 +3,10 @@ import { add, sub, mul, dot, cross, norm, len, lerp, matMul, chain, apply, apply
 import { clamp01, ease, follow, spring, speedCurve, smoothKeys, holdUntil } from './motion.mjs';
 import { angles, armFrame, mixFrames } from './stage.mjs';
 
-// Every clip that doesn't loop holds its last pose this much longer. The controller blends into the next animation after
+// Every clip holds its last pose this much longer. The controller blends into the next animation after
 // the action is over, and the clip has to be still playing then.
 export const BUFFER = 1;
-export const clipLength = line => line.length + (line.loop ? 0 : BUFFER);
+export const clipLength = line => line.length + BUFFER;
 const RATE = 240; // how finely a clip is worked out before the keys are chosen
 const position = m => [m[3], m[7], m[11]];
 const round = v => v.map(x => +x.toFixed(3) + 0);
@@ -140,8 +140,9 @@ function pushByMagazine(stage, pose, { t, push, lift = 0 }, magazineAt) {
 	hidden  [[from, to], ...]         while the magazine is not drawn
 	left, right  [{ on, from, to, ease, arc }]  where the hands are; arc [x, y, z]: bulge of the path, on screen
 	parts   { bone: { position|rotation: [{ t, v, ease }] } }
-	base    the pose that the clip starts from and returns to, 'hold' if left out
-	start, end   'hold' or 'ready'    which neighbour the arms have to match
+	raised  true: the controller blends into and out of this clip, so it doesn't have to match a resting pose at its ends
+	base    without `raised`: the pose that the clip starts from and returns to, 'hold' if left out
+	settle  how long before the end the spring comes to rest
 	Returns { bone: { rotation|position|scale: track } } plus debug samples. */
 export function buildClip(stage, line) {
 	const { settings } = stage, n = Math.round(line.length * RATE);
@@ -157,7 +158,7 @@ export function buildClip(stage, line) {
 		return b && !b.jump && i > 0 ? mixFrames(at, magazineFrame(stage, b.at, gun), (ease[b.ease] || ease.smooth)((t - a.t) / (b.t - a.t))) : at;
 	};
 	const kicks = (line.kicks || []).map(k => k.v ? k : { ...k, v: pushByMagazine(stage, follow(keys, k.t), k, t => magazineAt(t, stage.gunMatrix(follow(keys, k.t)))) });
-	const gunAt = line.still ? t => follow(keys, t) : spring(t => follow(keys, t), line.length, { ...settings.spring, kicks });
+	const gunAt = line.still ? t => follow(keys, t) : spring(t => follow(keys, t), line.length, { ...settings.spring, settle: line.settle, kicks });
 	const times = [...new Set([...Array.from({ length: n + 1 }, (_, i) => +(i / RATE).toFixed(4)), line.length,
 		// and the exact moments at which something starts or stops
 		...[line.magazine || [], ...Object.values(line.parts || {}).flatMap(Object.values)].flatMap(k => Array.isArray(k) ? k.map(x => x.t) : []),
@@ -170,16 +171,12 @@ export function buildClip(stage, line) {
 		const m = matMul(holdGun, rest[side]);
 		return [side, { shoulder: add(position(m), mul(axis(m, 1), reach)), up: axis(m, 2) }];
 	}));
-	const loose = t => {
-		if (stage.person === 'third') return 1;
-		const a = line.start === 'ready' ? 1 : ease.smooth(clamp01(t / (line.loosen ?? 0.35)));
-		const b = line.end === 'ready' ? 1 : ease.smooth(clamp01((line.length - t) / (line.tighten ?? 0.35)));
-		return Math.min(a, b);
-	};
+	const loose = t => stage.person === 'third' || line.raised ? 1 : ease.smooth(clamp01(Math.min(t, line.length - t) / 0.35));
 
 	const tracks = {}, debug = [];
 	const put = (bone, channel, t, v, jump) => ((tracks[bone] ??= {})[channel] ??= []).push({ t, v, jump });
-	const near = {};
+	// Start on the same turn of each angle as the resting poses, so that a blend between them takes the short way.
+	const near = Object.fromEntries(Object.entries(HANDS).map(([side, { bone }]) => [side, stage.armValues(bone, rest[side]).rotation]));
 	const solve = (t, before) => {
 		const gun = stage.gunMatrix(gunAt(t)), parts = {};
 		for (const [bone, channels] of Object.entries(line.parts || {}))

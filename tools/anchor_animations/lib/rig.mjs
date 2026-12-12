@@ -119,3 +119,32 @@ export function samplePose(animations, time, vars = {}) {
 	}
 	return pose;
 }
+
+// What the game shows while it blends between two poses: every channel by itself, angles the short way round.
+export function mixPoses(from, to, share) {
+	const out = {}, none = { rotation: [0, 0, 0], position: [0, 0, 0], scale: [1, 1, 1] };
+	for (const bone of new Set([...Object.keys(from), ...Object.keys(to)])) {
+		out[bone] = {};
+		for (const channel of Object.keys(none)) {
+			const a = from[bone]?.[channel] ?? none[channel], b = to[bone]?.[channel] ?? none[channel];
+			out[bone][channel] = a.map((v, i) => {
+				let d = b[i] - v;
+				if (channel === 'rotation') d -= 360 * Math.round(d / 360);
+				return v + d * share;
+			});
+		}
+	}
+	return out;
+}
+// How far the blend out of a controller state is after `time` seconds, from 0 to 1. Returns { share(time), length }.
+export function blendOf(state) {
+	const b = state.blend_transition ?? 0;
+	if (typeof b === 'number') return { share: t => b ? Math.min(1, t / b) : 1, length: b };
+	const keys = Object.entries(b).map(([t, v]) => [+t, 1 - v]), length = keys[keys.length - 1][0];
+	return { length, share: t => {
+		const i = keys.findIndex(k => k[0] > t);
+		if (i < 0) return 1;
+		const [p, q] = [keys[i - 1], keys[i]];
+		return p[1] + (q[1] - p[1]) * (t - p[0]) / (q[0] - p[0]);
+	} };
+}

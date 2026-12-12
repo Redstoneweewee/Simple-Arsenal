@@ -59,19 +59,19 @@
                     "blend_via_shortest_path": true,
 					"transitions" : [
 						{
-							"hold_run_state" : "v.is_running"
+							"hold_run_state" : "v.is_running && v.reload_blend_out <= 0"
 						},
 						{
-							"hipfire_fast_transition_state" : "v.is_shooting"
+							"hipfire_fast_transition_state" : "v.is_shooting && v.reload_blend_out <= 0"
 						},
 						{
-							"aim_state" : "v.is_aiming"
+							"aim_state" : "v.is_aiming && v.reload_blend_out <= 0"
 						},
 						{
 							"reload_open_cock_state" : "v.should_open_cock_on_reload && v.is_reloading"
 						},
 						{
-							"reload_state" : "!v.should_open_cock_on_reload && v.is_reloading"
+							"hold_to_reload_state" : "!v.should_open_cock_on_reload && v.is_reloading"
 						},
 						{
 							"default" : "!v.is_holding_firearm"
@@ -108,19 +108,19 @@
                     "blend_via_shortest_path": true,
 					"transitions" : [
 						{
-							"hold_state" : "!v.is_running"
+							"hold_state" : "!v.is_running && v.reload_blend_out <= 0"
 						},
 						{
-							"hipfire_fast_transition_state" : "v.is_shooting"
+							"hipfire_fast_transition_state" : "v.is_shooting && v.reload_blend_out <= 0"
 						},
 						{
-							"aim_state" : "v.is_aiming"
+							"aim_state" : "v.is_aiming && v.reload_blend_out <= 0"
 						},
 						{
 							"reload_open_cock_state" : "v.should_open_cock_on_reload && v.is_reloading"
 						},
 						{
-							"reload_state" : "!v.should_open_cock_on_reload && v.is_reloading"
+							"run_to_reload_state" : "!v.should_open_cock_on_reload && v.is_reloading"
 						},
 						{
 							"default" : "!v.is_holding_firearm"
@@ -211,19 +211,19 @@
                     "blend_via_shortest_path": true,
 					"transitions" : [
 						{
-							"hold_state" : "!v.is_shooting && !v.is_running && v.is_not_shooting_increment >= 1"
+							"hold_state" : "!v.is_shooting && !v.is_running && v.is_not_shooting_increment >= 1 && v.reload_blend_out <= 0"
 						},
 						{
-							"hold_run_state" : "!v.is_shooting && v.is_running && v.is_not_shooting_increment >= 1"
+							"hold_run_state" : "!v.is_shooting && v.is_running && v.is_not_shooting_increment >= 1 && v.reload_blend_out <= 0"
 						},
 						{
-							"aim_state" : "v.is_aiming"
+							"aim_state" : "v.is_aiming && v.reload_blend_out <= 0"
 						},
 						{
 							"reload_open_cock_state" : "v.should_open_cock_on_reload && v.is_reloading"
 						},
 						{
-							"reload_state" : "!v.should_open_cock_on_reload && v.is_reloading"
+							"hipfire_to_reload_state" : "!v.should_open_cock_on_reload && v.is_reloading"
 						},
 						{
 							"default" : "!v.is_holding_firearm"
@@ -262,19 +262,19 @@
                     "blend_via_shortest_path": true,
 					"transitions" : [
 						{
-							"hold_state" : "!v.is_aiming && !v.is_running && !v.is_shooting && v.is_not_shooting_increment >= 1"
+							"hold_state" : "!v.is_aiming && !v.is_running && !v.is_shooting && v.is_not_shooting_increment >= 1 && v.reload_blend_out <= 0"
 						},
 						{
-							"hold_run_state" : "!v.is_aiming && v.is_running && !v.is_shooting && v.is_not_shooting_increment >= 1"
+							"hold_run_state" : "!v.is_aiming && v.is_running && !v.is_shooting && v.is_not_shooting_increment >= 1 && v.reload_blend_out <= 0"
 						},
 						{
-							"hipfire_state" : "!v.is_aiming && v.is_not_shooting_increment < 1"
+							"hipfire_state" : "!v.is_aiming && v.is_not_shooting_increment < 1 && v.reload_blend_out <= 0"
 						},
 						{
 							"reload_open_cock_state" : "v.should_open_cock_on_reload && v.is_reloading"
 						},
 						{
-							"reload_state" : "!v.should_open_cock_on_reload && v.is_reloading"
+							"aim_to_reload_state" : "!v.should_open_cock_on_reload && v.is_reloading"
 						},
 						{
 							"default" : "!v.is_holding_firearm"
@@ -296,50 +296,167 @@
 					]
 				},
 				
+
+				"hold_to_reload_state" : {
+					"animations" : [
+						{ "ak47_hold_first_person": " v.is_first_person && v.firearm_index == 1" },
+						{ "ak47_hold_third_person": "!v.is_first_person && v.firearm_index == 1" },
+						{ "akm_hold_first_person": " v.is_first_person && v.firearm_index == 2" },
+						{ "akm_hold_third_person": "!v.is_first_person && v.firearm_index == 2" },
+						{ "m4a1_hold_first_person": " v.is_first_person && v.firearm_index == 3" },
+						{ "m4a1_hold_third_person": "!v.is_first_person && v.firearm_index == 3" },
+						{ "ar15_hold_first_person": " v.is_first_person && v.firearm_index == 4" },
+						{ "ar15_hold_third_person": "!v.is_first_person && v.firearm_index == 4" },
+						{ "hk417_hold_first_person": " v.is_first_person && v.firearm_index == 5" },
+						{ "hk417_hold_third_person": "!v.is_first_person && v.firearm_index == 5" },
+						{ "mk13_hold_first_person": " v.is_first_person && v.firearm_index == 6" },
+						{ "mk13_hold_third_person": "!v.is_first_person && v.firearm_index == 6" },
+						{ "awm_hold_first_person": " v.is_first_person && v.firearm_index == 7" },
+						{ "awm_hold_third_person": "!v.is_first_person && v.firearm_index == 7" },
+						{ "p90_hold_first_person": " v.is_first_person && v.firearm_index == 8" },
+						{ "p90_hold_third_person": "!v.is_first_person && v.firearm_index == 8" },
+						{ "ump45_hold_first_person": " v.is_first_person && v.firearm_index == 9" },
+						{ "ump45_hold_third_person": "!v.is_first_person && v.firearm_index == 9" },
+						{ "desert_eagle_hold_first_person": " v.is_first_person && v.firearm_index == 10" },
+						{ "desert_eagle_hold_third_person": "!v.is_first_person && v.firearm_index == 10" },
+						{ "remington870_hold_first_person": " v.is_first_person && v.firearm_index == 11" },
+						{ "remington870_hold_third_person": "!v.is_first_person && v.firearm_index == 11" }
+					],
+                    "blend_transition": { "0.0": 1.0, "0.0275": 0.957, "0.055": 0.844, "0.0825": 0.684, "0.11": 0.5, "0.1375": 0.316, "0.165": 0.156, "0.1925": 0.043, "0.22": 0.0 },
+                    "blend_via_shortest_path": true,
+					"transitions" : [
+						{
+							"reload_state" : "1"
+						}
+					]
+				},
+
+				"run_to_reload_state" : {
+					"animations" : [
+						{ "ak47_hold_run_first_person": " v.is_first_person && v.firearm_index == 1" },
+						{ "ak47_hold_run_third_person": "!v.is_first_person && v.firearm_index == 1" },
+						{ "akm_hold_run_first_person": " v.is_first_person && v.firearm_index == 2" },
+						{ "akm_hold_run_third_person": "!v.is_first_person && v.firearm_index == 2" },
+						{ "m4a1_hold_run_first_person": " v.is_first_person && v.firearm_index == 3" },
+						{ "m4a1_hold_run_third_person": "!v.is_first_person && v.firearm_index == 3" },
+						{ "ar15_hold_run_first_person": " v.is_first_person && v.firearm_index == 4" },
+						{ "ar15_hold_run_third_person": "!v.is_first_person && v.firearm_index == 4" },
+						{ "hk417_hold_run_first_person": " v.is_first_person && v.firearm_index == 5" },
+						{ "hk417_hold_run_third_person": "!v.is_first_person && v.firearm_index == 5" },
+						{ "mk13_hold_run_first_person": " v.is_first_person && v.firearm_index == 6" },
+						{ "mk13_hold_run_third_person": "!v.is_first_person && v.firearm_index == 6" },
+						{ "awm_hold_run_first_person": " v.is_first_person && v.firearm_index == 7" },
+						{ "awm_hold_run_third_person": "!v.is_first_person && v.firearm_index == 7" },
+						{ "p90_hold_run_first_person": " v.is_first_person && v.firearm_index == 8" },
+						{ "p90_hold_run_third_person": "!v.is_first_person && v.firearm_index == 8" },
+						{ "ump45_hold_run_first_person": " v.is_first_person && v.firearm_index == 9" },
+						{ "ump45_hold_run_third_person": "!v.is_first_person && v.firearm_index == 9" },
+						{ "desert_eagle_hold_run_first_person": " v.is_first_person && v.firearm_index == 10" },
+						{ "desert_eagle_hold_run_third_person": "!v.is_first_person && v.firearm_index == 10" },
+						{ "remington870_hold_run_first_person": " v.is_first_person && v.firearm_index == 11" },
+						{ "remington870_hold_run_third_person": "!v.is_first_person && v.firearm_index == 11" }
+					],
+                    "blend_transition": { "0.0": 1.0, "0.0275": 0.957, "0.055": 0.844, "0.0825": 0.684, "0.11": 0.5, "0.1375": 0.316, "0.165": 0.156, "0.1925": 0.043, "0.22": 0.0 },
+                    "blend_via_shortest_path": true,
+					"transitions" : [
+						{
+							"reload_state" : "1"
+						}
+					]
+				},
+
+				"hipfire_to_reload_state" : {
+					"animations" : [
+						{ "ak47_hipfire_first_person": " v.is_first_person && v.firearm_index == 1" },
+						{ "ak47_hipfire_third_person": "!v.is_first_person && v.firearm_index == 1" },
+						{ "akm_hipfire_first_person": " v.is_first_person && v.firearm_index == 2" },
+						{ "akm_hipfire_third_person": "!v.is_first_person && v.firearm_index == 2" },
+						{ "m4a1_hipfire_first_person": " v.is_first_person && v.firearm_index == 3" },
+						{ "m4a1_hipfire_third_person": "!v.is_first_person && v.firearm_index == 3" },
+						{ "ar15_hipfire_first_person": " v.is_first_person && v.firearm_index == 4" },
+						{ "ar15_hipfire_third_person": "!v.is_first_person && v.firearm_index == 4" },
+						{ "hk417_hipfire_first_person": " v.is_first_person && v.firearm_index == 5" },
+						{ "hk417_hipfire_third_person": "!v.is_first_person && v.firearm_index == 5" },
+						{ "mk13_hipfire_first_person": " v.is_first_person && v.firearm_index == 6" },
+						{ "mk13_hipfire_third_person": "!v.is_first_person && v.firearm_index == 6" },
+						{ "awm_hipfire_first_person": " v.is_first_person && v.firearm_index == 7" },
+						{ "awm_hipfire_third_person": "!v.is_first_person && v.firearm_index == 7" },
+						{ "p90_hipfire_first_person": " v.is_first_person && v.firearm_index == 8" },
+						{ "p90_hipfire_third_person": "!v.is_first_person && v.firearm_index == 8" },
+						{ "ump45_hipfire_first_person": " v.is_first_person && v.firearm_index == 9" },
+						{ "ump45_hipfire_third_person": "!v.is_first_person && v.firearm_index == 9" },
+						{ "desert_eagle_hipfire_first_person": " v.is_first_person && v.firearm_index == 10" },
+						{ "desert_eagle_hipfire_third_person": "!v.is_first_person && v.firearm_index == 10" },
+						{ "remington870_hipfire_first_person": " v.is_first_person && v.firearm_index == 11" },
+						{ "remington870_hipfire_third_person": "!v.is_first_person && v.firearm_index == 11" }
+					],
+                    "blend_transition": { "0.0": 1.0, "0.0275": 0.957, "0.055": 0.844, "0.0825": 0.684, "0.11": 0.5, "0.1375": 0.316, "0.165": 0.156, "0.1925": 0.043, "0.22": 0.0 },
+                    "blend_via_shortest_path": true,
+					"transitions" : [
+						{
+							"reload_state" : "1"
+						}
+					]
+				},
+
+				"aim_to_reload_state" : {
+					"animations" : [
+						{ "ak47_aim_first_person": " v.is_first_person && v.firearm_index == 1" },
+						{ "ak47_aim_third_person": "!v.is_first_person && v.firearm_index == 1" },
+						{ "akm_aim_first_person": " v.is_first_person && v.firearm_index == 2" },
+						{ "akm_aim_third_person": "!v.is_first_person && v.firearm_index == 2" },
+						{ "m4a1_aim_first_person": " v.is_first_person && v.firearm_index == 3" },
+						{ "m4a1_aim_third_person": "!v.is_first_person && v.firearm_index == 3" },
+						{ "ar15_aim_first_person": " v.is_first_person && v.firearm_index == 4" },
+						{ "ar15_aim_third_person": "!v.is_first_person && v.firearm_index == 4" },
+						{ "hk417_aim_first_person": " v.is_first_person && v.firearm_index == 5" },
+						{ "hk417_aim_third_person": "!v.is_first_person && v.firearm_index == 5" },
+						{ "mk13_aim_first_person": " v.is_first_person && v.firearm_index == 6" },
+						{ "mk13_aim_third_person": "!v.is_first_person && v.firearm_index == 6" },
+						{ "awm_aim_first_person": " v.is_first_person && v.firearm_index == 7" },
+						{ "awm_aim_third_person": "!v.is_first_person && v.firearm_index == 7" },
+						{ "p90_aim_first_person": " v.is_first_person && v.firearm_index == 8" },
+						{ "p90_aim_third_person": "!v.is_first_person && v.firearm_index == 8" },
+						{ "ump45_aim_first_person": " v.is_first_person && v.firearm_index == 9" },
+						{ "ump45_aim_third_person": "!v.is_first_person && v.firearm_index == 9" },
+						{ "desert_eagle_aim_first_person": " v.is_first_person && v.firearm_index == 10" },
+						{ "desert_eagle_aim_third_person": "!v.is_first_person && v.firearm_index == 10" },
+						{ "remington870_aim_first_person": " v.is_first_person && v.firearm_index == 11" },
+						{ "remington870_aim_third_person": "!v.is_first_person && v.firearm_index == 11" }
+					],
+                    "blend_transition": { "0.0": 1.0, "0.0275": 0.957, "0.055": 0.844, "0.0825": 0.684, "0.11": 0.5, "0.1375": 0.316, "0.165": 0.156, "0.1925": 0.043, "0.22": 0.0 },
+                    "blend_via_shortest_path": true,
+					"transitions" : [
+						{
+							"reload_state" : "1"
+						}
+					]
+				},
+
 				"reload_state" : {
-                    "blend_transition": 0.15,
+                    "blend_transition": { "0.0": 1.0, "0.035": 0.957, "0.07": 0.844, "0.105": 0.684, "0.14": 0.5, "0.175": 0.316, "0.21": 0.156, "0.245": 0.043, "0.28": 0.0 },
                     "blend_via_shortest_path": true,
 					"animations" : [
-						{ "ak47_reload_swap_first_person": " v.is_first_person && v.firearm_index == 1 && v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "ak47_reload_swap_third_person": "!v.is_first_person && v.firearm_index == 1 && v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "ak47_reload_swap_empty_first_person": " v.is_first_person && v.firearm_index == 1 && v.is_holding_offhand_magazine && v.should_cock_on_reload" },
-						{ "ak47_reload_swap_empty_third_person": "!v.is_first_person && v.firearm_index == 1 && v.is_holding_offhand_magazine && v.should_cock_on_reload" },
-						{ "ak47_reload_no_swap_first_person": " v.is_first_person && v.firearm_index == 1 && !v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "ak47_reload_no_swap_third_person": "!v.is_first_person && v.firearm_index == 1 && !v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "ak47_reload_no_swap_empty_first_person": " v.is_first_person && v.firearm_index == 1 && !v.is_holding_offhand_magazine && v.should_cock_on_reload" },
-						{ "ak47_reload_no_swap_empty_third_person": "!v.is_first_person && v.firearm_index == 1 && !v.is_holding_offhand_magazine && v.should_cock_on_reload" },
-						{ "akm_reload_swap_first_person": " v.is_first_person && v.firearm_index == 2 && v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "akm_reload_swap_third_person": "!v.is_first_person && v.firearm_index == 2 && v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "akm_reload_swap_empty_first_person": " v.is_first_person && v.firearm_index == 2 && v.is_holding_offhand_magazine && v.should_cock_on_reload" },
-						{ "akm_reload_swap_empty_third_person": "!v.is_first_person && v.firearm_index == 2 && v.is_holding_offhand_magazine && v.should_cock_on_reload" },
-						{ "akm_reload_no_swap_first_person": " v.is_first_person && v.firearm_index == 2 && !v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "akm_reload_no_swap_third_person": "!v.is_first_person && v.firearm_index == 2 && !v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "akm_reload_no_swap_empty_first_person": " v.is_first_person && v.firearm_index == 2 && !v.is_holding_offhand_magazine && v.should_cock_on_reload" },
-						{ "akm_reload_no_swap_empty_third_person": "!v.is_first_person && v.firearm_index == 2 && !v.is_holding_offhand_magazine && v.should_cock_on_reload" },
-						{ "m4a1_reload_swap_first_person": " v.is_first_person && v.firearm_index == 3 && v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "m4a1_reload_swap_third_person": "!v.is_first_person && v.firearm_index == 3 && v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "m4a1_reload_swap_empty_first_person": " v.is_first_person && v.firearm_index == 3 && v.is_holding_offhand_magazine && v.should_cock_on_reload" },
-						{ "m4a1_reload_swap_empty_third_person": "!v.is_first_person && v.firearm_index == 3 && v.is_holding_offhand_magazine && v.should_cock_on_reload" },
-						{ "m4a1_reload_no_swap_first_person": " v.is_first_person && v.firearm_index == 3 && !v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "m4a1_reload_no_swap_third_person": "!v.is_first_person && v.firearm_index == 3 && !v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "m4a1_reload_no_swap_empty_first_person": " v.is_first_person && v.firearm_index == 3 && !v.is_holding_offhand_magazine && v.should_cock_on_reload" },
-						{ "m4a1_reload_no_swap_empty_third_person": "!v.is_first_person && v.firearm_index == 3 && !v.is_holding_offhand_magazine && v.should_cock_on_reload" },
-						{ "ar15_reload_swap_first_person": " v.is_first_person && v.firearm_index == 4 && v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "ar15_reload_swap_third_person": "!v.is_first_person && v.firearm_index == 4 && v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "ar15_reload_swap_empty_first_person": " v.is_first_person && v.firearm_index == 4 && v.is_holding_offhand_magazine && v.should_cock_on_reload" },
-						{ "ar15_reload_swap_empty_third_person": "!v.is_first_person && v.firearm_index == 4 && v.is_holding_offhand_magazine && v.should_cock_on_reload" },
-						{ "ar15_reload_no_swap_first_person": " v.is_first_person && v.firearm_index == 4 && !v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "ar15_reload_no_swap_third_person": "!v.is_first_person && v.firearm_index == 4 && !v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "ar15_reload_no_swap_empty_first_person": " v.is_first_person && v.firearm_index == 4 && !v.is_holding_offhand_magazine && v.should_cock_on_reload" },
-						{ "ar15_reload_no_swap_empty_third_person": "!v.is_first_person && v.firearm_index == 4 && !v.is_holding_offhand_magazine && v.should_cock_on_reload" },
-						{ "hk417_reload_swap_first_person": " v.is_first_person && v.firearm_index == 5 && v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "hk417_reload_swap_third_person": "!v.is_first_person && v.firearm_index == 5 && v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "hk417_reload_swap_empty_first_person": " v.is_first_person && v.firearm_index == 5 && v.is_holding_offhand_magazine && v.should_cock_on_reload" },
-						{ "hk417_reload_swap_empty_third_person": "!v.is_first_person && v.firearm_index == 5 && v.is_holding_offhand_magazine && v.should_cock_on_reload" },
-						{ "hk417_reload_no_swap_first_person": " v.is_first_person && v.firearm_index == 5 && !v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "hk417_reload_no_swap_third_person": "!v.is_first_person && v.firearm_index == 5 && !v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "hk417_reload_no_swap_empty_first_person": " v.is_first_person && v.firearm_index == 5 && !v.is_holding_offhand_magazine && v.should_cock_on_reload" },
-						{ "hk417_reload_no_swap_empty_third_person": "!v.is_first_person && v.firearm_index == 5 && !v.is_holding_offhand_magazine && v.should_cock_on_reload" },
+						{ "ak47_reload_swap_first_person": " v.is_first_person && v.firearm_index == 1 && v.is_holding_offhand_magazine" },
+						{ "ak47_reload_swap_third_person": "!v.is_first_person && v.firearm_index == 1 && v.is_holding_offhand_magazine" },
+						{ "ak47_reload_no_swap_first_person": " v.is_first_person && v.firearm_index == 1 && !v.is_holding_offhand_magazine" },
+						{ "ak47_reload_no_swap_third_person": "!v.is_first_person && v.firearm_index == 1 && !v.is_holding_offhand_magazine" },
+						{ "akm_reload_swap_first_person": " v.is_first_person && v.firearm_index == 2 && v.is_holding_offhand_magazine" },
+						{ "akm_reload_swap_third_person": "!v.is_first_person && v.firearm_index == 2 && v.is_holding_offhand_magazine" },
+						{ "akm_reload_no_swap_first_person": " v.is_first_person && v.firearm_index == 2 && !v.is_holding_offhand_magazine" },
+						{ "akm_reload_no_swap_third_person": "!v.is_first_person && v.firearm_index == 2 && !v.is_holding_offhand_magazine" },
+						{ "m4a1_reload_swap_first_person": " v.is_first_person && v.firearm_index == 3 && v.is_holding_offhand_magazine" },
+						{ "m4a1_reload_swap_third_person": "!v.is_first_person && v.firearm_index == 3 && v.is_holding_offhand_magazine" },
+						{ "m4a1_reload_no_swap_first_person": " v.is_first_person && v.firearm_index == 3 && !v.is_holding_offhand_magazine" },
+						{ "m4a1_reload_no_swap_third_person": "!v.is_first_person && v.firearm_index == 3 && !v.is_holding_offhand_magazine" },
+						{ "ar15_reload_swap_first_person": " v.is_first_person && v.firearm_index == 4 && v.is_holding_offhand_magazine" },
+						{ "ar15_reload_swap_third_person": "!v.is_first_person && v.firearm_index == 4 && v.is_holding_offhand_magazine" },
+						{ "ar15_reload_no_swap_first_person": " v.is_first_person && v.firearm_index == 4 && !v.is_holding_offhand_magazine" },
+						{ "ar15_reload_no_swap_third_person": "!v.is_first_person && v.firearm_index == 4 && !v.is_holding_offhand_magazine" },
+						{ "hk417_reload_swap_first_person": " v.is_first_person && v.firearm_index == 5 && v.is_holding_offhand_magazine" },
+						{ "hk417_reload_swap_third_person": "!v.is_first_person && v.firearm_index == 5 && v.is_holding_offhand_magazine" },
+						{ "hk417_reload_no_swap_first_person": " v.is_first_person && v.firearm_index == 5 && !v.is_holding_offhand_magazine" },
+						{ "hk417_reload_no_swap_third_person": "!v.is_first_person && v.firearm_index == 5 && !v.is_holding_offhand_magazine" },
 						{ "mk13_reload_swap_first_person": " v.is_first_person && v.firearm_index == 6 && v.is_holding_offhand_magazine" },
 						{ "mk13_reload_swap_third_person": "!v.is_first_person && v.firearm_index == 6 && v.is_holding_offhand_magazine" },
 						{ "mk13_reload_no_swap_first_person": " v.is_first_person && v.firearm_index == 6 && !v.is_holding_offhand_magazine" },
@@ -348,14 +465,10 @@
 						{ "awm_reload_swap_third_person": "!v.is_first_person && v.firearm_index == 7 && v.is_holding_offhand_magazine" },
 						{ "awm_reload_no_swap_first_person": " v.is_first_person && v.firearm_index == 7 && !v.is_holding_offhand_magazine" },
 						{ "awm_reload_no_swap_third_person": "!v.is_first_person && v.firearm_index == 7 && !v.is_holding_offhand_magazine" },
-						{ "p90_reload_swap_first_person": " v.is_first_person && v.firearm_index == 8 && v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "p90_reload_swap_third_person": "!v.is_first_person && v.firearm_index == 8 && v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "p90_reload_swap_empty_first_person": " v.is_first_person && v.firearm_index == 8 && v.is_holding_offhand_magazine && v.should_cock_on_reload" },
-						{ "p90_reload_swap_empty_third_person": "!v.is_first_person && v.firearm_index == 8 && v.is_holding_offhand_magazine && v.should_cock_on_reload" },
-						{ "p90_reload_no_swap_first_person": " v.is_first_person && v.firearm_index == 8 && !v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "p90_reload_no_swap_third_person": "!v.is_first_person && v.firearm_index == 8 && !v.is_holding_offhand_magazine && !v.should_cock_on_reload" },
-						{ "p90_reload_no_swap_empty_first_person": " v.is_first_person && v.firearm_index == 8 && !v.is_holding_offhand_magazine && v.should_cock_on_reload" },
-						{ "p90_reload_no_swap_empty_third_person": "!v.is_first_person && v.firearm_index == 8 && !v.is_holding_offhand_magazine && v.should_cock_on_reload" },
+						{ "p90_reload_swap_first_person": " v.is_first_person && v.firearm_index == 8 && v.is_holding_offhand_magazine" },
+						{ "p90_reload_swap_third_person": "!v.is_first_person && v.firearm_index == 8 && v.is_holding_offhand_magazine" },
+						{ "p90_reload_no_swap_first_person": " v.is_first_person && v.firearm_index == 8 && !v.is_holding_offhand_magazine" },
+						{ "p90_reload_no_swap_third_person": "!v.is_first_person && v.firearm_index == 8 && !v.is_holding_offhand_magazine" },
 						{ "ump45_reload_swap_first_person": " v.is_first_person && v.firearm_index == 9 && v.is_holding_offhand_magazine" },
 						{ "ump45_reload_swap_third_person": "!v.is_first_person && v.firearm_index == 9 && v.is_holding_offhand_magazine" },
 						{ "ump45_reload_no_swap_first_person": " v.is_first_person && v.firearm_index == 9 && !v.is_holding_offhand_magazine" },
@@ -373,7 +486,7 @@
 					],
 					"transitions" : [
 						{
-							"reload_cock_state" : "v.should_start_cock && v.should_cock_on_reload"
+							"reload_to_cock_state" : "v.should_start_cock && v.should_cock_on_reload"
 						},
 						{
 							"hold_state" : "!v.is_reloading && !v.is_aiming && !v.is_running && !v.is_shooting && v.is_not_shooting_increment >= 1"
@@ -395,8 +508,41 @@
 
 
 				
+
+				"reload_to_cock_state" : {
+					"animations" : [
+						{ "ak47_reload_cock_first_person": " v.is_first_person && v.firearm_index == 1" },
+						{ "ak47_reload_cock_third_person": "!v.is_first_person && v.firearm_index == 1" },
+						{ "akm_reload_cock_first_person": " v.is_first_person && v.firearm_index == 2" },
+						{ "akm_reload_cock_third_person": "!v.is_first_person && v.firearm_index == 2" },
+						{ "m4a1_reload_cock_first_person": " v.is_first_person && v.firearm_index == 3" },
+						{ "m4a1_reload_cock_third_person": "!v.is_first_person && v.firearm_index == 3" },
+						{ "ar15_reload_cock_first_person": " v.is_first_person && v.firearm_index == 4" },
+						{ "ar15_reload_cock_third_person": "!v.is_first_person && v.firearm_index == 4" },
+						{ "hk417_reload_cock_first_person": " v.is_first_person && v.firearm_index == 5" },
+						{ "hk417_reload_cock_third_person": "!v.is_first_person && v.firearm_index == 5" },
+						{ "mk13_reload_cock_first_person": " v.is_first_person && v.firearm_index == 6" },
+						{ "mk13_reload_cock_third_person": "!v.is_first_person && v.firearm_index == 6" },
+						{ "awm_reload_cock_first_person": " v.is_first_person && v.firearm_index == 7" },
+						{ "awm_reload_cock_third_person": "!v.is_first_person && v.firearm_index == 7" },
+						{ "p90_reload_cock_first_person": " v.is_first_person && v.firearm_index == 8" },
+						{ "p90_reload_cock_third_person": "!v.is_first_person && v.firearm_index == 8" },
+						{ "desert_eagle_reload_cock_first_person": " v.is_first_person && v.firearm_index == 10" },
+						{ "desert_eagle_reload_cock_third_person": "!v.is_first_person && v.firearm_index == 10" },
+						{ "remington870_reload_cock_first_person": " v.is_first_person && v.firearm_index == 11" },
+						{ "remington870_reload_cock_third_person": "!v.is_first_person && v.firearm_index == 11" }
+					],
+                    "blend_transition": 0.0,
+                    "blend_via_shortest_path": true,
+					"transitions" : [
+						{
+							"reload_cock_state" : "1"
+						}
+					]
+				},
+
 				"reload_cock_state" : {
-                    "blend_transition": 0.15,
+                    "blend_transition": { "0.0": 1.0, "0.035": 0.957, "0.07": 0.844, "0.105": 0.684, "0.14": 0.5, "0.175": 0.316, "0.21": 0.156, "0.245": 0.043, "0.28": 0.0 },
                     "blend_via_shortest_path": true,
 					"animations" : [
 						{ "ak47_reload_cock_first_person": " v.is_first_person && v.firearm_index == 1" },
