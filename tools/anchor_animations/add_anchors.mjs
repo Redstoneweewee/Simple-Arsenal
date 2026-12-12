@@ -17,7 +17,7 @@ export const FIRST_GUESS = {
 	hk417: { grip_right: [F, -6, 16.2, 0.3], grip_left: [F, -5.8, 17.5, -10.2], magazine: [M, -6, 14.4, -4.5], charge: [C, -6, 19.9, 1.3], sight: [F, -6, 21.12, -0.9] },
 	mk13: { grip_right: [F, -6, 16.8, 0.7], grip_left: [F, -5.8, 17.4, -8.8], magazine: [M, -6, 16.6, -4.0], charge: ['bolt_handle', -7.6, 18.5, -2.2], sight: [F, -6, 21.12, -9.3] },
 	awm: { grip_right: [F, -6, 16.8, 0.8], grip_left: [F, -5.8, 17.5, -10.2], magazine: [M, -6, 16.6, -4.4], charge: ['bolt', -7.4, 19.2, -2.4], sight: [F, -6, 21.12, -9.3] },
-	p90: { grip_right: [F, -6, 16.0, -0.4], grip_left: [F, -5.8, 16.0, -4.4], magazine: [M, -6, 19.2, -0.8], charge: [C, -5.2, 17.75, -4.6], sight: [F, -6, 21.12, -4.7], smack: [F, -6, 20.2, 0.2] },
+	p90: { grip_right: [F, -6, 16.0, -0.4], grip_left: [F, -5.8, 16.0, -4.4], magazine: [M, -6, 18.9, 2.4], charge: [C, -5.2, 17.75, -4.6], sight: [F, -6, 21.12, -4.7], smack: [F, -6, 19.1, 2.2] },
 	ump45: { grip_right: [F, -6, 15.9, 1.3], grip_left: [F, -5.8, 17.3, -7.4], magazine: [M, -6, 11.4, -4.8], sight: [F, -6, 21.12, -4.7] },
 	desert_eagle: { grip_right: [F, -6.1, 16.8, 0.3], grip_left: [F, -5.2, 16.4, -0.6], magazine: [M, -6, 15.1, -0.4], charge: [C, -6, 20.0, 0.2], sight: [F, -6, 21.12, -4.7] },
 	remington870: { grip_right: [F, -6, 16.8, 1.6], grip_left: ['slide', -5.8, 17.7, -11.8], magazine: [M, -6, 18.4, -7.2], sight: [F, -6, 21.12, -4.7], shell_port: [F, -6, 18.2, -4.6] }

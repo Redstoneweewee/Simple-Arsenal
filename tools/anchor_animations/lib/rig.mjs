@@ -79,8 +79,8 @@ export function molang(expr, vars = {}) {
 const vec = (v, vars) => (Array.isArray(v) ? v : [v, v, v]).map(x => molang(x, vars));
 const isKeyed = t => t && typeof t === 'object' && !Array.isArray(t);
 
-// Value of one channel at `time`, including the game's quirk that a smooth key without "pre" is
-// approached as if pre were 0.
+// Value of one channel at `time`, including two quirks of the game: a smooth key without "pre" is approached as if pre
+// were 0, and after the last key a smooth curve runs on instead of holding the value.
 export function sampleTrack(track, time, vars) {
 	if (!isKeyed(track)) return vec(track, vars);
 	const keys = Object.entries(track).map(([t, k]) => {
@@ -89,9 +89,9 @@ export function sampleTrack(track, time, vars) {
 	}).sort((a, b) => a.t - b.t);
 	if (time <= keys[0].t) return vec(keys[0].t === time ? keys[0].post : (keys[0].pre ?? 0), vars);
 	const last = keys[keys.length - 1];
-	if (time >= last.t) return vec(last.post, vars);
+	if (time >= last.t && !(last.smooth && keys.length > 1)) return vec(last.post, vars);
 	let i = 0;
-	while (keys[i + 1].t <= time) i++;
+	while (i < keys.length - 2 && keys[i + 1].t <= time) i++;
 	const a = keys[i], b = keys[i + 1], f = (time - a.t) / (b.t - a.t);
 	const A = vec(a.post, vars);
 	const B = vec(b.pre ?? (b.smooth && a.smooth ? b.post : 0), vars);

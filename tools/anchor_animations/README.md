@@ -14,7 +14,8 @@ where a hand goes. Move an anchor, run one command, and every animation of that 
 node tools/anchor_animations/generate.mjs ak47
 ```
 
-Leave the name away to do all guns. Node.js is all it needs. Then look at the result without starting the game, and check it:
+Leave the name away to do all guns. Node.js is all it needs. Then look at the result without starting the game, and check it.
+`ak47:swap:0.95-1.65` draws a picture every 0.01 s of that part:
 
 ```powershell
 node tools/anchor_animations/preview.mjs preview.png ak47:hold:0 ak47:swap ak47:cock
@@ -31,7 +32,7 @@ node tools/anchor_animations/check.mjs
 | `anchor_magazine` | where the left hand holds the magazine or shell; travels along with it |
 | `anchor_charge` | charging handle, slide or bolt; has to be inside the part that moves |
 | `anchor_sight` | lies exactly in the middle of the screen while aiming |
-| `anchor_smack` | P90: where the palm hits the new magazine |
+| `anchor_smack` | P90: where the palm clicks the rear end of the new magazine down |
 | `anchor_shell_port` | Remington: where shells go in |
 
 The arm normally comes from the shoulder by itself. Turning a locator turns the arm around the palm by that much.
@@ -41,6 +42,7 @@ Moving an anchor never moves the gun, except for `anchor_sight` while aiming.
 
 - `settings.json`: gun positions on screen, weight and overshoot, magazine path, shoulders, eye distance. Per gun, per class,
   or for all.
+  `magazine_speed` is the speed curve of a magazine on its way in or out.
   `third.stance` is how far the body stands turned to the right of the gun in third person, so that both arms reach.
 - `lib/timelines.mjs`: what happens when. Times marked with a sound belong to
   `packs/BP/scripts/3Lists/AnimationList.js`, change them together.
@@ -60,9 +62,18 @@ and to `settings.json` with a class, give the item the tag `yes:<gun>`, and run 
 - In first person both visible arms (`magazine_leftArm`, `charge_rightArm`) are children of the gun, and all gun movement is in
   `first_person_pivot`. So the hands can't slip off while the game blends between animations. `body_leftArm` and
   `body_rightArm` are hidden. Third person uses the same two arms, with the gun moved by `rightArm_and_firearm`.
-- Swaps exist twice: `_empty` ends at the charging handle because a cock follows (`v.should_cock_on_reload`).
-- The gun follows its poses through a spring, with a push when a magazine comes out or hits home.
-- Keys are dense and linear on purpose: in this game a `catmullrom` key next to a linear one, or next to a formula, misbehaves.
+- Swaps of most guns exist twice: `_empty` keeps the gun up because a cock follows (`v.should_cock_on_reload`).
+- A bolt on the right side (AK, sniper rifles) is worked by the right hand, a T-handle, slide or the P90's handle by the left one:
+  `charge.hand` in `settings.json`.
+- The gun follows its poses through a spring, with a push when a magazine comes out or hits home. The push goes the way the magazine
+  moves (`push` in `lib/timelines.mjs`), so a tilted gun isn't pushed straight up.
+- Every clip that doesn't loop holds its last pose for one more second (`BUFFER` in `lib/clip.mjs`), so that it is still playing while
+  the controller blends into the next animation. The reload itself ends where it did; its time comes from the scripts.
+- Movements are written as smooth keys (`catmullrom`, "Smooth" in Blockbench), as few as follow the planned movement closely. The
+  game has no Bezier keys. Four things it gets wrong, which `smoothKeys` in `lib/motion.mjs` avoids: a first smooth key, or one after a
+  linear key, needs `pre` as well as `post`; smooth keys don't work next to formulas (so the arm tracks in `animation.shoot.json` are
+  dense and linear); unevenly spaced keys make the speed jump; and after the last smooth key the curve runs on instead of stopping
+  (the P90's magazine came out of the gun again), so every track has equal keys up to the end of the clip.
 - The camera of the preview was measured in game, see `tools/blockbench/minecraft_first_person_view.js`.
 
 Order of moves and poses follow public gameplay videos of Modern Warfare (2019): the gun rolls its magazine well towards the left

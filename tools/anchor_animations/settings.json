@@ -30,6 +30,9 @@
 			"rock": 0,                   // degrees the magazine swings while it comes out (AK)
 			"hinge": [-6, 18, -5]        // point it swings around, as in Blockbench
 		},
+		// Speed of the magazine while it goes in or out: [time, speed], time from 0 to 1. Only the shape matters, not the scale.
+		// Off quickly, fastest after a quarter of the time, then slower and slower until it sits.
+		"magazine_speed": [[0, 0], [0.04, 0.04], [0.08, 0.15], [0.12, 0.35], [0.15, 0.61], [0.18, 0.82], [0.23, 1], [0.28, 0.91], [0.35, 0.72], [0.45, 0.50], [0.55, 0.32], [0.65, 0.19], [0.75, 0.09], [0.85, 0.05], [0.93, 0.01], [1, 0]],
 		"belt": [-9, -13, -8],          // where new magazines come from, below the screen
 		"eye_relief": 5.8,              // distance between the eye and the sight anchor while aiming
 
@@ -57,7 +60,11 @@
 	},
 	"classes": {
 		"ar": { "reload": "magazine", "shoulders": { "charge": [-15, -22, -4] }, "reach": { "charge": 1.7 }, "charge": { "hand": "left", "travel": 2.8 } },
-		"ak": { "reload": "magazine", "charge": { "hand": "left", "travel": 2.8 }, "magazine": { "out": [0, -3.4, -1.2], "rock": -28, "hinge": [-6, 18, -7] } },
+		"ak": {   // the bolt handle is on the right side
+			"reload": "magazine", "magazine": { "out": [0, -3.4, -1.2], "rock": -28, "hinge": [-6, 18, -7] },
+			"charge": { "hand": "right", "travel": 2.8 }, "shoulders": { "charge": [24, -18, 1] }, "reach": { "charge": 1.9 },
+			"poses": { "ready": [12, 12, -8, 2.3, -5.0, -11.2], "charge": [10, 2, 22, 1.8, -5.2, -11.0] }, "third": { "poses": { "charge": [20, -10, 10, 2.6, 21.2, -6.6] } }
+		},
 		"smg": { "reload": "magazine" },
 		"bolt": {
 			"reload": "magazine", "eye_relief": 1.2,
@@ -81,7 +88,10 @@
 				"reload": [28, -14, -8, 1.6, 20.6, -8.5], "reload_high": [30, -6, -14, 1.6, 20.6, -8.5], "reload_seat": [28, -12, -8, 1.6, 20.6, -8.5],
 				"ready": [24, -14, -14, 2.0, 20.6, -8], "charge": [24, -14, -16, 2.0, 20.6, -7.6]
 			} },
-			 "charge": { "hand": "left", "travel": 2.45 }, "magazine": { "out": [0, 3.2, 1.5], "rock": 14, "hinge": [-6, 18.5, -5] }
+			"charge": { "hand": "left", "travel": 2.45 },
+			// The magazine lies between the sight rail and the stock. `way`: [how far it has slid back, how far its rear end is lifted (degrees)],
+			// fitted to this model. Once the front end (the hinge) is out from under the rail it goes up to `clear`.
+			"magazine": { "path": "hinge", "hinge": [-6, 18.22, -5.03], "way": [[0.12, 5.2], [2.2, 7.5], [4.6, 11.5]], "clear": [-1.5, 3, 5.6] }
 		},
 		"pistol": {
 			"reload": "pistol",
@@ -115,7 +125,7 @@
 		"ar15": { "class": "ar" },
 		"hk417": { "class": "ar", "eye_relief": 1.6 },
 		"mk13": { "class": "bolt" },
-		"awm": { "class": "bolt", "charge": { "lift": ["bolt", -52.5], "after_shot": [0.1, 0.7] } },
+		"awm": { "class": "bolt", "shoulders": { "charge": [25, -16, -1] }, "charge": { "lift": ["bolt", -52.5], "after_shot": [0.1, 0.7] } },
 		"p90": { "class": "p90" },
 		"ump45": { "class": "smg" },
 		"desert_eagle": { "class": "pistol" },

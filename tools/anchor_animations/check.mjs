@@ -6,11 +6,11 @@ import { RP } from './lib/guns.mjs';
 import { readJson } from './lib/json.mjs';
 import { openStage, GUN_LIST } from './lib/settings.mjs';
 import { reloadClips } from './lib/timelines.mjs';
-import { HANDS } from './lib/clip.mjs';
+import { HANDS, clipLength } from './lib/clip.mjs';
 import { ARMS, FIRST_PERSON_BASE, WORLD_TO_VIEW } from './lib/stage.mjs';
 import { samplePose } from './lib/rig.mjs';
 import { shortName } from './lib/write.mjs';
-import { apply, applyDir, flip, sub, add, mul, dist, norm } from './lib/math.mjs';
+import { apply, applyDir, chain, dist, dot, fileRotation, flip, mul, norm, sub, translation } from './lib/math.mjs';
 
 const problems = [], notes = {}, report = m => problems.push(m);
 const worst = (key, value, where) => { if (!(notes[key]?.value >= value)) notes[key] = { value, where }; };
@@ -43,9 +43,16 @@ const base = { override_previous_animation: true, bones: FIRST_PERSON_BASE };
 for (const gun of GUN_LIST) for (const person of ['first', 'third']) {
 	const stage = openStage(gun, person), { model, settings } = stage, lines = reloadClips(stage);
 	const play = (clip, t) => samplePose([person === 'first' ? base : { bones: {} }, all['animation.' + shortName(gun, clip, person)]], t, vars);
+	// The four corners of the far end of each arm, where the box of the arm stops.
+	const ends = Object.fromEntries(Object.entries(HANDS).map(([side, { bone }]) => {
+		const box = model.parts.flatMap(p => p.bones).find(b => b.name === bone && b.cubes).cubes[0], pivot = flip(box.pivot || [0, 0, 0]);
+		const turn = chain(translation(pivot), fileRotation(box.rotation || [0, 0, 0]), translation(mul(pivot, -1))), elbow = flip(ARMS[bone].elbow);
+		const corners = [0, 1, 2, 3, 4, 5, 6, 7].map(n => apply(turn, flip(box.origin.map((v, i) => v + (n >> i & 1) * box.size[i]))));
+		return [side, corners.sort((a, b) => dot(b, elbow) - dot(a, elbow)).slice(0, 4)];
+	}));
 	const palm = (side, pose) => {
 		const { bone } = HANDS[side], arm = ARMS[bone], m = model.matrix(bone, pose);
-		return { at: apply(m, flip(arm.palm)), elbow: norm(applyDir(m, flip(arm.elbow))), end: apply(m, flip(add(arm.palm, mul(arm.elbow, 10)))) };
+		return { at: apply(m, flip(arm.palm)), elbow: norm(applyDir(m, flip(arm.elbow))), corners: ends[side].map(c => apply(m, c)) };
 	};
 	// distance between the palm and where it should be on an anchor
 	const gap = (side, on, pose) => {
@@ -89,10 +96,17 @@ for (const gun of GUN_LIST) for (const person of ['first', 'third']) {
 	for (const [clip, line] of Object.entries(lines)) {
 		const name = shortName(gun, clip, person), a = all['animation.' + name];
 		if (!a) { report(`${name} does not exist`); continue; }
-		if (a.animation_length !== line.length) report(`${name}: wrong length`);
+		if (a.animation_length !== clipLength(line)) report(`${name}: wrong length`);
 		for (const [bone, channels] of Object.entries(a.bones)) for (const [c, track] of Object.entries(channels)) {
 			if (!model.bones.has(bone) && bone !== 'head') report(`${name}: the models have no bone ${bone}`);
-			if (JSON.stringify(track).includes('catmullrom')) report(`${name} ${bone} ${c}: smooth keys are not safe in this game, see README`);
+			const keys = track && typeof track === 'object' && !Array.isArray(track) ? Object.values(track) : [];
+			keys.forEach((k, i) => { // what the game gets wrong, see README
+				if (k.lerp_mode !== 'catmullrom') return;
+				if (!k.pre && keys[i - 1]?.lerp_mode !== 'catmullrom') report(`${name} ${bone} ${c}: smooth key ${i} needs "pre"`);
+				if (/"[^"]*[vq]\./.test(JSON.stringify([keys[i - 1], k, keys[i + 1]]))) report(`${name} ${bone} ${c}: formula next to a smooth key`);
+			});
+			const times = Object.keys(keys.length ? track : {}).map(Number);
+			if (keys.at(-1)?.lerp_mode === 'catmullrom' && Math.max(...times) < a.animation_length) report(`${name} ${bone} ${c}: the curve runs on after the last key`);
 			if (track && typeof track === 'object' && !Array.isArray(track) && !('0.0' in track)) report(`${name} ${bone} ${c}: no key at 0.0`);
 			if (/NaN|null/.test(JSON.stringify(track))) report(`${name} ${bone} ${c}: not a number`);
 		}
@@ -115,16 +129,35 @@ for (const gun of GUN_LIST) for (const person of ['first', 'third']) {
 			if (d > 4) report(`${name}: something jumps by ${d.toFixed(1)} at ${t.toFixed(2)} s`);
 			last = now;
 		}
+		// nothing may start, stop or turn abruptly: how much the speed changes within 0.01 s, in units per second
+		const frames = [];
+		for (let t = 0; t <= line.length; t += 0.01) {
+			const pose = play(clip, t), hidden = !stage.has('magazine') || (line.hidden || []).some(([a, b]) => t >= a - 0.011 && t < b + 0.011)
+				|| (line.magazine || []).some(k => k.jump && Math.abs(t - k.t) < 0.021); // the new magazine takes the place of the old one, off screen
+			frames.push({ ...visual(pose), ...(hidden ? {} : { magazine: apply(model.matrix('magazine', pose), flip(stage.anchors.magazine.position)) }) });
+		}
+		for (let i = 1; i < frames.length - 1; i++) for (const k of Object.keys(frames[i])) {
+			const [a, b, c] = [frames[i - 1][k], frames[i][k], frames[i + 1][k]];
+			if (!a || !c) continue;
+			const d = dist(sub(c, b), sub(b, a)) * 100;
+			worst(`${person} person, change of speed within 0.01 s, ${k}`, d, `${name} at ${(i / 100).toFixed(2)}`);
+			if (d > 150) report(`${name}: ${k} starts, stops or turns abruptly at ${(i / 100).toFixed(2)} s`);
+		}
 		// clips have to fit together
 		const end = visual(play(clip, line.length)), start = visual(play(clip, 0)), rest = visual(play('hold', 0));
 		const join = (what, a, b, max) => { const d = step(a, b); worst(`${person} person, ${what}`, d, name); if (d > max) report(`${name}: ${what} differ by ${d.toFixed(2)}`); };
+		if (!line.loop) { // the extra time at the end, see clipLength
+			const still = pose => ({ ...visual(pose), ...(stage.has('magazine') ? { magazine: apply(model.matrix('magazine', pose), flip(stage.anchors.magazine.position)) } : {}) });
+			const first = still(play(clip, line.length));
+			for (let t = line.length; t <= a.animation_length; t += 0.05) join('pose during the extra time at the end', first, still(play(clip, t)), 0.03);
+		}
 		if (line.loop) join('start and end of the loop', start, end, 0.3);
 		else if (line.end === 'ready') join('end of the swap and start of the cock', end, visual(play('cock', 0)), 1);
 		else join('end and hold', end, rest, 0.3);
 		// the cut end of an arm must stay out of sight
-		if (person === 'first') for (const side of Object.keys(HANDS)) for (let t = 0; t <= line.length; t += 1 / 30) {
-			const p = apply(WORLD_TO_VIEW, palm(side, play(clip, t)).end), k = Math.tan(35 * Math.PI / 180);
-			const inside = p[2] < -0.1 && Math.abs(p[1] / p[2]) < k * 0.97 && Math.abs(p[0] / p[2]) < k * 16 / 9;
+		if (person === 'first') for (const side of Object.keys(HANDS)) for (let t = 0; t <= line.length; t += 1 / 100) {
+			const k = Math.tan(35 * Math.PI / 180), inside = palm(side, play(clip, t)).corners.map(c => apply(WORLD_TO_VIEW, c))
+				.some(p => p[2] < -0.1 && Math.abs(p[1] / p[2]) < k * 0.97 && Math.abs(p[0] / p[2]) < k * 16 / 9);
 			if (inside) { report(`${name}: the cut end of the ${side} arm is on screen at ${t.toFixed(2)} s`); break; }
 		}
 	}

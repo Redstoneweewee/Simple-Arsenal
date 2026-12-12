@@ -1,6 +1,6 @@
 // All animations of one gun.
 import { staticClips, reloadBase } from './poses.mjs';
-import { buildClip, restingArmValues, HANDS } from './clip.mjs';
+import { buildClip, clipLength, restingArmValues, HANDS } from './clip.mjs';
 import { reloadClips } from './timelines.mjs';
 import { sampleTrack } from './rig.mjs';
 import { readJson } from './json.mjs';
@@ -15,7 +15,7 @@ const HIDDEN = { magazine_old: { scale: 0 }, magazine_new: { scale: 0 } };
 export function clipsOf(stage, namesOnly) {
 	const out = namesOnly ? { hold: 0, run: 0, hipfire: 0, aim: 0 } : staticClips(stage);
 	for (const [name, line] of Object.entries(reloadClips(stage))) out[name] = namesOnly ? 0 : {
-		loop: line.loop || 'hold_on_last_frame', animation_length: line.length, override_previous_animation: true,
+		loop: line.loop || 'hold_on_last_frame', animation_length: clipLength(line), override_previous_animation: true,
 		anim_time_update: `q.anim_time + q.delta_time*${SPEED[name.replace('_empty', '')]}`,
 		bones: { ...reloadBase(stage), ...HIDDEN, ...buildClip(stage, line).bones }
 	};
@@ -44,7 +44,7 @@ export function shootArms(first, third) {
 			const rest = restingArmValues(stage, 'hipfire')[bone];
 			return buildClip(stage, line).samples[bone][channel].map(s => ({ t: s.t, v: sub(s.v, rest[channel]) }));
 		});
-		const times = [...new Set(samples.flatMap(list => reduce(list, channel === 'rotation' ? 0.4 : 0.03).map(s => s.t)))].sort((a, b) => a - b);
+		const times = [...new Set(samples.flatMap(list => reduce(list, channel === 'rotation' ? 0.1 : 0.008).map(s => s.t)))].sort((a, b) => a - b);
 		const n = v => +v.toFixed(3) + 0;
 		return Object.fromEntries(times.map(t => {
 			const [a, b] = samples.map(list => list.find(s => s.t === t).v);
