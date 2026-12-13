@@ -1,4 +1,4 @@
-import { HudElement, HudVisibility, Player, system } from '@minecraft/server';
+import { Player, system } from '@minecraft/server';
 import { Vector3 } from '../Math/Vector3.js';
 import { Global } from '../Global.js';
 import { AnimationLink } from "../AnimationLink.js";
@@ -60,7 +60,6 @@ function renewScopeZoom(player, firearmObject) {
     }
     player.removeEffect("speed");
     player.removeEffect("slowness");
-    player.onScreenDisplay.setHudVisibility(HudVisibility.Hide, [HudElement.Crosshair]);
     if(firearmObject instanceof GunWithAbility && firearmObject.leftClickAbilityAttribute instanceof SwitchScopeZoomAttribute) {
         const firearmContainerSlot = ItemUtil.getSelectedContainerSlot(player);
         if(firearmContainerSlot !== null && (firearmContainerSlot.getDynamicProperty(Global.ItemAbilityDynamicProperties.currentScopeZoom) === 1 || firearmContainerSlot.getDynamicProperty(Global.ItemAbilityDynamicProperties.currentScopeZoom) === undefined)) {
@@ -100,7 +99,6 @@ function tryRemoveScopeZoom(player) {
     if(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_aiming) === false) { return; }
     player.removeEffect("speed");
     player.removeEffect("slowness");
-    player.onScreenDisplay.setHudVisibility(HudVisibility.Reset, [HudElement.Crosshair]);
     player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_aiming, false);
     AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_aiming);
 }

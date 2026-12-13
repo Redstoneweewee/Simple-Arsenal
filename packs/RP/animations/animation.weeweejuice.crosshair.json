@@ -1,0 +1,36 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.weeweejuice.crosshair": {
+			"loop": true,
+			"bones": {
+				"camera": {
+					"position": ["v.camera_x", "v.camera_y", "v.camera_z"],
+					"rotation": ["q.camera_rotation(0)", "q.camera_rotation(1)", 0]
+				},
+				"crosshair": {
+					"position": ["-math.sin(v.x)*64", "math.sin(v.y)*64", -64],
+					"scale": 0.1499
+				},
+				"crosshair_top": {
+					"position": [0, "v.gap*7.4526", 0]
+				},
+				"crosshair_bottom": {
+					"position": [0, "-v.gap*7.4526", 0]
+				},
+				"crosshair_right": {
+					"position": ["v.gap*7.4526", 0, 0]
+				},
+				"crosshair_left": {
+					"position": ["-v.gap*7.4526", 0, 0]
+				}
+			}
+		},
+		"animation.weeweejuice.crosshair_mine": {
+			"animation_length": 0.05,
+			"timeline": {
+				"0.0": "v.mine_until = q.life_time + 4;"
+			}
+		}
+	}
+}

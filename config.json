@@ -21,6 +21,10 @@
 				"url": "github.com/Bedrock-OSS/regolith-filters",
 				"version": "1.1.1"
 			},
+			"shared_settings": {
+				"runWith": "nodejs",
+				"script": "./tools/shared_settings/apply.mjs"
+			},
 			"json_convert": {
 				"url": "github.com/Bedrock-OSS/regolith-filters",
 				"version": "1.0.0"
@@ -43,6 +47,9 @@
 					"target": "development"
 				},
 				"filters": [
+					{
+						"filter": "shared_settings"
+					},
 					{
 						"filter": "texture_list"
 					}

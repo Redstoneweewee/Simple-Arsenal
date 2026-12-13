@@ -1,0 +1,44 @@
+# Shared settings of Simple Arsenal
+#
+# Values that are needed in more than one place (scripts, animations, entities, items).
+# Change them ONLY here. When you save, "regolith watch" copies them to all places.
+# Without Regolith, run:  node tools/shared_settings/apply.mjs
+#
+# Where each value goes is explained in .claude/skills/shared-settings/SKILL.md
+# Only numbers are allowed. 20 ticks = 1 second.
+
+# How the gun swings from side to side while walking and sprinting. The crosshair swings with it.
+gun_swing:
+  speed: 28.6275              # higher = faster. Degrees for each 1 of query.modified_distance_moved
+  catch_up_seconds: 0.1       # how fast the client corrects small differences with the server
+
+# The floating crosshair. Bullets go where it is, so the scripts and the resource pack need the same numbers.
+crosshair:
+  turn_lag_seconds: 0.08      # how far it trails behind when turning: the distance the view turns in this time
+  turn_smooth_seconds: 0.08   # higher = softer start and stop of the trailing
+  turn_lag_max_degrees: 3.5   # the furthest it can trail, however fast you turn
+  walk_swing_degrees: 0.7     # how far it swings to each side while walking
+  walk_swing_height: 0.6      # up and down compared to the sides. 0 = only from side to side
+  sprint_swing_degrees: 1.5
+  sprint_swing_height: 0.26
+  swing_smooth_seconds: 0.15  # how fast the swing starts, stops and changes between walking and sprinting
+
+# How long the gun stays up after shooting, before it goes back to the normal or sprinting pose
+hipfire:
+  stay_seconds: 2.5
+
+# Highest values that the scripts send to the client. More gives an error in the game.
+limits:
+  max_firing_rate: 1200       # rounds per minute
+  max_recoil: 130
+
+# Bullets in a full magazine. The names are item ids: they stay the same when you change the number.
+magazines:
+  ar_magazine_30: 30          # AK-47, AKM, M4A1
+  ar_magazine_50: 50
+  dmr_magazine_15: 15         # AR-15, HK417
+  smg_magazine_24: 24         # UMP45
+  p90_magazine_50: 50         # P90
+  sniper_magazine_3: 3        # MK13
+  sniper_magazine_6: 6        # AWM
+  pistol_magazine_8: 8        # Desert Eagle

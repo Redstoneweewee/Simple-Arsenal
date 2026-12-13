@@ -9,18 +9,20 @@ import { glassBlocks } from './1Enums/GlassBlockArrays.js';
 import { AnimationTypes } from './1Enums/AnimationEnums.js';
 import { FiringModes } from './1Enums/FirearmEnums.js';
 import { Vector3 } from './Math/Vector3.js';
-import { Mat3, RandVec } from './Math/MADLAD/index.js';
+import { RandVec } from './Math/MADLAD/index.js';
 import { AnimationLink } from './AnimationLink.js';
 import { excludedFamilies, excludedGameModes, excludedTypes } from './1Enums/HitExclusionArrays.js';
 import { ReloadTypes } from './1Enums/ReloadEnums.js';
 import { SettingsTypes } from './1Enums/SettingsEnums.js';
 import { SettingsUtil } from './UtilitiesInit.js';
+import { getFirearmAim, renewCrosshair } from './Crosshair/Crosshair.js';
 //import { Mat3, RandVec } from '@madlad3718/mcveclib';
 
 
 const humanoidHeadSize = 0.5;
 const playerHeadSize = 0.5;
 const playerHeightUntilHead = 1.31;
+const eyeHeightOffset = 0.1; //getHeadLocation() is this much below the camera, bullets have to start at the camera to hit what the crosshair is on
 
 const HitMarkerVariants = {
     none: "none",
@@ -49,6 +51,7 @@ function shoot(player, firearm) {
     //console.log(`ammoCount: ${ammoCount}, isReloading: ${player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading)}`);
 
 
+    renewCrosshair(player, firearm); //before the recoil, so the bullet uses the crosshair size the player saw while shooting
     FirearmUtil.tryIncreaseRecoil(player, firearm);
     player.setDynamicProperty(Global.PlayerDynamicProperties.script.lastShootTick, system.currentTick);
     if(firearm.cooldownDuration > 0) {
@@ -195,6 +198,7 @@ function doShootRayCasts(player, gun) {
     let hitBlock = false;
     let blockDirection = null;
     const headLocation = player.getHeadLocation();
+    headLocation.y += eyeHeightOffset;
 
     const blockRayCast = player.dimension.getBlockFromRay(headLocation, shootDirection, { maxDistance: gun.range, includeLiquidBlocks: false, includePassableBlocks: false });
 
@@ -217,7 +221,6 @@ function doShootRayCasts(player, gun) {
         blockDirection = lastBlockRayCast.face;
         hitPosition = new Vector3(lastBlockRayCast.block.location.x, lastBlockRayCast.block.location.y, lastBlockRayCast.block.location.z).add(lastBlockRayCast.faceLocation).sub(new Vector3(shootDirection.x, shootDirection.y, shootDirection.z).multiplyScalar(0.0001));
         hitPosition.sub(new Vector3(shootDirection.x, shootDirection.y, shootDirection.z).multiplyScalar(0.02));
-        hitPosition.y += 0.1;
     }
 
     const entityRayCast = player.dimension.getEntitiesFromRay(headLocation, shootDirection, { 
@@ -281,36 +284,16 @@ function doShootRayCasts(player, gun) {
  * @param {FirearmDef.Firearm} firearm
  * @returns {Vector3}
  */
-function calculateShootDirection(player, firearm) {    
-    const view = player.getViewDirection();
+function calculateShootDirection(player, firearm) {
+    const aim = getFirearmAim(player, firearm);
 
-
-    let recoil = Number(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.recoil));
-    if(Number.isNaN(recoil)) { recoil = 0; }
-    
-    let recoilMultiplier = 1.0;
-    if(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_aiming)) {
-        recoilMultiplier = firearm.scopeAttribute.recoilMultiplier;
-    }
-
-    let degrees = firearm.minSpreadDegrees + (firearm.maxSpreadDegrees-firearm.minSpreadDegrees)*(recoil/100);
-    if(degrees > firearm.maxSpreadDegrees) { degrees = firearm.maxSpreadDegrees; }
-    degrees = degrees*recoilMultiplier;
-    //console.log(`degrees: ${degrees}`);
-    
-
-    const theta = NumberUtil.getRandomFloat(-degrees, degrees)/180*Math.PI;
+    const theta = NumberUtil.getRandomFloat(-aim.spreadDegrees, aim.spreadDegrees)/180*Math.PI;
     const randDir2 = RandVec.circle();
-    const offset = new Vector3(randDir2.x, 0, randDir2.y);
     const mag = Math.tan(theta);
-    offset.multiplyScalar(mag);
-    const basis = Mat3.buildTNB(view);
-
-    //const basisStr = `[${basis.m11}, ${basis.m12}, ${basis.m13}]\n[${basis.m21}, ${basis.m22}, ${basis.m23}]\n[${basis.m31}, ${basis.m32}, ${basis.m33}]`
-    //console.log(`basis: \n${basisStr}`);
-    const offsetVector = Mat3.mul(basis, offset);
-    //console.log(`view: ${view.x}, ${view.y}, ${view.z}`);
-    return new Vector3(view.x, view.y, view.z).add(offsetVector);
+    return aim.direction
+        .add(aim.right.multiplyScalar(randDir2.x*mag))
+        .add(aim.up.multiplyScalar(randDir2.y*mag))
+        .normalize();
 }
 
 /**

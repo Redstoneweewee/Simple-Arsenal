@@ -1,4 +1,5 @@
 import * as Def from "../2Definitions/CraftingDefinition.js";
+import { SharedSettings } from '../SharedSettings.js';
 
 
 
@@ -217,7 +218,7 @@ const FirearmCraftingObjects = [
 const MagazineCraftingObjects = [
     new Def.Crafting({
         itemTypeId: "yes:ar_magazine_30",
-        name: "AR Magazine\n[§q30 Rounds§r]",
+        name: `AR Magazine\n[§q${SharedSettings.magazines.ar_magazine_30} Rounds§r]`,
         imagePath: "textures/scripting_ui/magazines/ar_30",
         amount: 1,
         craftingItems: [
@@ -237,7 +238,7 @@ const MagazineCraftingObjects = [
     }),
     new Def.Crafting({
         itemTypeId: "yes:ar_magazine_50",
-        name: "AR Magazine\n[§q50 Rounds§r]",
+        name: `AR Magazine\n[§q${SharedSettings.magazines.ar_magazine_50} Rounds§r]`,
         imagePath: "textures/scripting_ui/magazines/ar_50",
         amount: 1,
         craftingItems: [
@@ -257,7 +258,7 @@ const MagazineCraftingObjects = [
     }),
     new Def.Crafting({
         itemTypeId: "yes:dmr_magazine_15",
-        name: "DMR Magazine\n[§q15 Rounds§r]",
+        name: `DMR Magazine\n[§q${SharedSettings.magazines.dmr_magazine_15} Rounds§r]`,
         imagePath: "textures/scripting_ui/magazines/dmr_15",
         amount: 1,
         craftingItems: [
@@ -277,7 +278,7 @@ const MagazineCraftingObjects = [
     }),
     new Def.Crafting({
         itemTypeId: "yes:smg_magazine_24",
-        name: "SMG Magazine\n[§q24 Rounds§r]",
+        name: `SMG Magazine\n[§q${SharedSettings.magazines.smg_magazine_24} Rounds§r]`,
         imagePath: "textures/scripting_ui/magazines/smg_24",
         amount: 1,
         craftingItems: [
@@ -297,7 +298,7 @@ const MagazineCraftingObjects = [
     }),
     new Def.Crafting({
         itemTypeId: "yes:p90_magazine_50",
-        name: "P90 Magazine\n[§q50 Rounds§r]",
+        name: `P90 Magazine\n[§q${SharedSettings.magazines.p90_magazine_50} Rounds§r]`,
         imagePath: "textures/scripting_ui/magazines/p90_50",
         amount: 1,
         craftingItems: [
@@ -317,7 +318,7 @@ const MagazineCraftingObjects = [
     }),
     new Def.Crafting({
         itemTypeId: "yes:sniper_magazine_3",
-        name: "Sniper Magazine\n[§q3 Rounds§r]",
+        name: `Sniper Magazine\n[§q${SharedSettings.magazines.sniper_magazine_3} Rounds§r]`,
         imagePath: "textures/scripting_ui/magazines/sniper_3",
         amount: 1,
         craftingItems: [
@@ -337,7 +338,7 @@ const MagazineCraftingObjects = [
     }),
     new Def.Crafting({
         itemTypeId: "yes:sniper_magazine_6",
-        name: "Sniper Magazine\n[§q6 Rounds§r]",
+        name: `Sniper Magazine\n[§q${SharedSettings.magazines.sniper_magazine_6} Rounds§r]`,
         imagePath: "textures/scripting_ui/magazines/sniper_6",
         amount: 1,
         craftingItems: [
@@ -357,7 +358,7 @@ const MagazineCraftingObjects = [
     }),
     new Def.Crafting({
         itemTypeId: "yes:pistol_magazine_8",
-        name: "Pistol Magazine\n[§q8 Rounds§r]",
+        name: `Pistol Magazine\n[§q${SharedSettings.magazines.pistol_magazine_8} Rounds§r]`,
         imagePath: "textures/scripting_ui/magazines/pistol_8",
         amount: 1,
         craftingItems: [

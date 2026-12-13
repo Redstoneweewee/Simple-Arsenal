@@ -71,6 +71,16 @@
           "variable.hand_bob = 0.0;",
           "variable.is_not_shooting_increment = 1.0;",
           "v.max_outline_width = 0.25;",
+          // v.set_* are copied from packs/data/shared_settings/settings.yaml, change them there
+          "v.set_swing_speed = 28.6275;",
+          "v.set_swing_catch_up = 0.1;",
+          "v.set_hipfire_stay = 2.5;",
+          "v.frame_time = 0.0;",
+          "v.frame_last = 0.0;",
+          "v.swing_distance = 0.0;",
+          "v.swing_phase = 0.0;",
+          "v.swing_error = 0.0;",
+          "v.swing_sync = 0.0;",
           "v.movement_clamp = 0.0;",
           "v.movement_clamp2 = 0.0;",
           "V.movement_direction = 0.0;",
@@ -197,8 +207,12 @@
           "variable.attack_body_rot_y = Math.sin(360*Math.sqrt(variable.attack_time)) * 5.0;",
           "variable.tcos0  = (math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed / variable.gliding_speed_value) * 57.3;",
           "variable.tcos02 = (math.cos(query.modified_distance_moved * 38.17/2) * query.modified_move_speed / variable.gliding_speed_value) * 57.3;",
-          "variable.tcos0_fast = (math.cos(query.modified_distance_moved * 38.17*1.5) * query.modified_move_speed / variable.gliding_speed_value) * 57.3;",
-          "variable.tcos02_fast = (math.cos(query.modified_distance_moved * 38.17*0.75) * query.modified_move_speed / variable.gliding_speed_value) * 57.3;",
+          // The swing of the gun. The server corrects it a bit, so it swings together with the crosshair (RP/entity/crosshair_entity.json).
+          // The paperdoll & inventory share the variables, so they don't update them.
+          "v.frame_time = (v.is_paperdoll || q.is_in_ui || v.map_face_icon) ? 0 : math.clamp(q.life_time - v.frame_last, 0, 0.25);",
+          "v.frame_time > 0 ? { t.move = (q.modified_distance_moved - v.swing_distance)*v.set_swing_speed; t.fix = v.swing_error*(1-math.exp(-v.frame_time/v.set_swing_catch_up)); v.swing_phase = math.mod(v.swing_phase + t.move + t.fix + 360, 360); v.swing_error = v.swing_error - t.fix; t.sync = q.property('yes:gun_swing'); v.swing_error = t.sync != v.swing_sync ? math.min_angle(t.sync + 0.5 + t.move/2 - v.swing_phase) : v.swing_error; v.swing_sync = t.sync; v.swing_distance = q.modified_distance_moved; v.frame_last = q.life_time; };",
+          "variable.tcos0_fast = (math.cos(v.swing_phase*2) * query.modified_move_speed / variable.gliding_speed_value) * 57.3;",
+          "variable.tcos02_fast = (math.cos(v.swing_phase) * query.modified_move_speed / variable.gliding_speed_value) * 57.3;",
           "variable.first_person_rotation_factor = math.sin((1 - variable.attack_time) * 180.0);",
           "variable.hand_bob = query.life_time <0.01 ? 0.0 : variable.hand_bob + ((query.is_on_ground && query.is_alive ? math.clamp(math.sqrt(math.pow(query.position_delta(0), 2.0) + math.pow(query.position_delta(2), 2.0)), 0.0, 0.1) : 0.0) - variable.hand_bob) * 0.02;",
           "variable.map_angle = math.clamp(1 - variable.player_x_rotation / 45.1, 0.0, 1.0);",
@@ -303,7 +317,7 @@
           "v.slide_open      = !(v.is_paperdoll || q.is_in_ui) && v.locks_slide_open && !v.firearm_has_ammo && v.cock_time < 0.27;",
           "v.slide_open_time = (v.is_paperdoll || q.is_in_ui) ? v.slide_open_time : v.slide_open ? v.slide_open_time + q.delta_time : 0;",
 
-          "v.is_not_shooting_increment = (v.is_paperdoll || q.is_in_ui) ? v.is_not_shooting_increment : v.is_shooting ? 0 : math.min(1, v.is_not_shooting_increment + q.delta_time / 2.5);",
+          "v.is_not_shooting_increment = (v.is_paperdoll || q.is_in_ui) ? v.is_not_shooting_increment : v.is_shooting ? 0 : math.min(1, v.is_not_shooting_increment + q.delta_time / v.set_hipfire_stay);",
 
           "v.uses_gun_up_run = (v.is_paperdoll || q.is_in_ui) ? v.uses_gun_up_run : q.property('yes:uses_gun_up_run');",
           // Finish a low draw before beginning the lift. An existing high stride keeps its phase.

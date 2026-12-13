@@ -1,10 +1,11 @@
 import { Player, system } from '@minecraft/server';
 import { Vector3 } from '../Math/Vector3.js';
 import { Global } from '../Global.js';
+import { SharedSettings } from '../SharedSettings.js';
 import { AnimationLink } from "../AnimationLink.js";
 const Vector = new Vector3();
 
-const hipfireStayTime = 50;
+const hipfireStayTime = SharedSettings.hipfire.stay_seconds*20; //in ticks
 
 const threshold = 0.1; //A higher threshold = more of it will be center
 const maxSpeed = 0.3;

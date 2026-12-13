@@ -1,0 +1,48 @@
+{
+	"format_version": "1.17.11",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "yes:crosshair_entity",
+			"is_spawnable": false,
+			"is_summonable": true,
+			"is_experimental": false,
+			"properties": {
+				"yes:visible": {
+					"type": "bool",
+					"default": false,
+					"client_sync": true
+				},
+				"yes:spread": {
+					"type": "float",
+					"range": [0.0, 30.0],
+					"default": 0.0,
+					"client_sync": true
+				},
+				"yes:sway": {
+					"type": "int",
+					"range": [0, 1080],
+					"default": 0,
+					"client_sync": true
+				},
+				"yes:stride_speed": {
+					"type": "float",
+					"range": [0.0, 1.0],
+					"default": 0.0,
+					"client_sync": true
+				}
+			}
+		},
+		"components": {
+			"minecraft:collision_box": { "height": 0, "width": 0 },
+			"minecraft:physics": { "has_gravity": false, "has_collision": false },
+			"minecraft:pushable": { "is_pushable": false, "is_pushable_by_piston": false },
+			"minecraft:knockback_resistance": { "value": 1.0 },
+			"minecraft:body_rotation_blocked": {},
+			"minecraft:damage_sensor": {
+				"triggers": { "cause": "all", "deals_damage": false }
+			},
+			"minecraft:type_family": { "family": ["inanimate", "weeweejuice", "crosshair_entity"] },
+			"minecraft:health": { "value": 1, "max": 1 }
+		}
+	}
+}

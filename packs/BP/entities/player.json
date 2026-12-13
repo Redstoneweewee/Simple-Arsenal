@@ -130,6 +130,15 @@
           "default": 0.0,
           "client_sync": true
         },
+        "yes:gun_swing": {
+          "type": "int",
+          "range": [
+            0,
+            1080
+          ],
+          "default": 0,
+          "client_sync": true
+        },
         "yes:movement_direction": {
           "type": "enum",
           "values": ["left", "center", "right"],

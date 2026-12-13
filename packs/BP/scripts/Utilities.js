@@ -1,6 +1,7 @@
 import { Entity, EntityDamageCause, EntityHealthComponent, EntityInventoryComponent, GameMode, ContainerSlot, Player, system, ItemStack, ItemDurabilityComponent, EntityEquippableComponent, EquipmentSlot, EntityComponentTypes, ItemComponentTypes, world, EntityTypeFamilyComponent } from '@minecraft/server';
 import { Vector3 } from './Math/Vector3.js';
 import { Global } from './Global.js';
+import { SharedSettings } from "./SharedSettings.js";
 import { Firearm, Gun, Explosive, GunWithAbility } from './2Definitions/FirearmDefinition.js';
 import { FirearmTypeIds, FiringModes } from './1Enums/FirearmEnums.js';
 import { Magazine } from './2Definitions/MagazineDefinition.js';
@@ -1003,8 +1004,8 @@ class FirearmUtil {
         if(newRecoil < 0) {
             newRecoil = 0;
         }
-        else if(newRecoil > 130) {
-            newRecoil = 130;
+        else if(newRecoil > SharedSettings.limits.max_recoil) {
+            newRecoil = SharedSettings.limits.max_recoil;
         }
         player.setDynamicProperty(Global.PlayerDynamicProperties.animation.recoil, newRecoil);
         AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.recoil);
@@ -1024,8 +1025,8 @@ class FirearmUtil {
         if(newRecoil < 0) {
             newRecoil = 0;
         }
-        else if(newRecoil > 130) {
-            newRecoil = 130;
+        else if(newRecoil > SharedSettings.limits.max_recoil) {
+            newRecoil = SharedSettings.limits.max_recoil;
         }
         //console.log(`decreaseAmount: ${decreaseAmount}, newRecoil: ${newRecoil}`);
         player.setDynamicProperty(Global.PlayerDynamicProperties.animation.recoil, newRecoil);
@@ -1227,9 +1228,9 @@ class FirearmUtil {
             firingRate = 0;
             console.error("Fire rate cannot be negative.");
         }
-        else if(firingRate > 1200) { 
-            firingRate = 1200; 
-            console.error("The fastest fire rate is 1200 RPM.");
+        else if(firingRate > SharedSettings.limits.max_firing_rate) { 
+            firingRate = SharedSettings.limits.max_firing_rate; 
+            console.error(`The fastest fire rate is ${SharedSettings.limits.max_firing_rate} RPM.`);
         }
         player.setDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_firing_mode, firingMode);
         player.setDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_fire_rate, firingRate);

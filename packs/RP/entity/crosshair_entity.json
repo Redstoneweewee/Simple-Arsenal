@@ -1,0 +1,96 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "yes:crosshair_entity",
+      "materials": {
+        "default": "crosshair"
+      },
+      "textures": {
+        "default": "textures/screen_display/crosshair"
+      },
+      "geometry": {
+        "default": "geometry.weeweejuice.crosshair"
+      },
+      "scripts": {
+        "initialize": [
+          // v.set_* are copied from packs/data/shared_settings/settings.yaml, change them there
+          "v.set_turn_lag = 0.08;",
+          "v.set_turn_smooth = 0.08;",
+          "v.set_turn_lag_max = 3.5;",
+          "v.set_walk_swing = 0.7;",
+          "v.set_walk_height = 0.6;",
+          "v.set_sprint_swing = 1.5;",
+          "v.set_sprint_height = 0.26;",
+          "v.set_swing_smooth = 0.15;",
+          "v.set_swing_speed = 28.6275;",
+          "v.set_swing_catch_up = 0.1;",
+          "v.mine_until = -1.0;",
+          "v.on = 0.0;",
+          "v.time = 0.0;",
+          "v.last = 0.0;",
+          "v.yaw = 0.0;",
+          "v.pitch = 0.0;",
+          "v.lag_x = 0.0;",
+          "v.lag_y = 0.0;",
+          "v.sway_step = 0.0;",
+          "v.sway_phase = 0.0;",
+          "v.sway_shown = 0.0;",
+          "v.frame_length = 0.0167;",
+          "v.walk_swing = 0.0;",
+          "v.sprint_swing = 0.0;",
+          "v.sway_error = 0.0;",
+          "v.sway_sync = 0.0;",
+          "v.gap = 0.0;",
+          "v.x = 0.0;",
+          "v.y = 0.0;",
+          "v.camera_x = 0.0;",
+          "v.camera_y = 0.0;",
+          "v.camera_z = 0.0;"
+        ],
+        // Floating crosshair. It's an entity because in first person, Molang gives 0 for all rotations on the player, but not here.
+        // The server aims the bullets with the same math, in BP/scripts/Crosshair/CrosshairMotion.js: change both!
+        "pre_animation": [
+          // not q.delta_time, so it doesn't matter if this runs more than once in a frame
+          "v.time = math.clamp(q.life_time - v.last, 0.00001, 0.25);",
+          "v.last = q.life_time;",
+          // turning: trails behind the view
+          "v.lag_x = v.on ? v.lag_x + (-math.min_angle(q.camera_rotation(1) - v.yaw)/v.time*v.set_turn_lag - v.lag_x)*(1-math.exp(-v.time/v.set_turn_smooth)) : 0;",
+          "v.lag_y = v.on ? v.lag_y + ((q.camera_rotation(0) - v.pitch)/v.time*v.set_turn_lag - v.lag_y)*(1-math.exp(-v.time/v.set_turn_smooth)) : 0;",
+          "v.yaw = q.camera_rotation(1);",
+          "v.pitch = q.camera_rotation(0);",
+          // swinging when walking & running, together with the gun (v.swing_phase of the player). The server corrects both sometimes, so the bullets know where it is
+          "v.sway_step = q.property('yes:stride_speed')*v.time*20*v.set_swing_speed;",
+          "v.sway_phase = math.mod(v.sway_phase + v.sway_step + v.sway_error*(1-math.exp(-v.time/v.set_swing_catch_up)) + 360, 360);",
+          "v.sway_error = v.sway_error*math.exp(-v.time/v.set_swing_catch_up);",
+          "v.sway_error = q.property('yes:sway') != v.sway_sync ? math.min_angle(q.property('yes:sway') + 0.5 + v.sway_step/2 - v.sway_phase) : v.sway_error;",
+          "v.sway_sync = q.property('yes:sway');",
+          "v.walk_swing = v.walk_swing + ((v.sway_sync >= 360 && v.sway_sync < 720 ? v.set_walk_swing : 0) - v.walk_swing)*(1-math.exp(-v.time/v.set_swing_smooth));",
+          "v.sprint_swing = v.sprint_swing + ((v.sway_sync >= 720 ? v.set_sprint_swing : 0) - v.sprint_swing)*(1-math.exp(-v.time/v.set_swing_smooth));",
+          // the game draws this entity 2 frames later than the gun (measured: 33 ms at 60 FPS), so this looks 2 frames ahead
+          "v.frame_length = v.frame_length + (v.time - v.frame_length)*(1-math.exp(-v.time/0.2));",
+          "v.sway_shown = v.sway_phase + 2*v.frame_length*q.property('yes:stride_speed')*20*v.set_swing_speed;",
+          // position in degrees from the center
+          "v.x = v.lag_x/math.sqrt(1 + v.lag_x*v.lag_x/(v.set_turn_lag_max*v.set_turn_lag_max)) + (v.walk_swing - v.sprint_swing)*math.cos(v.sway_shown);",
+          "v.y = v.lag_y/math.sqrt(1 + v.lag_y*v.lag_y/(v.set_turn_lag_max*v.set_turn_lag_max)) + v.walk_swing*v.set_walk_height*math.cos(v.sway_shown*2) - v.sprint_swing*v.set_sprint_height*math.cos(v.sway_shown);",
+          // the gap in the middle in degrees, which is the bullet spread
+          "v.gap = v.on ? v.gap + (q.property('yes:spread') - v.gap)*(1-math.exp(-v.time/0.04)) : q.property('yes:spread');",
+          // only off in the first frame. The hidden entity keeps up with the visible one, so it doesn't jump when they swap
+          "v.on = 1.0;",
+          // where the camera is, seen from this entity. In model units, 16 = 1 block
+          "v.camera_x = -math.sin(q.rotation_to_camera(1))*math.cos(q.rotation_to_camera(0))*q.distance_from_camera*16;",
+          "v.camera_y = -math.sin(q.rotation_to_camera(0))*q.distance_from_camera*16 - 0.128;",
+          "v.camera_z = -math.cos(q.rotation_to_camera(1))*math.cos(q.rotation_to_camera(0))*q.distance_from_camera*16;"
+        ],
+        "animate": [ "crosshair" ]
+      },
+      "animations": {
+        "crosshair": "animation.weeweejuice.crosshair"
+      },
+      "render_controllers": [
+        // the server only tells the owner that it's theirs, other players don't see it
+        { "controller.render.weeweejuice.crosshair": "q.property('yes:visible') && q.life_time < v.mine_until" }
+      ]
+    }
+  }
+}

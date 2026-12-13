@@ -12,6 +12,7 @@ const excludedFamilies = [
  * @type {string[]}
  */
 const excludedTypes = [
+    "yes:crosshair_entity",
     "minecraft:item", 
     "minecraft:snowball", 
     "minecraft:arrow", 

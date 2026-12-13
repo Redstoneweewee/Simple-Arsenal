@@ -43,6 +43,10 @@
     // Only written into the depth buffer: whatever is drawn later and lies behind it stays away, so the world that is already there shows.
     "scope_mask:entity_nocull": {
       "+states": [ "DisableColorWrite" ]
+    },
+    "crosshair:entity_alphatest": {
+      "+states": [ "DisableCulling" ],
+      "depthFunc": "Always"
     }
   }
 }

@@ -25,3 +25,7 @@ python -I tests/harness/bds.py exec "say hi" --wait 3   # ad-hoc console command
   `profile-<scenario>-<n>p-sa|tests.cpuprofile` and prints a summary of SA's file.
   The profiler logs every call, so absolute times are inflated. Compare runs against each other,
   and read rankings rather than exact milliseconds.
+- `node tests/crosshair/compare.mjs` runs the crosshair's Molang (`crosshair_entity.json`) with its server code
+  (`CrosshairMotion.js`) and fails if the drawn crosshair and the bullets drift apart. Run it after changing either.
+- `node tools/shared_settings/apply.mjs --check` fails if a value that scripts and JSON files share isn't the same
+  everywhere. The values are in `packs/data/shared_settings/settings.yaml`.
