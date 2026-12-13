@@ -11,8 +11,11 @@
 
 const END = Infinity;
 // Sudden pushes on the gun by the magazine, along the way it moves (see kicks in clip.mjs).
-const RIP = { push: 24, lift: -80 }, SEAT = { push: 36, lift: 120 };
-const TOUCH = [0, 25, -20, 0, 8, 0]; // the hand grabs the magazine
+const RIP = { push: 38, lift: -130 }, SEAT = { push: 46, lift: 230 };
+const TOUCH = [8, 34, -30, 0, 10, 0]; // the hand grabs the magazine
+// A pose a little beside another one: [yaw, pitch, roll, right, up, back]. Before every contact the gun leans into it and afterwards
+// it gives way, so that it is always on the way somewhere.
+export const near = (s, name, by) => s.poses[name].map((v, i) => v + by[i]);
 
 export function reloadClips(stage) {
 	const s = stage.settings, make = { magazine, p90, pistol, shotgun }[s.reload];
@@ -25,6 +28,7 @@ export function reloadClips(stage) {
 
 const belt = s => ({ view: s.belt, turn: [0, 10, -20] });
 const emptyHand = s => ({ view: s.belt, reach: s.reach.magazine, size: s.size.magazine }); // same grip as on a magazine there
+const flung = s => ({ view: s.fling.at, turn: s.fling.turn }); // the old magazine on its way, thrown to the left
 const pulled = (s, part = 1) => ({ move: s.magazine.out.map(v => v * part), rock: s.magazine.rock * Math.min(1, part * 1.5) });
 
 // Rifles, submachine gun and sniper rifles: magazine from below.
@@ -33,13 +37,13 @@ function magazine(s) {
 		swap: {
 			length: 1.85, raised: true,
 			gun: [
-				{ t: 0, pose: 'reload' }, { t: 0.50, pose: 'reload' }, { t: 0.98, pose: 'reload_high' },
-				{ t: 1.16, pose: 'reload_high' }, { t: 1.50, pose: 'reload_seat' }
+				{ t: 0, pose: 'reload' }, { t: 0.36, pose: near(s, 'reload', [3, -6, 7, 0.1, -0.4, 0.2]) }, { t: 0.72, pose: near(s, 'reload_high', [5, 5, -9, -0.2, 0.3, 0.3]) },
+				{ t: 1.16, pose: 'reload_high' }, { t: 1.46, pose: near(s, 'reload_seat', [-2, -8, 7, 0.1, -0.5, -0.2]) }, { t: 1.72, pose: 'reload_seat' }
 			],
 			kicks: [{ t: 0.27, v: TOUCH }, { t: 0.40, ...RIP }, { t: 1.55, ...SEAT }],
 			magazine: [
 				{ t: 0, at: 'seated' }, { t: 0.37, at: 'seated' },             // 0.40 sound: magazine out
-				{ t: 0.80, at: belt(s), through: [pulled(s)] }, { t: 0.99, at: belt(s) },
+				{ t: 1.0, at: belt(s), through: [pulled(s, 0.8), flung(s)], ease: 'fling' }, { t: 1.01, at: belt(s) },
 				{ t: 1.62, at: 'seated', through: [pulled(s)] }               // 1.55 sound: magazine in, it is all but home then
 			],
 			left: [{ on: 'grip_left', from: 0, to: 0.04 }, { on: 'magazine', from: 0.27, to: END, arc: [0, -1.5, 0.5] }]
@@ -47,7 +51,7 @@ function magazine(s) {
 		// No magazine in the gun and the old one already away: only a new one goes in.
 		no_swap: {
 			length: 0.8, raised: true,
-			gun: [{ t: 0, pose: 'reload' }, { t: 0.45, pose: 'reload_seat' }],
+			gun: [{ t: 0, pose: 'reload' }, { t: 0.40, pose: near(s, 'reload_seat', [-2, -7, 6, 0.1, -0.4, -0.2]) }, { t: 0.66, pose: 'reload_seat' }],
 			kicks: [{ t: 0.50, ...SEAT }],
 			hidden: [[0, 0.2]],
 			magazine: [{ t: 0, at: belt(s) }, { t: 0.18, at: belt(s) }, { t: 0.55, at: 'seated', through: [pulled(s)] }], // 0.50 sound: magazine in
@@ -63,8 +67,8 @@ function handle(s) {
 	const d = s.charge.travel;
 	return {
 		length: 0.85, raised: true, settle: 0.1,
-		gun: [{ t: 0, pose: 'reload_seat' }, { t: 0.40, pose: 'charge' }],
-		kicks: [{ t: 0.50, v: [0, 30, -30, 0, 0, 14] }, { t: 0.73, v: [0, -60, 30, 0, 6, -24] }],
+		gun: [{ t: 0, pose: 'reload_seat' }, { t: 0.36, pose: near(s, 'charge', [2, -4, 5, 0, -0.2, -0.3]) }, { t: 0.66, pose: near(s, 'charge', [-2, 6, -5, 0, 0.2, 0.5]) }, { t: 0.85, pose: 'charge' }],
+		kicks: [{ t: 0.49, v: [10, 60, -50, 0, 4, 26] }, { t: 0.73, v: [-8, -130, 70, 0, 10, -42] }],
 		parts: { charging_handle: { position: [{ t: 0.48, v: [0, 0, 0] }, { t: 0.60, v: [0, 0, d], ease: 'out' }, { t: 0.67, v: [0, 0, d] }, { t: 0.73, v: [0, 0, 0], ease: 'in' }] } }, // 0.50 back, 0.70 forward
 		left: [{ on: 'magazine', from: 0, to: 0.02 }, { on: 'charge', from: 0.42, to: 0.655, arc: [-2.5, 0, 2] }, { on: { on: 'charge', offset: [-1.5, 0, d + 1] }, from: 0.76, to: END, ease: 'out' }]
 	};
@@ -76,8 +80,8 @@ function rack(s) {
 	const d = s.charge.travel;
 	return {
 		length: 0.85, raised: true, settle: 0.1,
-		gun: [{ t: 0, pose: 'reload_seat' }, { t: 0.40, pose: 'charge' }],
-		kicks: [{ t: 0.50, v: [0, 40, 0, 0, 0, 20] }, { t: 0.72, v: [0, -60, -20, 0, 4, -26] }],
+		gun: [{ t: 0, pose: 'reload_seat' }, { t: 0.36, pose: near(s, 'charge', [2, -4, 6, 0, -0.2, -0.3]) }, { t: 0.66, pose: near(s, 'charge', [-2, 6, -4, 0, 0.2, 0.5]) }, { t: 0.85, pose: 'charge' }],
+		kicks: [{ t: 0.49, v: [-10, 70, 30, 0, 0, 30] }, { t: 0.72, v: [8, -130, -50, 0, 8, -44] }],
 		parts: { charging_handle: { position: [{ t: 0.48, v: [0, 0, 0] }, { t: 0.60, v: [0, 0, d], ease: 'out' }, { t: 0.66, v: [0, 0, d] }, { t: 0.72, v: [0, 0, 0], ease: 'in' }] } }, // 0.50 back, 0.70 forward
 		left: [{ on: 'magazine', from: 0, to: 0.02 }, support],
 		right: [
@@ -98,7 +102,7 @@ function bolt(s) {
 	return {
 		length: 1, raised: true, settle: 0.1,
 		gun: [{ t: 0, pose: 'reload_seat' }, { t: 0.38, pose: 'charge' }],
-		kicks: [{ t: 0.38, v: [0, 20, 60, 0, 0, 0] }, { t: 0.56, v: [0, 50, 0, 0, 6, 22] }, { t: 0.78, v: [0, -40, 0, 0, -4, -20] }, { t: 0.88, v: [0, -10, -50, 0, 0, 0] }],
+		kicks: [{ t: 0.36, v: [0, 30, 110, 0, 4, 0] }, { t: 0.54, v: [0, 90, 0, 0, 8, 36] }, { t: 0.76, v: [0, -80, 0, 0, -6, -34] }, { t: 0.87, v: [0, -20, -100, 0, -4, 0] }],
 		parts: boltTrack(s, [0.34, 0.44, 0.56, 0.66, 0.78, 0.88]),       // 0.50 sound: back, 0.70 sound: forward
 		left: [{ on: 'magazine', from: 0, to: 0.02 }, support],
 		right: [{ on: 'grip_right', from: 0, to: 0.06 }, { on: 'charge', from: 0.33, to: END, arc: [1.5, 0, 0.5] }]
@@ -112,14 +116,15 @@ function p90(s) {
 	const high = { view: s.belt, turn: [0, 0, 20] }, way = s.magazine.way.map(([back, tilt]) => ({ move: [0, 0, back], rock: -tilt }));
 	const above = { move: s.magazine.clear, rock: -8 }, almost = way[0];
 	const over = { on: 'smack', offset: [-0.6, 4.6, 1.2] }; // the palm, before the hit
-	const pressed = { move: [0, -0.12, 0], rock: 0 }, HIT = { push: 70, lift: 110, quick: 0.03 };
+	const pressed = { move: [0, -0.12, 0], rock: 0 }, HIT = { push: 78, lift: 150, quick: 0.035 };
 	const slam = t => [{ t: t - 0.015, at: almost }, { t: t + 0.005, at: pressed, ease: 'linear' }, { t: t + 0.03, at: pressed }, { t: t + 0.13, at: 'seated' }];
 	const swap = {
 		length: 2.2, raised: true, settle: 0.1,
 		gun: [
-			{ t: 0, pose: 'reload' }, { t: 0.42, pose: 'reload' }, { t: 0.9, pose: 'reload_high' }, { t: 1.2, pose: 'reload_high' }, { t: 1.5, pose: 'reload_seat' }
+			{ t: 0, pose: 'reload' }, { t: 0.3, pose: near(s, 'reload', [2, 4, 4, 0, 0.3, 0.2]) }, { t: 0.75, pose: near(s, 'reload_high', [3, -4, -6, 0.1, -0.3, 0.2]) }, { t: 1.2, pose: 'reload_high' }, { t: 1.5, pose: near(s, 'reload_seat', [-2, 3, 4, 0, 0.2, 0]) },
+			{ t: 1.8, pose: near(s, 'reload_seat', [1, 5, 2, 0, 0.5, 0.1]) }, { t: 2.1, pose: 'reload_seat' }
 		],
-		kicks: [{ t: 0.31, push: 16, lift: -35 }, { t: 1.55, push: 16, lift: -15 }, { t: 1.94, ...HIT }],
+		kicks: [{ t: 0.31, push: 26, lift: -60 }, { t: 1.55, push: 24, lift: -30 }, { t: 1.94, ...HIT }],
 		magazine: [
 			{ t: 0, at: 'seated' }, { t: 0.28, at: 'seated' },             // 0.30 sound: magazine out
 			{ t: 0.92, at: high, through: [...way, above], ease: 'in' }, { t: 0.95, at: high },
@@ -133,8 +138,8 @@ function p90(s) {
 	};
 	const no_swap = {
 		length: 1.5, raised: true, settle: 0.1,
-		gun: [{ t: 0, pose: 'reload' }, { t: 0.4, pose: 'reload_high' }, { t: 0.8, pose: 'reload_seat' }],
-		kicks: [{ t: 0.85, push: 16, lift: -15 }, { t: 1.24, ...HIT }],
+		gun: [{ t: 0, pose: 'reload' }, { t: 0.4, pose: 'reload_high' }, { t: 0.8, pose: near(s, 'reload_seat', [-2, 3, 4, 0, 0.2, 0]) }, { t: 1.1, pose: near(s, 'reload_seat', [1, 5, 2, 0, 0.5, 0.1]) }, { t: 1.4, pose: 'reload_seat' }],
+		kicks: [{ t: 0.85, push: 24, lift: -30 }, { t: 1.24, ...HIT }],
 		hidden: [[0, 0.36]],
 		magazine: [
 			{ t: 0, at: high }, { t: 0.34, at: high }, { t: 0.95, at: almost, through: [above, ...way.slice(1).reverse()] }, // 0.90 on
@@ -146,7 +151,7 @@ function p90(s) {
 	const cock = {
 		length: 0.65, raised: true, settle: 0.08,
 		gun: [{ t: 0, pose: 'reload_seat' }, { t: 0.26, pose: 'charge' }],
-		kicks: [{ t: 0.27, v: [0, 20, -50, 0, 0, 20] }, { t: 0.56, v: [0, -30, 20, 0, 0, -18] }],
+		kicks: [{ t: 0.26, v: [6, 40, -80, 0, 2, 32] }, { t: 0.54, v: [-6, -80, 50, 0, 4, -32] }],
 		parts: { charging_handle: { position: [{ t: 0.24, v: [0, 0, 0] }, { t: 0.37, v: [0, 0, d], ease: 'out' }, { t: 0.48, v: [0, 0, d] }, { t: 0.55, v: [0, 0, 0], ease: 'in' }] } }, // 0.25 back, 0.55 forward
 		left: [{ on: 'smack', from: 0, to: 0.01 }, { on: 'charge', from: 0.23, to: 0.46, arc: [-2, 0, 0] }, { on: { on: 'charge', offset: [-1.5, 0, d + 0.5] }, from: 0.58, to: END, ease: 'out' }]
 	};
@@ -161,8 +166,9 @@ function pistol(s) {
 	// An empty pistol looks different, so swap and no_swap have a second version ("empty") for it.
 	const swap = empty => ({
 		length: 1.6, raised: true, ...open(empty),
-		gun: [{ t: 0, pose: 'reload' }, { t: 0.78, pose: 'reload' }, { t: 0.98, pose: 'reload_high' }, { t: 1.22, pose: 'reload_seat' }],
-		kicks: [{ t: 0.78, v: [0, 40, 50, 0, 16, 0] }, { t: 1.25, ...SEAT }],
+		gun: [{ t: 0, pose: 'reload' }, { t: 0.5, pose: near(s, 'reload', [8, 12, -14, -0.2, 0.4, 0.6]) }, { t: 0.74, pose: near(s, 'reload', [-8, -16, 24, 0.4, -0.9, 0.2]) }, { t: 0.96, pose: near(s, 'reload_high', [8, 8, -14, -0.2, 0.4, 0.5]) },
+			{ t: 1.18, pose: near(s, 'reload_seat', [-2, -6, 6, 0, -0.4, 0]) }, { t: 1.42, pose: 'reload_seat' }],
+		kicks: [{ t: 0.77, v: [0, 130, -170, 0, 26, 0] }, { t: 1.25, ...SEAT }],
 		magazine: [
 			{ t: 0, at: 'seated' }, { t: 0.78, at: 'seated' }, { t: 0.94, at: fallen, ease: 'fall' },  // 0.80 sound: magazine out
 			{ t: 0.95, at: belt(s), jump: true }, { t: 1.28, at: 'seated', through: [pulled(s)] } // 1.25 sound: magazine in
@@ -171,7 +177,7 @@ function pistol(s) {
 	});
 	const noSwap = empty => ({
 		length: 0.8, raised: true, ...open(empty),
-		gun: [{ t: 0, pose: 'reload' }, { t: 0.42, pose: 'reload_seat' }],
+		gun: [{ t: 0, pose: 'reload' }, { t: 0.40, pose: near(s, 'reload_seat', [-2, -6, 6, 0, -0.4, 0]) }, { t: 0.64, pose: 'reload_seat' }],
 		kicks: [{ t: 0.50, ...SEAT }],
 		hidden: [[0, 0.2]],
 		magazine: [{ t: 0, at: belt(s) }, { t: 0.18, at: belt(s) }, { t: 0.54, at: 'seated', through: [pulled(s)] }], // 0.50 sound: magazine in
@@ -181,7 +187,7 @@ function pistol(s) {
 	const cock = {
 		length: 0.65, raised: true, settle: 0.08,
 		gun: [{ t: 0, pose: 'reload_seat' }, { t: 0.28, pose: 'charge' }],
-		kicks: [{ t: 0.30, v: [0, 60, -20, 0, 0, 20] }, { t: 0.50, v: [0, -110, 10, 0, 0, -26] }],
+		kicks: [{ t: 0.29, v: [8, 90, -50, 0, 2, 30] }, { t: 0.49, v: [-6, -190, 50, 0, 4, -44] }],
 		parts: {
 			charging_handle: { position: [{ t: 0.28, v: [0, 0, back] }, { t: 0.37, v: [0, 0, d], ease: 'out' }, { t: 0.43, v: [0, 0, d] }, { t: 0.50, v: [0, 0, 0], ease: 'in' }] }, // 0.30 back, 0.50 forward
 			hammer: { rotation: [{ t: 0.49, v: [-80, 0, 0] }, { t: 0.55, v: [0, 0, 0] }] }
@@ -197,8 +203,8 @@ function shotgun(s) {
 	return {
 		swap: {
 			length: 0.75, repeat: true, raised: true,
-			gun: [{ t: 0, pose: 'reload' }, { t: 0.40, pose: 'reload_seat' }, { t: 0.56, pose: 'reload_seat' }, { t: 0.75, pose: 'reload' }],
-			kicks: [{ t: 0.50, push: 22, lift: 70 }],
+			gun: [{ t: 0, pose: 'reload' }, { t: 0.38, pose: near(s, 'reload_seat', [2, -6, 6, 0, -0.3, 0]) }, { t: 0.56, pose: near(s, 'reload_seat', [-1, 2, -3, 0, 0.1, 0]) }, { t: 0.75, pose: 'reload' }],
+			kicks: [{ t: 0.49, push: 34, lift: 120 }],
 			hidden: [[0, 0.06]],
 			magazine: [{ t: 0, at: { view: s.belt, turn: [20, 20, -20] } }, { t: 0.04, at: { view: s.belt, turn: [20, 20, -20] } }, { t: 0.54, at: 'seated', through: [below, gate] }], // 0.50 sound: shell in
 			left: [{ on: 'magazine', from: 0, to: 0.44 }, { on: { on: 'shell_port', offset: [0, -0.4, -0.6] }, from: 0.50, to: 0.54, ease: 'in' }, { on: emptyHand(s), from: 0.74, to: END }],
@@ -207,7 +213,7 @@ function shotgun(s) {
 		cock: {
 			length: 0.5, raised: true, settle: 0.08,
 			gun: [{ t: 0, pose: 'reload' }, { t: 0.2, pose: 'charge' }],
-			kicks: [{ t: 0.21, v: [0, 60, 0, 0, 8, 30] }, { t: 0.40, v: [0, -50, 0, 0, -6, -30] }],
+			kicks: [{ t: 0.2, v: [4, 100, -30, 0, 12, 44] }, { t: 0.39, v: [-4, -110, 40, 0, -8, -46] }],
 			parts: { slide: { position: [{ t: 0.20, v: [0, 0, 0] }, { t: 0.28, v: [0, 0, d], ease: 'out' }, { t: 0.33, v: [0, 0, d] }, { t: 0.41, v: [0, 0, 0] }] } }, // 0.20 back, 0.40 forward
 			left: [{ on: emptyHand(s), from: 0, to: 0.01 }, { on: 'grip_left', from: 0.18, to: END }]
 		}

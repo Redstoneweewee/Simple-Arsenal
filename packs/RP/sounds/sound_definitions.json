@@ -527,6 +527,33 @@
             }
          ]
       },
+      "firearm.dry_fire" : {
+         "max_distance" : 200.0,
+         "sounds" : [
+				{
+            "name": "sounds/abilities/switch_firing_mode",
+            "pitch" : 1.6,
+            "volume" : 0.7
+            }
+         ]
+      },
+      "firearm.magazine_tap" : {
+         "max_distance" : 200.0,
+         "sounds" : [
+				{
+            "name": "sounds/reload/smg/p90/p90_smack_magazine",
+            "volume" : 0.6
+            }
+         ]
+      },
+      "firearm.draw" : {
+         "max_distance" : 200.0,
+         "sounds" : [
+            "sounds/reload/holster/holster_out_1",
+            "sounds/reload/holster/holster_out_2",
+            "sounds/reload/holster/holster_out_3"
+         ]
+      },
       "firearm.switch_scope_zoom_to_default" : {
          "max_distance" : 200.0,
          "sounds" : [

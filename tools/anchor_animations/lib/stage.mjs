@@ -18,7 +18,7 @@ export const FIRST_PERSON_BASE = { root: { rotation: [90, 360, -180], position: 
 export const ARMS = {
 	magazine_leftArm: { palm: [6, 17.4, 0], elbow: [0, 0, 1], up: [0, 1, 0] },
 	charge_rightArm: { palm: [-6, 17.4, 0], elbow: [0, 0, 1], up: [0, 1, 0] },
-	body_leftArm: { palm: [6, 14, -1.4], elbow: [0, 1, 0], up: [0, 0, -1] },
+	body_leftArm: { palm: [6, 13, 0], elbow: [0, 1, 0], up: [0, 0, -1] },
 	body_rightArm: { palm: [-6, 14, -1.4], elbow: [0, 1, 0], up: [0, 0, -1] }
 };
 
@@ -91,14 +91,23 @@ export class Stage {
 		return { rotation, position: flip(sub(apply(local, pivot), pivot)) };
 	}
 
-	// Values for an arm bone (child of the gun) from a hand frame in gun space.
+	// Values for an arm bone from a hand frame in gun space.
 	// `size` makes the arm thinner around the palm, for small things that a full fist would hide.
-	armValues(bone, frame, near, size = 1) {
+	armValues(bone, frame, near, size = 1, gun, fixedLength) {
+		// The third-person free arm belongs to the shoulder. Convert the hand from gun space
+		// before solving it, so a blend that raises the gun doesn't lift the shoulder with it.
+		let length = 1;
+		if (bone === 'body_leftArm') {
+			frame = matMul(gun, frame);
+			const distance = Math.hypot(...sub([frame[3], frame[7], frame[11]], this.settings.shoulders.left));
+			// Nine units from the pivot to the palm. Leave a small overlap at the shoulder.
+			length = fixedLength ?? Math.max(0.82, distance / 9.5);
+		}
 		const value = this.boneValues(bone, matMul(frame, REST[bone]), near);
 		const arm = ARMS[bone], pivot = flip(this.model.bones.get(bone).pivot), long = arm.elbow.findIndex(v => v);
 		const turn = rotationOnly(matMul(frame, REST[bone]));
-		const from = sub(flip(arm.palm), pivot), scale = [0, 1, 2].map(i => i === long ? 1 : size);
-		if (size !== 1) value.position = flip(sub(sub([frame[3], frame[7], frame[11]], pivot), applyDir(turn, from.map((v, i) => v * scale[i]))));
+		const from = sub(flip(arm.palm), pivot), scale = [0, 1, 2].map(i => i === long ? length : size);
+		if (size !== 1 || length !== 1) value.position = flip(sub(sub([frame[3], frame[7], frame[11]], pivot), applyDir(turn, from.map((v, i) => v * scale[i]))));
 		return { ...value, scale };
 	}
 

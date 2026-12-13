@@ -12,6 +12,7 @@ class Firearm {
      * normalName:          string,
      * firingMode:          string,
      * firingRate:          number,
+     * usesGunUpRun:        boolean,
      * minSpreadDegrees:    number,
      * maxSpreadDegrees:    number,
      * magazineAttribute:   MagazineAttribute,
@@ -25,6 +26,8 @@ class Firearm {
         this.normalName       = def.normalName;
         this.firingMode       = def.firingMode;
         this.firingRate       = def.firingRate;
+        /** Whether the gun is raised after a second of sprinting. If not, it stays low. */
+        this.usesGunUpRun     = def.usesGunUpRun;
         this.minSpreadDegrees = def.minSpreadDegrees;
         this.maxSpreadDegrees = def.maxSpreadDegrees;
         

@@ -102,6 +102,7 @@ class Global {
             is_reloading:               "is_reloading",                //boolean reset across reload
             should_start_cock:          "should_start_cock",           //boolean reset across reload
             reload_restart:             "reload_restart",              //boolean, changes whenever a reload animation starts over (every shell of a shotgun)
+            uses_gun_up_run:            "uses_gun_up_run",             //boolean reset across reload
             recoil:                     "recoil",                      //float reset across reload
             movement_direction:         "movement_direction",          //Direction enum {string} reset across reload
             movement_direction_value:   "movement_direction_value",    //float reset across reload

@@ -9,7 +9,14 @@ import { AnimationTypes } from '../1Enums/AnimationEnums.js';
 //import { automaticMagazineSwap } from './AutoMagSwapDetection.js';
 import * as Reload from '../Reload.js';
 import { ReloadTypes } from '../1Enums/ReloadEnums.js';
+import * as Flavor from '../Flavor.js';
 const Vector = new Vector3();
+
+/** Two left clicks within this many ticks inspect a gun that has an ability. The first one has switched it already, the second one switches back. */
+const doubleClickTime = 12;
+/** @type {Map<string, number>} tick of the last ability, per player.id */
+const lastAbilityTicks = new Map();
+world.afterEvents.playerLeave.subscribe(eventData => { lastAbilityTicks.delete(eventData.playerId); });
 
 function onLeftClick(player) {
     const firearmContainerSlot = ItemUtil.getSelectedContainerSlot(player);
@@ -27,12 +34,18 @@ function onLeftClick(player) {
         if(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_aiming) || isFullMagazine/** || speed <= 0.2*/) {
             console.log(`ability `);
             leftClickAbility(player, firearmContainerSlot, firearmObject);
+            const isDoubleClick = system.currentTick - (lastAbilityTicks.get(player.id) ?? -Infinity) <= doubleClickTime;
+            if(isDoubleClick) { lastAbilityTicks.delete(player.id); Flavor.inspect(player); }
+            else { lastAbilityTicks.set(player.id, system.currentTick); }
         }
         else {
             console.log("tactical reload");
             Reload.tryAutomaticReload(player, ReloadTypes.Tactical);
             //automaticMagazineSwap(player, firearmItemStack, true);
         }
+    }
+    else if(Flavor.isMagazineFull(player)) {
+        Flavor.inspect(player); //nothing to reload
     }
     else {
         console.log("tactical reload");

@@ -1097,6 +1097,10 @@ class FirearmUtil {
             //console.log("resetted");
             return;
         }
+        if(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.uses_gun_up_run) !== firearmObject.usesGunUpRun) {
+            player.setDynamicProperty(Global.PlayerDynamicProperties.animation.uses_gun_up_run, firearmObject.usesGunUpRun);
+            AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.uses_gun_up_run);
+        }
         let normalMultiplier = 1;
         let noSwapMultiplier = 1;
         let openCockMultiplier = 1;

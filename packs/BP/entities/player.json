@@ -95,6 +95,17 @@
           "default": false,
           "client_sync": true
         },
+        "yes:flavor": {
+          "type": "int",
+          "range": [0, 8],
+          "default": 0,
+          "client_sync": true
+        },
+        "yes:uses_gun_up_run": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
         "yes:should_keep_bolt_open": {
           "type": "bool",
           "default": false,

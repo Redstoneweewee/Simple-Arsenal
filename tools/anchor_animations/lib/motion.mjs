@@ -8,9 +8,12 @@ export const ease = {
 	out: x => 1 - (1 - x) ** 3 * (1 + 3 * x),         // off quickly, then slower and slower
 	in: x => x * x * x * (4 - 3 * x),                 // builds up speed and brakes late
 	fall: x => x * x,
+	fling: x => speedCurve(FLING)(x), // a quick pull, then a long swing that runs out
+	spin: x => { const a = 0.22; return (x < a ? x * x / (2 * a) : x > 1 - a ? 1 - a - (1 - x) ** 2 / (2 * a) : x - a / 2) / (1 - a); }, // even speed, short start and stop
 	inout: x => x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2
 };
 
+const FLING = [[0, 0], [0.1, 0.5], [0.2, 0.95], [0.3, 1], [0.45, 0.72], [0.65, 0.6], [0.85, 0.35], [1, 0]];
 // Progress (0 to 1) of a move whose speed follows a drawn curve. points: [[time 0..1, speed], ...], any scale.
 const curves = new Map();
 export function speedCurve(points) {
@@ -27,12 +30,33 @@ export function speedCurve(points) {
 	return curve;
 }
 
+// Carry velocity through a pose when both adjacent moves continue in the same direction.
+// The harmonic mean limits the faster move's influence. Reversals, holds and explicitly
+// timed moves still come to rest. Only use this for the overall pose, not contact tracks.
+export function flowingKeys(keys) {
+	return keys.map((key, i) => {
+		const prev = keys[i - 1], next = keys[i + 1];
+		if (!prev || !next || key.ease || next.ease) return key;
+		const velocity = key.v.map((v, j) => {
+			const a = (v - prev.v[j]) / (key.t - prev.t), b = (next.v[j] - v) / (next.t - key.t);
+			return a * b > 0 ? 2 * a * b / (a + b) : 0;
+		});
+		return { ...key, velocity };
+	});
+}
+
+// Quintic Hermite tangent. Acceleration vanishes at each end, as it does in ease.smooth.
+const tangent = x => x * (1 - x) ** 3 * (1 + 3 * x);
+
 // keys: [{ t, v: number[], ease }]. The ease belongs to the move towards that key.
 export function follow(keys, t) {
 	if (t <= keys[0].t) return keys[0].v;
 	for (let i = 1; i < keys.length; i++) if (t < keys[i].t) {
 		const a = keys[i - 1], b = keys[i];
-		return lerp(a.v, b.v, (ease[b.ease] || ease.smooth)((t - a.t) / (b.t - a.t)));
+		const span = b.t - a.t, x = (t - a.t) / span;
+		const value = lerp(a.v, b.v, (ease[b.ease] || ease.smooth)(x));
+		if (!a.velocity && !b.velocity) return value;
+		return value.map((v, j) => v + span * (tangent(x) * (a.velocity?.[j] || 0) - tangent(1 - x) * (b.velocity?.[j] || 0)));
 	}
 	return keys[keys.length - 1].v;
 }
@@ -40,13 +64,14 @@ export function follow(keys, t) {
 // Runs a target through a damped spring, which gives weight, overshoot and settling.
 //   frequency  how fast the gun reacts (Hz)
 //   damping    below 1 overshoots, 1 does not
+//   pace       how much quicker or slower than `frequency` each of the numbers is. Different ones turn a straight move into an arc
 //   kicks      [{ t, v, quick }] short pushes (speed per second), e.g. a magazine hitting home. They build up within
 //              PUSH seconds, or within `quick` if it is there.
 // The start and end of the clip are exact, so that it blends into the next animation.
 const PUSH = 0.07;
 const pushed = x => { x = clamp01(x); return x - Math.sin(2 * Math.PI * x) / (2 * Math.PI); };
-export function spring(target, length, { frequency, damping, kicks = [], settle = 0.18 }) {
-	const step = 1 / 480, w = 2 * Math.PI * frequency, n = Math.round(length / step);
+export function spring(target, length, { frequency, damping, pace = [], kicks = [], settle = 0.18 }) {
+	const step = 1 / 480, W = j => 2 * Math.PI * frequency * (pace[j] ?? 1), n = Math.round(length / step);
 	let x = [...target(0)], v = x.map(() => 0);
 	const out = [x];
 	for (let i = 1; i <= n; i++) {
@@ -55,7 +80,7 @@ export function spring(target, length, { frequency, damping, kicks = [], settle 
 			const part = pushed((t - k.t) / (k.quick || PUSH)) - pushed((t - step - k.t) / (k.quick || PUSH));
 			if (part) v = v.map((s, j) => s + (k.v[j] || 0) * part);
 		}
-		const a = x.map((p, j) => w * w * (goal[j] - p) + 2 * damping * w * ((goal[j] - before[j]) / step * 0.65 - v[j]));
+		const a = x.map((p, j) => W(j) * W(j) * (goal[j] - p) + 2 * damping * W(j) * ((goal[j] - before[j]) / step * 0.65 - v[j]));
 		v = v.map((s, j) => s + a[j] * step);
 		x = x.map((p, j) => p + v[j] * step);
 		out.push(x);
@@ -65,6 +90,13 @@ export function spring(target, length, { frequency, damping, kicks = [], settle 
 		const s = ease.smooth(clamp01((t - length + settle) / settle));
 		return s ? lerp(value, target(t), s) : value;
 	};
+}
+
+// A slow wandering for things that a person holds up: they are never quite still. `size` says how far each number goes.
+// Nothing at the start and the end of the clip, so that clips still fit together.
+export function drift(size, length) {
+	const wave = (t, j) => 0.62 * Math.sin(2 * Math.PI * (0.55 + 0.07 * j) * t + 2.1 * j) + 0.38 * Math.sin(2 * Math.PI * (1.13 - 0.09 * j) * t + 1.3 * j + 0.7);
+	return t => { const part = ease.smooth(clamp01(Math.min(t, length - t) / Math.min(0.5, length / 2))); return size.map((s, j) => s * part * wave(t, j)); };
 }
 
 // Keeps only the samples needed to stay within `tolerance` when the game interpolates linearly.

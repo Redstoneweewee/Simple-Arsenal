@@ -1,0 +1,41 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.firearm_jump_first_person": {
+			"loop": true,
+			"bones": {
+				"bob_pivot": {
+					"rotation": ["v.jump_lift*-2.2-v.settle*3", "v.settle*1.2", "v.jump_lift*0.8+v.settle*2.2"],
+					"position": [0, "v.jump_lift*0.55+v.settle*0.5", "v.settle*-0.25"]
+				}
+			}
+		},
+		"animation.firearm_jump_third_person": {
+			"loop": true,
+			"bones": {
+				"rightArm_and_firearm": {
+					"rotation": ["v.jump_lift*-3-v.settle*3", 0, 0],
+					"position": [0, "v.jump_lift*0.45+v.settle*0.35", 0]
+				}
+			}
+		},
+		"animation.firearm_nudge_first_person": {
+			"loop": true,
+			"bones": {
+				"bob_pivot": {
+					"rotation": ["v.nudge_x*4", "v.nudge_y*3", "v.nudge_z*4"],
+					"position": ["v.nudge_y*0.2", "v.nudge_p*0.35", "v.nudge_x*0.3"]
+				}
+			}
+		},
+		"animation.firearm_nudge_third_person": {
+			"loop": true,
+			"bones": {
+				"rightArm_and_firearm": {
+					"rotation": ["v.nudge_x*4", "v.nudge_y*4", "v.nudge_z*4"],
+					"position": [0, "v.nudge_p*0.25", 0]
+				}
+			}
+		}
+	}
+}

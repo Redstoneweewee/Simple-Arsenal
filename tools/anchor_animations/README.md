@@ -44,6 +44,20 @@ node tools/anchor_animations/check.mjs
 The arm normally comes from the shoulder by itself. Turning a locator turns the arm around the palm by that much.
 Moving an anchor never moves the gun, except for `anchor_sight` while aiming.
 
+`third:ak47:run_high` and `third-front:ak47:draw` show the whole player from the side or from the front:
+
+```powershell
+node tools/anchor_animations/preview.mjs preview.png ak47:run_high third:ak47:run_high
+node tools/anchor_animations/preview.mjs lift.png 'ak47:run>run_high' 'third:ak47:run>run_high' 'third-front:ak47:run_high>hold'
+node tools/anchor_animations/preview.mjs stride.png third:all:run_high:0,0.25,0.5,0.75
+```
+
+Use `ak47:walk@0.86` or `third:ak47:walk@0.86` to preview the hold pose in motion at 86% movement weight.
+Walking times are seconds. Without a weight, `walk` uses full speed.
+
+For `run` and `run_high`, times from 0 to 1 cover one stride. Blends use seconds. The preview shows
+the upper body on a simplified player with static legs. It does not simulate the game's camera or terrain.
+
 ## Changing how it moves
 
 - `settings.json`: gun positions on screen, weight and overshoot, magazine path, shoulders, eye distance. Per gun, per class,
@@ -58,6 +72,40 @@ Don't edit `generated.*.json`, the lists in `controller.animation.firearms.json`
 in `player.entity.json`: the script writes them. In `animation.shoot.json` it writes only the arm tracks of
 `mk13`, `awm` and `remington870` `_shoot_with_ammo`.
 
+## Extras
+
+Animations that are only for show. All but the first two are in `lib/extras.mjs`.
+
+| What | When | Where to change it |
+|---|---|---|
+| Run with the gun up (`run_high`) | after 1 s of sprinting, with guns that have `usesGunUpRun: true` in `FirearmsList.js` | `swing` in `settings.json`, `run_time` in the controller |
+| Jump and landing | in the air and when landing | `v.jump_*` in `player.entity.json`, `animation.firearm_jump.json` |
+| Settling | after every change of pose | `v.settle...` in `player.entity.json`, `animation.firearm_jump.json` |
+| Draw | when a gun is taken in hand | `draw` in `settings.json` |
+| Inspect | left click with a full magazine (double left click with the HK417 and MK13), and by itself now and then | `inspect...` in `lib/extras.mjs` |
+| Check | pulling the trigger without ammunition | `check` in `lib/extras.mjs` |
+| `fidget_...` | standing still for 6 to 15 s | `lib/extras.mjs`; how often: `Flavor.js` |
+
+- The script (`packs/BP/scripts/Flavor.js`) says which one plays through the property `yes:flavor`. Shooting, aiming, reloading,
+  sprinting or another item ends it at once. `generate.mjs` writes their lengths and sounds to `3Lists/FlavorList.js`.
+- The small movements never look the same twice: the script picks them at random, each plays at a random speed (`v.flavor_rate`), and
+  the gun drifts a little towards random points the whole time (`v.nudge_*`).
+- Draw, jump, settling and drift are added on top of every other pose, in `controller.animation.firearm_layers.json`.
+- **Run with the gun up and draw: the gun, the right hand and its arm are one solid piece.** They turn around the elbow in first person
+  and around the real shoulder in third person, because players have no elbows. The arm bone is turned from a joint 8 units away from
+  the palm, so the more the arm turns against the gun between two poses, the further the hand leaves the grip halfway through a blend.
+  `check.mjs` allows 1 unit. The shoulder `run_right` keeps that small in first person, the raised `hand` in third person.
+
+The sprint uses the same stride clock for the arms, torso and head. `v.stride_angle` in `player.entity.json`
+advances at 1.8 cycles per second at full sprint and 1.35 while walking at full weight. Only elapsed
+player time counts, so repeated evaluations at the same timestamp cannot advance the wave. The small player that the game draws in the
+corner while sprinting runs the same expressions with a slightly different `q.life_time`; it must not touch the clock, or the sprint
+runs too fast (1.7 times was measured in game). After a stall the arms advance by at most 50 ms instead of catching up in a single frame. A smoothed
+speed controls both cadence and amplitude.
+The generator samples a full turn and fits sine and cosine terms for the stride and each footfall. In `swing`,
+`back` controls the outward sweep, `pass` shapes the return path, `step` adds lift twice per stride and
+`delay` shifts the free arm in degrees. Third person has its own offsets around the shoulder.
+
 ## Adding a gun
 
 Give the model the usual bones and the anchors above, add the gun to `GUNS` (and `SCOPES` if it isn't a red dot) in `lib/guns.mjs`
@@ -67,7 +115,9 @@ and to `settings.json` with a class, give the item the tag `yes:<gun>`, and run 
 
 - In first person both visible arms (`magazine_leftArm`, `charge_rightArm`) are children of the gun, and all gun movement is in
   `first_person_pivot`. So the hands can't slip off while the game blends between animations. `body_leftArm` and
-  `body_rightArm` are hidden. Third person uses the same two arms, with the gun moved by `rightArm_and_firearm`.
+  `body_rightArm` are hidden. In third person `rightArm_and_firearm` moves the gun and its right arm.
+  `body_leftArm` swings from the shoulder independently. The generator solves its rotation and length from
+  the left palm in body space. Additive draw and shot layers keep the underlying arm length.
 - No reload clip contains the hold pose. It starts and ends with the gun raised, and the controller blends straight between that and
   whatever the player does: hold, run, hipfire or aim. A cock starts exactly where swap and no_swap end, so it isn't blended at all.
   Only the pistol has `_empty` clips, because its slide stays back (`v.should_cock_on_reload`).
@@ -78,8 +128,12 @@ and to `settings.json` with a class, give the item the tag `yes:<gun>`, and run 
   changing pose again until the blend out of a reload is over. Change it together with that blend; `check.mjs` compares them.
 - A bolt on the right side (AK, sniper rifles) is worked by the right hand, a T-handle, slide or the P90's handle by the left one:
   `charge.hand` in `settings.json`.
-- The gun follows its poses through a spring, with a push when a magazine comes out or hits home. The push goes the way the magazine
+- The gun carries speed through intermediate poses on axes that continue in the same direction. It follows those poses through a spring, with a push when a magazine comes out or hits home. The push goes the way the magazine
   moves (`push` in `lib/timelines.mjs`), so a tilted gun isn't pushed straight up.
+- What keeps the movement fluid: the gun never stands still (`drift` in `settings.json`); turning and moving don't arrive at the same
+  time (`pace` in `spring`); the gun leans in before each contact (`near` in `lib/timelines.mjs`) and gives way after it; the old
+  magazine is flung to the left (`fling`). A blend can't overshoot, so `v.settle` adds a small sway after it. The swaying
+  while holding the gun must not turn it further to the side or up: the crosshair follows those turns.
 - The shotgun's swap clip plays once per shell. The script flips `yes:reload_restart` at every shell, and the client starts the clip
   over (`v.reload_shell_start`). It must not loop by itself: it would begin another shell while the controller blends out.
 - Every reload clip holds its last pose for one more second (`BUFFER` in `lib/clip.mjs`), so that it is still playing while
@@ -94,4 +148,7 @@ and to `settings.json` with a class, give the item the tag `yes:<gun>`, and run 
 
 Order of moves and poses follow public gameplay videos of Modern Warfare (2019): the gun rolls its magazine well towards the left
 hand with the muzzle up, the magazine is ripped out, the empty gun rises while the hand is away, the new magazine comes from the
-lower left and is seated with a bump, then the charging handle.
+lower left and is seated with a bump, then the charging handle. The run with the gun up follows
+[Modern Warfare 4](https://youtu.be/lQrK6A1Ta-w?t=31): the gun upright and seen from the side, close at the right edge and leaning left, moving by
+about a sixth of the screen, while the left hand shows up at the lower left for a moment. The fluid movement follows
+[this add-on](https://www.youtube.com/watch?v=e8O5wp3nDBU).

@@ -76,6 +76,14 @@ export function molang(expr, vars = {}) {
 	return cache.get(expr)(zeroes(vars.v || {}), zeroes(vars.q || {}), MATH);
 }
 
+export const SPRINT_HZ = 1.8;
+export const WALK_HZ = 1.35;
+// Phase is measured in full strides, the same units as run_high in preview.mjs.
+export function strideAt(phase, weight = 1) {
+	const a = phase * 2 * Math.PI;
+	return { stride_cos: weight * Math.cos(a), stride_sin: weight * Math.sin(a), step_cos: weight * Math.cos(2 * a), step_sin: weight * Math.sin(2 * a) };
+}
+
 const vec = (v, vars) => (Array.isArray(v) ? v : [v, v, v]).map(x => molang(x, vars));
 const isKeyed = t => t && typeof t === 'object' && !Array.isArray(t);
 

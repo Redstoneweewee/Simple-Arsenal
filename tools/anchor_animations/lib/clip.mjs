@@ -1,6 +1,6 @@
 // Turns a timeline (who is where, when) into animation tracks.
 import { add, sub, mul, dot, cross, norm, len, lerp, matMul, chain, apply, applyDir, translation, invertRigid, rotationOnly, aroundAxis, axis, flip, toQuat, fromQuat, fileRotation, IDENTITY } from './math.mjs';
-import { clamp01, ease, follow, spring, speedCurve, smoothKeys, holdUntil } from './motion.mjs';
+import { clamp01, ease, follow, flowingKeys, spring, speedCurve, drift, smoothKeys, holdUntil } from './motion.mjs';
 import { angles, armFrame, mixFrames } from './stage.mjs';
 
 // Every clip holds its last pose this much longer. The controller blends into the next animation after
@@ -10,10 +10,13 @@ export const clipLength = line => line.length + BUFFER;
 const RATE = 240; // how finely a clip is worked out before the keys are chosen
 const position = m => [m[3], m[7], m[11]];
 const round = v => v.map(x => +x.toFixed(3) + 0);
-export const HANDS = {
+const HANDS = {
 	left: { bone: 'magazine_leftArm', grip: 'grip_left' },
 	right: { bone: 'charge_rightArm', grip: 'grip_right' }
 };
+
+const THIRD_HANDS = { ...HANDS, left: { ...HANDS.left, bone: 'body_leftArm' } };
+export const handsOf = stage => stage.person === 'third' ? THIRD_HANDS : HANDS;
 
 // Hand frame in gun space. The forearm points from the palm to `shoulder` (view space). A locator that is
 // turned in Blockbench turns the whole arm around the palm by the same amount.
@@ -39,9 +42,55 @@ export function restingArms(stage, pose) {
 	return cache[pose] = out;
 }
 export function restingArmValues(stage, pose) {
-	const r = restingArms(stage, pose);
-	return Object.fromEntries(Object.entries(HANDS).map(([side, { bone }]) => [bone, mapValues(stage.armValues(bone, r[side]), round)]));
+	const r = restingArms(stage, pose), gun = stage.gunMatrix(stage.settings.poses[pose || 'hipfire']);
+	return Object.fromEntries(Object.entries(handsOf(stage)).map(([side, { bone }]) => [bone, mapValues(stage.armValues(bone, r[side], undefined, 1, gun), round)]));
 }
+// Turns around a point: [yaw, pitch, roll, right, up, back], everything seen on screen.
+const around = (point, [yaw, pitch, roll, ...move]) => chain(translation(add(point, move.length ? move : [0, 0, 0])), angles(yaw, pitch, roll), translation(mul(point, -1)));
+
+// Running with the gun up in the right hand while the left arm swings. The gun, the right hand and its arm are one solid piece
+// that rocks around the elbow (first person) or the shoulder (third person, the player has no elbows), so the hand can't slip.
+export function runHigh(stage) {
+	const { shoulders, swing } = stage.settings, out = {}, rest = restingArms(stage, 'hold'), { right, left } = handsOf(stage);
+	const grip = position(stage.anchorMatrix(right.grip)), turn = angles(...swing.turn);
+	const middleGun = chain(translation(swing.hand), turn, translation(mul(grip, -1)));
+	// The arm turns no more in the hand than it has to, or the hand would leave the gun while the game blends into this pose.
+	const shoulder = shoulders.run_right || shoulders.right, arm = handFrame(stage, grip, null, middleGun, shoulder, applyDir(middleGun, axis(rest.right, 2)));
+	const rightArm = stage.armValues(right.bone, arm, stage.armValues(right.bone, rest.right).rotation);
+	// At the same horizontal position the arm rises on one pass and falls on the other.
+	const leftRest = restingArmValues(stage, 'hold')[left.bone];
+	const moment = (phase, near) => {
+		const offset = swing.back.map((v, i) => v * Math.cos(phase) + swing.pass[i] * Math.sin(phase) + swing.step[i] * Math.cos(2 * phase));
+		const gun = matMul(around(swing.around || shoulder, offset), middleGun);
+		const f = Math.cos(phase - swing.delay * Math.PI / 180), [front, mid, rear] = swing.left;
+		const hand = mid.map((m, i) => m + 0.5 * f * (front[i] - rear[i] + f * (front[i] + rear[i] - 2 * m)));
+		const palm = apply(invertRigid(gun), hand), up = stage.person === 'first' ? [0, 1, 0] : [0, 0.3, -1];
+		return { [stage.mover]: stage.moverValues(gun, near?.[stage.mover].rotation || [20, 0, -20]),
+			[left.bone]: stage.armValues(left.bone, handFrame(stage, palm, null, gun, shoulders.run_left || shoulders.left, up), (near?.[left.bone] || leftRest).rotation, 1, gun, 1) };
+	};
+	// Fit two harmonics per channel. Four shared waves give continuous velocity through the seam.
+	// Keep angles on the same turn before averaging.
+	const centre = moment(Math.PI / 2), phases = Array.from({ length: 12 }, (_, i) => i * Math.PI / 6);
+	const samples = phases.map(p => moment(p, centre));
+	const waves = { stride_cos: Math.cos, stride_sin: Math.sin, step_cos: p => Math.cos(2 * p), step_sin: p => Math.sin(2 * p) };
+	const n = v => +v.toFixed(4) + 0;
+	out[right.bone] = mapValues(rightArm, v => v.map(n));
+	for (const bone of Object.keys(centre)) out[bone] = Object.fromEntries(['rotation', 'position'].map(c => [c, [0, 1, 2].map(i => {
+		const values = samples.map(sample => {
+			const v = sample[bone][c][i];
+			return c === 'rotation' ? v - 360 * Math.round((v - centre[bone][c][i]) / 360) : v;
+		});
+		let expression = n(values.reduce((a, b) => a + b) / values.length);
+		for (const [name, wave] of Object.entries(waves)) {
+			const amplitude = n(2 * values.reduce((sum, v, j) => sum + v * wave(phases[j]), 0) / values.length);
+			if (amplitude) expression += (amplitude > 0 ? '+' : '') + amplitude + '*v.' + name;
+		}
+		return expression;
+	})]));
+	out[left.bone].scale = [1, 1, 1];
+	return out;
+}
+const add6 = (a, b) => a.map((v, i) => v + b[i]);
 const mapValues = (o, f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v)]));
 
 // ---- places ----
@@ -85,7 +134,7 @@ function magazinePath(stage, places, gun, share) {
 	// Turning: evenly along each stretch, averaged over some way before and after so that it doesn't start and stop at every place.
 	const total = steps[steps.length - 1].d, ends = [0, ...legs.map((_, i) => steps[(i + 1) * n].d)];
 	const turnAt = d => {
-		const i = Math.max(0, Math.min(last - 1, ends.findIndex(e => e > d) - 1));
+		const i = d >= total ? last - 1 : Math.max(0, ends.findIndex(e => e > d) - 1);
 		return toQuat(rotationOnly(mixFrames(frames[i], frames[i + 1], Math.max(0, Math.min(1, (d - ends[i]) / (ends[i + 1] - ends[i]))))));
 	};
 	const wide = Math.min(total * 0.15, goal / 2, (total - goal) / 2), middle = turnAt(goal), sum = [0, 0, 0, 0];
@@ -99,9 +148,11 @@ function magazinePath(stage, places, gun, share) {
 
 // A hand place is the name of an anchor, optionally with an offset in gun space, or a spot on the screen:
 //   'grip_left' | { on: 'smack', offset: [right, up, back] } | { view: [x, y, z] }
+//   { on: 'grip_right', as: 'spin' }  where the anchor would be if the gun were in that pose, e.g. while it spins around a finger
 function handPlace(stage, place, gun, parts) {
 	if (place.view) return { palm: apply(invertRigid(gun), place.view), reach: place.reach || 0, size: place.size };
 	const name = place.on || place, frame = stage.anchorMatrix(name, parts);
+	if (place.as) return { palm: apply(chain(invertRigid(gun), stage.gunMatrix(stage.settings.poses[place.as])), add(position(frame), place.offset || [0, 0, 0])), reach: stage.settings.reach[name] || 0, size: stage.settings.size[name] };
 	return { palm: place.offset ? add(position(frame), place.offset) : position(frame), reach: stage.settings.reach[name] || 0, size: stage.settings.size[name], locator: { turn: stage.turnOf(name) } };
 }
 
@@ -132,22 +183,29 @@ function pushByMagazine(stage, pose, { t, push, lift = 0 }, magazineAt) {
 /* timeline:
 	length
 	gun     [{ t, pose, ease }]       pose: name in settings.poses or [yaw, pitch, roll, x, y, z]
+	around  [right, up, back]         the gun and its poses turn around this point instead: a pose is then how far it is turned and
+	                                  moved away from the `base` pose
 	kicks   [{ t, v, quick }]         sudden pushes on the gun, same six numbers per second
 	        [{ t, push, lift, quick }]  the same by the magazine: `push` along the way it moves at that moment, `lift` turns the
 	                                  muzzle up (degrees per second)
 	magazine [{ t, at, ease, jump }]  where the magazine is; jump: true = it is suddenly there;
 	                                  through: [places] = one move past these, at the speed in settings.magazine_speed if there is no ease
 	hidden  [[from, to], ...]         while the magazine is not drawn
-	left, right  [{ on, from, to, ease, arc }]  where the hands are; arc [x, y, z]: bulge of the path, on screen
+	left, right  [{ on, from, to, ease, arc, shoulder }]  where the hands are; arc [x, y, z]: bulge of the path, on screen;
+	                                  shoulder: another one than in the settings
+	loose   how much less exact the keys may be than usual, for long clips (1 = usual)
 	parts   { bone: { position|rotation: [{ t, v, ease }] } }
 	raised  true: the controller blends into and out of this clip, so it doesn't have to match a resting pose at its ends
 	base    without `raised`: the pose that the clip starts from and returns to, 'hold' if left out
+	drift   how much the gun wanders compared to settings.drift (1 if left out)
 	settle  how long before the end the spring comes to rest
+	spring  { frequency, damping } if this clip needs another one than the gun has
 	Returns { bone: { rotation|position|scale: track } } plus debug samples. */
 export function buildClip(stage, line) {
 	const { settings } = stage, n = Math.round(line.length * RATE);
 	const pose = p => typeof p === 'string' ? settings.poses[p] : p;
-	const keys = line.gun.map(k => ({ ...k, v: pose(k.pose) }));
+	const keys = flowingKeys(line.gun.map(k => ({ ...k, v: pose(k.pose) })));
+	const gunMatrix = v => line.around ? matMul(around(line.around, v), stage.gunMatrix(settings.poses[line.base || 'hold'])) : stage.gunMatrix(v);
 	const magazineAt = (t, gun, before) => {
 		const list = line.magazine;
 		let i = list.findIndex(k => before ? k.t >= t : k.t > t);
@@ -158,7 +216,8 @@ export function buildClip(stage, line) {
 		return b && !b.jump && i > 0 ? mixFrames(at, magazineFrame(stage, b.at, gun), (ease[b.ease] || ease.smooth)((t - a.t) / (b.t - a.t))) : at;
 	};
 	const kicks = (line.kicks || []).map(k => k.v ? k : { ...k, v: pushByMagazine(stage, follow(keys, k.t), k, t => magazineAt(t, stage.gunMatrix(follow(keys, k.t)))) });
-	const gunAt = line.still ? t => follow(keys, t) : spring(t => follow(keys, t), line.length, { ...settings.spring, settle: line.settle, kicks });
+	const wander = drift(settings.drift.map(v => v * (line.drift ?? 1)), line.length), target = t => add6(follow(keys, t), wander(t));
+	const gunAt = line.still ? t => follow(keys, t) : spring(target, line.length, { ...settings.spring, ...line.spring, settle: line.settle, kicks });
 	const times = [...new Set([...Array.from({ length: n + 1 }, (_, i) => +(i / RATE).toFixed(4)), line.length,
 		// and the exact moments at which something starts or stops
 		...[line.magazine || [], ...Object.values(line.parts || {}).flatMap(Object.values)].flatMap(k => Array.isArray(k) ? k.map(x => x.t) : []),
@@ -176,9 +235,10 @@ export function buildClip(stage, line) {
 	const tracks = {}, debug = [];
 	const put = (bone, channel, t, v, jump) => ((tracks[bone] ??= {})[channel] ??= []).push({ t, v, jump });
 	// Start on the same turn of each angle as the resting poses, so that a blend between them takes the short way.
-	const near = Object.fromEntries(Object.entries(HANDS).map(([side, { bone }]) => [side, stage.armValues(bone, rest[side]).rotation]));
+	const arms = handsOf(stage), resting = restingArmValues(stage, base);
+	const near = Object.fromEntries(Object.entries(arms).map(([side, { bone }]) => [side, resting[bone].rotation]));
 	const solve = (t, before) => {
-		const gun = stage.gunMatrix(gunAt(t)), parts = {};
+		const gun = line.gunAt ? line.gunAt(t) : gunMatrix(gunAt(t)), parts = {};
 		for (const [bone, channels] of Object.entries(line.parts || {}))
 			parts[bone] = mapValues(channels, k => typeof k === 'function' ? k(t) : follow(k, t));
 		let magazine;
@@ -193,7 +253,7 @@ export function buildClip(stage, line) {
 			const A = handPlace(stage, a.on, gun, parts), B = f ? handPlace(stage, b.on, gun, parts) : A;
 			let palm = lerp(A.palm, B.palm, f);
 			if (arc && b.arc) palm = add(palm, mul(applyDir(invertRigid(rotationOnly(gun)), b.arc), arc));
-			const from = stay => settings.shoulders[stay.on.on || stay.on] || settings.shoulders[side];
+			const from = stay => stay.shoulder || settings.shoulders[stay.on.on || stay.on] || settings.shoulders[side];
 			const shoulder = lerp(held[side].shoulder, lerp(from(a), from(b), f), w), up = norm(lerp(held[side].up, [0, 1, 0], w));
 			let frame = handFrame(stage, palm, A.locator, gun, shoulder, up);
 			if (f) frame = mixFrames(frame, handFrame(stage, palm, B.locator, gun, shoulder, up), f);
@@ -210,16 +270,19 @@ export function buildClip(stage, line) {
 		record(stage.mover, p);
 		for (const [bone, value] of Object.entries(now.parts)) record(bone, value, before && bone === 'magazine' ? before.parts.magazine : undefined);
 		if (now.parts.magazine) near.magazine = now.parts.magazine.rotation;
-		for (const [side, { bone }] of Object.entries(HANDS)) {
-			const value = stage.armValues(bone, now.hands[side].frame, near[side], now.hands[side].size);
+		for (const [side, { bone }] of Object.entries(arms)) {
+			// Additive layers cannot change scale.
+			const fixed = line.still ? resting[bone].scale[1] : undefined;
+			const armAt = pose => stage.armValues(bone, pose.hands[side].frame, near[side], pose.hands[side].size, pose.gun, fixed);
+			const value = armAt(now);
 			near[side] = value.rotation;
-			record(bone, value, before && stage.armValues(bone, before.hands[side].frame, near[side], before.hands[side].size));
+			record(bone, value, before && armAt(before));
 		}
 		debug.push({ t, ...now });
 	}
 	const bones = {};
 	for (const [bone, channels] of Object.entries(tracks)) for (const [channel, samples] of Object.entries(channels))
-		(bones[bone] ??= {})[channel] = toTrack(samples, channel === 'rotation' ? 0.5 : 0.06, channel === 'rotation' ? turned(stage.model.bones.get(bone).rotation) : bone === 'magazine' ? nearSeat : undefined, clipLength(line));
+		(bones[bone] ??= {})[channel] = toTrack(samples, (channel === 'rotation' ? 0.38 : channel === 'scale' ? 0.004 : 0.045) * (line.loose || 1), channel === 'rotation' ? turned(stage.model.bones.get(bone).rotation) : bone === 'magazine' ? nearSeat : undefined, clipLength(line));
 	if (line.hidden) (bones.magazine ??= {}).scale = stepTrack(line.hidden, line.length);
 	return { bones, samples: tracks, debug };
 }

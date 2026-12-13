@@ -26,6 +26,39 @@ for (const [gun, mag] of Object.entries(GUNS)) {
     });
 }
 
+// The client raises the gun while sprinting only if the definition says so (usesGunUpRun in FirearmsList.js).
+const NO_GUN_UP_RUN = ["yes:p90", "yes:desert_eagle", "yes:remington870", "yes:awm", "yes:mk13"];
+for (const gun of Object.keys(GUNS)) {
+    satest(`gun_up_run_${gun.split(":")[1]}`, async (test) => {
+        const sp = spawnHolding(test, gun);
+        await test.idle(20);
+        eq(sp.getProperty("yes:uses_gun_up_run"), !NO_GUN_UP_RUN.includes(gun), "yes:uses_gun_up_run");
+    });
+}
+
+// Keep the server-side inputs to the raised run active past its 20-tick threshold.
+// The resource pack's visual cadence is tested separately by anchor_animations/check.mjs.
+satest("sprint_raised_run_and_stop", async (test) => {
+    const sp = spawnHolding(test, "yes:m4a1");
+    await test.idle(20);
+    const start = sp.location.x;
+    sp.move(1, 0, 1);
+    sp.isSprinting = true;
+    for (let tick = 1; tick <= 30; tick++) {
+        await test.idle(1);
+        eq(sp.isSprinting, true, "sprinting at tick " + tick);
+        eq(sp.getProperty("yes:flavor"), 0, "idle animation during sprint");
+        for (const flag of ["is_aiming", "is_reloading", "is_shooting"]) {
+            eq(sp.getProperty("yes:" + flag), false, flag);
+        }
+    }
+    if (sp.location.x - start < 4) throw new Error("simulated player did not run across the arena");
+    sp.stopMoving();
+    sp.isSprinting = false;
+    await test.idle(5);
+    eq(sp.isSprinting, false, "sprint ended");
+});
+
 // One shot from each gun class hits a husk 6 blocks away.
 for (const gun of ["yes:awm", "yes:ak47", "yes:desert_eagle", "yes:remington870"]) {
     satest(`shoot_${gun.split(":")[1]}_damages_target`, async (test) => {

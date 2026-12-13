@@ -1,24 +1,27 @@
 // Puts generated animations where the game finds them.
 import fs from 'node:fs';
 import path from 'node:path';
-import { RP } from './guns.mjs';
+import { ROOT, RP } from './guns.mjs';
+import { FLAVORS, FIRST_FIDGET } from './extras.mjs';
 import { formatJson, parseJson, readJson } from './json.mjs';
 
 const ENTITY = path.join(RP, 'entity/player.entity.json');
 const CONTROLLER = path.join(RP, 'animation_controllers/controller.animation.firearms.json');
+const LAYERS = path.join(RP, 'animation_controllers/controller.animation.firearm_layers.json');
+const FLAVOR_LIST = path.join(ROOT, 'packs/BP/scripts/3Lists/FlavorList.js');
 export const SHOOT = path.join(RP, 'animations/firearm/animation.shoot.json');
 export const generatedFile = gun => path.join(RP, 'animations/firearm', `generated.${gun}.json`);
 export const controllerStates = () => readJson(CONTROLLER).animation_controllers['controller.animation.firearms'].states;
 export const USUAL_SPEED = 1.25; // how fast reloads play in game, roughly; it depends on the gun
-const STATIC = { hold: 'hold', run: 'hold_run', hipfire: 'hipfire', aim: 'aim' };
-export const shortName = (gun, clip, person) => `${gun}_${STATIC[clip] || 'reload_' + clip}_${person}_person`;
+const NAMES = { hold: 'hold', run: 'hold_run', run_high: 'run_high', hipfire: 'hipfire', aim: 'aim', draw: 'draw', ...Object.fromEntries(FLAVORS.map(f => [f, f])) };
+export const shortName = (gun, clip, person) => `${gun}_${NAMES[clip] || 'reload_' + clip}_${person}_person`;
 
 // Writes only if something changed, with the line ends the file already has. Returns true if it did.
-export function save(file, text) {
+export function save(file, text, json = true) {
 	const old = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
 	if (old?.includes('\r\n')) text = text.replace(/\r?\n/g, '\r\n');
 	if (old === text) return false;
-	parseJson(text); // never leave a broken file behind
+	if (json) parseJson(text); // never leave a broken file behind
 	fs.writeFileSync(file, text);
 	return true;
 }
@@ -45,7 +48,7 @@ export function hookUp(clips) {
 	const guns = Object.keys(clips), persons = ['first', 'third'];
 	let text = fs.readFileSync(ENTITY, 'utf8');
 	text = replaceLines(text, /"v\.firearm_index\s*=/, ['"v.firearm_index = ' + guns.map((g, i) => `${i + 1}*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:${g}')`).join(' + ') + ';"'], 'v.firearm_index');
-	const owned = new RegExp(`^\\s*"(${or(guns)})_(${or(Object.values(STATIC))}|reload_\\w+)_(first|third)_person"`);
+	const owned = new RegExp(`^\\s*"(${or(guns)})_(${or(Object.values(NAMES))}|reload_\\w+)_(first|third)_person"`);
 	text = replaceLines(text, owned, guns.flatMap(g => persons.flatMap(p => clips[g].map(c => { const n = shortName(g, c, p); return `"${n}": "animation.${n}"`; }))), 'the animation names');
 	let changed = save(ENTITY, text);
 
@@ -63,12 +66,14 @@ export function hookUp(clips) {
 		}
 		return out;
 	});
+	const flavor = FLAVORS.flatMap((f, i) => rows(f, ` && v.flavor_shown == ${i + 1}`));
 	const states = {
 		hold_state: rows('hold'), hold_run_state: rows('run'),
 		hipfire_fast_transition_state: [...rows('hold', ' && !v.is_running'), ...rows('run', ' && v.is_running')],
 		hipfire_state: rows('hipfire'), aim_state: rows('aim'), reload_state: reload, reload_cock_state: rows('cock'),
 		hold_to_reload_state: rows('hold'), run_to_reload_state: rows('run'), hipfire_to_reload_state: rows('hipfire'),
-		aim_to_reload_state: rows('aim'), reload_to_cock_state: rows('cock')
+		aim_to_reload_state: rows('aim'), reload_to_cock_state: rows('cock'),
+		run_to_run_high_state: rows('run'), run_high_state: rows('run_high'), flavor_state: flavor
 	};
 	text = fs.readFileSync(CONTROLLER, 'utf8');
 	for (const [state, list] of Object.entries(states)) {
@@ -77,8 +82,30 @@ export function hookUp(clips) {
 		if (start < 0 || open < start || close < open) throw new Error(`The controller has no list of animations in ${state}`);
 		text = text.slice(0, open + 1) + '\n' + list.map(l => '\t\t\t\t\t\t' + l).join(',\n') + text.slice(close);
 	}
-	return save(CONTROLLER, text) || changed;
+	changed = save(CONTROLLER, text) || changed;
+	// Added on top of the controller above, whatever it plays. The whole file is written here.
+	const layers = [...rows('draw', ' && v.draw_time < 1'), '{ "firearm_jump_first_person": " v.is_first_person && v.is_holding_firearm" }', '{ "firearm_jump_third_person": "!v.is_first_person && v.is_holding_firearm" }',
+		'{ "firearm_nudge_first_person": " v.is_first_person && v.is_holding_firearm" }', '{ "firearm_nudge_third_person": "!v.is_first_person && v.is_holding_firearm" }'];
+	return save(LAYERS, `{\n\t"format_version" : "1.10.0",\n\t"animation_controllers" : {\n\t\t"controller.animation.firearm_layers" : {\n\t\t\t"states" : {\n\t\t\t\t"default" : {\n\t\t\t\t\t"animations" : [\n${layers.map(l => '\t\t\t\t\t\t' + l).join(',\n')}\n\t\t\t\t\t]\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n`) || changed;
 }
+
+// What the scripts have to know about the clips in extras.mjs. lists: { gun: { inspect: { ticks, sounds: [[tick, id], ...] }, ... } }
+export const saveFlavors = lists => save(FLAVOR_LIST, `// Written by tools/anchor_animations/generate.mjs from lib/extras.mjs. Don't edit it by hand.
+// The position in FlavorNames, starting with 1, is the value of the player property yes:flavor.
+const FlavorNames = ${JSON.stringify(FLAVORS)};
+/** Small movements while standing still. */
+const FidgetNames = ${JSON.stringify(FLAVORS.slice(FIRST_FIDGET - 1))};
+
+/**
+ * Length in ticks, and the sounds with the tick that they are played at.
+ * @type {Record<string, Record<string, { ticks: number, sounds: [number, string][] }>>}
+ */
+const FlavorList = {
+${Object.entries(lists).map(([gun, clips]) => `    "yes:${gun}": {\n${Object.entries(clips).map(([name, c]) => `        ${name}: ${JSON.stringify(c)}`).join(',\n')}\n    }`).join(',\n')}
+};
+
+export { FlavorNames, FidgetNames, FlavorList };
+`, false);
 
 // Sets members of "bones" in one animation of animation.shoot.json and leaves the rest of the file as it is.
 export function patchShoot(name, bones) {

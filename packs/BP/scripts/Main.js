@@ -21,6 +21,7 @@ const Vector = new Vector3();
 import * as ShootDetection from "./Detectors/ShootDetection.js";
 import { ReloadTypes } from "./1Enums/ReloadEnums.js";
 import * as Reload from "./Reload.js";
+import * as Flavor from "./Flavor.js";
 
 
 world.afterEvents.itemStartUse.subscribe((eventData) => {
@@ -31,6 +32,7 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
     //AutoReloadDetection.automaticMagazineSwap(player, itemStack, false);
     Reload.tryManualReload(player);
     Reload.tryAutomaticReload(player, ReloadTypes.Normal);
+    Flavor.tryCheckEmpty(player);
 });
 
 

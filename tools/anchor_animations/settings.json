@@ -11,20 +11,42 @@
 			"hold":    [20, -22.5, 0, 2.6, -6.5, -9.9],      // relaxed, muzzle low
 			"run":     [48, -17.5, 2.5, 1.0, -6.6, -10.1],
 			"hipfire": [0, -0.4, 9.7, 2.5, -5.0, -6.4],       // while shooting from the hip
-			"reload":      [14, 22, -34, 2.6, -5.2, -10.5],   // magazine comes out
-			"reload_high": [20, 40, -52, 2.0, -4.2, -10.0],   // waiting for the new one
-			"reload_seat": [12, 28, -40, 2.5, -4.9, -10.4],   // new one goes in
+			"reload":      [15, 24, -34, 2.5, -4.9, -9.6],   // magazine comes out
+			"reload_high": [24, 44, -54, 1.9, -3.9, -9.2],   // waiting for the new one
+			"reload_seat": [14, 30, -40, 2.4, -4.7, -9.6],   // new one goes in
 			"ready":       [12, 14, -30, 2.8, -4.8, -12.2],    // between magazine and charging handle
-			"charge":      [10, 8, -26, 2.8, -4.8, -12.6]
+			"charge":      [10, 8, -26, 2.8, -4.8, -12.6],
+			// Extras, see lib/extras.mjs.
+			"inspect_left": [52, 12, -20, 1.8, -4.3, -11.2],     // shows its left side
+			"inspect_right": [-50, 10, 24, -1.5, -4.0, -11.2],    // and its right side
+			"inspect_magazine": [24, 24, -36, 2.4, -4.4, -11.5],
+			"check": [14, 10, 46, 2.2, -5.2, -9.4],             // empty: tips over to show the chamber
+			"tap": [36, 14, -30, 2.2, -4.2, -11.5]
 		},
+		// Run high. Offsets are [yaw, pitch, roll, right, up, back] about the elbow or shoulder.
+		// Back peaks at the outside of the swing, pass a quarter stride later, step twice per stride.
+		// The free hand goes through front, middle and rear with a small delay (degrees).
+		"swing": {
+			"hand": [6.82, -6.8, -7.95], "turn": [73, 72, -5], "around": [8, -12, 0],
+			"back": [-7.2, 2, -1.2, 0.24, 0.06, 0.33], "pass": [1, -1.2, 1.3, 0, -0.38, -0.16],
+			"step": [0, 0.7, 0.5, 0, 0.28, 0.06],
+			"delay": 14, "left": [[-7.15, -7.25, -10], [-9.8, -11, -8], [-10, -14, -5]]
+		},
+		// Drawing the gun: how it is turned and moved at the start, around which point (the elbow), and how long it takes.
+		"draw": { "time": 0.42, "from": [-10, -54, 20, 0.8, -3.4, 0], "around": [5.4, -14.2, -4.2] },
+		"peek": { "at": [-2.2, -3.4, -11.5], "turn": [-35, 30, -8] },    // the magazine in front of the eye while inspecting
+		"sounds": { "tap": "firearm.magazine_tap", "whirl": "firearm.draw", "catch": "firearm.magazine_tap" },
 		// Where the shoulders are, seen from the eye. The forearms point there.
-		"shoulders": { "left": [-9, -22, 0], "right": [9, -24, 3] },   // add an anchor name to let the forearm come from elsewhere there
+		"shoulders": { "left": [-9, -22, 0], "right": [9, -24, 3], "run_left": [-19, -15, -2], "run_right": [8, -26, -13] },   // add an anchor name to let the forearm come from elsewhere there
 		// How far the fist stays behind an anchor, so that fingertips and not the whole fist are on it.
 		"reach": { "magazine": 1.4, "charge": 1.2, "smack": 1, "shell_port": 1.4 },
 		// Thickness of the arm at an anchor (1 = normal). A full fist hides small parts.
 		"size": { "charge": 0.6 },
-		// How the gun reacts: frequency = quickness, damping below 1 = overshoot.
-		"spring": { "frequency": 3.4, "damping": 0.72 },
+		// How the gun reacts: frequency = quickness, damping below 1 = overshoot. `pace` makes some of [yaw, pitch, roll, x, y, z] quicker
+		// or slower, so that the gun swings through arcs: the muzzle goes first, the roll and the weight come after it.
+		"spring": { "frequency": 3.45, "damping": 0.64, "pace": [0.9, 1.12, 0.78, 0.82, 0.95, 0.85] },
+		// How far a raised gun wanders by itself, same six numbers. It is never quite still.
+		"drift": [2.2, 2.4, 3, 0.16, 0.2, 0.2],
 		"magazine": {
 			"out": [0, -4.2, 0.2],       // pulled out of the well: right, up, towards you
 			"rock": 0,                   // degrees the magazine swings while it comes out (AK)
@@ -33,6 +55,7 @@
 		// Speed of the magazine while it goes in or out: [time, speed], time from 0 to 1. Only the shape matters, not the scale.
 		// Off quickly, fastest after a quarter of the time, then slower and slower until it sits.
 		"magazine_speed": [[0, 0], [0.04, 0.04], [0.08, 0.15], [0.12, 0.35], [0.15, 0.61], [0.18, 0.82], [0.23, 1], [0.28, 0.91], [0.35, 0.72], [0.45, 0.50], [0.55, 0.32], [0.65, 0.19], [0.75, 0.09], [0.85, 0.05], [0.93, 0.01], [1, 0]],
+		"fling": { "at": [-7.5, -3.6, -12], "turn": [45, 20, 55] },   // the old magazine on its way out, thrown to the left
 		"belt": [-9, -13, -8],          // where new magazines come from, below the screen
 		"eye_relief": 5.8,              // distance between the eye and the sight anchor while aiming
 
@@ -40,7 +63,7 @@
 		// shoulder height, and -z is in front of the chest.
 		"third": {
 			// How far the body stands turned to the right of where the gun points, so that both arms reach. Reloads use "hold".
-			"stance": { "hold": 15, "run": 0, "hipfire": 25, "aim": 25 },
+			"stance": { "hold": 15, "run": 0, "run_high": 0, "hipfire": 25, "aim": 25 },
 			"poses": {
 				"hold":    [21, -28, -7.3, 3.0, 21.7, -6.5],
 				"run":     [51.4, -32.6, -36.1, 1.7, 20.5, -4.5],
@@ -50,12 +73,25 @@
 				"reload_high": [27, 16, -32, 2.0, 20.8, -7.5],
 				"reload_seat": [24, 10, -28, 2.2, 20.6, -7.5],
 				"ready":       [22, -8, -16, 2.5, 20.8, -7.5],
-				"charge":      [22, -10, -12, 2.5, 20.8, -7.0]
+				"charge":      [22, -10, -12, 2.5, 20.8, -7.0],
+				"inspect_left": [48, 12, -14, 1.4, 20.8, -7.5],
+				"inspect_right": [2, 24, 38, 2.0, 20.8, -7.5],
+				"inspect_magazine": [26, 12, -28, 2.2, 20.6, -7.5],
+				"check": [18, 6, 34, 2.6, 20.8, -6.8],
+				"tap": [22, -16, -16, 2.6, 21.0, -7.0]
 			},
-			"shoulders": { "left": [-5, 22, 0], "right": [5, 22, 0], "charge": null, "magazine": null, "smack": null },
+			"swing": {   // 8 is the length of an arm from the shoulder to the palm
+				"hand": [6.8, 26.9, -6.1], "turn": [-6, 47, 0], "around": null, "back": [0, 11, 0], "pass": [3, -2, 2], "step": [0, 1.2, 0],
+				"left": [[-5.6, 16.9, -6.1], [-5.8, 14.1, -1], [-5.8, 15.4, 4.5]]
+			},
+			"draw": { "from": [0, -58, 0, 0, 0, 0], "around": null },
+			"peek": { "at": [-2.5, 20, -10], "turn": [-25, 12, -8] },
+			"shoulders": { "left": [-5, 22, 0], "right": [5, 22, 0], "run_left": null, "run_right": null, "charge": null, "magazine": null, "smack": null, "inspect_bolt": null },
 			"reach": { "magazine": 0.8, "charge": 0.5, "smack": 0, "shell_port": 0.8 },
 			"size": { "charge": 1, "magazine": 1, "smack": 1 },
-			"belt": [-6, 11, -2]
+			"fling": { "at": [-9, 17.5, -5.5], "turn": [40, 20, 50] },
+			"belt": [-6, 11, -2],
+			"drift": [1.5, 1.6, 2, 0.08, 0.1, 0.08]
 		}
 	},
 	"classes": {
@@ -65,22 +101,24 @@
 			"charge": { "hand": "right", "travel": 2.8 }, "shoulders": { "charge": [24, -18, 1] }, "reach": { "charge": 1.9 },
 			"poses": { "ready": [12, 12, -8, 2.3, -5.0, -11.2], "charge": [10, 2, 22, 1.8, -5.2, -11.0] }, "third": { "poses": { "charge": [20, -10, 10, 2.6, 21.2, -6.6] } }
 		},
-		"smg": { "reload": "magazine" },
+		"smg": { "reload": "magazine", "draw": { "time": 0.36 } },
 		"bolt": {
-			"reload": "magazine", "eye_relief": 1.2,
-			"shoulders": { "charge": [26, -13, -3] }, "reach": { "charge": 1.9 },
+			"reload": "magazine", "eye_relief": 1.2, "draw": { "time": 0.55 },
+			"shoulders": { "charge": [26, -13, -3], "inspect_bolt": [12, -26, 2] }, "reach": { "charge": 1.9 },
 			"charge": { "hand": "right", "travel": 2.1, "lift": ["charging_handle", 45], "after_shot": [0.2, 0.9] },   // after_shot: when the hand is on the bolt in animation.shoot.json
 			"poses": {
 				"reload": [16, 26, -30, 2.4, -5.4, -10.5], "reload_high": [18, 38, -40, 2.0, -5.0, -10.0], "reload_seat": [14, 30, -34, 2.4, -5.2, -10.3],
-				"charge": [10, -2, 24, 1.8, -5.4, -11.0]
+				"charge": [10, -2, 24, 1.8, -5.4, -11.0], "inspect_left": [52, 10, -20, 1.8, -4.8, -10.6]
 			},
 			"third": { "poses": { "charge": [20, -14, 10, 2.6, 21.2, -6.6] } }
 		},
 		"p90": {
-			"reload": "p90", "eye_relief": 5.4,
+			"reload": "p90", "eye_relief": 5.4, "draw": { "time": 0.36 }, "swing": { "hand": [6.15, -5.85, -8.15] },
+			"sounds": { "smack": "firearm.magazine_tap" },
 			"poses": {
 				"reload": [24, -4, -22, 3.4, -6.4, -15.0], "reload_high": [28, 4, -28, 3.8, -6.0, -15.0], "reload_seat": [24, -2, -22, 3.4, -6.2, -14.6],
-				"ready": [18, 0, -26, 3.0, -5.8, -13.0], "charge": [16, 2, -28, 3.0, -5.6, -12.4]
+				"ready": [18, 0, -26, 3.0, -5.8, -13.0], "charge": [16, 2, -28, 3.0, -5.6, -12.4],
+				"inspect_magazine": [52, 4, 38, 1.8, -4.2, -16.0], "tap": [48, 0, 24, 2.2, -5.0, -15.0]
 			},
 			"shoulders": { "magazine": [-16, -22, -2], "smack": [-17, -22, 0], "charge": [-15, -22, -2] },
 			"size": { "magazine": 0.8, "smack": 0.8 },
@@ -97,20 +135,27 @@
 			"reload": "pistol",
 			"poses": {
 				"reload": [16, 26, -36, 3.2, -2.9, -12.0], "reload_high": [18, 30, -42, 3.2, -2.5, -12.0], "reload_seat": [16, 30, -40, 3.2, -2.8, -11.6],
-				"ready": [16, 8, -16, 2.8, -5.0, -14.0], "charge": [14, 8, -18, 2.8, -5.0, -14.0]
+				"ready": [16, 8, -16, 2.8, -5.0, -14.0], "charge": [14, 8, -18, 2.8, -5.0, -14.0],
+				"spin": [50, 6, 0, 1.6, -3.2, -12.0]
 			},
+			"swing": { "hand": [5.9, -5.45, -8.4] },
+			"spin_hand": [0.2, -2.3, 0.2],       // where the hand is while the pistol spins around the finger, seen from its usual place
+			"draw": { "time": 0.34, "from": [-8, -42, 16, 0.5, -1.5, 0] },
 			 "charge": { "hand": "left", "travel": 2.5 }, "magazine": { "out": [0, -5, 0.6] },
 			"shoulders": { "charge": [-18, -18, -8] }, "reach": { "charge": 1.8 },
 			"third": { "stance": { "hold": 0, "hipfire": 0, "aim": 0 }, "poses": {
 				"hold": [21, -28, -7.3, 3.0, 20.2, -8.5], "run": [43.8, -36.8, -31.8, 1.9, 19.9, -7.0], "hipfire": [12.2, -5.1, 6.5, 0.1, 20.3, -10.1], "aim": [12.5, -2.5, 8.3, -0.6, 21.0, -10.0],
 				"reload": [24, 10, -26, 1.2, 20.4, -8.8], "reload_high": [25, 14, -30, 1.2, 20.8, -8.8], "reload_seat": [24, 12, -28, 1.2, 20.6, -8.6],
-				"ready": [20, -6, -10, 1.0, 20.4, -9.0], "charge": [20, -8, -10, 1.0, 20.4, -8.8]
+				"ready": [20, -6, -10, 1.0, 20.4, -9.0], "charge": [20, -8, -10, 1.0, 20.4, -8.8], "spin": [14, 4, 0, 2.2, 19.5, -9.0]
 			} }
 		},
 		"shotgun": {
-			"reload": "shotgun", "eye_relief": 5.4,
+			"reload": "shotgun", "eye_relief": 5.4, "draw": { "time": 0.46 },
+			"sounds": { "back": "firearm.shotgun_reload_cock_toward", "forward": "firearm.shotgun_reload_cock_away" },
 			"reach": { "magazine": 2.1, "shell_port": 1.8 },
-			"poses": { "reload": [18, 12, -42, 2.8, -4.8, -10.5], "reload_seat": [18, 14, -46, 2.8, -4.6, -10.6], "ready": [12, 0, -20, 2.5, -5.4, -9.8], "charge": [8, 2, -8, 2.4, -5.4, -8.8] },
+			"poses": { "reload": [18, 12, -42, 2.8, -4.8, -10.5], "reload_seat": [18, 14, -46, 2.8, -4.6, -10.6], "ready": [12, 0, -20, 2.5, -5.4, -9.8], "charge": [8, 2, -8, 2.4, -5.4, -8.8],
+				"inspect_left": [46, 8, -20, 2.6, -5.6, -8.6], "inspect_right": [-40, 6, 24, -1.4, -5.7, -8.5], "inspect_magazine": [26, 10, -46, 2.8, -5.8, -9.0],
+				"check": [12, 10, 44, 2.2, -5.2, -8.2], "tap": [34, 12, -34, 2.8, -4.8, -9.6] },
 			"third": { "poses": {
 				"hipfire": [12.5, -5.1, -9, 3.1, 22.0, -5.9], "aim": [12.5, -2.5, 17.7, 1.7, 21.5, -5.3],
 				"reload": [22, -6, -34, 2.0, 20.6, -7.5], "reload_seat": [22, -4, -38, 2.0, 20.8, -7.5]
@@ -119,15 +164,15 @@
 		}
 	},
 	"guns": {
-		"ak47": { "class": "ak" },
-		"akm": { "class": "ak", "eye_relief": 6.6 },
-		"m4a1": { "class": "ar", "eye_relief": 3.4 },
-		"ar15": { "class": "ar" },
-		"hk417": { "class": "ar", "eye_relief": 1.6 },
-		"mk13": { "class": "bolt" },
-		"awm": { "class": "bolt", "shoulders": { "charge": [25, -16, -1] }, "charge": { "lift": ["bolt", -52.5], "after_shot": [0.1, 0.7] } },
+		"ak47": { "class": "ak", "sounds": { "out": "firearm.ar_reload_magazine_out_medium", "in": "firearm.ar_reload_magazine_in_medium" } },
+		"akm": { "class": "ak", "eye_relief": 6.6, "sounds": { "out": "firearm.ar_reload_magazine_out_pubg", "in": "firearm.ar_reload_magazine_in_pubg" } },
+		"m4a1": { "class": "ar", "eye_relief": 3.4, "sounds": { "out": "firearm.ar_reload_magazine_out_pubg", "in": "firearm.ar_reload_magazine_in_pubg" } },
+		"ar15": { "class": "ar", "poses": { "inspect_right": [-50, 10, 24, -1.5, -4.8, -9.8] }, "sounds": { "out": "firearm.ar_reload_magazine_out_medium", "in": "firearm.ar_reload_magazine_in_medium" } },
+		"hk417": { "class": "ar", "poses": { "inspect_right": [-50, 10, 24, -1.5, -4.8, -9.6] }, "eye_relief": 1.6, "sounds": { "out": "firearm.ar_reload_magazine_out_heavy", "in": "firearm.ar_reload_magazine_in_heavy" } },
+		"mk13": { "class": "bolt", "sounds": { "back": "firearm.sniper_reload_bolt_pull_toward", "forward": "firearm.sniper_reload_bolt_pull_away" } },
+		"awm": { "class": "bolt", "poses": { "inspect_right": [-50, 10, 24, -1.5, -4.9, -9.6] }, "sounds": { "back": "firearm.awm_reload_bolt_pull_toward", "forward": "firearm.awm_reload_bolt_pull_away" }, "shoulders": { "charge": [25, -16, -1] }, "charge": { "lift": ["bolt", -52.5], "after_shot": [0.1, 0.7] } },
 		"p90": { "class": "p90" },
-		"ump45": { "class": "smg" },
+		"ump45": { "class": "smg", "sounds": { "out": "firearm.ar_reload_magazine_out_light", "in": "firearm.ar_reload_magazine_in_light" } },
 		"desert_eagle": { "class": "pistol" },
 		"remington870": { "class": "shotgun" }
 	}

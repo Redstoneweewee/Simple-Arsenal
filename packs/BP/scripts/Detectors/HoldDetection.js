@@ -1,5 +1,5 @@
 import { EntityComponentTypes, EntityInventoryComponent, ItemLockMode, ItemStack, Player, system, world } from '@minecraft/server';
-import { FirearmIdUtil, FirearmNameUtil, FirearmUtil, ItemUtil } from "../Utilities.js";
+import { FirearmIdUtil, FirearmNameUtil, FirearmUtil, ItemUtil, SoundsUtil } from "../Utilities.js";
 import * as FirearmInit from '../FirearmInitialization.js';
 import { Global } from '../Global.js';
 import { Vector3 } from '../Math/Vector3.js';
@@ -117,6 +117,7 @@ function trySaveCurrentFirearmItemStack(player) {
     const firearmItemStack = ItemUtil.getSelectedItemStack(player);
     if(firearmItemStack === undefined) { return; }
     Global.playerCurrentFirearmItemStack.set(player.id, firearmItemStack);
+    SoundsUtil.playSound(player, "firearm.draw", player.getHeadLocation(), 12, 0.6, 0.95, 1.05);
     const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(firearmItemStack);
     if(firearmObject === undefined) { return; }
     const firearmContainerSlot = ItemUtil.getSelectedContainerSlot(player);
