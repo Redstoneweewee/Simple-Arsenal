@@ -1,0 +1,61 @@
+{
+	"id": "ar15",
+	"enumKey": "AR15",
+	"name": "AR-15",
+	"category": "ars",
+	"class": "ar",
+	"scope": "red_dot_1",
+	"usesGunUpRun": true,
+	"combat": {
+		"firingMode": "Semi",
+		"firingRate": 0,
+		"bulletsPerShot": 1,
+		"normalBulletDamage": 4,
+		"headshotBulletDamage": 20,
+		"pierce": 1,
+		"knockback": "High",
+		"range": 500,
+		"minSpreadDegrees": 0.05,
+		"maxSpreadDegrees": 0.2
+	},
+	"magazine": {
+		"magazineClass": "DMR",
+		"usableAmmoClasses": ["Bullet:Normal", "Bullet:HollowPoint", "Bullet:ArmorPiercing"],
+		"maxStackAmount": 1,
+		"maxAmmo": 15,
+		"defaultMagazine": "DMRMagazine15"
+	},
+	"scopeStats": {
+		"slowness": 4,
+		"speed": 35,
+		"recoilMultiplier": 0.75,
+		"stopAimOnCooldown": false
+	},
+	"recoil": {
+		"amountPerShot": 10,
+		"mainCameraShake": { "min": 0.025, "max": 0.07, "minTime": 0.05, "maxTime": 0.05 }
+	},
+	"reload": {
+		"swap": { "preset": "ar.reloadSwapMedium", "ticks": 38 },
+		"noSwap": { "preset": "ar.reloadNoSwapMedium", "ticks": 19 },
+		"cock": { "preset": "ar.reloadCockLight", "ticks": 8 }
+	},
+	"shoot": {
+		"sound": "firearm.ar15_shoot",
+		"soundRange": 168.75
+	},
+	"crafting": [
+		{ "material": "polishedWoodPlate", "amount": 2 },
+		{ "material": "aluminumIngot", "amount": 3 },
+		{ "material": "steelIngot", "amount": 4 }
+	],
+	"animations": {
+		"poses": {
+			"inspect_right": [-50, 10, 24, -1.5, -4.8, -9.8]
+		},
+		"sounds": {
+			"out": "firearm.ar_reload_magazine_out_medium",
+			"in": "firearm.ar_reload_magazine_in_medium"
+		}
+	}
+}

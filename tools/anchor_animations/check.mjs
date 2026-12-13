@@ -112,6 +112,30 @@ for (const fps of [60, 144, 240]) for (const flagged of [0, 1]) for (const offse
 		if (got !== expected) report(`lean after ${what}: ${got} instead of ${expected}`);
 }
 
+// Hold drop / jump animation: height triggers it (0.5-block stairs don't), 3D speed scales intensity up to the max.
+{
+	const jumpExprs = entity.scripts.pre_animation.map(line => line.match(/^v\.(jump_\w+)\s*=\s*(.+);$/)).filter(Boolean);
+	const simJump = frames => {
+		const v = { jump_lift: 0, jump_speed: 0, jump_fall: 0, jump_ground: 1, jump_dt: 0, jump_ground_y: frames[0].y, jump_peak_y: frames[0].y, jump_height: 0, jump_kicked: 0, jump_3d_speed: 0, jump_air_speed: 0, jump_intensity: 0, stride_dt: 1 / 60, is_aiming: 0, is_paperdoll: 0 };
+		let maxAbs = 0;
+		for (const f of frames) {
+			const q = { is_on_ground: f.g, vertical_speed: f.vy, ground_speed: f.vx, is_in_ui: 0 };
+			for (const [, name, expr] of jumpExprs) v[name] = molang(expr.replace(/q\.position\(1\)/g, String(f.y)), { v, q });
+			maxAbs = Math.max(maxAbs, Math.abs(v.jump_lift));
+		}
+		return maxAbs;
+	};
+	const stair = [{ g: 1, y: 10.5, vy: 0, vx: 4.3 }, ...Array.from({ length: 10 }, (_, i) => ({ g: 0, y: 10.5 - 0.05 * (i + 1), vy: -4, vx: 4.3 })), ...Array.from({ length: 30 }, () => ({ g: 1, y: 10, vy: 0, vx: 4.3 }))];
+	const standJump = [{ g: 1, y: 10, vy: 0, vx: 0 }];
+	for (let i = 0, y = 10, vy = 8.4; i < 36; i++) { y += vy / 60; vy -= 32 / 60; standJump.push(y <= 10 ? { g: 1, y: 10, vy: 0, vx: 0 } : { g: 0, y, vy, vx: 0 }); }
+	for (let i = 0; i < 30; i++) standJump.push({ g: 1, y: 10, vy: 0, vx: 0 });
+	const sprintJump = standJump.map(f => ({ ...f, vx: 7.1 }));
+	const slowFall = [{ g: 1, y: 13, vy: 0, vx: 1 }, ...Array.from({ length: 90 }, (_, i) => ({ g: 0, y: 13 - 2 * (i + 1) / 60, vy: -2, vx: 1 })), ...Array.from({ length: 30 }, () => ({ g: 1, y: 10, vy: 0, vx: 1 }))];
+	const [sStair, sSlow, sStand, sSprint] = [stair, slowFall, standJump, sprintJump].map(simJump);
+	if (sStair !== 0) report(`jump animation triggered on 0.5-block step (${sStair.toFixed(3)})`);
+	if (!(sSlow > 0 && sSlow < sStand && sStand < sSprint && sSprint <= 3.0)) report(`jump intensity scaling out of order: slow=${sSlow.toFixed(3)}, stand=${sStand.toFixed(3)}, sprint=${sSprint.toFixed(3)}`);
+}
+
 // 2. Movement
 const vars = { v: { is_first_person: 1 }, q: { life_time: 1.2 } };
 const base = { override_previous_animation: true, bones: FIRST_PERSON_BASE };

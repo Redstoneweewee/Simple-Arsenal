@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, RP } from './guns.mjs';
+import { loadGuns } from '../../guns/load.mjs';
 import { FLAVORS, FIRST_FIDGET } from './extras.mjs';
 import { formatJson, parseJson, readJson } from './json.mjs';
 
@@ -17,19 +18,22 @@ const NAMES = { hold: 'hold', run: 'hold_run', run_high: 'run_high', hipfire: 'h
 export const shortName = (gun, clip, person) => `${gun}_${NAMES[clip] || 'reload_' + clip}_${person}_person`;
 
 // Writes only if something changed, with the line ends the file already has. Returns true if it did.
-export function save(file, text, json = true) {
+export function save(file, text, json = true, { check = false } = {}) {
 	const old = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
 	if (old?.includes('\r\n')) text = text.replace(/\r?\n/g, '\r\n');
 	if (old === text) return false;
 	if (json) parseJson(text); // never leave a broken file behind
-	fs.writeFileSync(file, text);
+	if (!check) {
+		fs.mkdirSync(path.dirname(file), { recursive: true });
+		fs.writeFileSync(file, text);
+	}
 	return true;
 }
 
-export const saveGun = (gun, animations) => save(generatedFile(gun), formatJson({
+export const saveGun = (gun, animations, opts) => save(generatedFile(gun), formatJson({
 	format_version: '1.8.0',
 	animations: Object.fromEntries(Object.entries(animations).map(([name, a]) => ['animation.' + name, a]))
-}) + '\n');
+}) + '\n', true, opts);
 
 // Replaces the lines that match `owned` by `lines`, in the place of the first one.
 function replaceLines(text, owned, lines, what) {
@@ -43,14 +47,17 @@ function replaceLines(text, owned, lines, what) {
 }
 
 const or = a => a.join('|');
-// clips: { gun: ['hold', 'run', ..., 'swap', 'cock'] } with the guns in the order of settings.json
-export function hookUp(clips) {
+// clips: { gun: ['hold', 'run', ..., 'swap', 'cock'] } with the guns in the order of packs/data/guns/
+export function hookUp(clips, opts = {}) {
 	const guns = Object.keys(clips), persons = ['first', 'third'];
+	const defs = loadGuns();
+	const slideLock = defs.filter(d => d.locksSlideOpen).map(d => `'yes:${d.id}'`);
 	let text = fs.readFileSync(ENTITY, 'utf8');
 	text = replaceLines(text, /"v\.firearm_index\s*=/, ['"v.firearm_index = ' + guns.map((g, i) => `${i + 1}*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:${g}')`).join(' + ') + ';"'], 'v.firearm_index');
-	const owned = new RegExp(`^\\s*"(${or(guns)})_(${or(Object.values(NAMES))}|reload_\\w+)_(first|third)_person"`);
+	text = replaceLines(text, /"v\.locks_slide_open\s*=/, [slideLock.length ? `"v.locks_slide_open = q.equipped_item_any_tag('slot.weapon.mainhand', ${slideLock.join(', ')});"` : '"v.locks_slide_open = 0;"'], 'v.locks_slide_open');
+	const owned = new RegExp(`^\\s*"[a-z0-9_]+_(${or(Object.values(NAMES))}|reload_\\w+)_(first|third)_person"`);
 	text = replaceLines(text, owned, guns.flatMap(g => persons.flatMap(p => clips[g].map(c => { const n = shortName(g, c, p); return `"${n}": "animation.${n}"`; }))), 'the animation names');
-	let changed = save(ENTITY, text);
+	let changed = save(ENTITY, text, true, opts);
 
 	const rows = (clip, extra = '') => guns.flatMap((g, i) => clips[g].includes(clip) ? persons.map(p =>
 		`{ "${shortName(g, clip, p)}": "${p === 'first' ? ' ' : '!'}v.is_first_person && v.firearm_index == ${i + 1}${extra}" }`) : []);
@@ -82,15 +89,15 @@ export function hookUp(clips) {
 		if (start < 0 || open < start || close < open) throw new Error(`The controller has no list of animations in ${state}`);
 		text = text.slice(0, open + 1) + '\n' + list.map(l => '\t\t\t\t\t\t' + l).join(',\n') + text.slice(close);
 	}
-	changed = save(CONTROLLER, text) || changed;
+	changed = save(CONTROLLER, text, true, opts) || changed;
 	// Added on top of the controller above, whatever it plays. The whole file is written here.
 	const layers = [...rows('draw', ' && v.draw_time < 1'), '{ "firearm_jump_first_person": " v.is_first_person && v.is_holding_firearm" }', '{ "firearm_jump_third_person": "!v.is_first_person && v.is_holding_firearm" }',
 		'{ "firearm_nudge_first_person": " v.is_first_person && v.is_holding_firearm" }', '{ "firearm_nudge_third_person": "!v.is_first_person && v.is_holding_firearm" }'];
-	return save(LAYERS, `{\n\t"format_version" : "1.10.0",\n\t"animation_controllers" : {\n\t\t"controller.animation.firearm_layers" : {\n\t\t\t"states" : {\n\t\t\t\t"default" : {\n\t\t\t\t\t"animations" : [\n${layers.map(l => '\t\t\t\t\t\t' + l).join(',\n')}\n\t\t\t\t\t]\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n`) || changed;
+	return save(LAYERS, `{\n\t"format_version" : "1.10.0",\n\t"animation_controllers" : {\n\t\t"controller.animation.firearm_layers" : {\n\t\t\t"states" : {\n\t\t\t\t"default" : {\n\t\t\t\t\t"animations" : [\n${layers.map(l => '\t\t\t\t\t\t' + l).join(',\n')}\n\t\t\t\t\t]\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n`, true, opts) || changed;
 }
 
 // What the scripts have to know about the clips in extras.mjs. lists: { gun: { inspect: { ticks, sounds: [[tick, id], ...] }, ... } }
-export const saveFlavors = lists => save(FLAVOR_LIST, `// Written by tools/anchor_animations/generate.mjs from lib/extras.mjs. Don't edit it by hand.
+export const saveFlavors = (lists, opts) => save(FLAVOR_LIST, `// Written by tools/build_guns.mjs (anchor animations) from lib/extras.mjs. Don't edit it by hand.
 // The position in FlavorNames, starting with 1, is the value of the player property yes:flavor.
 const FlavorNames = ${JSON.stringify(FLAVORS)};
 /** Small movements while standing still. */
@@ -105,10 +112,10 @@ ${Object.entries(lists).map(([gun, clips]) => `    "yes:${gun}": {\n${Object.ent
 };
 
 export { FlavorNames, FidgetNames, FlavorList };
-`, false);
+`, false, opts);
 
 // Sets members of "bones" in one animation of animation.shoot.json and leaves the rest of the file as it is.
-export function patchShoot(name, bones) {
+export function patchShoot(name, bones, opts) {
 	let text = fs.readFileSync(SHOOT, 'utf8').replace(/\r\n/g, '\n');
 	const end = at => { // index after the value that starts at `at`
 		let depth = 0, string = false;
@@ -135,5 +142,5 @@ export function patchShoot(name, bones) {
 			}
 		} else if (value) text = text.slice(0, open + 1) + `\n\t\t\t\t"${bone}": ` + formatJson(value, '\t\t\t\t') + ',' + text.slice(open + 1);
 	}
-	return save(SHOOT, text);
+	return save(SHOOT, text, true, opts);
 }

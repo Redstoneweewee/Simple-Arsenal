@@ -1,0 +1,73 @@
+{
+	"id": "mk13",
+	"enumKey": "MK13",
+	"name": "MK13",
+	"category": "snipers",
+	"class": "bolt",
+	"scope": "sniper_scope",
+	"usesGunUpRun": false,
+	"cooldownDuration": 1,
+	"combat": {
+		"firingMode": "Semi",
+		"firingRate": 0,
+		"bulletsPerShot": 1,
+		"normalBulletDamage": 18,
+		"headshotBulletDamage": 40,
+		"pierce": 3,
+		"knockback": "High",
+		"range": 500,
+		"minSpreadDegrees": 0,
+		"maxSpreadDegrees": 0
+	},
+	"magazine": {
+		"magazineClass": "Sniper",
+		"usableAmmoClasses": ["Bullet:Normal", "Bullet:AntiMaterial"],
+		"maxStackAmount": 1,
+		"maxAmmo": 3,
+		"defaultMagazine": "SniperMagazine3"
+	},
+	"scopeStats": {
+		"slowness": 5,
+		"speed": 95,
+		"recoilMultiplier": 0.75,
+		"stopAimOnCooldown": false
+	},
+	"recoil": {
+		"amountPerShot": 50,
+		"mainCameraShake": { "min": 0.05, "max": 0.08, "minTime": 0.05, "maxTime": 0.05 }
+	},
+	"reload": {
+		"swap": { "preset": "ar.reloadSwapHeavy", "ticks": 38 },
+		"noSwap": { "preset": "ar.reloadNoSwapHeavy", "ticks": 28 },
+		"cock": { "preset": "sniper.sniperReloadCock", "ticks": 12 }
+	},
+	"shoot": {
+		"sound": "firearm.mk13_shoot",
+		"soundRange": 225,
+		"splitOutOfAmmo": true,
+		"extraWithAmmoSounds": [
+			{ "soundId": "firearm.sniper_reload_bolt_pull_toward", "timeout": 8, "soundRange": 40 },
+			{ "soundId": "firearm.sniper_reload_bolt_pull_away", "timeout": 14, "soundRange": 40 }
+		]
+	},
+	"ability": {
+		"type": "SwitchScopeZoom",
+		"alternateScopeStats": {
+			"slowness": 9,
+			"speed": 0,
+			"recoilMultiplier": 0.5,
+			"stopAimOnCooldown": false
+		}
+	},
+	"crafting": [
+		{ "material": "polishedWoodPlate", "amount": 3 },
+		{ "material": "steelIngot", "amount": 2 },
+		{ "material": "titaniumIngot", "amount": 5 }
+	],
+	"animations": {
+		"sounds": {
+			"back": "firearm.sniper_reload_bolt_pull_toward",
+			"forward": "firearm.sniper_reload_bolt_pull_away"
+		}
+	}
+}

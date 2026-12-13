@@ -1,18 +1,12 @@
-// Which files belong to which gun.
+// Which files belong to which gun (derived from packs/data/guns/*.json).
 import path from 'node:path';
 import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { ROOT, RP, SCOPES, loadGuns, getGun } from '../../guns/load.mjs';
 import { Model } from './rig.mjs';
 import { readPng } from './png.mjs';
 
-export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-export const RP = path.join(ROOT, 'packs/RP');
-export const GUNS = ['ak47', 'akm', 'm4a1', 'ar15', 'hk417', 'mk13', 'awm', 'p90', 'ump45', 'desert_eagle', 'remington870'];
-// Glass, dots and iron sight highlights are separate models in the game.
-const SCOPES = {
-	akm: ['akm_iron_sight', 'iron_sight'], m4a1: ['m4a1_iron_sight', 'iron_sight'], hk417: ['acog', 'acog'],
-	mk13: ['sniper_scope', 'sniper_scope'], awm: ['sniper_scope', 'sniper_scope']
-};
+export { ROOT, RP };
+export const GUNS = loadGuns().map(g => g.id);
 
 export const gunDir = gun => path.join(RP, 'models/entity/firearm', gun);
 export const geometryFile = gun => path.join(gunDir(gun), `geometry.weeweejuice.${gun}.json`);
@@ -20,13 +14,16 @@ export const blockbenchFile = gun => path.join(gunDir(gun), `geometry.weeweejuic
 const ARMS = path.join(RP, 'models/entity/geometry.weeweejuice.arms.json');
 
 export function loadGun(gun, { textures = false } = {}) {
-	const scope = SCOPES[gun] || ['red_dot_scope', 'red_dot_scope'];
-	const model = new Model([geometryFile(gun), ARMS, path.join(RP, `models/entity/scopes/geometry.weeweejuice.${scope[0]}.json`)]);
+	const def = getGun(gun);
+	const scope = SCOPES[def.scope];
+	const files = [geometryFile(gun), ARMS];
+	if (scope?.model) files.push(path.join(RP, `models/entity/scopes/geometry.weeweejuice.${scope.model}.json`));
+	const model = new Model(files);
 	if (textures) {
-		const tex = n => readPng(path.join(RP, 'textures/entity', n + '.png'));
-		model.parts[0].texture = tex(gun + '_texture');
+		const tex = p => readPng(path.join(RP, p + '.png'));
+		model.parts[0].texture = tex(def.textures.entity);
 		model.parts[1].texture = null; // the player's skin
-		model.parts[2].texture = tex(scope[1]);
+		if (scope?.texture && model.parts[2]) model.parts[2].texture = tex(`textures/entity/${scope.texture}`);
 	}
 	return model;
 }

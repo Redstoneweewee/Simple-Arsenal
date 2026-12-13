@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { ROOT, loadGun } from './guns.mjs';
+import { loadGuns, getGun } from '../../guns/load.mjs';
 import { readJson } from './json.mjs';
 import { readAnchors } from './anchors.mjs';
 import { Stage, ThirdStage } from './stage.mjs';
@@ -11,12 +12,12 @@ const merge = (a, b) => {
 	return out;
 };
 const all = readJson(path.join(ROOT, 'tools/anchor_animations/settings.json'));
-export const GUN_LIST = Object.keys(all.guns);
+export const GUN_LIST = loadGuns().map(g => g.id);
 export function settingsOf(gun) {
-	const own = all.guns[gun];
-	if (!own) throw new Error(`${gun} has no entry under "guns" in settings.json`);
-	if (!all.classes[own.class]) throw new Error(`${gun}: settings.json has no class "${own.class}"`);
-	return { ...merge(merge(all.defaults, all.classes[own.class]), own), gun };
+	const def = getGun(gun);
+	if (!all.classes[def.class]) throw new Error(`${gun}: settings.json has no class "${def.class}"`);
+	const own = { class: def.class, ...def.animations };
+	return { ...merge(merge(all.defaults, all.classes[def.class]), own), gun };
 }
 // Turns a third-person pose around the middle of the body, muzzle to the left. The waist turns right by as much
 // (see `body` in poses.mjs), so the gun still points the same way but the left shoulder comes forward.

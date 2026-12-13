@@ -1,0 +1,74 @@
+{
+	"id": "awm",
+	"enumKey": "AWM",
+	"name": "AWM",
+	"category": "snipers",
+	"class": "bolt",
+	"scope": "sniper_scope",
+	"usesGunUpRun": false,
+	"cooldownDuration": 0.6,
+	"combat": {
+		"firingMode": "Semi",
+		"firingRate": 0,
+		"bulletsPerShot": 1,
+		"normalBulletDamage": 12,
+		"headshotBulletDamage": 20,
+		"pierce": 2,
+		"knockback": "High",
+		"range": 500,
+		"minSpreadDegrees": 0.1,
+		"maxSpreadDegrees": 0.3
+	},
+	"magazine": {
+		"magazineClass": "Sniper",
+		"usableAmmoClasses": ["Bullet:Normal", "Bullet:AntiMaterial"],
+		"maxStackAmount": 1,
+		"maxAmmo": 6,
+		"defaultMagazine": "SniperMagazine6"
+	},
+	"scopeStats": {
+		"slowness": 5,
+		"speed": 95,
+		"recoilMultiplier": 0.75,
+		"stopAimOnCooldown": false
+	},
+	"recoil": {
+		"amountPerShot": 40,
+		"mainCameraShake": { "min": 0.04, "max": 0.08, "minTime": 0.05, "maxTime": 0.05 }
+	},
+	"reload": {
+		"swap": { "preset": "sniper.awmReloadSwap", "ticks": 50 },
+		"noSwap": { "preset": "sniper.awmReloadNoSwap", "ticks": 32 },
+		"cock": { "preset": "sniper.awmReloadCock", "ticks": 12 }
+	},
+	"shoot": {
+		"sound": "firearm.awm_shoot",
+		"soundRange": 225,
+		"splitOutOfAmmo": true,
+		"extraWithAmmoSounds": [
+			{ "soundId": "firearm.awm_reload_bolt_pull_toward", "timeout": 6, "soundRange": 40 },
+			{ "soundId": "firearm.awm_reload_bolt_pull_away", "timeout": 11, "soundRange": 40 }
+		]
+	},
+	"crafting": [
+		{ "material": "polishedWoodPlate", "amount": 1 },
+		{ "material": "aluminumIngot", "amount": 12 },
+		{ "material": "titaniumIngot", "amount": 2 }
+	],
+	"animations": {
+		"poses": {
+			"inspect_right": [-50, 10, 24, -1.5, -4.9, -9.6]
+		},
+		"shoulders": {
+			"charge": [25, -16, -1]
+		},
+		"charge": {
+			"lift": ["bolt", -52.5],
+			"after_shot": [0.1, 0.7]
+		},
+		"sounds": {
+			"back": "firearm.awm_reload_bolt_pull_toward",
+			"forward": "firearm.awm_reload_bolt_pull_away"
+		}
+	}
+}

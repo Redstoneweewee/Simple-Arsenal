@@ -108,8 +108,13 @@ The generator samples a full turn and fits sine and cosine terms for the stride 
 
 ## Adding a gun
 
-Give the model the usual bones and the anchors above, add the gun to `GUNS` (and `SCOPES` if it isn't a red dot) in `lib/guns.mjs`
-and to `settings.json` with a class, give the item the tag `yes:<gun>`, and run `generate.mjs`.
+Give the model the usual bones and the anchors above, create one definition file at `packs/data/guns/<gun>.json`, and run:
+
+```powershell
+node tools/build_guns.mjs
+```
+
+See [ADDING_A_GUN.md](../../ADDING_A_GUN.md) for the full guide. `tools/anchor_animations/settings.json` holds only `defaults` and `classes`; per-gun overrides live in `packs/data/guns/<gun>.json` under `"animations"`.
 
 ## How it works
 

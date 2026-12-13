@@ -1,0 +1,57 @@
+{
+	"id": "desert_eagle",
+	"enumKey": "DesertEagle",
+	"name": "Desert Eagle",
+	"category": "pistols",
+	"class": "pistol",
+	"scope": "red_dot_1",
+	"usesGunUpRun": false,
+	"locksSlideOpen": true,
+	"textures": {
+		"ground": "textures/entity/desert_eagle_texture_lighter"
+	},
+	"combat": {
+		"firingMode": "Semi",
+		"firingRate": 0,
+		"bulletsPerShot": 1,
+		"normalBulletDamage": 4.5,
+		"headshotBulletDamage": 12,
+		"pierce": 1,
+		"knockback": "High",
+		"range": 500,
+		"minSpreadDegrees": 0.5,
+		"maxSpreadDegrees": 1
+	},
+	"magazine": {
+		"magazineClass": "Pistol",
+		"usableAmmoClasses": ["Bullet:Normal", "Bullet:AntiMaterial", "Bullet:Exploding"],
+		"maxStackAmount": 1,
+		"maxAmmo": 8,
+		"defaultMagazine": "PistolMagazine8"
+	},
+	"scopeStats": {
+		"slowness": 3,
+		"speed": 20,
+		"recoilMultiplier": 0.75,
+		"stopAimOnCooldown": false
+	},
+	"recoil": {
+		"amountPerShot": 30,
+		"mainCameraShake": { "min": 0.04, "max": 0.06, "minTime": 0.05, "maxTime": 0.05 }
+	},
+	"reload": {
+		"swap": { "preset": "pistol.reloadSwap", "ticks": 30 },
+		"noSwap": { "preset": "pistol.reloadNoSwap", "ticks": 15 },
+		"cock": { "preset": "pistol.reloadCock", "ticks": 8 }
+	},
+	"shoot": {
+		"sound": "firearm.desert_eagle_shoot",
+		"soundRange": 168.75,
+		"splitOutOfAmmo": true
+	},
+	"crafting": [
+		{ "material": "polishedWoodPlate", "amount": 1 },
+		{ "material": "steelIngot", "amount": 3 },
+		{ "material": "titaniumIngot", "amount": 1 }
+	]
+}

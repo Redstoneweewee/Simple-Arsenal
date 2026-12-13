@@ -1,0 +1,57 @@
+{
+	"id": "remington870",
+	"enumKey": "Remington870",
+	"name": "Remington 870",
+	"category": "shotguns",
+	"class": "shotgun",
+	"scope": "red_dot_2",
+	"usesGunUpRun": false,
+	"cooldownDuration": 0.75,
+	"combat": {
+		"firingMode": "Semi",
+		"firingRate": 0,
+		"bulletsPerShot": 8,
+		"normalBulletDamage": 1,
+		"headshotBulletDamage": 3,
+		"pierce": 3,
+		"knockback": "VeryHigh",
+		"range": 300,
+		"minSpreadDegrees": 1,
+		"maxSpreadDegrees": 1.5
+	},
+	"magazine": {
+		"magazineClass": "Shotgun",
+		"usableAmmoClasses": ["ShotgunShell:Birdshot", "ShotgunShell:Buckshot"],
+		"maxStackAmount": 6,
+		"maxAmmo": 1,
+		"defaultMagazine": "ShotgunShell",
+		"displayName": "6 Shell Batch"
+	},
+	"scopeStats": {
+		"slowness": 3,
+		"speed": 20,
+		"recoilMultiplier": 0.75,
+		"stopAimOnCooldown": false
+	},
+	"recoil": {
+		"amountPerShot": 30,
+		"mainCameraShake": { "min": 0.04, "max": 0.08, "minTime": 0.05, "maxTime": 0.05 }
+	},
+	"reload": {
+		"swap": { "preset": "shotgun.shotgunReload", "ticks": 15 },
+		"cock": { "preset": "shotgun.shotgunReloadCock", "ticks": 8 }
+	},
+	"shoot": {
+		"sound": "firearm.remington870_shoot",
+		"soundRange": 150,
+		"splitOutOfAmmo": true,
+		"extraWithAmmoSounds": [
+			{ "soundId": "firearm.shotgun_reload_cock_toward", "timeout": 6, "soundRange": 40 },
+			{ "soundId": "firearm.shotgun_reload_cock_away", "timeout": 12, "soundRange": 40 }
+		]
+	},
+	"crafting": [
+		{ "material": "polishedWoodPlate", "amount": 4 },
+		{ "material": "steelIngot", "amount": 4 }
+	]
+}

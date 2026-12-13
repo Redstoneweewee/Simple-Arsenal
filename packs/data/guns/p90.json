@@ -1,0 +1,51 @@
+{
+	"id": "p90",
+	"enumKey": "P90",
+	"name": "P90",
+	"category": "smgs",
+	"class": "p90",
+	"scope": "red_dot_2",
+	"usesGunUpRun": false,
+	"combat": {
+		"firingMode": "Auto",
+		"firingRate": 1200,
+		"bulletsPerShot": 1,
+		"normalBulletDamage": 1,
+		"headshotBulletDamage": 6,
+		"pierce": 1,
+		"knockback": "Low",
+		"range": 500,
+		"minSpreadDegrees": 0.5,
+		"maxSpreadDegrees": 1.2
+	},
+	"magazine": {
+		"magazineClass": "P90",
+		"usableAmmoClasses": ["Bullet:Normal", "Bullet:HollowPoint", "Bullet:Exploding"],
+		"maxStackAmount": 1,
+		"maxAmmo": 50,
+		"defaultMagazine": "P90Magazine50"
+	},
+	"scopeStats": {
+		"slowness": 3,
+		"speed": 20,
+		"recoilMultiplier": 0.75,
+		"stopAimOnCooldown": false
+	},
+	"recoil": {
+		"amountPerShot": 2,
+		"mainCameraShake": { "min": 0.025, "max": 0.04, "minTime": 0.05, "maxTime": 0.05 }
+	},
+	"reload": {
+		"swap": { "preset": "smg.p90ReloadSwap", "ticks": 34 },
+		"noSwap": { "preset": "smg.p90ReloadNoSwap", "ticks": 17 },
+		"cock": { "preset": "smg.p90ReloadCock", "ticks": 8 }
+	},
+	"shoot": {
+		"sound": "firearm.p90_shoot",
+		"soundRange": 112.5
+	},
+	"crafting": [
+		{ "material": "plasticSheet", "amount": 2 },
+		{ "material": "aluminumIngot", "amount": 6 }
+	]
+}

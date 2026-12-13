@@ -162,18 +162,5 @@
 			} },
 			 "charge": { "hand": "left", "travel": 2 }
 		}
-	},
-	"guns": {
-		"ak47": { "class": "ak", "sounds": { "out": "firearm.ar_reload_magazine_out_medium", "in": "firearm.ar_reload_magazine_in_medium" } },
-		"akm": { "class": "ak", "eye_relief": 6.6, "sounds": { "out": "firearm.ar_reload_magazine_out_pubg", "in": "firearm.ar_reload_magazine_in_pubg" } },
-		"m4a1": { "class": "ar", "eye_relief": 3.4, "sounds": { "out": "firearm.ar_reload_magazine_out_pubg", "in": "firearm.ar_reload_magazine_in_pubg" } },
-		"ar15": { "class": "ar", "poses": { "inspect_right": [-50, 10, 24, -1.5, -4.8, -9.8] }, "sounds": { "out": "firearm.ar_reload_magazine_out_medium", "in": "firearm.ar_reload_magazine_in_medium" } },
-		"hk417": { "class": "ar", "poses": { "inspect_right": [-50, 10, 24, -1.5, -4.8, -9.6] }, "eye_relief": 1.6, "sounds": { "out": "firearm.ar_reload_magazine_out_heavy", "in": "firearm.ar_reload_magazine_in_heavy" } },
-		"mk13": { "class": "bolt", "sounds": { "back": "firearm.sniper_reload_bolt_pull_toward", "forward": "firearm.sniper_reload_bolt_pull_away" } },
-		"awm": { "class": "bolt", "poses": { "inspect_right": [-50, 10, 24, -1.5, -4.9, -9.6] }, "sounds": { "back": "firearm.awm_reload_bolt_pull_toward", "forward": "firearm.awm_reload_bolt_pull_away" }, "shoulders": { "charge": [25, -16, -1] }, "charge": { "lift": ["bolt", -52.5], "after_shot": [0.1, 0.7] } },
-		"p90": { "class": "p90" },
-		"ump45": { "class": "smg", "sounds": { "out": "firearm.ar_reload_magazine_out_light", "in": "firearm.ar_reload_magazine_in_light" } },
-		"desert_eagle": { "class": "pistol" },
-		"remington870": { "class": "shotgun" }
 	}
 }

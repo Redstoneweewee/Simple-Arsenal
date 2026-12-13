@@ -1,19 +1,5 @@
 import { satest, spawnHolding, offhand, health, eq, FLOOR_Y } from "../lib.js";
-
-// gun -> default magazine (from packs/BP/scripts/3Lists/FirearmsList.js). Update when guns change.
-const GUNS = {
-    "yes:ak47": "yes:ar_magazine_30",
-    "yes:akm": "yes:ar_magazine_30",
-    "yes:m4a1": "yes:ar_magazine_30",
-    "yes:ar15": "yes:dmr_magazine_15",
-    "yes:hk417": "yes:dmr_magazine_15",
-    "yes:awm": "yes:sniper_magazine_6",
-    "yes:mk13": "yes:sniper_magazine_3",
-    "yes:p90": "yes:p90_magazine_50",
-    "yes:ump45": "yes:smg_magazine_24",
-    "yes:desert_eagle": "yes:pistol_magazine_8",
-    "yes:remington870": "yes:shotgun_shell",
-};
+import { GUNS, GUN_UP_RUN } from "../generated_guns.js";
 
 // Holding a fresh gun initializes it and puts its default magazine in the offhand.
 for (const [gun, mag] of Object.entries(GUNS)) {
@@ -26,13 +12,12 @@ for (const [gun, mag] of Object.entries(GUNS)) {
     });
 }
 
-// The client raises the gun while sprinting only if the definition says so (usesGunUpRun in FirearmsList.js).
-const NO_GUN_UP_RUN = ["yes:p90", "yes:desert_eagle", "yes:remington870", "yes:awm", "yes:mk13"];
+// The client raises the gun while sprinting only if the definition says so (usesGunUpRun in packs/data/guns/*.json).
 for (const gun of Object.keys(GUNS)) {
     satest(`gun_up_run_${gun.split(":")[1]}`, async (test) => {
         const sp = spawnHolding(test, gun);
         await test.idle(20);
-        eq(sp.getProperty("yes:uses_gun_up_run"), !NO_GUN_UP_RUN.includes(gun), "yes:uses_gun_up_run");
+        eq(sp.getProperty("yes:uses_gun_up_run"), GUN_UP_RUN[gun], "yes:uses_gun_up_run");
     });
 }
 

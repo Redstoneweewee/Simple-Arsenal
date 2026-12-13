@@ -7,7 +7,7 @@ import { extraClips, FLAVORS } from './lib/extras.mjs';
 import { saveGun, hookUp, patchShoot, saveFlavors, shortName } from './lib/write.mjs';
 
 const chosen = process.argv.slice(2), unknown = chosen.filter(g => !GUN_LIST.includes(g));
-if (unknown.length) { console.error(`Not in settings.json: ${unknown.join(', ')}. Known: ${GUN_LIST.join(', ')}`); process.exit(1); }
+if (unknown.length) { console.error(`Not in packs/data/guns/: ${unknown.join(', ')}. Known: ${GUN_LIST.join(', ')}`); process.exit(1); }
 const names = {}, flavors = {};
 let failed = false;
 for (const gun of GUN_LIST) {

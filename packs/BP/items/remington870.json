@@ -11,17 +11,15 @@
             "minecraft:tags": {
                 "tags": [
                     "yes:is_firearm",
-                    "yes:remington870",
-                    "yes:use_shotgun_animations",
-                    "yes:use_shotgun_reload_swap",
-                    "yes:use_shotgun_reload_no_swap",
-                    "yes:use_shotgun_reload_cock"
+                    "yes:remington870"
                 ]
             },
             "minecraft:block_placer": {
                 "block": "yes:remington870",
                 "replace_block_item": true,
-                "use_on": ["yes:null_block"]
+                "use_on": [
+                    "yes:null_block"
+                ]
             },
             "minecraft:hand_equipped": true,
             "minecraft:max_stack_size": 1,

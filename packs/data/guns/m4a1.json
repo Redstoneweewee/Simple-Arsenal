@@ -1,0 +1,58 @@
+{
+	"id": "m4a1",
+	"enumKey": "M4A1",
+	"name": "M4A1",
+	"category": "ars",
+	"class": "ar",
+	"scope": "m4a1_iron_sight",
+	"usesGunUpRun": true,
+	"combat": {
+		"firingMode": "Auto",
+		"firingRate": 960,
+		"bulletsPerShot": 1,
+		"normalBulletDamage": 1,
+		"headshotBulletDamage": 9.5,
+		"pierce": 1,
+		"knockback": "High",
+		"range": 500,
+		"minSpreadDegrees": 0.15,
+		"maxSpreadDegrees": 1
+	},
+	"magazine": {
+		"magazineClass": "AR",
+		"usableAmmoClasses": ["Bullet:Normal", "Bullet:ArmorPiercing", "Bullet:AntiMaterial"],
+		"maxStackAmount": 1,
+		"maxAmmo": 30,
+		"defaultMagazine": "ARMagazine30"
+	},
+	"scopeStats": {
+		"slowness": 2,
+		"speed": 13,
+		"recoilMultiplier": 0.75,
+		"stopAimOnCooldown": false
+	},
+	"recoil": {
+		"amountPerShot": 8,
+		"mainCameraShake": { "min": 0.018, "max": 0.05, "minTime": 0.08, "maxTime": 0.08 }
+	},
+	"reload": {
+		"swap": { "preset": "ar.reloadSwapPubg", "ticks": 35 },
+		"noSwap": { "preset": "ar.reloadNoSwapPubg", "ticks": 18 },
+		"cock": { "preset": "ar.reloadCockPubg", "ticks": 8 }
+	},
+	"shoot": {
+		"sound": "firearm.m4a1_shoot",
+		"soundRange": 168.75
+	},
+	"crafting": [
+		{ "material": "plasticSheet", "amount": 4 },
+		{ "material": "aluminumIngot", "amount": 4 }
+	],
+	"animations": {
+		"eye_relief": 3.4,
+		"sounds": {
+			"out": "firearm.ar_reload_magazine_out_pubg",
+			"in": "firearm.ar_reload_magazine_in_pubg"
+		}
+	}
+}

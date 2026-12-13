@@ -1,0 +1,57 @@
+{
+	"id": "ump45",
+	"enumKey": "UMP45",
+	"name": "UMP-45",
+	"category": "smgs",
+	"class": "smg",
+	"scope": "red_dot_1",
+	"usesGunUpRun": true,
+	"combat": {
+		"firingMode": "Auto",
+		"firingRate": 540,
+		"bulletsPerShot": 1,
+		"normalBulletDamage": 2,
+		"headshotBulletDamage": 8,
+		"pierce": 1,
+		"knockback": "Medium",
+		"range": 500,
+		"minSpreadDegrees": 0.3,
+		"maxSpreadDegrees": 0.8
+	},
+	"magazine": {
+		"magazineClass": "SMG",
+		"usableAmmoClasses": ["Bullet:Normal", "Bullet:ArmorPiercing"],
+		"maxStackAmount": 1,
+		"maxAmmo": 24,
+		"defaultMagazine": "SMGMagazine24"
+	},
+	"scopeStats": {
+		"slowness": 3,
+		"speed": 20,
+		"recoilMultiplier": 0.75,
+		"stopAimOnCooldown": false
+	},
+	"recoil": {
+		"amountPerShot": 4,
+		"mainCameraShake": { "min": 0.025, "max": 0.06, "minTime": 0.05, "maxTime": 0.05 }
+	},
+	"reload": {
+		"swap": { "preset": "ar.reloadSwapLight", "ticks": 26 },
+		"noSwap": { "preset": "ar.reloadNoSwapLight", "ticks": 13 }
+	},
+	"shoot": {
+		"sound": "firearm.ump45_shoot",
+		"soundRange": 93.75
+	},
+	"crafting": [
+		{ "material": "plasticSheet", "amount": 2 },
+		{ "material": "aluminumIngot", "amount": 2 },
+		{ "material": "steelIngot", "amount": 4 }
+	],
+	"animations": {
+		"sounds": {
+			"out": "firearm.ar_reload_magazine_out_light",
+			"in": "firearm.ar_reload_magazine_in_light"
+		}
+	}
+}

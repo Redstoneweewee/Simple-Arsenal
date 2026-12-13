@@ -24,7 +24,6 @@
         "textures/blocks/deepslate_titanium_ore"
       ]
     },
-
     "ak47": {
       "textures": [
         "textures/entity/ak47_texture"
@@ -80,7 +79,6 @@
         "textures/entity/remington870_texture"
       ]
     },
-
     "bullet": {
       "textures": [
         "textures/entity/ammunition/bullet_texture"
@@ -91,7 +89,6 @@
         "textures/entity/ammunition/shotgun_shell_texture"
       ]
     },
-
     "ar_magazine_30": {
       "textures": [
         "textures/entity/magazines/ar_magazine_30_texture"

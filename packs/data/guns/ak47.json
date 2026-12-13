@@ -1,0 +1,58 @@
+{
+	"id": "ak47",
+	"enumKey": "AK47",
+	"name": "AK-47",
+	"category": "ars",
+	"class": "ak",
+	"scope": "red_dot_1",
+	"usesGunUpRun": true,
+	"combat": {
+		"firingMode": "Auto",
+		"firingRate": 600,
+		"bulletsPerShot": 1,
+		"normalBulletDamage": 1.5,
+		"headshotBulletDamage": 10,
+		"pierce": 1,
+		"knockback": "Medium",
+		"range": 500,
+		"minSpreadDegrees": 0.2,
+		"maxSpreadDegrees": 0.8
+	},
+	"magazine": {
+		"magazineClass": "AR",
+		"usableAmmoClasses": ["Bullet:Normal", "Bullet:HollowPoint", "Bullet:Exploding"],
+		"maxStackAmount": 1,
+		"maxAmmo": 30,
+		"defaultMagazine": "ARMagazine30"
+	},
+	"scopeStats": {
+		"slowness": 4,
+		"speed": 35,
+		"recoilMultiplier": 0.75,
+		"stopAimOnCooldown": false
+	},
+	"recoil": {
+		"amountPerShot": 5,
+		"mainCameraShake": { "min": 0.02, "max": 0.04, "minTime": 0.05, "maxTime": 0.05 }
+	},
+	"reload": {
+		"swap": { "preset": "ar.reloadSwapMedium", "ticks": 30 },
+		"noSwap": { "preset": "ar.reloadNoSwapMedium", "ticks": 15 },
+		"cock": { "preset": "ar.reloadCockLight", "ticks": 8 }
+	},
+	"shoot": {
+		"sound": "firearm.ak47_shoot",
+		"soundRange": 150
+	},
+	"crafting": [
+		{ "material": "polishedWoodPlate", "amount": 3 },
+		{ "material": "aluminumIngot", "amount": 2 },
+		{ "material": "steelIngot", "amount": 3 }
+	],
+	"animations": {
+		"sounds": {
+			"out": "firearm.ar_reload_magazine_out_medium",
+			"in": "firearm.ar_reload_magazine_in_medium"
+		}
+	}
+}

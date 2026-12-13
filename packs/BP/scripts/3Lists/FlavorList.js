@@ -1,4 +1,4 @@
-// Written by tools/anchor_animations/generate.mjs from lib/extras.mjs. Don't edit it by hand.
+// Written by tools/build_guns.mjs (anchor animations) from lib/extras.mjs. Don't edit it by hand.
 // The position in FlavorNames, starting with 1, is the value of the player property yes:flavor.
 const FlavorNames = ["inspect","check","fidget_grip","fidget_tap","fidget_lift","fidget_look","fidget_shake"];
 /** Small movements while standing still. */

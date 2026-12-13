@@ -1,0 +1,67 @@
+{
+	"id": "hk417",
+	"enumKey": "HK417",
+	"name": "HK417",
+	"category": "ars",
+	"class": "ar",
+	"scope": "acog",
+	"usesGunUpRun": true,
+	"combat": {
+		"firingMode": "Semi",
+		"firingRate": 0,
+		"bulletsPerShot": 1,
+		"normalBulletDamage": 5,
+		"headshotBulletDamage": 20,
+		"pierce": 2,
+		"knockback": "High",
+		"range": 500,
+		"minSpreadDegrees": 0.1,
+		"maxSpreadDegrees": 0.8
+	},
+	"magazine": {
+		"magazineClass": "DMR",
+		"usableAmmoClasses": ["Bullet:Normal", "Bullet:AntiMaterial"],
+		"maxStackAmount": 1,
+		"maxAmmo": 15,
+		"defaultMagazine": "DMRMagazine15"
+	},
+	"scopeStats": {
+		"slowness": 5,
+		"speed": 95,
+		"recoilMultiplier": 0.75,
+		"stopAimOnCooldown": false
+	},
+	"recoil": {
+		"amountPerShot": 20,
+		"mainCameraShake": { "min": 0.04, "max": 0.08, "minTime": 0.05, "maxTime": 0.05 }
+	},
+	"reload": {
+		"swap": { "preset": "ar.reloadSwapHeavy", "ticks": 38 },
+		"noSwap": { "preset": "ar.reloadNoSwapHeavy", "ticks": 19 },
+		"cock": { "preset": "ar.reloadCockHeavy", "ticks": 8 }
+	},
+	"shoot": {
+		"sound": "firearm.hk417_shoot",
+		"soundRange": 187.5
+	},
+	"ability": {
+		"type": "SwitchFiringMode",
+		"alternateFiringMode": "Auto",
+		"alternateFiringRate": 300
+	},
+	"crafting": [
+		{ "material": "plasticSheet", "amount": 3 },
+		{ "material": "steelIngot", "amount": 3 },
+		{ "material": "titaniumIngot", "amount": 3 }
+	],
+	"animations": {
+		"eye_relief": 1.6,
+		"poses": {
+			"inspect_right": [-50, 10, 24, -1.5, -4.8, -9.6]
+		},
+		"sounds": {
+			"out": "firearm.ar_reload_magazine_out_heavy",
+			"in": "firearm.ar_reload_magazine_in_heavy"
+		}
+	}
+}

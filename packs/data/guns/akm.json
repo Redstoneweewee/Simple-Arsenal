@@ -1,0 +1,58 @@
+{
+	"id": "akm",
+	"enumKey": "AKM",
+	"name": "AKM",
+	"category": "ars",
+	"class": "ak",
+	"scope": "akm_iron_sight",
+	"usesGunUpRun": true,
+	"combat": {
+		"firingMode": "Auto",
+		"firingRate": 600,
+		"bulletsPerShot": 1,
+		"normalBulletDamage": 2,
+		"headshotBulletDamage": 12,
+		"pierce": 1,
+		"knockback": "High",
+		"range": 500,
+		"minSpreadDegrees": 0.3,
+		"maxSpreadDegrees": 1
+	},
+	"magazine": {
+		"magazineClass": "AR",
+		"usableAmmoClasses": ["Bullet:Normal", "Bullet:ArmorPiercing"],
+		"maxStackAmount": 1,
+		"maxAmmo": 30,
+		"defaultMagazine": "ARMagazine30"
+	},
+	"scopeStats": {
+		"slowness": 2,
+		"speed": 13,
+		"recoilMultiplier": 0.75,
+		"stopAimOnCooldown": false
+	},
+	"recoil": {
+		"amountPerShot": 8,
+		"mainCameraShake": { "min": 0.025, "max": 0.05, "minTime": 0.05, "maxTime": 0.05 }
+	},
+	"reload": {
+		"swap": { "preset": "ar.reloadSwapPubg", "ticks": 35 },
+		"noSwap": { "preset": "ar.reloadNoSwapPubg", "ticks": 18 },
+		"cock": { "preset": "ar.reloadCockPubg", "ticks": 8 }
+	},
+	"shoot": {
+		"sound": "firearm.akm_shoot",
+		"soundRange": 187.5
+	},
+	"crafting": [
+		{ "material": "plasticSheet", "amount": 2 },
+		{ "material": "steelIngot", "amount": 6 }
+	],
+	"animations": {
+		"eye_relief": 6.6,
+		"sounds": {
+			"out": "firearm.ar_reload_magazine_out_pubg",
+			"in": "firearm.ar_reload_magazine_in_pubg"
+		}
+	}
+}
