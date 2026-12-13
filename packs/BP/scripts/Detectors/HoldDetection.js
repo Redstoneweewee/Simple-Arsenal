@@ -136,6 +136,8 @@ function tryResetOffhandItem(player) {
     if(!player.getDynamicProperty(Global.PlayerDynamicProperties.script.loadedOffhandMagazine)) { return; }
     player.setDynamicProperty(Global.PlayerDynamicProperties.script.loadedOffhandMagazine, false);
     player.setDynamicProperty(Global.PlayerDynamicProperties.script.currentMultipliersSaved, false);
+    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, false);
+    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
     player.setDynamicProperty(Global.PlayerDynamicProperties.animation.has_offhand_magazine, false);
     AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.has_offhand_magazine);
     player.setDynamicProperty(Global.PlayerDynamicProperties.animation.should_open_cock_on_reload, false);

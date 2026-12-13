@@ -49,7 +49,10 @@ function playFlavor(player, name) {
     if(flavor === undefined) { return false; }
     player.setProperty(flavorProperty, FlavorNames.indexOf(name) + 1);
     const soundIds = flavor.sounds.map(([tick, soundId]) => system.runTimeout(() => {
-        if(player.isValid()) { SoundsUtil.playSound(player, soundId, player.getHeadLocation(), soundRange, soundVolume, 0.95, 1.05); }
+        if(player.isValid()) {
+            const [minPitch, maxPitch] = soundId === "firearm.magazine_tap" ? [0.7, 1.1] : [0.95, 1.05];
+            SoundsUtil.playSound(player, soundId, player.getHeadLocation(), soundRange, soundVolume, minPitch, maxPitch);
+        }
     }, tick));
     playing.set(player.id, { name: name, end: system.currentTick + flavor.ticks, slot: player.selectedSlotIndex, soundIds: soundIds, done: false });
     return true;

@@ -39,10 +39,43 @@ satest("desert_eagle_empties_then_reloads_from_spare", async (test) => {
 
     await clickFire(test, sp, 1);          // empty click starts the reload
     await test.idle(80);                    // reload swap is 30 ticks; leave plenty of slack
-    eq(offhand(sp)?.typeId, "yes:pistol_magazine_8", "offhand after reload");
+    const mag = offhand(sp);
+    eq(mag?.typeId, "yes:pistol_magazine_8", "offhand after reload");
     eq(sp.getProperty("yes:firearm_has_ammo"), true, "yes:firearm_has_ammo after reload");
+    eq(sp.getProperty("yes:is_shooting"), false, "yes:is_shooting after reload");
+    const d = mag.getComponent(ItemComponentTypes.Durability);
+    eq(d.damage, 0, "desert eagle must not fire an extra round after reload");
     eq(countInInventory(sp, "yes:pistol_magazine_8"), 0, "spare full magazines left in inventory");
 }, { maxTicks: 500 });
+
+// Short right-click tap to reload a full-auto gun must not keep firing once reload finishes.
+satest("short_tap_reload_does_not_autofire_after_reload", async (test) => {
+    const sp = spawnHolding(test, "yes:ak47");
+    sp.setItem(new ItemStack("yes:ar_magazine_30", 1), 1, false);
+    await test.idle(20);
+    // Drain the magazine in full auto until empty.
+    sp.useItemInSlot(0);
+    for (let i = 0; i < 120; i++) {
+        await test.idle(1);
+        if (offhand(sp)?.typeId === "yes:ar_magazine_30_empty") { break; }
+    }
+    sp.stopUsingItem();
+    await test.idle(5);
+    eq(offhand(sp)?.typeId, "yes:ar_magazine_30_empty", "offhand emptied");
+    eq(sp.getProperty("yes:firearm_has_ammo"), false, "firearm_has_ammo when empty");
+
+    // 1-tick short tap to trigger auto-reload.
+    sp.useItemInSlot(0);
+    await test.idle(1);
+    sp.stopUsingItem();
+    await test.idle(80); // swap 30 + cock 8 = 38 ticks + plenty of slack
+    const mag = offhand(sp);
+    eq(mag?.typeId, "yes:ar_magazine_30", "offhand after reload");
+    eq(sp.getProperty("yes:firearm_has_ammo"), true, "firearm_has_ammo after reload");
+    eq(sp.getProperty("yes:is_shooting"), false, "is_shooting stays false after reload");
+    const d = mag.getComponent(ItemComponentTypes.Durability);
+    eq(d.damage, 0, "ak47 must not fire after reload finishes");
+}, { maxTicks: 400 });
 
 // Using an empty magazine with bullets in the inventory loads up to 5 rounds into it.
 satest("empty_magazine_loads_bullets", async (test) => {

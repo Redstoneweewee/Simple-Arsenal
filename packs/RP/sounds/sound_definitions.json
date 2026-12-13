@@ -541,7 +541,7 @@
          "max_distance" : 200.0,
          "sounds" : [
 				{
-            "name": "sounds/reload/smg/p90/p90_smack_magazine",
+            "name": "sounds/reload/other/smack_magazine",
             "volume" : 0.6
             }
          ]

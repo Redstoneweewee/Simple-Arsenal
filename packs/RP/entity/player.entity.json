@@ -93,6 +93,13 @@
           "v.jump_fall = 0.0;",
           "v.jump_ground = 1.0;",
           "v.jump_dt = 0.0;",
+          "v.jump_ground_y = 0.0;",
+          "v.jump_peak_y = 0.0;",
+          "v.jump_height = 0.0;",
+          "v.jump_kicked = 0.0;",
+          "v.jump_3d_speed = 0.0;",
+          "v.jump_air_speed = 0.0;",
+          "v.jump_intensity = 0.0;",
           "v.settle = 0.0;",
           "v.settle_speed = 0.0;",
           "v.settle_time = 1.0;",
@@ -176,6 +183,7 @@
           "v.is_holding_sniper_scope_firearm            = q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:mk13', 'yes:awm');",
 
           "v.firearm_index = 1*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:ak47') + 2*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:akm') + 3*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:m4a1') + 4*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:ar15') + 5*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:hk417') + 6*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:mk13') + 7*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:awm') + 8*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:p90') + 9*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:ump45') + 10*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:desert_eagle') + 11*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:remington870');",
+          "v.locks_slide_open = q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:desert_eagle');",
 
           "v.is_not_shooting_increment = v.is_shooting ? 0 : math.min(1, v.is_not_shooting_increment + q.delta_time / 2.5);",
 
@@ -189,12 +197,22 @@
           "v.draw_time   = v.firearm_index != v.drawn_index ? 0 : v.draw_time + q.delta_time * (v.is_shooting ? 3 : 1);",
           "v.drawn_index = v.firearm_index;",
 
-          "v.jump_dt     = v.stride_dt;",
-          "v.jump_fall   = q.is_on_ground ? v.jump_fall : math.max(0, -q.vertical_speed);",
-          "v.jump_speed  = v.jump_speed + (v.is_aiming ? 0.3 : 1) * ((q.is_on_ground && !v.jump_ground) ? -20 * math.clamp(v.jump_fall - 2, 0, 7) : (!q.is_on_ground && v.jump_ground && q.vertical_speed > 2) ? 60 : 0);",
-          "v.jump_speed  = v.jump_speed + v.jump_dt * (227 * ((q.is_on_ground ? 0 : (v.is_aiming ? 0.3 : 1) * 2 * math.clamp(v.jump_fall / 10, 0, 1)) - v.jump_lift) - 16.5 * v.jump_speed);",
-          "v.jump_lift   = v.jump_lift + v.jump_dt * v.jump_speed;",
-          "v.jump_ground = q.is_on_ground;",
+          "v.jump_dt        = v.stride_dt;",
+          "v.jump_3d_speed  = math.sqrt(q.ground_speed * q.ground_speed + q.vertical_speed * q.vertical_speed);",
+          "v.jump_intensity = math.clamp(v.jump_3d_speed / 12, 0, 1);",
+          "v.jump_peak_y    = (v.is_paperdoll || q.is_in_ui || q.is_on_ground) ? v.jump_peak_y : math.max(v.jump_peak_y, q.position(1));",
+          "v.jump_height    = (v.is_paperdoll || q.is_in_ui) ? v.jump_height : q.is_on_ground ? math.max(v.jump_peak_y - v.jump_ground_y, v.jump_peak_y - q.position(1)) : math.max(v.jump_height, math.max(q.position(1) - v.jump_ground_y, v.jump_peak_y - q.position(1)));",
+          "v.jump_fall      = (v.is_paperdoll || q.is_in_ui || q.is_on_ground) ? v.jump_fall : math.max(0, -q.vertical_speed);",
+          "v.jump_air_speed = (v.is_paperdoll || q.is_in_ui || q.is_on_ground) ? v.jump_air_speed : math.max(v.jump_air_speed, v.jump_3d_speed);",
+          "v.jump_speed     = v.jump_speed + ((v.is_paperdoll || q.is_in_ui) ? 0 : (v.is_aiming ? 0.3 : 1) * ((q.is_on_ground && !v.jump_ground && v.jump_height >= 0.6) ? -20 * math.clamp(v.jump_fall - 2, 0, 7) * math.clamp(v.jump_air_speed / 12, 0, 1) : (!q.is_on_ground && !v.jump_kicked && v.jump_height >= 0.6 && q.vertical_speed > 1) ? 60 * v.jump_intensity : 0));",
+          "v.jump_kicked    = (v.is_paperdoll || q.is_in_ui) ? v.jump_kicked : q.is_on_ground ? 0 : (v.jump_kicked || (v.jump_height >= 0.6 && q.vertical_speed > 1));",
+          "v.jump_speed     = v.jump_speed + v.jump_dt * (227 * ((q.is_on_ground || v.jump_height < 0.6 ? 0 : (v.is_aiming ? 0.3 : 1) * 2 * math.clamp(v.jump_fall / 10, 0, 1) * v.jump_intensity) - v.jump_lift) - 16.5 * v.jump_speed);",
+          "v.jump_lift      = v.jump_lift + v.jump_dt * v.jump_speed;",
+          "v.jump_ground_y  = (v.is_paperdoll || q.is_in_ui || !q.is_on_ground) ? v.jump_ground_y : q.position(1);",
+          "v.jump_peak_y    = (v.is_paperdoll || q.is_in_ui || !q.is_on_ground) ? v.jump_peak_y : q.position(1);",
+          "v.jump_height    = (v.is_paperdoll || q.is_in_ui || !q.is_on_ground) ? v.jump_height : 0;",
+          "v.jump_air_speed = (v.is_paperdoll || q.is_in_ui || !q.is_on_ground) ? v.jump_air_speed : 0;",
+          "v.jump_ground    = (v.is_paperdoll || q.is_in_ui) ? v.jump_ground : q.is_on_ground;",
 
           "v.settle_state  = v.is_reloading ? 4 : v.is_aiming ? 3 : v.run_time >= 1.0 ? 2 : v.is_running ? 1 : 0;",
           "v.settle_push   = v.settle_state == v.settle_before ? v.settle_push : v.settle_state > 2 ? 0 : v.settle_before == 4 ? -1 : v.settle_before == 3 ? -0.5 : v.settle_state == 2 ? 0.5 : v.settle_before == 2 ? -0.9 : v.settle_state == 1 ? -0.5 : 0.6;",
@@ -253,7 +271,7 @@
             "hide_firearm_magazine": "v.is_holding_firearm && !v.is_holding_offhand_magazine && (!v.is_reloading || v.reload_time < 0.22)"
           },
           {
-            "pistol_slide_back": "v.is_holding_firearm && !v.firearm_has_ammo"
+            "pistol_slide_back": "v.locks_slide_open && !v.firearm_has_ammo && !v.should_start_cock"
           },
           {
             "third_person_no_crouch": "!v.is_first_person && v.is_holding_firearm"
@@ -638,9 +656,7 @@
         "desert_eagle_hipfire_first_person": "animation.desert_eagle_hipfire_first_person",
         "desert_eagle_aim_first_person": "animation.desert_eagle_aim_first_person",
         "desert_eagle_reload_swap_first_person": "animation.desert_eagle_reload_swap_first_person",
-        "desert_eagle_reload_swap_empty_first_person": "animation.desert_eagle_reload_swap_empty_first_person",
         "desert_eagle_reload_no_swap_first_person": "animation.desert_eagle_reload_no_swap_first_person",
-        "desert_eagle_reload_no_swap_empty_first_person": "animation.desert_eagle_reload_no_swap_empty_first_person",
         "desert_eagle_reload_cock_first_person": "animation.desert_eagle_reload_cock_first_person",
         "desert_eagle_inspect_first_person": "animation.desert_eagle_inspect_first_person",
         "desert_eagle_check_first_person": "animation.desert_eagle_check_first_person",
@@ -656,9 +672,7 @@
         "desert_eagle_hipfire_third_person": "animation.desert_eagle_hipfire_third_person",
         "desert_eagle_aim_third_person": "animation.desert_eagle_aim_third_person",
         "desert_eagle_reload_swap_third_person": "animation.desert_eagle_reload_swap_third_person",
-        "desert_eagle_reload_swap_empty_third_person": "animation.desert_eagle_reload_swap_empty_third_person",
         "desert_eagle_reload_no_swap_third_person": "animation.desert_eagle_reload_no_swap_third_person",
-        "desert_eagle_reload_no_swap_empty_third_person": "animation.desert_eagle_reload_no_swap_empty_third_person",
         "desert_eagle_reload_cock_third_person": "animation.desert_eagle_reload_cock_third_person",
         "desert_eagle_inspect_third_person": "animation.desert_eagle_inspect_third_person",
         "desert_eagle_check_third_person": "animation.desert_eagle_check_third_person",

@@ -159,42 +159,49 @@ function p90(s) {
 }
 
 // Pistol: the old magazine drops out by itself while the hand fetches the new one.
+// Empty slide lock is held by animation.pistol_slide_back (when v.locks_slide_open && !v.firearm_has_ammo && !v.should_start_cock),
+// then handed off seamlessly to cock at t=0 when v.should_start_cock turns true.
 function pistol(s) {
-	const back = 1.77; // an empty pistol is locked open this far
-	const open = empty => empty ? { parts: { charging_handle: { position: [{ t: 0, v: [0, 0, back] }] }, hammer: { rotation: [{ t: 0, v: [-80, 0, 0] }] } } } : {};
-	const fallen = { move: [0, -16, 1.5], rock: -12 };
-	// An empty pistol looks different, so swap and no_swap have a second version ("empty") for it.
-	const swap = empty => ({
-		length: 1.6, raised: true, ...open(empty),
-		gun: [{ t: 0, pose: 'reload' }, { t: 0.5, pose: near(s, 'reload', [8, 12, -14, -0.2, 0.4, 0.6]) }, { t: 0.74, pose: near(s, 'reload', [-8, -16, 24, 0.4, -0.9, 0.2]) }, { t: 0.96, pose: near(s, 'reload_high', [8, 8, -14, -0.2, 0.4, 0.5]) },
-			{ t: 1.18, pose: near(s, 'reload_seat', [-2, -6, 6, 0, -0.4, 0]) }, { t: 1.42, pose: 'reload_seat' }],
-		kicks: [{ t: 0.77, v: [0, 130, -170, 0, 26, 0] }, { t: 1.25, ...SEAT }],
+	const back = 1.77; // matches animation.pistol_slide_back's locked-open slide position
+	const dropMid = { move: [-0.6, -4.5, 0.5], rock: -8 };
+	const fallen = { move: [-2.2, -16, 1.5], rock: -22 };
+	const swap = {
+		length: 1.6, raised: true,
+		gun: [
+			{ t: 0, pose: 'reload' },
+			{ t: 0.48, pose: near(s, 'reload', [10, 14, -20, -0.8, 1.2, 0.6]) },
+			{ t: 0.72, pose: near(s, 'reload', [-6, -12, 16, -0.4, 0.4, 0.2]) },
+			{ t: 0.96, pose: near(s, 'reload_high', [8, 8, -14, -0.5, 0.8, 0.5]) },
+			{ t: 1.18, pose: near(s, 'reload_seat', [-2, -6, 6, 0, -0.2, 0]) },
+			{ t: 1.42, pose: 'reload_seat' }
+		],
+		kicks: [{ t: 0.72, v: [0, 130, -170, 0, 26, 0] }, { t: 1.25, ...SEAT }],
 		magazine: [
-			{ t: 0, at: 'seated' }, { t: 0.78, at: 'seated' }, { t: 0.94, at: fallen, ease: 'fall' },  // 0.80 sound: magazine out
+			{ t: 0, at: 'seated' }, { t: 0.68, at: 'seated' }, { t: 0.94, at: fallen, through: [dropMid], ease: 'fall' },  // 0.80 sound: magazine out
 			{ t: 0.95, at: belt(s), jump: true }, { t: 1.28, at: 'seated', through: [pulled(s)] } // 1.25 sound: magazine in
 		],
 		left: [{ on: 'grip_left', from: 0, to: 0.16 }, { on: emptyHand(s), from: 0.6, to: 0.94, arc: [-1, 0, 0] }, { on: 'magazine', from: 0.95, to: END, ease: 'linear' }]
-	});
-	const noSwap = empty => ({
-		length: 0.8, raised: true, ...open(empty),
+	};
+	const no_swap = {
+		length: 0.8, raised: true,
 		gun: [{ t: 0, pose: 'reload' }, { t: 0.40, pose: near(s, 'reload_seat', [-2, -6, 6, 0, -0.4, 0]) }, { t: 0.64, pose: 'reload_seat' }],
 		kicks: [{ t: 0.50, ...SEAT }],
 		hidden: [[0, 0.2]],
 		magazine: [{ t: 0, at: belt(s) }, { t: 0.18, at: belt(s) }, { t: 0.54, at: 'seated', through: [pulled(s)] }], // 0.50 sound: magazine in
 		left: [{ on: 'magazine', from: 0, to: END }]
-	});
+	};
 	const d = s.charge.travel;
 	const cock = {
 		length: 0.65, raised: true, settle: 0.08,
 		gun: [{ t: 0, pose: 'reload_seat' }, { t: 0.28, pose: 'charge' }],
 		kicks: [{ t: 0.29, v: [8, 90, -50, 0, 2, 30] }, { t: 0.49, v: [-6, -190, 50, 0, 4, -44] }],
 		parts: {
-			charging_handle: { position: [{ t: 0.28, v: [0, 0, back] }, { t: 0.37, v: [0, 0, d], ease: 'out' }, { t: 0.43, v: [0, 0, d] }, { t: 0.50, v: [0, 0, 0], ease: 'in' }] }, // 0.30 back, 0.50 forward
-			hammer: { rotation: [{ t: 0.49, v: [-80, 0, 0] }, { t: 0.55, v: [0, 0, 0] }] }
+			charging_handle: { position: [{ t: 0, v: [0, 0, back] }, { t: 0.28, v: [0, 0, back] }, { t: 0.37, v: [0, 0, d], ease: 'out' }, { t: 0.43, v: [0, 0, d] }, { t: 0.50, v: [0, 0, 0], ease: 'in' }] }, // 0.30 back, 0.50 forward
+			hammer: { rotation: [{ t: 0, v: [-80, 0, 0] }, { t: 0.49, v: [-80, 0, 0] }, { t: 0.55, v: [0, 0, 0] }] }
 		},
 		left: [{ on: 'magazine', from: 0, to: 0.01 }, { on: 'charge', from: 0.27, to: 0.43, arc: [-2.5, 0, 1] }, { on: { on: 'charge', offset: [-1, 0.5, d + 1] }, from: 0.53, to: END, ease: 'out' }]
 	};
-	return { swap: swap(false), swap_empty: swap(true), no_swap: noSwap(false), no_swap_empty: noSwap(true), cock };
+	return { swap, no_swap, cock };
 }
 
 // Shotgun: the first clip plays once per shell, then the pump.

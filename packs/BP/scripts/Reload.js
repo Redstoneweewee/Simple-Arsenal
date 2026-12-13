@@ -452,6 +452,8 @@ function handleReloadAnimation(player, newMagazineTypeId, oldAmmoCount, newAmmoC
 
 
     player.startItemCooldown(firearmObject.itemTypeId, reloadTimeInTicks);
+    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, false);
+    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
     player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading, true);
     AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_reloading);
     player.setDynamicProperty(Global.PlayerDynamicProperties.animation.should_start_cock, false);
@@ -582,8 +584,12 @@ function finishedReloading(mainLoopId, player, firearm, oldMagazineItemStack, ne
  */
 function stopReloading(mainLoopId, player, firearm, soundTimeoutIdObjects) {
     player.startItemCooldown(firearm.itemTypeId, 0);
+    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, false);
+    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
     player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading, false);
     AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_reloading);
+    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.should_start_cock, false);
+    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.should_start_cock);
     SoundsUtil.stopSounds(soundTimeoutIdObjects);
     if(mainLoopId !== null) { LoopUtil.stopMainLoop(mainLoopId); }
 }

@@ -859,6 +859,8 @@ class FirearmUtil {
         if(firearmItemStack !== undefined) {
             Global.playerCurrentFirearmItemStack.set(player.id, firearmItemStack);
         }
+        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, false);
+        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
         player.setDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_has_ammo, false);
         AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.firearm_has_ammo);
         player.setDynamicProperty(Global.PlayerDynamicProperties.animation.has_offhand_magazine, true);

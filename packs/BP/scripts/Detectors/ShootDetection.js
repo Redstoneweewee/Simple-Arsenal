@@ -33,6 +33,7 @@ world.beforeEvents.playerLeave.subscribe((eventData) => {
  */
 function shootDetection(player, itemStack) {
     if(!FirearmUtil.isHoldingFirearm(player)) { return; }
+    if(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading)) { return; }
     const firearmObject =  FirearmUtil.getFirearmObjectFromItemStack(itemStack);
     if(firearmObject === undefined) { return; }
     if(!FirearmUtil.isOffhandMagazineTypeValid(player))              { console.log("no ammo in offhand"); return; }
