@@ -4,6 +4,7 @@
 	"name": "MK13",
 	"category": "snipers",
 	"class": "bolt",
+	"realLength": 1207,
 	"scope": "sniper_scope",
 	"usesGunUpRun": false,
 	"cooldownDuration": 1,
@@ -37,9 +38,9 @@
 		"mainCameraShake": { "min": 0.05, "max": 0.08, "minTime": 0.05, "maxTime": 0.05 }
 	},
 	"reload": {
-		"swap": { "preset": "ar.reloadSwapHeavy", "ticks": 38 },
+		"swap": { "preset": "ar.reloadSwapHeavy", "ticks": 30 },
 		"noSwap": { "preset": "ar.reloadNoSwapHeavy", "ticks": 28 },
-		"cock": { "preset": "sniper.sniperReloadCock", "ticks": 12 }
+		"cock": { "preset": "sniper.sniperReloadCock", "ticks": 20 }
 	},
 	"shoot": {
 		"sound": "firearm.mk13_shoot",

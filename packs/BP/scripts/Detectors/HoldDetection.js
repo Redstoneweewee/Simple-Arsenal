@@ -5,8 +5,10 @@ import { Global } from '../Global.js';
 import { Vector3 } from '../Math/Vector3.js';
 import { renewAmmoCount } from '../AmmoText.js';
 import { AnimationLink } from '../AnimationLink.js';
+import { convertHeldFirearm } from '../Deprecation.js';
 import { AnimationTypes } from '../1Enums/AnimationEnums.js';
 import { MagazineTypeIds, MagazineTypes } from '../1Enums/MagazineEnums.js';
+import * as ShootDetection from './ShootDetection.js';
 
 
 
@@ -16,10 +18,10 @@ import { MagazineTypeIds, MagazineTypes } from '../1Enums/MagazineEnums.js';
  */
 function holdingFirearmDetectionPart1(player) {
     if(FirearmUtil.isSwitchingFirearm(player)) {
-        tryResetOffhandItem(player); 
+        tryResetOffhandItem(player, true);
     }
     if(!FirearmUtil.isHoldingFirearm(player)) {
-        tryResetOffhandItem(player); 
+        tryResetOffhandItem(player, false);
         return;
     }
 
@@ -48,6 +50,7 @@ function holdingFirearmDetectionPart2(player) {
     tryRenewAmmoCount(player);
     trySaveCurrentFirearmId(player);
     trySaveCurrentFirearmItemStack(player);
+    updateEquipCompletion(player);
 }
 
 //---------------------- Ran in Main.js ----------------------
@@ -117,7 +120,6 @@ function trySaveCurrentFirearmItemStack(player) {
     const firearmItemStack = ItemUtil.getSelectedItemStack(player);
     if(firearmItemStack === undefined) { return; }
     Global.playerCurrentFirearmItemStack.set(player.id, firearmItemStack);
-    SoundsUtil.playSound(player, "firearm.draw", player.getHeadLocation(), 12, 0.6, 0.95, 1.05);
     const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(firearmItemStack);
     if(firearmObject === undefined) { return; }
     const firearmContainerSlot = ItemUtil.getSelectedContainerSlot(player);
@@ -126,14 +128,111 @@ function trySaveCurrentFirearmItemStack(player) {
     //FirearmUtil.printFirearmDynamicProperties(firearmItemStack);
 }
 
+/**
+ * Cancels any pending auto-reload timer for this player.
+ * @param {Player} player
+ */
+function cancelPendingAutoReload(player) {
+    const id = Global.playerAutoReloadTimeoutIds.get(player.id);
+    if(id !== undefined) {
+        system.clearRun(id);
+        Global.playerAutoReloadTimeoutIds.delete(player.id);
+    }
+}
+
+/**
+ * Packs holster and draw durations (seconds) into a single integer entity property (`yes:equip_timing`):
+ * `round(holster * 100) * 1000 + round(draw * 100)`.
+ * @param {number} holsterSec
+ * @param {number} drawSec
+ * @returns {number}
+ */
+function packEquipTiming(holsterSec, drawSec) {
+    const h = Math.max(5, Math.min(500, Math.round(holsterSec * 100)));
+    const d = Math.max(5, Math.min(500, Math.round(drawSec * 100)));
+    return h * 1000 + d;
+}
+
+/**
+ * Begins the 2-part equip timing (optional put-away of previous gun + pull-out of new gun).
+ * Blocks shooting via `script.isEquipping` until pull-out finishes.
+ * @param {Player} player
+ * @param {import('../2Definitions/FirearmDefinition.js').Firearm} firearmObject
+ */
+function startEquip(player, firearmObject) {
+    const anim = Global.PlayerDynamicProperties.animation;
+    const script = Global.PlayerDynamicProperties.script;
+    const prev = Global.playerEquipState.get(player.id);
+    if(prev?.drawSoundTimeoutId !== undefined) {
+        system.clearRun(prev.drawSoundTimeoutId);
+    }
+    const remainingHolsterTicks = prev && prev.holsterEndTick > system.currentTick
+        ? prev.holsterEndTick - system.currentTick
+        : 0;
+    const drawDuration = firearmObject.drawDuration ?? 0.21;
+    const holsterDuration = remainingHolsterTicks > 0
+        ? (prev?.holsterDuration ?? 0.14)
+        : (firearmObject.holsterDuration ?? 0.14);
+    const drawTicks = Math.max(1, Math.round(drawDuration * 20));
+    const readyTick = system.currentTick + remainingHolsterTicks + drawTicks;
+    // Equip lockout is enforced via script.isEquipping (not startItemCooldown) so holding right-click during swap buffers cleanly.
+
+    player.setDynamicProperty(anim.equip_timing, packEquipTiming(holsterDuration, drawDuration));
+    AnimationLink.renewClientAnimationVariable(player, anim.equip_timing);
+    player.setDynamicProperty(anim.is_shooting, false);
+    AnimationLink.renewClientAnimationVariable(player, anim.is_shooting);
+    player.setDynamicProperty(script.isEquipping, true);
+
+    const playDrawSound = () => {
+        if(!player.isValid() || ItemUtil.getSelectedItemTypeId(player) !== firearmObject.itemTypeId) { return; }
+        SoundsUtil.playSound(player, "firearm.draw", player.getHeadLocation(), 12, 0.6, 0.95, 1.05);
+    };
+    let drawSoundTimeoutId;
+    if(remainingHolsterTicks > 0) {
+        drawSoundTimeoutId = system.runTimeout(playDrawSound, remainingHolsterTicks);
+    } else {
+        playDrawSound();
+    }
+
+    Global.playerEquipState.set(player.id, {
+        readyTick,
+        holsterEndTick: prev?.holsterEndTick ?? 0,
+        holsterDuration: firearmObject.holsterDuration ?? 0.14,
+        drawDuration,
+        drawSoundTimeoutId
+    });
+}
+
+/**
+ * Clears `script.isEquipping` once the pull-out animation has finished.
+ * @param {Player} player
+ */
+function updateEquipCompletion(player) {
+    const anim = Global.PlayerDynamicProperties.animation;
+    const script = Global.PlayerDynamicProperties.script;
+    if(!player.getDynamicProperty(script.isEquipping)) { return; }
+    const state = Global.playerEquipState.get(player.id);
+    if(state !== undefined && system.currentTick < state.readyTick) { return; }
+    player.setDynamicProperty(script.isEquipping, false);
+    if(state !== undefined) {
+        player.setDynamicProperty(anim.equip_timing, packEquipTiming(state.holsterDuration, state.drawDuration ?? 0.21));
+        AnimationLink.renewClientAnimationVariable(player, anim.equip_timing);
+    }
+}
+
 
 
 /**
  * 
  * @param {Player} player 
+ * @param {boolean} switchingToGun
  */
-function tryResetOffhandItem(player) {
+function tryResetOffhandItem(player, switchingToGun = false) {
+    ShootDetection.stopAutoFireState(player);
+    ShootDetection.clearStaleTriggerHold(player);
+    SoundsUtil.stopAutoSpray(player, true);
     if(!player.getDynamicProperty(Global.PlayerDynamicProperties.script.loadedOffhandMagazine)) { return; }
+    cancelPendingAutoReload(player);
     player.setDynamicProperty(Global.PlayerDynamicProperties.script.loadedOffhandMagazine, false);
     player.setDynamicProperty(Global.PlayerDynamicProperties.script.currentMultipliersSaved, false);
     player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, false);
@@ -145,6 +244,26 @@ function tryResetOffhandItem(player) {
     const offhandSlot = ItemUtil.getPlayerOffhandContainerSlot(player);
     
     const firearmItemStack = Global.playerCurrentFirearmItemStack.get(player.id);
+    const prevFirearm = FirearmUtil.getFirearmObjectFromItemStack(firearmItemStack);
+    const prevState = Global.playerEquipState.get(player.id);
+    if(prevState?.drawSoundTimeoutId !== undefined) {
+        system.clearRun(prevState.drawSoundTimeoutId);
+    }
+    const holsterDuration = prevFirearm?.holsterDuration ?? prevState?.holsterDuration ?? 0.14;
+    const drawDuration = prevFirearm?.drawDuration ?? prevState?.drawDuration ?? 0.21;
+    const holsterTicks = Math.max(1, Math.round(holsterDuration * 20));
+    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.equip_timing, packEquipTiming(holsterDuration, drawDuration));
+    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.equip_timing);
+    if(!switchingToGun) {
+        player.setDynamicProperty(Global.PlayerDynamicProperties.script.isEquipping, false);
+    }
+    Global.playerEquipState.set(player.id, {
+        readyTick: 0,
+        holsterEndTick: system.currentTick + holsterTicks,
+        holsterDuration,
+        drawDuration
+    });
+
     if(firearmItemStack === undefined) { return; }
     const magazineTypeId = firearmItemStack.getDynamicProperty(Global.FirearmDynamicProperties.magazineTypeId);
     //console.log(FirearmUtil.getWorldAmmoUsingId(FirearmIdUtil.getFirearmId(firearmItemStack)));
@@ -160,6 +279,7 @@ function tryResetOffhandItem(player) {
 function tryReplaceOffhandItem(player) {
     if(player.getDynamicProperty(Global.PlayerDynamicProperties.script.loadedOffhandMagazine)) { return; }
     player.setDynamicProperty(Global.PlayerDynamicProperties.script.loadedOffhandMagazine, true);
+    convertHeldFirearm(player);
     const firearmItemStack = ItemUtil.getSelectedItemStack(player);
     if(firearmItemStack === undefined) { return; }
     const offhandContainerSlot = ItemUtil.getPlayerOffhandContainerSlot(player);
@@ -169,6 +289,7 @@ function tryReplaceOffhandItem(player) {
 
     const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(firearmItemStack);
     if(firearmObject === undefined) { return; }
+    startEquip(player, firearmObject);
     for(const attribute of firearmObject.animationAttributes) {
         if(attribute.staticAnimation.type === AnimationTypes.ReloadOpenCock) {
             player.setDynamicProperty(Global.PlayerDynamicProperties.animation.should_open_cock_on_reload, true);
@@ -181,33 +302,20 @@ function tryReplaceOffhandItem(player) {
     if(magazineTypeId === MagazineTypeIds.None) {
         player.setDynamicProperty(Global.PlayerDynamicProperties.script.loadedOffhandMagazine, true);
 
-        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.should_cock_on_reload, true);
-        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.should_cock_on_reload);
-        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_has_ammo, false);
-        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.firearm_has_ammo);
+        FirearmUtil.setMagazineAnimationState(player, false, false);
         return;
     }
 
     ItemUtil.moveOldOffhandItemOff(player);
     
-    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.has_offhand_magazine, true);
-    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.has_offhand_magazine);
-    
     let magazineItemStack;
     const isMagazineEmpty = Boolean(firearmItemStack.getDynamicProperty(Global.FirearmDynamicProperties.isMagazineEmpty));
+    FirearmUtil.setMagazineAnimationState(player, true, !isMagazineEmpty);
     if(!isMagazineEmpty) {
         try { magazineItemStack = new ItemStack(magazineTypeId, firearmObject?.magazineAttribute.maxMagazineItemStackAmount); }
         catch { magazineItemStack = new ItemStack(firearmObject?.magazineAttribute.defaultMagazine.itemTypeId, firearmObject?.magazineAttribute.maxMagazineItemStackAmount); }
-        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.should_cock_on_reload, false);
-        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.should_cock_on_reload);
-        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_has_ammo, true);
-        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.firearm_has_ammo);
     }
     else { 
-        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.should_cock_on_reload, true);
-        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.should_cock_on_reload);
-        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_has_ammo, false);
-        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.firearm_has_ammo);
         try { magazineItemStack = new ItemStack(magazineTypeId+"_empty", 1); }
         catch { console.error(`Magazine ${magazineTypeId} does not have an empty counterpart.`); return; }
     }

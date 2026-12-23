@@ -64,8 +64,12 @@ the upper body on a simplified player with static legs. It does not simulate the
   or for all.
   `magazine_speed` is the speed curve of a magazine on its way in or out.
   `third.stance` is how far the body stands turned to the right of the gun in third person, so that both arms reach.
-- `lib/timelines.mjs`: what happens when. Times marked with a sound belong to
+- `third.aim` in `settings.json`: the stance while aiming in third person, with `third.stance.aim` (how far the body is turned). `lean` forward, `tilt` of the head, `sight` where the sight is
+  beside and above the neck, `centre` how far in front the gun is, `head` how far the head goes forward. The gun always points where the player looks, and the eye is put behind the sight.
+- `lib/timelines.mjs`: what happens when. A magazine key with `fall` lets go of the magazine: from then on it falls straight down, whatever the gun does, until the next key with
+  `jump` (Desert Eagle, numbers in `classes.pistol.magazine.fall`). Times marked with a sound belong to
   `packs/BP/scripts/3Lists/AnimationList.js`, change them together.
+- `tools/guns/size.mjs`: how big the guns are (`BODY_SCALE`), see [ADDING_A_GUN.md](../../ADDING_A_GUN.md).
 - `add_anchors.mjs`: the first guess for the anchors. `--reset` puts them back there.
 
 Don't edit `generated.*.json`, the lists in `controller.animation.firearms.json`, or the gun entries and `v.firearm_index`
@@ -79,9 +83,10 @@ Animations that are only for show. All but the first two are in `lib/extras.mjs`
 | What | When | Where to change it |
 |---|---|---|
 | Run with the gun up (`run_high`) | after 1 s of sprinting, with guns that have `usesGunUpRun: true` in `FirearmsList.js` | `swing` in `settings.json`, `run_time` in the controller |
-| Jump and landing | in the air and when landing | `v.jump_*` in `player.entity.json`, `animation.firearm_jump.json` |
+| Jump and landing | in the air and when landing | `v.jump_*` in `player.entity.json`, `animation.firearm_jump.json`. A jump out of a sprint gets all of it, one from standing or walking the share `v.jump_standing` (0.25), more only after a deep fall |
 | Settling | after every change of pose | `v.settle...` in `player.entity.json`, `animation.firearm_jump.json` |
-| Draw | when a gun is taken in hand | `draw` in `settings.json` |
+| Aiming in third person: breathing, sway, walking, recoil of the body | while aiming, the recoil also a little in hipfire | strengths: `v.ads_breath`, `v.ads_sway`, `v.ads_walk`, `v.ads_seat`, `v.ads_recoil` in `player.entity.json` (1 is normal, 0 is off); how far each bone goes: `animation.firearm_ads.json` |
+| Holster and draw | when the gun in hand changes: down out of the picture, the new one up from below. Other clips while running with the gun up; while aiming the new gun comes straight into the sights | `animation.firearm_equip.json`, one for all guns and written by hand, keys from 0 to 1. How long it takes: `equip` in `tools/guns/load.mjs` or in the gun's file. The earlier version, over the shoulder, is kept in `unused/` |
 | Inspect | left click with a full magazine (double left click with the HK417 and MK13), and by itself now and then | `inspect...` in `lib/extras.mjs` |
 | Check | pulling the trigger without ammunition | `check` in `lib/extras.mjs` |
 | `fidget_...` | standing still for 6 to 15 s | `lib/extras.mjs`; how often: `Flavor.js` |
@@ -90,7 +95,7 @@ Animations that are only for show. All but the first two are in `lib/extras.mjs`
   sprinting or another item ends it at once. `generate.mjs` writes their lengths and sounds to `3Lists/FlavorList.js`.
 - The small movements never look the same twice: the script picks them at random, each plays at a random speed (`v.flavor_rate`), and
   the gun drifts a little towards random points the whole time (`v.nudge_*`).
-- Draw, jump, settling and drift are added on top of every other pose, in `controller.animation.firearm_layers.json`.
+- Draw, jump, settling, drift and the movement while aiming are added on top of every other pose, in `controller.animation.firearm_layers.json`.
 - **Run with the gun up and draw: the gun, the right hand and its arm are one solid piece.** They turn around the elbow in first person
   and around the real shoulder in third person, because players have no elbows. The arm bone is turned from a joint 8 units away from
   the palm, so the more the arm turns against the gun between two poses, the further the hand leaves the grip halfway through a blend.
@@ -116,8 +121,61 @@ node tools/build_guns.mjs
 
 See [ADDING_A_GUN.md](../../ADDING_A_GUN.md) for the full guide. `tools/anchor_animations/settings.json` holds only `defaults` and `classes`; per-gun overrides live in `packs/data/guns/<gun>.json` under `"animations"`.
 
+## Reloads
+
+Every gun swaps its magazine with one animation, always the same: `"reloadAnimation"` in `packs/data/guns/<gun>.json`, otherwise the one of its class in
+`tools/guns/load.mjs`. Change the name, run `node tools/build_guns.mjs`, done. The animations are in `LIBRARY` in `lib/timelines.mjs`:
+
+| Name | What happens | For |
+|---|---|---|
+| `normal` | the old magazine goes away to the left, a new one comes in | every gun |
+| `tactical` | calm, the old magazine is put away | magazine from below, P90 |
+| `push_out` | the new magazine pushes the old one out from below | magazine from below |
+| `knock_away` | the new magazine hits the old one out of the gun | magazine from below |
+| `fling` | a flick of the gun flings the old magazine out | magazine from below |
+| `throw` | the hand throws the old magazine away with force | P90 |
+
+`node tools/anchor_animations/preview.mjs out.png ak47:swap=fling` shows one on a gun that doesn't use it. An animation has its own `length` and its own
+`cues` (the sounds); the game stretches it into the reload time of the gun, and the script reads both from the generated `3Lists/ReloadAnimationList.js`.
+In Blockbench, keep the magazine artwork and `anchor_magazine` under `magazine`, a child of `leftArm_and_magazine`.
+After an export, run `node tools/build_guns.mjs`. The build puts the original geometry and rotation on `magazine_mesh` under a common
+unrotated `magazine` bone. For reloads that can show two magazines, it copies the whole hierarchy to `magazine_spare`.
+The shared `firearm_magazine` animation scales the `magazine_spare` root with `v.spare_magazine_shown`. Its mesh and all children inherit this visibility.
+
+When the reload ends, `v.reload_clip_t` stays at the last sampled frame until the next reload. The outgoing arm tracks still contribute
+during the 0.28 s blend. Set `return_arc` in model units to give the left hand extra clearance in the middle of that blend.
+
+## Scopes
+
+Use `node tools/anchor_animations/preview.mjs ads.png 'mk13:hold>aim' 'hk417:aim>hold'` to check both directions.
+The first-person scope housing retracts between 40% and 90% of the aim transition. The rim and depth mask move together from
+the eyepiece to the final sight plane. The scope render controllers draw the reticles at full brightness. The generator hides
+duplicate dots on the gun models so they cannot cover the lit artwork.
+
+While aiming in first person, the gun and the hands are not drawn inside the ring of a scope, only the world and the reticle. `controller.render.scope_mask`
+draws an invisible disc there (`geometry.weeweejuice.scope_mask.json`) before everything else of the player, so it has to stay the first render controller in
+`player.entity.json`. A new scope model needs its own bone in that geometry. Iron sights have no glass and no mask.
+
+The muzzle flash is a world particle, so the mask cannot hide it. It is drawn at 0.35 of its size while the player aims: `pre_effect_script` of
+`muzzle_flash` in `animation.shoot.json`. That script sees queries only, no `v.` variables of the player, and `q.distance_from_camera` does not work there.
+
+## Magazines and slides
+
+Every gun follows the same rules, and each has one owner. Don't hide a magazine or hold a slide open anywhere else; `check.mjs` looks for it
+and plays all reloads, with and without the small player in the corner.
+
+- **Script:** only `FirearmUtil.setMagazineAnimationState` in `packs/BP/scripts/Utilities.js` sets the properties `has_offhand_magazine`, `firearm_has_ammo` and
+  `should_cock_on_reload`.
+- **Is the magazine drawn?** `v.magazine_shown` in `player.entity.json`, shown by `animation.firearm_magazine`: whenever there is one in the offhand, and in a reload as soon
+  as the hand has had time to fetch it (`MAGAZINE_APPEARS` in `lib/timelines.mjs`, off screen).
+- **Is the slide locked open?** `v.slide_open`, shown by `animation.firearm_slide_open`: as long as a gun with `locksSlideOpen` is empty, through the whole reload and the start of the cock.
+  It lets go at `SLIDE_HELD`, in seconds of the cock clip: only then has the game finished blending into that clip. Any earlier and the slide jumps forward for a moment.
+- **Swap or no swap?** `v.reload_swaps` is decided once, when the reload starts.
+
 ## How it works
 
+- A gun is drawn `v.firearm_size` times as big as its model, by the scale of the bone `rightItem` (`animation.firearm_size`). The arms that hang on it are scaled back.
+  The generator counts in units of the model (see `lib/stage.mjs`), so nothing in `settings.json` depends on the size.
 - In first person both visible arms (`magazine_leftArm`, `charge_rightArm`) are children of the gun, and all gun movement is in
   `first_person_pivot`. So the hands can't slip off while the game blends between animations. `body_leftArm` and
   `body_rightArm` are hidden. In third person `rightArm_and_firearm` moves the gun and its right arm.
@@ -129,6 +187,7 @@ See [ADDING_A_GUN.md](../../ADDING_A_GUN.md) for the full guide. `tools/anchor_a
 - A blend time belongs to the state that is **left**, so every pose has a twin state (`hold_to_reload_state`, ...) that shows the
   same animation for one frame and leaves with the blend into the reload. The way out is the `blend_transition` of `reload_state` and
   `reload_cock_state`. It can be a curve: time to share of the old pose.
+- Raising and lowering the gun in third person have their own blend curves, also with twin states (`hold_to_aim_state`, ..., `aim_to_low_state`). First person doesn't use them.
 - The game drops a blend that is interrupted and jumps. So `v.reload_blend_out` in `player.entity.json` keeps the controller from
   changing pose again until the blend out of a reload is over. Change it together with that blend; `check.mjs` compares them.
 - A bolt on the right side (AK, sniper rifles) is worked by the right hand, a T-handle, slide or the P90's handle by the left one:

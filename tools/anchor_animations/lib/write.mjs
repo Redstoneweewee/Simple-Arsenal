@@ -3,13 +3,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, RP } from './guns.mjs';
 import { loadGuns } from '../../guns/load.mjs';
-import { FLAVORS, FIRST_FIDGET } from './extras.mjs';
+import { openStage, settingsOf } from './settings.mjs';
+import { reloadClips, SPARE_APPEARS, SPARE_GONE } from './timelines.mjs';
+import { heldScale } from '../../guns/size.mjs';
+import { FLAVORS, FIRST_FIDGET, SHARED_FLAVORS } from './extras.mjs';
 import { formatJson, parseJson, readJson } from './json.mjs';
 
 const ENTITY = path.join(RP, 'entity/player.entity.json');
 const CONTROLLER = path.join(RP, 'animation_controllers/controller.animation.firearms.json');
 const LAYERS = path.join(RP, 'animation_controllers/controller.animation.firearm_layers.json');
 const FLAVOR_LIST = path.join(ROOT, 'packs/BP/scripts/3Lists/FlavorList.js');
+const RELOAD_LIST = path.join(ROOT, 'packs/BP/scripts/3Lists/ReloadAnimationList.js');
 export const SHOOT = path.join(RP, 'animations/firearm/animation.shoot.json');
 export const generatedFile = gun => path.join(RP, 'animations/firearm', `generated.${gun}.json`);
 export const controllerStates = () => readJson(CONTROLLER).animation_controllers['controller.animation.firearms'].states;
@@ -51,11 +55,30 @@ const or = a => a.join('|');
 export function hookUp(clips, opts = {}) {
 	const guns = Object.keys(clips), persons = ['first', 'third'];
 	const defs = loadGuns();
-	const slideLock = defs.filter(d => d.locksSlideOpen).map(d => `'yes:${d.id}'`);
 	let text = fs.readFileSync(ENTITY, 'utf8');
-	text = replaceLines(text, /"v\.firearm_index\s*=/, ['"v.firearm_index = ' + guns.map((g, i) => `${i + 1}*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:${g}')`).join(' + ') + ';"'], 'v.firearm_index');
-	text = replaceLines(text, /"v\.locks_slide_open\s*=/, [slideLock.length ? `"v.locks_slide_open = q.equipped_item_any_tag('slot.weapon.mainhand', ${slideLock.join(', ')});"` : '"v.locks_slide_open = 0;"'], 'v.locks_slide_open');
-	const owned = new RegExp(`^\\s*"[a-z0-9_]+_(${or(Object.values(NAMES))}|reload_\\w+)_(first|third)_person"`);
+	text = replaceLines(text, /"v\.firearm_size\s*=.*firearm_index/, ['"v.firearm_size = v.firearm_index == 0 ? 1 : ' + guns.map((g, i) => `${heldScale(g)}*(v.firearm_index == ${i + 1})`).join(' + ') + ';"'], 'v.firearm_size');
+	// The replicated recoil is cumulative. Keep the shot weight and auto interval when it saturates.
+	const byGun = value => defs.map((d, i) => `${value(d)}*(v.firearm_index == ${i + 1})`).join(' + ');
+	text = replaceLines(text, /"v\.ads_impact\s*=.*firearm_index/, [`"v.ads_impact = ${byGun(d => d.recoil.amountPerShot)};"`], 'v.ads_impact');
+	text = replaceLines(text, /"v\.ads_period\s*=.*firearm_index/, [`"v.ads_period = ${byGun(d => d.combat.firingRate ? +(60 / d.combat.firingRate).toFixed(5) : 0)};"`], 'v.ads_period');
+	const lengths = guns.map((gun, i) => {
+		const { swap, no_swap } = reloadClips(openStage(gun));
+		const length = no_swap ? '(v.reload_swaps ? ' + swap.length + ' : ' + no_swap.length + ')' : swap.length;
+		return length + '*(v.firearm_index == ' + (i + 1) + ')';
+	});
+	text = replaceLines(text, /"v\.reload_clip_length\s*=/, ['"v.reload_clip_length = ' + lengths.join(' + ') + ';"'], 'reload length');
+	const arcs = guns.map((gun, i) => {
+		const width = settingsOf(gun).return_arc;
+		return width ? `${width}*(v.firearm_index == ${i + 1})` : null;
+	}).filter(Boolean);
+	text = replaceLines(text, /"v\.reload_arc_width\s*=/, [`"v.reload_arc_width = ${arcs.join(' + ') || 0};"`], 'reload return arc');
+	// When the bone of the old magazine has taken over from the spare one, in seconds of the clip.
+	const gone = guns.map((gun, i) => {
+		const { swap } = reloadClips(openStage(gun));
+		return swap.spare ? `${+(swap.magazine.find(k => k.jump).t + SPARE_GONE).toFixed(4)}*(v.firearm_index == ${i + 1})` : null;
+	}).filter(Boolean);
+	text = replaceLines(text, /"v\.spare_magazine_shown\s*=.*reload_time/, [`"v.spare_magazine_shown = v.equip_live && v.is_reloading && v.reload_swaps && v.reload_time >= ${SPARE_APPEARS} && v.reload_clip_t < (${gone.join(' + ') || 0});"`], 'v.spare_magazine_shown');
+	const owned = new RegExp(`^\\s*"(?!firearm_)[a-z0-9_]+_(${or(Object.values(NAMES))}|reload_\\w+)_(first|third)_person"`);
 	text = replaceLines(text, owned, guns.flatMap(g => persons.flatMap(p => clips[g].map(c => { const n = shortName(g, c, p); return `"${n}": "animation.${n}"`; }))), 'the animation names');
 	let changed = save(ENTITY, text, true, opts);
 
@@ -67,7 +90,7 @@ export function hookUp(clips, opts = {}) {
 			const name = clip + (empty ? '_empty' : '');
 			if (!has(name)) continue;
 			const when = [`v.firearm_index == ${i + 1}`];
-			if (has('no_swap')) when.push((clip === 'swap' ? '' : '!') + 'v.is_holding_offhand_magazine');
+			if (has('no_swap')) when.push((clip === 'swap' ? '' : '!') + 'v.reload_swaps');
 			if (has(clip + '_empty')) when.push((empty ? '' : '!') + 'v.should_cock_on_reload');
 			for (const p of persons) out.push(`{ "${shortName(g, name, p)}": "${p === 'first' ? ' ' : '!'}v.is_first_person && ${when.join(' && ')}" }`);
 		}
@@ -78,9 +101,12 @@ export function hookUp(clips, opts = {}) {
 		hold_state: rows('hold'), hold_run_state: rows('run'),
 		hipfire_fast_transition_state: [...rows('hold', ' && !v.is_running'), ...rows('run', ' && v.is_running')],
 		hipfire_state: rows('hipfire'), aim_state: rows('aim'), reload_state: reload, reload_cock_state: rows('cock'),
+		hold_to_aim_state: rows('hold'), run_to_aim_state: rows('run'), hipfire_to_aim_state: rows('hipfire'), aim_to_low_state: rows('aim'),
 		hold_to_reload_state: rows('hold'), run_to_reload_state: rows('run'), hipfire_to_reload_state: rows('hipfire'),
 		aim_to_reload_state: rows('aim'), reload_to_cock_state: rows('cock'),
-		run_to_run_high_state: rows('run'), run_high_state: rows('run_high'), flavor_state: flavor
+		run_to_run_high_state: rows('run'),
+		run_high_state: rows('run_high'),
+		flavor_state: flavor
 	};
 	text = fs.readFileSync(CONTROLLER, 'utf8');
 	for (const [state, list] of Object.entries(states)) {
@@ -91,8 +117,20 @@ export function hookUp(clips, opts = {}) {
 	}
 	changed = save(CONTROLLER, text, true, opts) || changed;
 	// Added on top of the controller above, whatever it plays. The whole file is written here.
-	const layers = [...rows('draw', ' && v.draw_time < 1'), '{ "firearm_jump_first_person": " v.is_first_person && v.is_holding_firearm" }', '{ "firearm_jump_third_person": "!v.is_first_person && v.is_holding_firearm" }',
-		'{ "firearm_nudge_first_person": " v.is_first_person && v.is_holding_firearm" }', '{ "firearm_nudge_third_person": "!v.is_first_person && v.is_holding_firearm" }'];
+	// The first three are the only ones that decide how big a gun is, whether its magazine is drawn and whether its slide is locked open.
+	const pair = (name, when) => persons.map(p => '{ "firearm_' + name + '_' + p + '_person": "' +
+		(p === 'first' ? ' ' : '!') + 'v.is_first_person && ' + when + ' && !v.is_paperdoll && !q.is_in_ui" }');
+	const layers = ['{ "firearm_size": "v.is_holding_firearm" }', '{ "firearm_magazine": "v.is_holding_firearm" }', '{ "firearm_slide_open": "v.slide_open" }',
+		'{ "firearm_scope_ads": "v.is_holding_firearm" }',
+		...['holster', 'draw'].flatMap((action, i) => [
+			...pair(action, 'v.equip_arc == ' + (i + 1) + ' && !v.equip_was_run_high'),
+			...pair(action + '_run_high', 'v.equip_arc == ' + (i + 1) + ' && v.equip_was_run_high')
+		]),
+		...SHARED_FLAVORS.flatMap(f => pair(f, 'v.is_holding_firearm && v.flavor == ' + (FLAVORS.indexOf(f) + 1))),
+		...pair('reload_jitter', 'v.is_reloading'),
+		'{ "firearm_jump_first_person": " v.is_first_person && v.is_holding_firearm" }', '{ "firearm_jump_third_person": "!v.is_first_person && v.is_holding_firearm" }',
+		'{ "firearm_nudge_first_person": " v.is_first_person && v.is_holding_firearm" }', '{ "firearm_nudge_third_person": "!v.is_first_person && v.is_holding_firearm" }',
+		'{ "firearm_ads_third_person": "!v.is_first_person && !v.is_paperdoll && !q.is_in_ui && v.is_holding_firearm && !v.is_reloading" }'];
 	return save(LAYERS, `{\n\t"format_version" : "1.10.0",\n\t"animation_controllers" : {\n\t\t"controller.animation.firearm_layers" : {\n\t\t\t"states" : {\n\t\t\t\t"default" : {\n\t\t\t\t\t"animations" : [\n${layers.map(l => '\t\t\t\t\t\t' + l).join(',\n')}\n\t\t\t\t\t]\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n`, true, opts) || changed;
 }
 
@@ -112,6 +150,21 @@ ${Object.entries(lists).map(([gun, clips]) => `    "yes:${gun}": {\n${Object.ent
 };
 
 export { FlavorNames, FidgetNames, FlavorList };
+`, false, opts);
+
+// Length and sounds of the swaps that are not the normal one. list: { gun: { name, ticks, sounds: [tick, ...] } }
+export const saveReloads = (list, opts) => save(RELOAD_LIST, `// Written by tools/build_guns.mjs (anchor animations) from lib/timelines.mjs. Don't edit it by hand.
+
+/**
+ * The guns that don't swap their magazine with the normal animation. Chosen by \`reloadAnimation\` in packs/data/guns/.
+ * ticks is the length of the animation, sounds are the ticks of the sounds in AnimationList.js, in the same order.
+ * @type {Record<string, { name: string, ticks: number, sounds: number[] }>}
+ */
+const ReloadAnimationList = {
+${Object.entries(list).map(([gun, l]) => `    "yes:${gun}": ${JSON.stringify(l)}`).join(',\n')}
+};
+
+export { ReloadAnimationList };
 `, false, opts);
 
 // Sets members of "bones" in one animation of animation.shoot.json and leaves the rest of the file as it is.

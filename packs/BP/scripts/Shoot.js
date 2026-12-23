@@ -1,12 +1,13 @@
 import { Direction, Entity, EntityComponentTypes, EntityHealthComponent, MolangVariableMap, Player, system, world } from '@minecraft/server';
 import * as FirearmDef from './2Definitions/FirearmDefinition.js';
-import { AnimationUtil, DamageUtil, FirearmUtil, ItemUtil, NumberUtil } from './Utilities.js';
+import { DamageUtil, FirearmIdUtil, FirearmUtil, ItemUtil, NumberUtil, SoundsUtil } from './Utilities.js';
 import { Global } from './Global.js';
 //import { automaticMagazineSwap } from './Detectors/AutoMagSwapDetection.js';
 import * as Reload from './Reload.js';
 import { renewAmmoCount } from './AmmoText.js';
 import { glassBlocks } from './1Enums/GlassBlockArrays.js';
 import { AnimationTypes } from './1Enums/AnimationEnums.js';
+import { FiringModes } from './1Enums/FirearmEnums.js';
 import { Vector3 } from './Math/Vector3.js';
 import { Mat3, RandVec } from './Math/MADLAD/index.js';
 import { AnimationLink } from './AnimationLink.js';
@@ -33,6 +34,7 @@ const HitMarkerVariants = {
  * @param {FirearmDef.Firearm} firearm
  */
 function shoot(player, firearm) {
+    if(player.getDynamicProperty(Global.PlayerDynamicProperties.script.isEquipping)) { return; }
     const ammoCount = FirearmUtil.getAmmoCountFromOffhand(player);
     if(ammoCount === undefined || ammoCount <= 0 || player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading)) { 
         //LoopUtil.stopAsyncLoop(player, Global.playerShootingLoopIds);
@@ -49,6 +51,9 @@ function shoot(player, firearm) {
 
     FirearmUtil.tryIncreaseRecoil(player, firearm);
     player.setDynamicProperty(Global.PlayerDynamicProperties.script.lastShootTick, system.currentTick);
+    if(firearm.cooldownDuration > 0) {
+        player.startItemCooldown(firearm.itemTypeId, Math.max(1, Math.round(firearm.cooldownDuration * 20)));
+    }
     if(firearm instanceof FirearmDef.Gun)            { shootGun(player, firearm); }
     else if(firearm instanceof FirearmDef.Explosive) { shootExplosive(player, firearm); }
     else {
@@ -76,16 +81,93 @@ function shootGun(player, gun) {
     const newAmmoCount = FirearmUtil.tryConsumeFirearmAmmo(player, gun, 1);
     FirearmUtil.tryAddScreenshakeRecoil(player, gun);
     
-    let playedSound = AnimationUtil.playAnimationWithSound(player, gun, AnimationTypes.Shoot) === undefined ? false : true;
-    if(!playedSound) {
-        if(newAmmoCount !== undefined && newAmmoCount > 0) {
-            AnimationUtil.playAnimationWithSound(player, gun, AnimationTypes.ShootWithAmmo);
+    const shootAnimationTypes = [AnimationTypes.Shoot, AnimationTypes.ShootWithAmmo, AnimationTypes.ShootOutOfAmmo];
+    const shootAttributes = gun.animationAttributes.find(attributes => shootAnimationTypes.includes(attributes.staticAnimation.type));
+    const primarySound = shootAttributes?.staticAnimation.animationSounds[0];
+
+    //The RP client controller owns the shoot animations, close/mid-range sounds, and muzzle/casing particles.
+    //Semi-auto shots are signalled to it through `shot_seq`
+    const firingMode = player.getDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_firing_mode) ?? gun.firingMode;
+    if(firingMode === FiringModes.Auto) {
+        //Automatic fire is one looping spray sound per burst, stopped (with a tail) on every stop path
+        const gunKey = gun.itemTypeId.split(":")[1];
+        const soundRange = primarySound?.soundRange ?? 150;
+        if(!SoundsUtil.isAutoSpraying(player)) {
+            if(newAmmoCount === 0) {
+                //only one round was left: a single shot like a semi-auto one (sound, recoil, flash and casing), not a spray started and stopped on the same tick
+                signalSingleShot(player, primarySound, soundRange);
+            }
+            else {
+                const fireRate = Number(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_fire_rate)) || gun.firingRate || 0;
+                SoundsUtil.startAutoSpray(player, gunKey, soundRange, fireRate > 0 ? 60000 / fireRate : 0);
+            }
         }
-        else if(newAmmoCount === 0) {
-            AnimationUtil.playAnimationWithSound(player, gun, AnimationTypes.ShootOutOfAmmo);
+        else {
+            SoundsUtil.countAutoSprayShot(player);
+            if(newAmmoCount === 0) { SoundsUtil.stopAutoSpray(player, true); } //magazine ran dry mid-spray
         }
     }
+    else {
+        signalSingleShot(player, primarySound, primarySound?.soundRange ?? 150);
+    }
+
+    if(newAmmoCount === 0) {
+        scheduleAutoReloadOnEmpty(player);
+    }
     //player.setDynamicProperty(Global.PlayerDynamicProperties.script.isFirstShot, false);
+}
+
+//A spray stopped on the tick it started (a quick tap): the client never saw `is_shooting`, so the shot goes through `shot_seq` like a semi-auto one
+SoundsUtil.onSprayCancelled = (player, soundId, soundRange) => {
+    if(!FirearmUtil.isHoldingFirearm(player)) { return false; }
+    if(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading)) { return false; }
+    if(player.getDynamicProperty(Global.PlayerDynamicProperties.script.isEquipping)) { return false; }
+    signalSingleShot(player, { soundId, soundRange }, soundRange);
+    return true;
+};
+
+/**
+ * Signals one shot to the RP client controller through `shot_seq`: it plays the single-shot clip with its sound, recoil, muzzle flash and casing.
+ * @param {Player} player
+ * @param {{ soundId: string, soundRange: number } | undefined} primarySound
+ * @param {number} soundRange
+ */
+function signalSingleShot(player, primarySound, soundRange) {
+    const nextSeq = ((Number(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.shot_seq)) || 0) + 1) % 64;
+    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.shot_seq, nextSeq);
+    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.shot_seq);
+
+    //Fallback gunshot for remote players too far for the client-side sounds
+    if(primarySound !== undefined && soundRange > 64) {
+        SoundsUtil.playDistantSound(player, primarySound.soundId, player.getHeadLocation(), 64, soundRange, 1, 0.9, 1.1);
+    }
+}
+
+/**
+ * Automatically reloads shortly after the final round is fired, if a usable magazine is available.
+ * Clears `is_shooting` before reload; if the trigger stays held, ShootDetection resumes firing once reload finishes.
+ * @param {Player} player
+ */
+function scheduleAutoReloadOnEmpty(player) {
+    const existing = Global.playerAutoReloadTimeoutIds.get(player.id);
+    if(existing !== undefined) { system.clearRun(existing); }
+    const heldItem = ItemUtil.getSelectedItemStack(player);
+    if(heldItem === undefined) { return; }
+    const expectedFirearmId = FirearmIdUtil.getFirearmId(heldItem);
+    const timeoutId = system.runTimeout(() => {
+        Global.playerAutoReloadTimeoutIds.delete(player.id);
+        if(!player.isValid()) { return; }
+        if(!FirearmUtil.isHoldingFirearm(player)) { return; }
+        if(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading)) { return; }
+        if(player.getDynamicProperty(Global.PlayerDynamicProperties.script.isEquipping)) { return; }
+        const currentItem = ItemUtil.getSelectedItemStack(player);
+        if(currentItem === undefined || FirearmIdUtil.getFirearmId(currentItem) !== expectedFirearmId) { return; }
+        if((FirearmUtil.getAmmoCountFromOffhand(player) ?? 0) > 0) { return; }
+        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, false);
+        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
+        Reload.tryAutomaticReload(player, ReloadTypes.Normal);
+    }, 5);
+    Global.playerAutoReloadTimeoutIds.set(player.id, timeoutId);
 }
 
 /**

@@ -1,27 +1,48 @@
 {
 	"format_version": "1.8.0",
 	"render_controllers": {
+		// The glass of a sight while aiming: hides the gun and the hands behind it, see the material scope_mask. Has to be drawn before them.
+		"controller.render.scope_mask": {
+			"textures": [ "Texture.red_dot_scope" ],
+			"geometry": "Geometry.scope_mask",
+			"materials": [ { "*": "Material.scope_mask" } ],
+			"part_visibility": [
+				{ "*": true },
+				{ "scope_mask_arch": "v.is_holding_red_dot_scope_variant_1_firearm" },
+				{ "scope_mask_tube": "v.is_holding_red_dot_scope_variant_2_firearm" },
+				{ "scope_mask_ring": "v.is_holding_acog_firearm || v.is_holding_sniper_scope_firearm" }
+			]
+		},
+		// Only the reticle geometry ignores lighting. Housings are drawn by the gun controllers.
 		"controller.render.akm_iron_sight": {
+			"ignore_lighting": true,
 			"textures": [ "Texture.iron_sight" ],
 			"geometry": "Geometry.akm_iron_sight",
 			"materials": [ { "*": "Material.scope" } ]
 		},
 		"controller.render.m4a1_iron_sight": {
+			"ignore_lighting": true,
 			"textures": [ "Texture.iron_sight" ],
 			"geometry": "Geometry.m4a1_iron_sight",
 			"materials": [ { "*": "Material.scope" } ]
 		},
 		"controller.render.red_dot_scope": {
+			"ignore_lighting": true,
 			"textures": [ "Texture.red_dot_scope" ],
 			"geometry": "Geometry.red_dot_scope",
 			"materials": [ { "*": "Material.scope" } ]
 		},
 		"controller.render.acog": {
+			"ignore_lighting": true,
+			"overlay_color": { "r": 1, "g": 0.12, "b": 0.05, "a": 0.7 },
 			"textures": [ "Texture.acog" ],
 			"geometry": "Geometry.acog",
 			"materials": [ { "*": "Material.scope" } ]
 		},
 		"controller.render.sniper_scope": {
+			"ignore_lighting": true,
+			// The lines in this texture are black. Tint the opaque pixels so they show up at night.
+			"overlay_color": { "r": 1, "g": 0.22, "b": 0.08, "a": 0.85 },
 			"textures": [ "Texture.sniper_scope" ],
 			"geometry": "Geometry.sniper_scope",
 			"materials": [ { "*": "Material.scope" } ]

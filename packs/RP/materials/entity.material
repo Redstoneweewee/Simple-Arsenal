@@ -39,6 +39,10 @@
       "-defines": [ "FANCY" ],
       "stencilRef": 2,
       "stencilReadMark": 2
+    },
+    // Only written into the depth buffer: whatever is drawn later and lies behind it stays away, so the world that is already there shows.
+    "scope_mask:entity_nocull": {
+      "+states": [ "DisableColorWrite" ]
     }
   }
 }

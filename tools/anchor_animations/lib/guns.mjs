@@ -19,6 +19,8 @@ export function loadGun(gun, { textures = false } = {}) {
 	const files = [geometryFile(gun), ARMS];
 	if (scope?.model) files.push(path.join(RP, `models/entity/scopes/geometry.weeweejuice.${scope.model}.json`));
 	const model = new Model(files);
+	// The game supplies the head. Include its neck pivot for playback and sight checks.
+	if (!model.bones.has('head')) model.bones.set('head', { name: 'head', parent: 'body', pivot: [0, 24, 0], rotation: [0, 0, 0] });
 	if (textures) {
 		const tex = p => readPng(path.join(RP, p + '.png'));
 		model.parts[0].texture = tex(def.textures.entity);

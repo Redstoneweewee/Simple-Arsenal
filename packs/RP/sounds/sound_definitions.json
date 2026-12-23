@@ -344,26 +344,67 @@
 
 
       "firearm.ak47_shoot" : {
-         "max_distance" : 200.0,
+         "max_distance" : 150.0,
          "sounds" : [
 				{
             "name": "sounds/shoot/ak47_shoot",
             "volume" : 0.8,
-            "pitch" : 1.40
+            "pitch": 1.26
+            },
+				{
+            "name": "sounds/shoot/ak47_shoot",
+            "volume" : 0.8,
+            "pitch": 1.33
+            },
+				{
+            "name": "sounds/shoot/ak47_shoot",
+            "volume" : 0.8,
+            "pitch": 1.4
+            },
+				{
+            "name": "sounds/shoot/ak47_shoot",
+            "volume" : 0.8,
+            "pitch": 1.47
+            },
+				{
+            "name": "sounds/shoot/ak47_shoot",
+            "volume" : 0.8,
+            "pitch": 1.54
             }
          ]
       },
       "firearm.akm_shoot" : {
-         "max_distance" : 200.0,
+         "max_distance" : 187.5,
          "sounds" : [
 				{
             "name": "sounds/shoot/akm_shoot",
-            "volume" : 1.0
+            "volume" : 1.0,
+            "pitch": 0.9
+            },
+				{
+            "name": "sounds/shoot/akm_shoot",
+            "volume" : 1.0,
+            "pitch": 0.95
+            },
+				{
+            "name": "sounds/shoot/akm_shoot",
+            "volume" : 1.0,
+            "pitch": 1.0
+            },
+				{
+            "name": "sounds/shoot/akm_shoot",
+            "volume" : 1.0,
+            "pitch": 1.05
+            },
+				{
+            "name": "sounds/shoot/akm_shoot",
+            "volume" : 1.0,
+            "pitch": 1.1
             }
          ]
       },
       "firearm.m4a1_shoot" : {
-         "max_distance" : 200.0,
+         "max_distance" : 168.75,
          "sounds" : [
 				{
             "name": "sounds/shoot/m4a1_shoot",
@@ -402,74 +443,242 @@
          ]
       },
       "firearm.ar15_shoot" : {
-         "max_distance" : 200.0,
+         "max_distance" : 168.75,
          "sounds" : [
 				{
             "name": "sounds/shoot/ar15_shoot",
-            "volume" : 0.7
+            "volume" : 0.7,
+            "pitch": 0.9
+            },
+				{
+            "name": "sounds/shoot/ar15_shoot",
+            "volume" : 0.7,
+            "pitch": 0.95
+            },
+				{
+            "name": "sounds/shoot/ar15_shoot",
+            "volume" : 0.7,
+            "pitch": 1.0
+            },
+				{
+            "name": "sounds/shoot/ar15_shoot",
+            "volume" : 0.7,
+            "pitch": 1.05
+            },
+				{
+            "name": "sounds/shoot/ar15_shoot",
+            "volume" : 0.7,
+            "pitch": 1.1
             }
          ]
       },
       "firearm.hk417_shoot" : {
-         "max_distance" : 200.0,
+         "max_distance" : 187.5,
          "sounds" : [
 				{
             "name": "sounds/shoot/hk417_shoot",
-            "volume" : 0.85
+            "volume" : 0.85,
+            "pitch": 0.9
+            },
+				{
+            "name": "sounds/shoot/hk417_shoot",
+            "volume" : 0.85,
+            "pitch": 0.95
+            },
+				{
+            "name": "sounds/shoot/hk417_shoot",
+            "volume" : 0.85,
+            "pitch": 1.0
+            },
+				{
+            "name": "sounds/shoot/hk417_shoot",
+            "volume" : 0.85,
+            "pitch": 1.05
+            },
+				{
+            "name": "sounds/shoot/hk417_shoot",
+            "volume" : 0.85,
+            "pitch": 1.1
             }
          ]
       },
       "firearm.p90_shoot" : {
-         "max_distance" : 200.0,
+         "max_distance" : 112.5,
          "sounds" : [
 				{
             "name": "sounds/shoot/p90_shoot",
-            "volume" : 1.2
+            "volume" : 1.2,
+            "pitch": 0.9
+            },
+				{
+            "name": "sounds/shoot/p90_shoot",
+            "volume" : 1.2,
+            "pitch": 0.95
+            },
+				{
+            "name": "sounds/shoot/p90_shoot",
+            "volume" : 1.2,
+            "pitch": 1.0
+            },
+				{
+            "name": "sounds/shoot/p90_shoot",
+            "volume" : 1.2,
+            "pitch": 1.05
+            },
+				{
+            "name": "sounds/shoot/p90_shoot",
+            "volume" : 1.2,
+            "pitch": 1.1
             }
          ]
       },
       "firearm.ump45_shoot" : {
-         "max_distance" : 200.0,
+         "max_distance" : 93.75,
          "sounds" : [
 				{
             "name": "sounds/shoot/ump45_shoot",
-            "volume" : 1.2
+            "volume" : 1.2,
+            "pitch": 0.9
+            },
+				{
+            "name": "sounds/shoot/ump45_shoot",
+            "volume" : 1.2,
+            "pitch": 0.95
+            },
+				{
+            "name": "sounds/shoot/ump45_shoot",
+            "volume" : 1.2,
+            "pitch": 1.0
+            },
+				{
+            "name": "sounds/shoot/ump45_shoot",
+            "volume" : 1.2,
+            "pitch": 1.05
+            },
+				{
+            "name": "sounds/shoot/ump45_shoot",
+            "volume" : 1.2,
+            "pitch": 1.1
             }
          ]
       },
       "firearm.desert_eagle_shoot" : {
-         "max_distance" : 200.0,
+         "max_distance" : 168.75,
          "sounds" : [
 				{
             "name": "sounds/shoot/desert_eagle_shoot",
-            "volume" : 3.0
+            "volume" : 3.0,
+            "pitch": 0.9
+            },
+				{
+            "name": "sounds/shoot/desert_eagle_shoot",
+            "volume" : 3.0,
+            "pitch": 0.95
+            },
+				{
+            "name": "sounds/shoot/desert_eagle_shoot",
+            "volume" : 3.0,
+            "pitch": 1.0
+            },
+				{
+            "name": "sounds/shoot/desert_eagle_shoot",
+            "volume" : 3.0,
+            "pitch": 1.05
+            },
+				{
+            "name": "sounds/shoot/desert_eagle_shoot",
+            "volume" : 3.0,
+            "pitch": 1.1
             }
          ]
       },
       "firearm.mk13_shoot" : {
-         "max_distance" : 200.0,
+         "max_distance" : 225.0,
          "sounds" : [
 				{
             "name": "sounds/shoot/mk13_shoot",
-            "volume" : 3.0
+            "volume" : 3.0,
+            "pitch": 0.9
+            },
+				{
+            "name": "sounds/shoot/mk13_shoot",
+            "volume" : 3.0,
+            "pitch": 0.95
+            },
+				{
+            "name": "sounds/shoot/mk13_shoot",
+            "volume" : 3.0,
+            "pitch": 1.0
+            },
+				{
+            "name": "sounds/shoot/mk13_shoot",
+            "volume" : 3.0,
+            "pitch": 1.05
+            },
+				{
+            "name": "sounds/shoot/mk13_shoot",
+            "volume" : 3.0,
+            "pitch": 1.1
             }
          ]
       },
       "firearm.awm_shoot" : {
-         "max_distance" : 200.0,
+         "max_distance" : 225.0,
          "sounds" : [
 				{
             "name": "sounds/shoot/awm_shoot",
-            "volume" : 3.0
+            "volume" : 3.0,
+            "pitch": 0.9
+            },
+				{
+            "name": "sounds/shoot/awm_shoot",
+            "volume" : 3.0,
+            "pitch": 0.95
+            },
+				{
+            "name": "sounds/shoot/awm_shoot",
+            "volume" : 3.0,
+            "pitch": 1.0
+            },
+				{
+            "name": "sounds/shoot/awm_shoot",
+            "volume" : 3.0,
+            "pitch": 1.05
+            },
+				{
+            "name": "sounds/shoot/awm_shoot",
+            "volume" : 3.0,
+            "pitch": 1.1
             }
          ]
       },
       "firearm.remington870_shoot" : {
-         "max_distance" : 200.0,
+         "max_distance" : 150.0,
          "sounds" : [
 				{
             "name": "sounds/shoot/remington870_shoot",
-            "volume" : 3.0
+            "volume" : 3.0,
+            "pitch": 0.9
+            },
+				{
+            "name": "sounds/shoot/remington870_shoot",
+            "volume" : 3.0,
+            "pitch": 0.95
+            },
+				{
+            "name": "sounds/shoot/remington870_shoot",
+            "volume" : 3.0,
+            "pitch": 1.0
+            },
+				{
+            "name": "sounds/shoot/remington870_shoot",
+            "volume" : 3.0,
+            "pitch": 1.05
+            },
+				{
+            "name": "sounds/shoot/remington870_shoot",
+            "volume" : 3.0,
+            "pitch": 1.1
             }
          ]
       },
@@ -605,6 +814,253 @@
             "name": "sounds/explosions/explosion"
             }
          ]
-      }
+      },
+      "firearm.ak47_spray_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ak47_spray_v0","volume":0.8,"pitch":1,"is3D":false},{"name":"sounds/shoot/ak47_spray_v1","volume":0.8,"pitch":1,"is3D":false},{"name":"sounds/shoot/ak47_spray_v2","volume":0.8,"pitch":1,"is3D":false},{"name":"sounds/shoot/ak47_spray_v3","volume":0.8,"pitch":1,"is3D":false}]},
+      "firearm.ak47_end_0_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ak47_end_0","volume":0.8,"pitch":1,"is3D":false}]},
+      "firearm.ak47_end_1_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ak47_end_1","volume":0.8,"pitch":1,"is3D":false}]},
+      "firearm.ak47_end_2_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ak47_end_2","volume":0.8,"pitch":1,"is3D":false}]},
+      "firearm.ak47_end_0" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_end_0","volume":0.8,"pitch":1}]},
+      "firearm.ak47_end_1" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_end_1","volume":0.8,"pitch":1}]},
+      "firearm.ak47_end_2" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_end_2","volume":0.8,"pitch":1}]},
+      "firearm.ak47_spray_0" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_spray_v0","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v1","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v2","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v3","volume":0.8,"pitch":1}]},
+      "firearm.ak47_spray_1" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_spray_v0","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v1","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v2","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v3","volume":0.8,"pitch":1}]},
+      "firearm.ak47_spray_2" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_spray_v0","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v1","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v2","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v3","volume":0.8,"pitch":1}]},
+      "firearm.ak47_spray_3" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_spray_v0","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v1","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v2","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v3","volume":0.8,"pitch":1}]},
+      "firearm.ak47_spray_4" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_spray_v0","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v1","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v2","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v3","volume":0.8,"pitch":1}]},
+      "firearm.ak47_spray_5" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_spray_v0","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v1","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v2","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v3","volume":0.8,"pitch":1}]},
+      "firearm.ak47_spray_6" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_spray_v0","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v1","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v2","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v3","volume":0.8,"pitch":1}]},
+      "firearm.ak47_spray_7" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_spray_v0","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v1","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v2","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v3","volume":0.8,"pitch":1}]},
+      "firearm.ak47_spray_8" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_spray_v0","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v1","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v2","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v3","volume":0.8,"pitch":1}]},
+      "firearm.ak47_spray_9" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_spray_v0","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v1","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v2","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v3","volume":0.8,"pitch":1}]},
+      "firearm.ak47_spray_10" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_spray_v0","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v1","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v2","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v3","volume":0.8,"pitch":1}]},
+      "firearm.ak47_spray_11" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_spray_v0","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v1","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v2","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v3","volume":0.8,"pitch":1}]},
+      "firearm.ak47_spray_12" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_spray_v0","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v1","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v2","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v3","volume":0.8,"pitch":1}]},
+      "firearm.ak47_spray_13" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_spray_v0","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v1","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v2","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v3","volume":0.8,"pitch":1}]},
+      "firearm.ak47_spray_14" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_spray_v0","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v1","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v2","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v3","volume":0.8,"pitch":1}]},
+      "firearm.ak47_spray_15" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_spray_v0","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v1","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v2","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v3","volume":0.8,"pitch":1}]},
+      "firearm.ak47_spray_16" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_spray_v0","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v1","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v2","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v3","volume":0.8,"pitch":1}]},
+      "firearm.ak47_spray_17" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_spray_v0","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v1","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v2","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v3","volume":0.8,"pitch":1}]},
+      "firearm.ak47_spray_18" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_spray_v0","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v1","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v2","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v3","volume":0.8,"pitch":1}]},
+      "firearm.ak47_spray_19" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_spray_v0","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v1","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v2","volume":0.8,"pitch":1},{"name":"sounds/shoot/ak47_spray_v3","volume":0.8,"pitch":1}]},
+      "firearm.ak47_spray_v0" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ak47_spray_v0","volume":0.8,"pitch":1,"is3D":false}]},
+      "firearm.ak47_spray_v1" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ak47_spray_v1","volume":0.8,"pitch":1,"is3D":false}]},
+      "firearm.ak47_spray_v2" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ak47_spray_v2","volume":0.8,"pitch":1,"is3D":false}]},
+      "firearm.ak47_spray_v3" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ak47_spray_v3","volume":0.8,"pitch":1,"is3D":false}]},
+      "firearm.akm_spray_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/akm_spray_v0","volume":1,"pitch":1,"is3D":false},{"name":"sounds/shoot/akm_spray_v1","volume":1,"pitch":1,"is3D":false},{"name":"sounds/shoot/akm_spray_v2","volume":1,"pitch":1,"is3D":false},{"name":"sounds/shoot/akm_spray_v3","volume":1,"pitch":1,"is3D":false}]},
+      "firearm.akm_end_0_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/akm_end_0","volume":1,"pitch":1,"is3D":false}]},
+      "firearm.akm_end_1_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/akm_end_1","volume":1,"pitch":1,"is3D":false}]},
+      "firearm.akm_end_2_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/akm_end_2","volume":1,"pitch":1,"is3D":false}]},
+      "firearm.akm_end_0" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_end_0","volume":1,"pitch":1}]},
+      "firearm.akm_end_1" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_end_1","volume":1,"pitch":1}]},
+      "firearm.akm_end_2" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_end_2","volume":1,"pitch":1}]},
+      "firearm.akm_spray_0" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_spray_v0","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v1","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v2","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v3","volume":1,"pitch":1}]},
+      "firearm.akm_spray_1" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_spray_v0","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v1","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v2","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v3","volume":1,"pitch":1}]},
+      "firearm.akm_spray_2" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_spray_v0","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v1","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v2","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v3","volume":1,"pitch":1}]},
+      "firearm.akm_spray_3" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_spray_v0","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v1","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v2","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v3","volume":1,"pitch":1}]},
+      "firearm.akm_spray_4" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_spray_v0","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v1","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v2","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v3","volume":1,"pitch":1}]},
+      "firearm.akm_spray_5" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_spray_v0","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v1","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v2","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v3","volume":1,"pitch":1}]},
+      "firearm.akm_spray_6" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_spray_v0","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v1","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v2","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v3","volume":1,"pitch":1}]},
+      "firearm.akm_spray_7" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_spray_v0","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v1","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v2","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v3","volume":1,"pitch":1}]},
+      "firearm.akm_spray_8" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_spray_v0","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v1","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v2","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v3","volume":1,"pitch":1}]},
+      "firearm.akm_spray_9" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_spray_v0","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v1","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v2","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v3","volume":1,"pitch":1}]},
+      "firearm.akm_spray_10" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_spray_v0","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v1","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v2","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v3","volume":1,"pitch":1}]},
+      "firearm.akm_spray_11" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_spray_v0","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v1","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v2","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v3","volume":1,"pitch":1}]},
+      "firearm.akm_spray_12" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_spray_v0","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v1","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v2","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v3","volume":1,"pitch":1}]},
+      "firearm.akm_spray_13" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_spray_v0","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v1","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v2","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v3","volume":1,"pitch":1}]},
+      "firearm.akm_spray_14" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_spray_v0","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v1","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v2","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v3","volume":1,"pitch":1}]},
+      "firearm.akm_spray_15" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_spray_v0","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v1","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v2","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v3","volume":1,"pitch":1}]},
+      "firearm.akm_spray_16" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_spray_v0","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v1","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v2","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v3","volume":1,"pitch":1}]},
+      "firearm.akm_spray_17" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_spray_v0","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v1","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v2","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v3","volume":1,"pitch":1}]},
+      "firearm.akm_spray_18" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_spray_v0","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v1","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v2","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v3","volume":1,"pitch":1}]},
+      "firearm.akm_spray_19" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_spray_v0","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v1","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v2","volume":1,"pitch":1},{"name":"sounds/shoot/akm_spray_v3","volume":1,"pitch":1}]},
+      "firearm.akm_spray_v0" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/akm_spray_v0","volume":1,"pitch":1,"is3D":false}]},
+      "firearm.akm_spray_v1" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/akm_spray_v1","volume":1,"pitch":1,"is3D":false}]},
+      "firearm.akm_spray_v2" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/akm_spray_v2","volume":1,"pitch":1,"is3D":false}]},
+      "firearm.akm_spray_v3" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/akm_spray_v3","volume":1,"pitch":1,"is3D":false}]},
+      "firearm.m4a1_spray_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/m4a1_spray_v0","volume":1.3,"pitch":1,"is3D":false},{"name":"sounds/shoot/m4a1_spray_v1","volume":1.3,"pitch":1,"is3D":false},{"name":"sounds/shoot/m4a1_spray_v2","volume":1.3,"pitch":1,"is3D":false},{"name":"sounds/shoot/m4a1_spray_v3","volume":1.3,"pitch":1,"is3D":false}]},
+      "firearm.m4a1_end_0_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/m4a1_end_0","volume":1.3,"pitch":1,"is3D":false}]},
+      "firearm.m4a1_end_1_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/m4a1_end_1","volume":1.3,"pitch":1,"is3D":false}]},
+      "firearm.m4a1_end_2_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/m4a1_end_2","volume":1.3,"pitch":1,"is3D":false}]},
+      "firearm.m4a1_end_3_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/m4a1_end_3","volume":1.3,"pitch":1,"is3D":false}]},
+      "firearm.m4a1_end_4_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/m4a1_end_4","volume":1.3,"pitch":1,"is3D":false}]},
+      "firearm.m4a1_end_5_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/m4a1_end_5","volume":1.3,"pitch":1,"is3D":false}]},
+      "firearm.m4a1_end_0" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_end_0","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_end_1" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_end_1","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_end_2" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_end_2","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_end_3" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_end_3","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_end_4" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_end_4","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_end_5" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_end_5","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_spray_0" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_spray_v0","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v1","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v2","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v3","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_spray_1" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_spray_v0","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v1","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v2","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v3","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_spray_2" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_spray_v0","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v1","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v2","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v3","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_spray_3" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_spray_v0","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v1","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v2","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v3","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_spray_4" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_spray_v0","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v1","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v2","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v3","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_spray_5" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_spray_v0","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v1","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v2","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v3","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_spray_6" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_spray_v0","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v1","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v2","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v3","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_spray_7" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_spray_v0","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v1","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v2","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v3","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_spray_8" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_spray_v0","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v1","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v2","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v3","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_spray_9" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_spray_v0","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v1","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v2","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v3","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_spray_10" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_spray_v0","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v1","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v2","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v3","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_spray_11" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_spray_v0","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v1","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v2","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v3","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_spray_12" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_spray_v0","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v1","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v2","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v3","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_spray_13" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_spray_v0","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v1","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v2","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v3","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_spray_14" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_spray_v0","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v1","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v2","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v3","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_spray_15" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_spray_v0","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v1","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v2","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v3","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_spray_16" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_spray_v0","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v1","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v2","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v3","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_spray_17" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_spray_v0","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v1","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v2","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v3","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_spray_18" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_spray_v0","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v1","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v2","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v3","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_spray_19" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_spray_v0","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v1","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v2","volume":1.3,"pitch":1},{"name":"sounds/shoot/m4a1_spray_v3","volume":1.3,"pitch":1}]},
+      "firearm.m4a1_spray_v0" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/m4a1_spray_v0","volume":1.3,"pitch":1,"is3D":false}]},
+      "firearm.m4a1_spray_v1" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/m4a1_spray_v1","volume":1.3,"pitch":1,"is3D":false}]},
+      "firearm.m4a1_spray_v2" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/m4a1_spray_v2","volume":1.3,"pitch":1,"is3D":false}]},
+      "firearm.m4a1_spray_v3" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/m4a1_spray_v3","volume":1.3,"pitch":1,"is3D":false}]},
+      "firearm.hk417_spray_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/hk417_spray_v0","volume":0.85,"pitch":1,"is3D":false},{"name":"sounds/shoot/hk417_spray_v1","volume":0.85,"pitch":1,"is3D":false},{"name":"sounds/shoot/hk417_spray_v2","volume":0.85,"pitch":1,"is3D":false},{"name":"sounds/shoot/hk417_spray_v3","volume":0.85,"pitch":1,"is3D":false}]},
+      "firearm.hk417_end_0_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/hk417_end_0","volume":0.85,"pitch":1,"is3D":false}]},
+      "firearm.hk417_end_1_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/hk417_end_1","volume":0.85,"pitch":1,"is3D":false}]},
+      "firearm.hk417_end_2_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/hk417_end_2","volume":0.85,"pitch":1,"is3D":false}]},
+      "firearm.hk417_end_3_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/hk417_end_3","volume":0.85,"pitch":1,"is3D":false}]},
+      "firearm.hk417_end_4_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/hk417_end_4","volume":0.85,"pitch":1,"is3D":false}]},
+      "firearm.hk417_end_0" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_end_0","volume":0.85,"pitch":1}]},
+      "firearm.hk417_end_1" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_end_1","volume":0.85,"pitch":1}]},
+      "firearm.hk417_end_2" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_end_2","volume":0.85,"pitch":1}]},
+      "firearm.hk417_end_3" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_end_3","volume":0.85,"pitch":1}]},
+      "firearm.hk417_end_4" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_end_4","volume":0.85,"pitch":1}]},
+      "firearm.hk417_spray_0" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_spray_v0","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v1","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v2","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v3","volume":0.85,"pitch":1}]},
+      "firearm.hk417_spray_1" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_spray_v0","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v1","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v2","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v3","volume":0.85,"pitch":1}]},
+      "firearm.hk417_spray_2" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_spray_v0","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v1","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v2","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v3","volume":0.85,"pitch":1}]},
+      "firearm.hk417_spray_3" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_spray_v0","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v1","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v2","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v3","volume":0.85,"pitch":1}]},
+      "firearm.hk417_spray_4" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_spray_v0","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v1","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v2","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v3","volume":0.85,"pitch":1}]},
+      "firearm.hk417_spray_5" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_spray_v0","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v1","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v2","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v3","volume":0.85,"pitch":1}]},
+      "firearm.hk417_spray_6" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_spray_v0","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v1","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v2","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v3","volume":0.85,"pitch":1}]},
+      "firearm.hk417_spray_7" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_spray_v0","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v1","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v2","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v3","volume":0.85,"pitch":1}]},
+      "firearm.hk417_spray_8" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_spray_v0","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v1","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v2","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v3","volume":0.85,"pitch":1}]},
+      "firearm.hk417_spray_9" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_spray_v0","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v1","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v2","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v3","volume":0.85,"pitch":1}]},
+      "firearm.hk417_spray_10" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_spray_v0","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v1","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v2","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v3","volume":0.85,"pitch":1}]},
+      "firearm.hk417_spray_11" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_spray_v0","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v1","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v2","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v3","volume":0.85,"pitch":1}]},
+      "firearm.hk417_spray_12" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_spray_v0","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v1","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v2","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v3","volume":0.85,"pitch":1}]},
+      "firearm.hk417_spray_13" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_spray_v0","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v1","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v2","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v3","volume":0.85,"pitch":1}]},
+      "firearm.hk417_spray_14" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_spray_v0","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v1","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v2","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v3","volume":0.85,"pitch":1}]},
+      "firearm.hk417_spray_15" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_spray_v0","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v1","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v2","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v3","volume":0.85,"pitch":1}]},
+      "firearm.hk417_spray_16" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_spray_v0","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v1","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v2","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v3","volume":0.85,"pitch":1}]},
+      "firearm.hk417_spray_17" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_spray_v0","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v1","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v2","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v3","volume":0.85,"pitch":1}]},
+      "firearm.hk417_spray_18" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_spray_v0","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v1","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v2","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v3","volume":0.85,"pitch":1}]},
+      "firearm.hk417_spray_19" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_spray_v0","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v1","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v2","volume":0.85,"pitch":1},{"name":"sounds/shoot/hk417_spray_v3","volume":0.85,"pitch":1}]},
+      "firearm.hk417_spray_v0" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/hk417_spray_v0","volume":0.85,"pitch":1,"is3D":false}]},
+      "firearm.hk417_spray_v1" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/hk417_spray_v1","volume":0.85,"pitch":1,"is3D":false}]},
+      "firearm.hk417_spray_v2" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/hk417_spray_v2","volume":0.85,"pitch":1,"is3D":false}]},
+      "firearm.hk417_spray_v3" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/hk417_spray_v3","volume":0.85,"pitch":1,"is3D":false}]},
+      "firearm.p90_spray_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/p90_spray_v0","volume":1.2,"pitch":1,"is3D":false},{"name":"sounds/shoot/p90_spray_v1","volume":1.2,"pitch":1,"is3D":false},{"name":"sounds/shoot/p90_spray_v2","volume":1.2,"pitch":1,"is3D":false},{"name":"sounds/shoot/p90_spray_v3","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.p90_end_0_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/p90_end_0","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.p90_end_1_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/p90_end_1","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.p90_end_0" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_end_0","volume":1.2,"pitch":1}]},
+      "firearm.p90_end_1" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_end_1","volume":1.2,"pitch":1}]},
+      "firearm.p90_spray_0" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.p90_spray_1" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.p90_spray_2" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.p90_spray_3" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.p90_spray_4" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.p90_spray_5" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.p90_spray_6" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.p90_spray_7" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.p90_spray_8" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.p90_spray_9" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.p90_spray_10" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.p90_spray_11" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.p90_spray_12" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.p90_spray_13" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.p90_spray_14" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.p90_spray_15" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.p90_spray_16" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.p90_spray_17" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.p90_spray_18" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.p90_spray_19" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/p90_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.p90_spray_v0" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/p90_spray_v0","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.p90_spray_v1" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/p90_spray_v1","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.p90_spray_v2" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/p90_spray_v2","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.p90_spray_v3" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/p90_spray_v3","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_spray_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_spray_v0","volume":1.2,"pitch":1,"is3D":false},{"name":"sounds/shoot/ump45_spray_v1","volume":1.2,"pitch":1,"is3D":false},{"name":"sounds/shoot/ump45_spray_v2","volume":1.2,"pitch":1,"is3D":false},{"name":"sounds/shoot/ump45_spray_v3","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_end_0_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_end_0","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_end_1_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_end_1","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_end_2_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_end_2","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_end_3_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_end_3","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_end_4_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_end_4","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_end_5_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_end_5","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_end_6_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_end_6","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_end_7_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_end_7","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_end_8_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_end_8","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_end_9_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_end_9","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_end_10_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_end_10","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_end_11_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_end_11","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_end_12_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_end_12","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_end_13_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_end_13","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_end_14_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_end_14","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_end_15_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_end_15","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_end_16_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_end_16","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_end_17_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_end_17","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_end_18_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_end_18","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_end_19_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_end_19","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_end_20_fp" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_end_20","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_end_0" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_end_0","volume":1.2,"pitch":1}]},
+      "firearm.ump45_end_1" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_end_1","volume":1.2,"pitch":1}]},
+      "firearm.ump45_end_2" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_end_2","volume":1.2,"pitch":1}]},
+      "firearm.ump45_end_3" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_end_3","volume":1.2,"pitch":1}]},
+      "firearm.ump45_end_4" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_end_4","volume":1.2,"pitch":1}]},
+      "firearm.ump45_end_5" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_end_5","volume":1.2,"pitch":1}]},
+      "firearm.ump45_end_6" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_end_6","volume":1.2,"pitch":1}]},
+      "firearm.ump45_end_7" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_end_7","volume":1.2,"pitch":1}]},
+      "firearm.ump45_end_8" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_end_8","volume":1.2,"pitch":1}]},
+      "firearm.ump45_end_9" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_end_9","volume":1.2,"pitch":1}]},
+      "firearm.ump45_end_10" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_end_10","volume":1.2,"pitch":1}]},
+      "firearm.ump45_end_11" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_end_11","volume":1.2,"pitch":1}]},
+      "firearm.ump45_end_12" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_end_12","volume":1.2,"pitch":1}]},
+      "firearm.ump45_end_13" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_end_13","volume":1.2,"pitch":1}]},
+      "firearm.ump45_end_14" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_end_14","volume":1.2,"pitch":1}]},
+      "firearm.ump45_end_15" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_end_15","volume":1.2,"pitch":1}]},
+      "firearm.ump45_end_16" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_end_16","volume":1.2,"pitch":1}]},
+      "firearm.ump45_end_17" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_end_17","volume":1.2,"pitch":1}]},
+      "firearm.ump45_end_18" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_end_18","volume":1.2,"pitch":1}]},
+      "firearm.ump45_end_19" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_end_19","volume":1.2,"pitch":1}]},
+      "firearm.ump45_end_20" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_end_20","volume":1.2,"pitch":1}]},
+      "firearm.ump45_spray_0" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.ump45_spray_1" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.ump45_spray_2" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.ump45_spray_3" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.ump45_spray_4" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.ump45_spray_5" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.ump45_spray_6" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.ump45_spray_7" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.ump45_spray_8" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.ump45_spray_9" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.ump45_spray_10" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.ump45_spray_11" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.ump45_spray_12" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.ump45_spray_13" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.ump45_spray_14" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.ump45_spray_15" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.ump45_spray_16" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.ump45_spray_17" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.ump45_spray_18" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.ump45_spray_19" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_spray_v0","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v1","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v2","volume":1.2,"pitch":1},{"name":"sounds/shoot/ump45_spray_v3","volume":1.2,"pitch":1}]},
+      "firearm.ump45_spray_v0" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_spray_v0","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_spray_v1" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_spray_v1","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_spray_v2" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_spray_v2","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ump45_spray_v3" : {"max_distance":16,"sounds":[{"name":"sounds/shoot/ump45_spray_v3","volume":1.2,"pitch":1,"is3D":false}]},
+      "firearm.ak47_shoot_fp" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/ak47_shoot","volume":0.8,"pitch":1.26,"is3D":false},{"name":"sounds/shoot/ak47_shoot","volume":0.8,"pitch":1.33,"is3D":false},{"name":"sounds/shoot/ak47_shoot","volume":0.8,"pitch":1.4,"is3D":false},{"name":"sounds/shoot/ak47_shoot","volume":0.8,"pitch":1.47,"is3D":false},{"name":"sounds/shoot/ak47_shoot","volume":0.8,"pitch":1.54,"is3D":false}]},
+      "firearm.akm_shoot_fp" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/akm_shoot","volume":1,"pitch":0.9,"is3D":false},{"name":"sounds/shoot/akm_shoot","volume":1,"pitch":0.95,"is3D":false},{"name":"sounds/shoot/akm_shoot","volume":1,"pitch":1,"is3D":false},{"name":"sounds/shoot/akm_shoot","volume":1,"pitch":1.05,"is3D":false},{"name":"sounds/shoot/akm_shoot","volume":1,"pitch":1.1,"is3D":false}]},
+      "firearm.m4a1_shoot_fp" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/m4a1_shoot","volume":1.3,"pitch":0.9,"is3D":false},{"name":"sounds/shoot/m4a1_shoot","volume":1.3,"pitch":0.95,"is3D":false},{"name":"sounds/shoot/m4a1_shoot","volume":1.3,"pitch":1,"is3D":false},{"name":"sounds/shoot/m4a1_shoot","volume":1.3,"pitch":1.05,"is3D":false},{"name":"sounds/shoot/m4a1_shoot","volume":1.3,"pitch":1.1,"is3D":false}]},
+      "firearm.ar15_shoot_fp" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/ar15_shoot","volume":0.7,"pitch":0.9,"is3D":false},{"name":"sounds/shoot/ar15_shoot","volume":0.7,"pitch":0.95,"is3D":false},{"name":"sounds/shoot/ar15_shoot","volume":0.7,"pitch":1,"is3D":false},{"name":"sounds/shoot/ar15_shoot","volume":0.7,"pitch":1.05,"is3D":false},{"name":"sounds/shoot/ar15_shoot","volume":0.7,"pitch":1.1,"is3D":false}]},
+      "firearm.hk417_shoot_fp" : {"max_distance":187.5,"sounds":[{"name":"sounds/shoot/hk417_shoot","volume":0.85,"pitch":0.9,"is3D":false},{"name":"sounds/shoot/hk417_shoot","volume":0.85,"pitch":0.95,"is3D":false},{"name":"sounds/shoot/hk417_shoot","volume":0.85,"pitch":1,"is3D":false},{"name":"sounds/shoot/hk417_shoot","volume":0.85,"pitch":1.05,"is3D":false},{"name":"sounds/shoot/hk417_shoot","volume":0.85,"pitch":1.1,"is3D":false}]},
+      "firearm.mk13_shoot_fp" : {"max_distance":225,"sounds":[{"name":"sounds/shoot/mk13_shoot","volume":3,"pitch":0.9,"is3D":false},{"name":"sounds/shoot/mk13_shoot","volume":3,"pitch":0.95,"is3D":false},{"name":"sounds/shoot/mk13_shoot","volume":3,"pitch":1,"is3D":false},{"name":"sounds/shoot/mk13_shoot","volume":3,"pitch":1.05,"is3D":false},{"name":"sounds/shoot/mk13_shoot","volume":3,"pitch":1.1,"is3D":false}]},
+      "firearm.sniper_reload_bolt_pull_toward_fp" : {"max_distance":80,"sounds":[{"name":"sounds/reload/sniper/sniper_reload_bolt_pull_toward","volume":1,"is3D":false}]},
+      "firearm.sniper_reload_bolt_pull_away_fp" : {"max_distance":80,"sounds":[{"name":"sounds/reload/sniper/sniper_reload_bolt_pull_away","volume":1,"is3D":false}]},
+      "firearm.awm_shoot_fp" : {"max_distance":225,"sounds":[{"name":"sounds/shoot/awm_shoot","volume":3,"pitch":0.9,"is3D":false},{"name":"sounds/shoot/awm_shoot","volume":3,"pitch":0.95,"is3D":false},{"name":"sounds/shoot/awm_shoot","volume":3,"pitch":1,"is3D":false},{"name":"sounds/shoot/awm_shoot","volume":3,"pitch":1.05,"is3D":false},{"name":"sounds/shoot/awm_shoot","volume":3,"pitch":1.1,"is3D":false}]},
+      "firearm.awm_reload_bolt_pull_toward_fp" : {"max_distance":80,"sounds":[{"name":"sounds/reload/sniper/awm_reload_bolt_pull_toward","volume":1,"is3D":false}]},
+      "firearm.awm_reload_bolt_pull_away_fp" : {"max_distance":80,"sounds":[{"name":"sounds/reload/sniper/awm_reload_bolt_pull_away","volume":1,"is3D":false}]},
+      "firearm.p90_shoot_fp" : {"max_distance":112.5,"sounds":[{"name":"sounds/shoot/p90_shoot","volume":1.2,"pitch":0.9,"is3D":false},{"name":"sounds/shoot/p90_shoot","volume":1.2,"pitch":0.95,"is3D":false},{"name":"sounds/shoot/p90_shoot","volume":1.2,"pitch":1,"is3D":false},{"name":"sounds/shoot/p90_shoot","volume":1.2,"pitch":1.05,"is3D":false},{"name":"sounds/shoot/p90_shoot","volume":1.2,"pitch":1.1,"is3D":false}]},
+      "firearm.ump45_shoot_fp" : {"max_distance":93.75,"sounds":[{"name":"sounds/shoot/ump45_shoot","volume":1.2,"pitch":0.9,"is3D":false},{"name":"sounds/shoot/ump45_shoot","volume":1.2,"pitch":0.95,"is3D":false},{"name":"sounds/shoot/ump45_shoot","volume":1.2,"pitch":1,"is3D":false},{"name":"sounds/shoot/ump45_shoot","volume":1.2,"pitch":1.05,"is3D":false},{"name":"sounds/shoot/ump45_shoot","volume":1.2,"pitch":1.1,"is3D":false}]},
+      "firearm.desert_eagle_shoot_fp" : {"max_distance":168.75,"sounds":[{"name":"sounds/shoot/desert_eagle_shoot","volume":3,"pitch":0.9,"is3D":false},{"name":"sounds/shoot/desert_eagle_shoot","volume":3,"pitch":0.95,"is3D":false},{"name":"sounds/shoot/desert_eagle_shoot","volume":3,"pitch":1,"is3D":false},{"name":"sounds/shoot/desert_eagle_shoot","volume":3,"pitch":1.05,"is3D":false},{"name":"sounds/shoot/desert_eagle_shoot","volume":3,"pitch":1.1,"is3D":false}]},
+      "firearm.remington870_shoot_fp" : {"max_distance":150,"sounds":[{"name":"sounds/shoot/remington870_shoot","volume":3,"pitch":0.9,"is3D":false},{"name":"sounds/shoot/remington870_shoot","volume":3,"pitch":0.95,"is3D":false},{"name":"sounds/shoot/remington870_shoot","volume":3,"pitch":1,"is3D":false},{"name":"sounds/shoot/remington870_shoot","volume":3,"pitch":1.05,"is3D":false},{"name":"sounds/shoot/remington870_shoot","volume":3,"pitch":1.1,"is3D":false}]},
+      "firearm.shotgun_reload_cock_toward_fp" : {"max_distance":80,"sounds":[{"name":"sounds/reload/shotgun/shotgun_cock_toward","volume":1,"is3D":false}]},
+      "firearm.shotgun_reload_cock_away_fp" : {"max_distance":80,"sounds":[{"name":"sounds/reload/shotgun/shotgun_cock_away","volume":1,"is3D":false}]}
    }
 }

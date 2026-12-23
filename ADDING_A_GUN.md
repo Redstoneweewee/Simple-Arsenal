@@ -5,11 +5,11 @@ All a developer needs to add a new gun is **a Blockbench model with anchors** an
 ## 1. Provide the model & assets
 
 1. **First/third-person model (with anchors)**:
-   - `packs/RP/models/entity/firearm/<gun>/geometry.weeweejuice.<gun>.bbmodel` (containing the `anchor_*` locators: `anchor_grip_right`, `anchor_grip_left`, `anchor_magazine`, `anchor_charge`, `anchor_sight`, plus `anchor_smack` for P90-style or `anchor_shell_port` for shotgun-style)
+   - `packs/RP/models/entity/firearm/<gun>/geometry.weeweejuice.<gun>.bbmodel` (containing the `anchor_*` locators: `anchor_grip_right`, `anchor_grip_left`, `anchor_magazine`, `anchor_charge`, `anchor_sight`, `anchor_ads_camera` for first-person ADS eye position, plus `anchor_smack` for P90-style or `anchor_shell_port` for shotgun-style; for ACOG/sniper scopes, group the outer housing under `scope_ads_hide` and add a thin ADS rim bone `scope_ads_ring` so the scope becomes see-through while ADSing)
    - Exported Bedrock geometry: `packs/RP/models/entity/firearm/<gun>/geometry.weeweejuice.<gun>.json`
    - Include `<gun>_muzzle` and `<gun>_shell_eject` locators for muzzle flash & shell casing particles.
 2. **Ground/item model**:
-   - `packs/RP/models/blocks/ground/firearms/geometry.weeweejuice.<gun>_ground.json`
+   - `packs/RP/models/blocks/ground/firearm/geometry.weeweejuice.<gun>_ground.json` (with a `ground` display transform; its size is set for you)
 3. **Textures & sound**:
    - `packs/RP/textures/entity/<gun>_texture.png`
    - `packs/RP/textures/scripting_ui/firearms/<gun>.png` (workbench icon)
@@ -25,6 +25,7 @@ Create `packs/data/guns/<gun>.json` (copy an existing gun like `packs/data/guns/
   "name": "SCAR-H",
   "category": "ars",
   "class": "ar",
+  "realLength": 965,
   "scope": "red_dot_1",
   "combat": {
     "firingMode": "Auto",
@@ -59,7 +60,15 @@ Create `packs/data/guns/<gun>.json` (copy an existing gun like `packs/data/guns/
 }
 ```
 
-Class defaults (`ar`, `ak`, `smg`, `bolt`, `p90`, `pistol`, `shotgun`) automatically fill in `usesGunUpRun`, `locksSlideOpen`, reload presets/timings, default textures, default shoot sound, residual camera shake, and anchor animation class settings. Only override what differs.
+Class defaults (`ar`, `ak`, `smg`, `bolt`, `p90`, `pistol`, `shotgun`) automatically fill in `usesGunUpRun`, `locksSlideOpen`, `equip` (`holster` / `draw` durations in seconds, scaled by gun class size), reload presets/timings, default textures, default shoot sound, residual camera shake, and anchor animation class settings. Shared gun-independent animations (`animation.firearm_equip.json`, `animation.firearm_flavors.json`, `animation.firearm_jump.json`, `animation.firearm_parts.json`) apply to every gun automatically without per-gun generation. Only override what differs.
+
+### How it reloads
+
+`"reloadAnimation"` is the name of the animation that swaps the magazine: `normal`, `tactical`, `push_out`, `knock_away` or `fling` for a magazine from below, `normal`, `tactical` or `throw` for the P90, only `normal` for pistols and single shells. Left out, the class decides (`ar` fling, `ak` knock_away, `smg` push_out, `bolt` tactical, `p90` normal). See [Reloads](tools/anchor_animations/README.md#reloads).
+
+### How big the gun is
+
+`"realLength"` is the length of the real gun in millimetres, with the stock out. It doesn't matter how big the model was drawn: the held gun and the dropped item are both scaled to `realLength` × `BODY_SCALE`. `BODY_SCALE` in `tools/guns/size.mjs` is one number for all guns (1.95, because the Minecraft player is 1.95 times as wide as a person). Change it there and run `node tools/build_guns.mjs` to make every gun bigger or smaller; hands, sights and reloads follow.
 
 ## 3. Generate everything
 
@@ -85,7 +94,12 @@ python -I tests/harness/bds.py test    # run headless BDS GameTests
 - `packs/BP/scripts/3Lists/FirearmsList.js`, `AnimationList.js` (`StaticShootAnimations`), `CraftingList.js` (`FirearmCraftingObjects`), `FlavorList.js`
 - `packs/RP/render_controllers/firearms/controller.render.firearms.json`
 - `packs/RP/textures/terrain_texture.json` (gun entries)
-- `packs/RP/entity/player.entity.json` (gun textures, geometries, scope tags, `v.firearm_index`, `v.locks_slide_open`, gun animations & render controllers)
+- `packs/RP/entity/player.entity.json` (gun textures, geometries, scope tags, `v.firearm_index`, `v.firearm_size`, `v.locks_slide_open`, gun animations & render controllers)
 - `packs/RP/animation_controllers/controller.animation.firearms.json` & `controller.animation.firearm_layers.json`
 - `packs/RP/animations/firearm/generated.<gun>.json` (and new gun entries / bolt-pump arms in `animation.shoot.json`)
+- the `ground` display transform in `packs/RP/models/blocks/ground/firearm/*_ground.json` and `.bbmodel` (size and height of the dropped gun)
 - `tests/gametest_bp/scripts/generated_guns.js`
+
+## Retiring an item
+
+Items that people may still own can't just be deleted. Take it out of the crafting list and the item catalog, keep its item file (with `menu_category` `none`), and add it to `packs/BP/scripts/Deprecation.js`, which swaps it in players' inventories.

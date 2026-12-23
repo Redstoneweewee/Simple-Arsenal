@@ -27,7 +27,7 @@ import * as Flavor from "./Flavor.js";
 world.afterEvents.itemStartUse.subscribe((eventData) => {
     const player = eventData.source;
     const itemStack = eventData.itemStack;
-    ShootDetection.shootDetection(player, itemStack);
+    if(ShootDetection.shootDetection(player, itemStack)) { return; }
     //FirearmUtil.tryRenewFirearmAmmoOnMagazineChange(player);
     //AutoReloadDetection.automaticMagazineSwap(player, itemStack, false);
     Reload.tryManualReload(player);
@@ -37,6 +37,7 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
 
 
 import * as HoldDetection from "./Detectors/HoldDetection.js";
+import * as Deprecation from "./Deprecation.js";
 import * as DirectionDetection from "./Detectors/DirectionDetection.js";
 import * as OffhandStackCheck from "./Detectors/OffhandStackDetection.js";
 import * as AimDetection from "./Detectors/AimDetection.js";
@@ -54,6 +55,7 @@ import * as Mining from "./Blocks/Mining.js";
 
 system.runInterval(() => {
     world.getAllPlayers().forEach(player => {
+        Deprecation.convertDeprecatedItems(player);
         DirectionDetection.directionDetection(player);
         OffhandStackCheck.offhandStackCheck(player);
         HoldDetection.holdingFirearmDetectionPart1(player);
@@ -65,6 +67,7 @@ system.runInterval(() => {
     world.getAllPlayers().forEach(player => {
         player.inputInfo
         HoldDetection.holdingFirearmDetectionPart2(player);
+        ShootDetection.tickAutoFire(player); //after part 2 so equip completion and firing mode are up to date
         if(system.currentTick % 15 === 0) { renewAmmoCount(player); }
 
         if(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting) === false) {

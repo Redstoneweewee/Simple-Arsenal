@@ -1,0 +1,25 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.firearm_ads_third_person": {
+			"loop": true,
+			"bones": {
+				"waist": {
+					"rotation": [
+						"-0.34*v.ads_breath - 0.3*v.ads_walk*v.step_sin - 0.55*v.ads_seat - 3.6*v.ads_recoil",
+						"0.27*v.ads_sway + 0.53*v.ads_walk*v.stride_cos",
+						"0.64*v.ads_walk*v.stride_sin"
+					],
+					"position": ["-0.07*v.ads_sway - 0.2*v.ads_walk*v.stride_sin", "-0.14*v.ads_walk*v.step_cos", 0]
+				},
+				"body": {
+					"position": [0, "0.085*v.ads_breath + 0.1*v.ads_seat + 0.29*v.ads_recoil", "0.16*v.ads_seat + 0.23*v.ads_recoil"]
+				},
+				"head": {
+					"rotation": ["2.1*v.ads_recoil", 0, "-0.45*v.ads_walk*v.stride_sin"],
+					"position": [0, "-0.12*v.ads_recoil", "-0.38*v.ads_recoil"]
+				}
+			}
+		}
+	}
+}

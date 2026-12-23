@@ -4,6 +4,7 @@
 	"name": "AKM",
 	"category": "ars",
 	"class": "ak",
+	"realLength": 880,
 	"scope": "akm_iron_sight",
 	"usesGunUpRun": true,
 	"combat": {
@@ -38,7 +39,7 @@
 	"reload": {
 		"swap": { "preset": "ar.reloadSwapPubg", "ticks": 35 },
 		"noSwap": { "preset": "ar.reloadNoSwapPubg", "ticks": 18 },
-		"cock": { "preset": "ar.reloadCockPubg", "ticks": 8 }
+		"cock": { "preset": "ar.reloadCockPubg", "ticks": 20 }
 	},
 	"shoot": {
 		"sound": "firearm.akm_shoot",

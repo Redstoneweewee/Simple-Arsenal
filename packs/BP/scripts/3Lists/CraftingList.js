@@ -374,18 +374,6 @@ const MagazineCraftingObjects = [
                 amount: 8
             })
         ]
-    }),
-    new Def.Crafting({
-        itemTypeId: "yes:shotgun_magazine_6",
-        name: "Shotgun Shell Batch\n[§q6 Rounds§r]",
-        imagePath: "textures/scripting_ui/magazines/shotgun_6",
-        amount: 1,
-        craftingItems: [
-            new Def.CraftingItem({
-                customMaterial: CustomMaterials.shotgunShell,
-                amount: 6
-            })
-        ]
     })
 ]
 

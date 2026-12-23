@@ -2,8 +2,12 @@
 //
 // View space: the eye is at 0, x goes right, y up, and the view direction is -z (so z = -10 is ten units
 // ahead). The gun's own space has the same directions, so a gun without rotation points straight ahead.
+//
+// A gun is drawn `size` times as big as its model (tools/guns/size.mjs), by the scale of the bone rightItem. Everything here is
+// counted in units of the model, so places in view space are divided by `size` when the settings are read (settings.mjs) and only
+// the last step, moverValues, multiplies by it again. The arms hang on the gun but keep their own size.
 import {
-	IDENTITY, 	add, sub, mul, norm, cross, dot, matMul, chain, apply, applyDir, translation, invertRigid, rotationOnly, fromAxes, axis,
+	IDENTITY, 	add, sub, mul, norm, cross, dot, matMul, chain, apply, applyDir, translation, scaling, invertRigid, invertSimilar, rotationOnly, fromAxes, axis,
 	aroundAxis, fileRotation, toFileRotation, toQuat, fromQuat, slerp, flip, angleBetween, lerp
 } from './math.mjs';
 
@@ -39,8 +43,21 @@ const REST = Object.fromEntries(Object.keys(ARMS).map(b => [b, armRest(b)]));
 export const angles = (yaw, pitch, roll) => chain(aroundAxis([0, 1, 0], yaw), aroundAxis([1, 0, 0], pitch), aroundAxis([0, 0, 1], roll));
 
 export class Stage {
-	constructor(model, anchors, settings) {
-		Object.assign(this, { model, anchors, settings });
+	get person() { return 'first'; }
+	constructor(model, anchors, settings, size = 1) {
+		Object.assign(this, { model, anchors, settings, size });
+		// What animation.firearm_size does in the game, on top of everything else.
+		// In first person the forearms get longer with the gun, or the end of an arm would come into view when the hands are further out.
+		this.ownSize = [1 / size, 1 / size, this.person === 'first' ? Math.max(1, 1 / size) : 1 / size];
+		this.sizeLayer = { bones: { rightItem: { scale: size }, magazine_leftArm: { scale: this.ownSize }, charge_rightArm: { scale: this.ownSize } } };
+		// Blockbench's magazine locator belongs to the authored mesh inside the motion bone.
+		if (anchors.magazine?.bone === 'magazine' && model.bones.has('magazine_mesh'))
+			anchors = this.anchors = { ...anchors, magazine: { ...anchors.magazine, bone: 'magazine_mesh' } };
+		// The hand holds the spare magazine where it holds the other one.
+		if (anchors.magazine && model.bones.has('magazine_spare')) {
+			this.anchors = { ...anchors, spare: { ...anchors.magazine, bone: anchors.magazine.bone + '_spare' } };
+			for (const key of ['reach', 'size', 'shoulders']) if (settings[key]?.magazine !== undefined) settings[key].spare ??= settings[key].magazine;
+		}
 		this.rest = model.matrices({});
 		this.toGun = invertRigid(this.rest.get('firearm'));
 		this.setUp();
@@ -48,12 +65,14 @@ export class Stage {
 
 	// The bone that carries all movement of the gun, and where it sits between the eye and the gun.
 	setUp() {
-		this.person = 'first';
 		this.mover = 'first_person_pivot';
 		this.before = this.model.matrix('body', FIRST_PERSON_BASE);            // everything above it
-		this.after = matMul(invertRigid(this.rest.get(this.mover)), this.rest.get('firearm')); // from it down to the gun
+		this.after = this.below();
 		this.toSpace = VIEW_TO_WORLD;
 	}
+
+	// From the mover down to the gun.
+	below() { return matMul(invertRigid(this.rest.get(this.mover)), this.model.matrix('firearm', this.sizeLayer.bones)); }
 
 	has(name) { return !!this.anchors[name]; }
 	// How far the locator is turned, as a rotation in gun space. Nothing if it isn't.
@@ -80,8 +99,8 @@ export class Stage {
 
 	// Values of the mover bone that put the gun there.
 	moverValues(gun, near) {
-		const world = matMul(this.toSpace, gun);
-		return this.boneValues(this.mover, matMul(matMul(invertRigid(this.before), world), invertRigid(this.after)), near);
+		const world = chain(this.toSpace, scaling([this.size, this.size, this.size]), gun);
+		return this.boneValues(this.mover, chain(invertRigid(this.before), world, invertSimilar(this.after)), near);
 	}
 
 	// Animation values for a bone from its matrix relative to its parent.
@@ -96,10 +115,12 @@ export class Stage {
 	armValues(bone, frame, near, size = 1, gun, fixedLength) {
 		// The third-person free arm belongs to the shoulder. Convert the hand from gun space
 		// before solving it, so a blend that raises the gun doesn't lift the shoulder with it.
-		let length = 1;
+		let length = fixedLength ?? 1, own = this.ownSize; // the other arms hang on the scaled gun
 		if (bone === 'body_leftArm') {
+			own = [1, 1, 1];
 			frame = matMul(gun, frame);
-			const distance = Math.hypot(...sub([frame[3], frame[7], frame[11]], this.settings.shoulders.left));
+			for (const i of [3, 7, 11]) frame[i] *= this.size;
+			const distance = Math.hypot(...sub([frame[3], frame[7], frame[11]], mul(this.settings.shoulders.left, this.size)));
 			// Nine units from the pivot to the palm. Leave a small overlap at the shoulder.
 			length = fixedLength ?? Math.max(0.82, distance / 9.5);
 		}
@@ -107,7 +128,7 @@ export class Stage {
 		const arm = ARMS[bone], pivot = flip(this.model.bones.get(bone).pivot), long = arm.elbow.findIndex(v => v);
 		const turn = rotationOnly(matMul(frame, REST[bone]));
 		const from = sub(flip(arm.palm), pivot), scale = [0, 1, 2].map(i => i === long ? length : size);
-		if (size !== 1 || length !== 1) value.position = flip(sub(sub([frame[3], frame[7], frame[11]], pivot), applyDir(turn, from.map((v, i) => v * scale[i]))));
+		if (size !== 1 || length !== 1 || this.size !== 1) value.position = flip(sub(sub([frame[3], frame[7], frame[11]], pivot), applyDir(turn, from.map((v, i) => v * scale[i] * own[i]))));
 		return { ...value, scale };
 	}
 
@@ -121,11 +142,23 @@ export class Stage {
 // The same in third person. "View space" is the body here: x to the player's right, y up, -z ahead, 0 between
 // the feet. The shoulders are real shoulders, and the body may turn as a whole without any change for the hands.
 export class ThirdStage extends Stage {
+	get person() { return 'third'; }
 	setUp() {
-		this.person = 'third';
 		this.mover = 'rightArm_and_firearm';
 		this.before = this.toSpace = IDENTITY;
-		this.after = matMul(invertRigid(this.rest.get(this.mover)), this.rest.get('firearm'));
+		this.after = this.below();
+
+		// Pitch at the waist, turn at the neck. Undo both *inside* the look rotation,
+		// so looking up doesn't steer the barrel sideways on a bladed torso.
+		const { aim, stance, poses } = this.settings, { lean, sight: [x, y], centre, tilt, head } = aim;
+		const back = angles(stance.aim, lean, 0), neck = [0, 24, 0];
+		const sight = mul(sub(this.anchorInGun('sight'), GUN_CENTER), this.size);
+		const offset = applyDir(back, [x - sight[0], y - sight[1], centre]);
+		poses.aim = [stance.aim, lean, 0, ...mul(add(neck, offset), 1 / this.size)];
+
+		// Roll about the right eye of the standard skin, keeping it on the sight line.
+		const roll = fileRotation([0, 0, tilt]), eye = applyDir(roll, [1.5, 3.5, -4]);
+		this.aimHead = { rotation: toFileRotation(matMul(back, roll)), position: flip(applyDir(back, [x - eye[0], y - eye[1], head])) };
 	}
 }
 

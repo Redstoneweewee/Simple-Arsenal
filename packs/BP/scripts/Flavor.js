@@ -34,6 +34,7 @@ function isBusy(player) {
     const animation = Global.PlayerDynamicProperties.animation;
     return Boolean(player.isSprinting ||
         player.getDynamicProperty(animation.is_reloading) ||
+        player.getDynamicProperty(Global.PlayerDynamicProperties.script.isEquipping) ||
         player.getDynamicProperty(animation.is_shooting) ||
         player.getDynamicProperty(animation.is_aiming));
 }

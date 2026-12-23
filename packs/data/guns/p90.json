@@ -4,6 +4,7 @@
 	"name": "P90",
 	"category": "smgs",
 	"class": "p90",
+	"realLength": 505,
 	"scope": "red_dot_2",
 	"usesGunUpRun": false,
 	"combat": {
@@ -38,7 +39,7 @@
 	"reload": {
 		"swap": { "preset": "smg.p90ReloadSwap", "ticks": 34 },
 		"noSwap": { "preset": "smg.p90ReloadNoSwap", "ticks": 17 },
-		"cock": { "preset": "smg.p90ReloadCock", "ticks": 8 }
+		"cock": { "preset": "smg.p90ReloadCock", "ticks": 15 }
 	},
 	"shoot": {
 		"sound": "firearm.p90_shoot",

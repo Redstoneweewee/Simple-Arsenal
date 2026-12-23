@@ -106,14 +106,15 @@
 					"parent": "leftArm_and_magazine",
 					"pivot": [5, 16, 8]
 				},
+				{"name":"magazine","parent":"leftArm_and_magazine","pivot":[-6,17,-4]},
 				{
-					"name": "magazine",
-					"parent": "leftArm_and_magazine",
+					"name": "magazine_mesh",
+					"parent": "magazine",
 					"pivot": [-5.9625, 8.76751, 9.98405]
 				},
 				{
 					"name": "hexadecagon10",
-					"parent": "magazine",
+					"parent": "magazine_mesh",
 					"pivot": [-6, 19.03312, -7.89095],
 					"cubes": [
 						{
@@ -228,7 +229,7 @@
 				},
 				{
 					"name": "hexadecagon11",
-					"parent": "magazine",
+					"parent": "magazine_mesh",
 					"pivot": [-6, 19.03312, -6.45345],
 					"cubes": [
 						{

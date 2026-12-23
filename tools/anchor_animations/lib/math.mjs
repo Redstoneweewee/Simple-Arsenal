@@ -41,6 +41,12 @@ export function invertRigid(m) {
 	return r;
 }
 
+// The same with one scale in all directions.
+export function invertSimilar(m) {
+	const s2 = m[0] ** 2 + m[4] ** 2 + m[8] ** 2, r = invertRigid(m);
+	return r.map(v => v / s2);
+}
+
 export function fileRotation([rx, ry, rz]) {
 	const a = -rx * D, b = -ry * D, c = rz * D;
 	const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cc = Math.cos(c), sc = Math.sin(c);

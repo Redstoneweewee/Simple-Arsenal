@@ -3772,8 +3772,8 @@
 				},
 				"ground": {
 					"rotation": [0, 0, 0],
-					"translation": [0, 13.5, 0],
-					"scale": [2, 2, 2],
+					"translation": [0, 13.44, 0],
+					"scale": [1.992, 1.992, 1.992],
 					"rotation_pivot": [0, 0, 0],
 					"scale_pivot": [0, 0, 0]
 				},

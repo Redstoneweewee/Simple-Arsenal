@@ -4,6 +4,8 @@
 	"name": "UMP-45",
 	"category": "smgs",
 	"class": "smg",
+	"reloadAnimation": "fling",
+	"realLength": 690,
 	"scope": "red_dot_1",
 	"usesGunUpRun": true,
 	"combat": {
@@ -37,7 +39,7 @@
 	},
 	"reload": {
 		"swap": { "preset": "ar.reloadSwapLight", "ticks": 26 },
-		"noSwap": { "preset": "ar.reloadNoSwapLight", "ticks": 13 }
+		"noSwap": { "preset": "ar.reloadNoSwapLight", "ticks": 15 }
 	},
 	"shoot": {
 		"sound": "firearm.ump45_shoot",

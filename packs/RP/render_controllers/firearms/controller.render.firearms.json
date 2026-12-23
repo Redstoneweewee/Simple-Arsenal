@@ -10,6 +10,14 @@
 				{
 					"*": "Material.firearm"
 				}
+			],
+			"part_visibility": [
+				{
+					"*": true
+				},
+				{
+					"dot*": false
+				}
 			]
 		},
 		"controller.render.akm": {
@@ -32,6 +40,14 @@
 				{
 					"*": "Material.firearm"
 				}
+			],
+			"part_visibility": [
+				{
+					"*": true
+				},
+				{
+					"FrontSight": false
+				}
 			]
 		},
 		"controller.render.ar15": {
@@ -43,6 +59,14 @@
 				{
 					"*": "Material.firearm"
 				}
+			],
+			"part_visibility": [
+				{
+					"*": true
+				},
+				{
+					"dot*": false
+				}
 			]
 		},
 		"controller.render.hk417": {
@@ -53,6 +77,14 @@
 			"materials": [
 				{
 					"*": "Material.firearm"
+				}
+			],
+			"part_visibility": [
+				{
+					"*": true
+				},
+				{
+					"dot*": false
 				}
 			]
 		},
@@ -87,6 +119,14 @@
 				{
 					"*": "Material.firearm"
 				}
+			],
+			"part_visibility": [
+				{
+					"*": true
+				},
+				{
+					"dot*": false
+				}
 			]
 		},
 		"controller.render.ump45": {
@@ -97,6 +137,14 @@
 			"materials": [
 				{
 					"*": "Material.firearm"
+				}
+			],
+			"part_visibility": [
+				{
+					"*": true
+				},
+				{
+					"dot*": false
 				}
 			]
 		},
@@ -109,6 +157,14 @@
 				{
 					"*": "Material.firearm"
 				}
+			],
+			"part_visibility": [
+				{
+					"*": true
+				},
+				{
+					"dot*": false
+				}
 			]
 		},
 		"controller.render.remington870": {
@@ -119,6 +175,14 @@
 			"materials": [
 				{
 					"*": "Material.firearm"
+				}
+			],
+			"part_visibility": [
+				{
+					"*": true
+				},
+				{
+					"dot*": false
 				}
 			]
 		},

@@ -16,6 +16,7 @@ import { AmmoMap } from './3Lists/AmmoList.js';
 import { AmmoTypes } from './1Enums/AmmoEnums.js';
 import { AmmoClasses } from './1Enums/AmmoEnums.js';
 import { TypeUtil } from './UtilitiesInit.js';
+import { SprayEndAgesMs, SprayWarmUpSoundIds } from './3Lists/SprayEndList.js';
 //import { settingsList, SettingsTypes } from './Lists/SettingsList.js';
 const Vector = new Vector3();
 
@@ -341,8 +342,7 @@ class ItemUtil {
         else {
             if(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_has_ammo) === undefined ||
                player.getDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_has_ammo) === false) {
-                player.setDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_has_ammo, true);
-                AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.firearm_has_ammo);
+                FirearmUtil.setMagazineAnimationState(player, true, true);
             }
             FirearmNameUtil.renewMagazineName(magazineItemStack, (durabilityComponent.maxDurability-durabilityComponent.damage));
             magazineContainerSlot.setItem(magazineItemStack);
@@ -820,6 +820,25 @@ class FirearmUtil {
     }
 
     /**
+     * The only place that tells the client what the held firearm looks like: whether the magazine is in it, and whether it ran dry
+     * (an open slide, and a cock at the end of the next reload). Every change of the magazine goes through here, for every firearm.
+     * The client side is v.magazine_shown and v.slide_open in player.entity.json.
+     * @param {Player} player
+     * @param {boolean} hasMagazine
+     * @param {boolean} hasAmmo
+     * @param {boolean} [shouldCock] - only differs from !hasAmmo between the shells of a shotgun
+     */
+    static setMagazineAnimationState(player, hasMagazine, hasAmmo, shouldCock = !hasAmmo) {
+        const properties = Global.PlayerDynamicProperties.animation;
+        player.setDynamicProperty(properties.has_offhand_magazine, hasMagazine);
+        player.setDynamicProperty(properties.firearm_has_ammo, hasAmmo);
+        player.setDynamicProperty(properties.should_cock_on_reload, shouldCock);
+        AnimationLink.renewClientAnimationVariable(player, properties.has_offhand_magazine);
+        AnimationLink.renewClientAnimationVariable(player, properties.firearm_has_ammo);
+        AnimationLink.renewClientAnimationVariable(player, properties.should_cock_on_reload);
+    }
+
+    /**
      * 
      * @param {Player} player
      * @param {typeof MagazineTypeIds[keyof typeof MagazineTypeIds]} newMagazineTypeId
@@ -838,8 +857,7 @@ class FirearmUtil {
         if(firearmItemStack !== undefined) {
             Global.playerCurrentFirearmItemStack.set(player.id, firearmItemStack);
         }
-        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.has_offhand_magazine, true);
-        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.has_offhand_magazine);
+        FirearmUtil.setMagazineAnimationState(player, true, true);
         const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(firearmContainerSlot.getItem());
         if(firearmObject === undefined) { return; }
         FirearmNameUtil.renewFirearmName(firearmContainerSlot, firearmObject);
@@ -861,12 +879,7 @@ class FirearmUtil {
         }
         player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, false);
         AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
-        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_has_ammo, false);
-        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.firearm_has_ammo);
-        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.has_offhand_magazine, true);
-        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.has_offhand_magazine);
-        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.should_cock_on_reload, true);
-        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.should_cock_on_reload);
+        FirearmUtil.setMagazineAnimationState(player, true, false);
         const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(firearmContainerSlot.getItem());
         if(firearmObject === undefined) { return; }
         FirearmNameUtil.renewFirearmName(firearmContainerSlot, firearmObject);
@@ -888,10 +901,9 @@ class FirearmUtil {
             Global.playerCurrentFirearmItemStack.set(player.id, firearmItemStack);
         }
         if(!isSwappingOrReloading) {
-            player.setDynamicProperty(Global.PlayerDynamicProperties.animation.has_offhand_magazine, false);
-            AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.has_offhand_magazine);
-            player.setDynamicProperty(Global.PlayerDynamicProperties.animation.should_cock_on_reload, true);
-            AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.should_cock_on_reload);
+            player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, false);
+            AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
+            FirearmUtil.setMagazineAnimationState(player, false, false);
         }
 
         //this.printFirearmDynamicProperties(firearmContainerSlot.getItem());
@@ -1689,11 +1701,25 @@ export { FirearmNameUtil };
 
 
 class SoundsUtil {
-    
+    /** Number of pooled 3D spray sounds per gun (`firearm.<gun>_spray_0` .. `_spray_19`). */
+    static SPRAY_POOL_SIZE = 20;
+    /** @type {Map<string, {gunKey: string, fpSoundId: string, tpSoundId: string, singleShotSoundId: string, slot: number, soundRange: number, startTick: number, periodMs: number, shots: number, listenerIds: Set<string>}>} */
+    static #activeSprays = new Map();
+    /** @type {Map<string, Set<number>>} */
+    static #usedSlots = new Map();
+    /** @type {Map<string, number>} */
+    static #nextFallbackSlot = new Map();
     /**
-     * 
-     * @param {Player} fromPlayer 
-     * @param {string} soundId 
+     * Set by Shoot.js: plays a spray that was stopped on the tick it started as one single shot through the RP (animation, sound, flash, casing).
+     * The client never saw `is_shooting`, so without this the shot has a sound but no animation. Returns false when it can't (the gun is gone), then the plain shot sound plays.
+     * @type {((player: Player, soundId: string, soundRange: number) => boolean) | undefined}
+     */
+    static onSprayCancelled = undefined;
+
+    /**
+     *
+     * @param {Player} fromPlayer
+     * @param {string} soundId
      * @param {import('@minecraft/server').Vector3} location 
      * @param {Number} maxDistance
      * @param {Number} maxVolume 
@@ -1729,8 +1755,229 @@ class SoundsUtil {
     }
 
     /**
-     * 
-     * @param {SoundTimeoutIdObject[]} SoundTimeoutIdObjects 
+     * Plays a sound only for players beyond minDistance (and within maxDistance) of the location, skipping fromPlayer.
+     * @param {Player} fromPlayer
+     * @param {string} soundId
+     * @param {import('@minecraft/server').Vector3} location
+     * @param {Number} minDistance
+     * @param {Number} maxDistance
+     * @param {Number} maxVolume
+     * @param {Number} minPitch
+     * @param {Number} maxPitch
+     */
+    static playDistantSound(fromPlayer, soundId, location, minDistance, maxDistance, maxVolume, minPitch, maxPitch) {
+        if(maxDistance <= minDistance) { return; }
+        const players = fromPlayer.dimension.getPlayers({location: location, minDistance: minDistance, maxDistance: maxDistance});
+        players.forEach(player => {
+            if(player.id === fromPlayer.id) { return; }
+            const distanceVector = Vector.subVectors(location, player.getHeadLocation());
+            const distance = distanceVector.length();
+            if(distance <= minDistance || distance >= maxDistance) { return; }
+            const volume = maxVolume*((maxDistance-distance)/maxDistance);
+            const playLocation = distanceVector.divideScalar(distance).multiplyScalar(15).add(player.getHeadLocation());
+            player.playSound(soundId, {location: playLocation, volume: volume, pitch: NumberUtil.getRandomFloat(minPitch, maxPitch)});
+        });
+    }
+
+    /**
+     * @param {Player} player
+     * @returns {boolean}
+     */
+    static isAutoSpraying(player) {
+        return SoundsUtil.#activeSprays.has(player.id);
+    }
+
+    /**
+     * Plays every spray and end sound file once, inaudibly, for this player's client. Minecraft loads a sound file the first time
+     * it plays and starts it 20-45 ms late (measured), so the first end sound of each age after joining left a silent gap after the cut spray.
+     * A few per tick, each stopped again two ticks later (their own sound ids, so nothing real is stopped).
+     * @param {Player} player
+     */
+    static warmUpSprays(player) {
+        const PER_TICK = 4;
+        let next = 0;
+        const runId = system.runInterval(() => {
+            if(!player.isValid()) { system.clearRun(runId); return; }
+            const batch = SprayWarmUpSoundIds.slice(next, next + PER_TICK);
+            next += PER_TICK;
+            for(const soundId of batch) {
+                try { player.playSound(soundId, { volume: 0.0001 }); } catch {}
+            }
+            system.runTimeout(() => {
+                if(!player.isValid()) { return; }
+                for(const soundId of batch) {
+                    try { player.runCommand(`stopsound @s ${soundId}`); } catch {}
+                }
+            }, 2);
+            if(next >= SprayWarmUpSoundIds.length) { system.clearRun(runId); }
+        }, 1);
+    }
+
+    /**
+     * Counts a shot fired during a running spray, so the end sound knows which shot of the spray was the last one.
+     * @param {Player} player
+     */
+    static countAutoSprayShot(player) {
+        const state = SoundsUtil.#activeSprays.get(player.id);
+        if(state) { state.shots++; }
+    }
+
+    /**
+     * Starts the looping spray sound of an automatic gun, for the shot fired right now. The shooter hears a non-3D channel (no panning when turning mid-spray),
+     * other players hear one of SPRAY_POOL_SIZE pooled 3D copies, so each spray can be stopped on its own.
+     * @param {Player} fromPlayer
+     * @param {string} gunKey - item id without namespace, like "ak47"
+     * @param {Number} soundRange
+     * @param {Number} periodMs - time between shots, 60000 / rpm
+     */
+    static startAutoSpray(fromPlayer, gunKey, soundRange, periodMs) {
+        const existing = SoundsUtil.#activeSprays.get(fromPlayer.id);
+        if(existing !== undefined) {
+            if(existing.gunKey === gunKey) { return; }
+            SoundsUtil.stopAutoSpray(fromPlayer, false);
+        }
+
+        let used = SoundsUtil.#usedSlots.get(gunKey);
+        if(used === undefined) {
+            used = new Set();
+            SoundsUtil.#usedSlots.set(gunKey, used);
+        }
+        let s = -1;
+        for(let i=0; i<SoundsUtil.SPRAY_POOL_SIZE; i++) {
+            if(!used.has(i)) { s = i; break; }
+        }
+        if(s === -1) {
+            //all slots busy, share one round-robin
+            s = (SoundsUtil.#nextFallbackSlot.get(gunKey) ?? 0) % SoundsUtil.SPRAY_POOL_SIZE;
+            SoundsUtil.#nextFallbackSlot.set(gunKey, (s + 1) % SoundsUtil.SPRAY_POOL_SIZE);
+        }
+        used.add(s);
+
+        const fpSoundId = `firearm.${gunKey}_spray_fp`;
+        const tpSoundId = `firearm.${gunKey}_spray_${s}`;
+        const singleShotSoundId = `firearm.${gunKey}_shoot`;
+
+        fromPlayer.playSound(fpSoundId, { volume: 1, pitch: 1 });
+
+        const location = fromPlayer.getHeadLocation();
+        /** @type {Set<string>} */
+        const listenerIds = new Set();
+        const players = fromPlayer.dimension.getPlayers({ location, maxDistance: soundRange });
+        for(const player of players) {
+            if(player.id === fromPlayer.id) { continue; }
+            const distanceVector = Vector.subVectors(location, player.getHeadLocation());
+            const distance = distanceVector.length();
+            if(distance >= soundRange) { continue; }
+            const volume = (soundRange - distance) / soundRange;
+            const playLocation = distance <= 15 ? location : distanceVector.divideScalar(distance).multiplyScalar(15).add(player.getHeadLocation());
+            player.playSound(tpSoundId, { location: playLocation, volume, pitch: 1 });
+            listenerIds.add(player.id);
+        }
+
+        SoundsUtil.#activeSprays.set(fromPlayer.id, {
+            gunKey, fpSoundId, tpSoundId, singleShotSoundId, slot: s, soundRange,
+            startTick: system.currentTick, periodMs, shots: 1, listenerIds
+        });
+    }
+
+    /**
+     * @param {Player|undefined} fromPlayer
+     * @param {boolean} playTail - play the end sound (what is left of the latest shot and its reverb) after stopping the loop
+     */
+    static stopAutoSpray(fromPlayer, playTail = true) {
+        if(!fromPlayer) { return; }
+        SoundsUtil.stopAutoSprayById(fromPlayer.id, fromPlayer, playTail);
+    }
+
+    /**
+     * Stops a spray by player id, also when the shooter is gone (left the game).
+     * @param {string} playerId
+     * @param {Player} [fromPlayer]
+     * @param {boolean} playTail
+     */
+    static stopAutoSprayById(playerId, fromPlayer = undefined, playTail = false) {
+        const state = SoundsUtil.#activeSprays.get(playerId);
+        if(!state) { return; }
+        SoundsUtil.#activeSprays.delete(playerId);
+
+        //the slot can be shared when the pool overflowed, only free it when nobody else uses it
+        let slotStillUsed = false;
+        for(const other of SoundsUtil.#activeSprays.values()) {
+            if(other.gunKey === state.gunKey && other.slot === state.slot) { slotStillUsed = true; break; }
+        }
+        if(!slotStillUsed) { SoundsUtil.#usedSlots.get(state.gunKey)?.delete(state.slot); }
+
+        //Carry on the spray from where it was cut. It is cut on a tick, so the cut lands a whole number of ticks (not Date.now(), which jitters) after the spray started,
+        //and the spray plays shot k exactly k periods in: the age of its latest shot is one of the few ages that have an end sound.
+        //On a tick that lands right on a shot, the fired shots tell whether that shot's bullet went off before the cut (end sound with its crack) or not.
+        //Same tick as the start -> stopsound cancels the spray before it plays, so play the uncut single shot (no pitch override: keeps the base pitch and variants from sound_definitions)
+        let fpEndId = state.singleShotSoundId;
+        let tpEndId = state.singleShotSoundId;
+        let endOptions = { volume: 1 };
+        const cancelled = system.currentTick === state.startTick && state.shots === 1;
+        if(cancelled && playTail && fromPlayer?.isValid() && SoundsUtil.onSprayCancelled?.(fromPlayer, state.singleShotSoundId, state.soundRange)) {
+            playTail = false; //the RP plays the whole shot, sound included, for everybody
+        }
+        else if(!cancelled) {
+            const k = SoundsUtil.sprayEndIndex(state.gunKey, (system.currentTick - state.startTick) * 50, state.shots, state.periodMs);
+            fpEndId = `firearm.${state.gunKey}_end_${k}_fp`;
+            tpEndId = `firearm.${state.gunKey}_end_${k}`;
+            endOptions = { volume: 1, pitch: 1 };
+        }
+
+        const shooterValid = fromPlayer?.isValid() ?? false;
+        const origin = shooterValid ? fromPlayer.getHeadLocation() : undefined;
+        if(shooterValid) {
+            try { fromPlayer.runCommand(`stopsound @s ${state.fpSoundId}`); } catch {}
+            if(playTail) {
+                try { fromPlayer.playSound(fpEndId, endOptions); } catch {}
+            }
+        }
+
+        for(const listenerId of state.listenerIds) {
+            const listener = world.getEntity(listenerId);
+            if(!listener || !(listener instanceof Player) || !listener.isValid()) { continue; }
+            try { listener.runCommand(`stopsound @s ${state.tpSoundId}`); } catch {}
+            if(playTail && origin !== undefined) {
+                const distanceVector = Vector.subVectors(origin, listener.getHeadLocation());
+                const distance = distanceVector.length();
+                if(distance < state.soundRange) {
+                    const volume = (state.soundRange - distance) / state.soundRange;
+                    const playLocation = distance <= 15 ? origin : distanceVector.divideScalar(distance).multiplyScalar(15).add(listener.getHeadLocation());
+                    try { listener.playSound(tpEndId, { ...endOptions, location: playLocation, volume }); } catch {}
+                }
+            }
+        }
+    }
+
+    /**
+     * Which end sound `firearm.<gun>_end_<k>` carries on a spray cut `elapsedMs` after it started, with `shots` shots fired: the one whose age is nearest
+     * to the age of the spray's latest shot at the cut.
+     * @param {string} gunKey
+     * @param {number} elapsedMs
+     * @param {number} shots
+     * @param {number} periodMs
+     * @returns {number}
+     */
+    static sprayEndIndex(gunKey, elapsedMs, shots, periodMs) {
+        const ages = SprayEndAgesMs[gunKey];
+        if(ages === undefined || ages.length === 0 || !(periodMs > 0)) { return 0; }
+        //The end sound carries on what was heard: the spray's own shots, every period from its start
+        let ageMs = ((elapsedMs % periodMs) + periodMs) % periodMs;
+        if(ageMs < 0.5 || ageMs > periodMs - 0.5) {
+            //Cut right on a shot of the spray: it was heard only if its bullet was fired before the cut (age 0, with the crack), else the previous shot is a period old
+            ageMs = shots - 1 >= Math.round(elapsedMs / periodMs) ? 0 : periodMs;
+        }
+        let best = 0;
+        for(let k=1; k<ages.length; k++) {
+            if(Math.abs(ages[k] - ageMs) < Math.abs(ages[best] - ageMs)) { best = k; }
+        }
+        return best;
+    }
+
+    /**
+     *
+     * @param {SoundTimeoutIdObject[]} SoundTimeoutIdObjects
      * @param {typeof AnimationTypes[keyof typeof AnimationTypes][]} [animationTypes] 
      */
     static stopSounds(SoundTimeoutIdObjects, animationTypes) {
@@ -1789,9 +2036,10 @@ class AnimationUtil {
      * @param {typeof AnimationTypes[keyof typeof AnimationTypes]} animationType
      * @param {Number} timeMultiplier
      * @param {Number} startDelay
+     * @param {Number[]} [soundTicks] - when the sounds are played, for an animation with other moments than the normal one
      * @returns {SoundTimeoutIdObject[] | undefined} - returns an array of sound timeoutIds
      */
-    static playAnimationWithSound(player, firearm, animationType, timeMultiplier = 1, startDelay = 0) {
+    static playAnimationWithSound(player, firearm, animationType, timeMultiplier = 1, startDelay = 0, soundTicks) {
         /**@type {SoundTimeoutIdObject[]} */
         let timeoutObjects = [];
         for(let attributes of firearm.animationAttributes) {
@@ -1811,8 +2059,8 @@ class AnimationUtil {
                 }));
             }
 
-            attributes.staticAnimation.animationSounds.forEach(sound => {
-                const timeoutTime = Math.floor(sound.timeout/timeMultiplier);
+            attributes.staticAnimation.animationSounds.forEach((sound, i) => {
+                const timeoutTime = Math.floor((soundTicks?.[i] ?? sound.timeout)/timeMultiplier);
                 const timeoutId = system.runTimeout(() => {
                     if(!player.isValid()) { return; } // player left before the sound was due
                     SoundsUtil.playSound(player, sound.soundId, player.getHeadLocation(), sound.soundRange, 1, 0.9, 1.1);

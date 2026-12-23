@@ -26,3 +26,17 @@ export const GUN_UP_RUN = {
     "yes:desert_eagle": false,
     "yes:remington870": false
 };
+
+export const SWAP_SPEED = {
+    "yes:ak47": 1.1667,
+    "yes:akm": 1,
+    "yes:m4a1": 0.9143,
+    "yes:ar15": 0.9211,
+    "yes:hk417": 0.8421,
+    "yes:mk13": 1.4333,
+    "yes:awm": 1.2286,
+    "yes:p90": 1.2941,
+    "yes:ump45": 1.2308,
+    "yes:desert_eagle": 1.0667,
+    "yes:remington870": 1
+};

@@ -4,6 +4,7 @@
 	"name": "AK-47",
 	"category": "ars",
 	"class": "ak",
+	"realLength": 880,
 	"scope": "red_dot_1",
 	"usesGunUpRun": true,
 	"combat": {
@@ -38,7 +39,7 @@
 	"reload": {
 		"swap": { "preset": "ar.reloadSwapMedium", "ticks": 30 },
 		"noSwap": { "preset": "ar.reloadNoSwapMedium", "ticks": 15 },
-		"cock": { "preset": "ar.reloadCockLight", "ticks": 8 }
+		"cock": { "preset": "ar.reloadCockLight", "ticks": 20 }
 	},
 	"shoot": {
 		"sound": "firearm.ak47_shoot",

@@ -1,6 +1,6 @@
 import { system, world } from "@minecraft/server";
 import { Global } from './Global.js';
-import { MapUtil, FirearmIdUtil } from './Utilities.js';
+import { MapUtil, FirearmIdUtil, SoundsUtil } from './Utilities.js';
 import { AnimationLink } from "./AnimationLink.js";
 
 
@@ -18,6 +18,19 @@ world.afterEvents.playerSpawn.subscribe(eventData => {
         console.log(`Kept property value for ${key}: ${value}`);
     }
     player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading, false);
+    player.setDynamicProperty(Global.PlayerDynamicProperties.script.isEquipping, false);
+});
+
+world.beforeEvents.playerLeave.subscribe(eventData => {
+    const id = eventData.player.id;
+    const equip = Global.playerEquipState.get(id);
+    if(equip?.drawSoundTimeoutId !== undefined) { system.clearRun(equip.drawSoundTimeoutId); }
+    Global.playerEquipState.delete(id);
+    const autoId = Global.playerAutoReloadTimeoutIds.get(id);
+    if(autoId !== undefined) { system.clearRun(autoId); }
+    Global.playerAutoReloadTimeoutIds.delete(id);
+    //runCommand is not allowed in a before event, so stop the spray for the listeners next tick
+    system.run(() => SoundsUtil.stopAutoSprayById(id, undefined, false));
 });
 
 world.getAllPlayers().forEach(player => {
@@ -31,6 +44,7 @@ world.getAllPlayers().forEach(player => {
         console.log(`Kept property value for ${key}: ${value}`);
     }
     player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading, false);
+    player.setDynamicProperty(Global.PlayerDynamicProperties.script.isEquipping, false);
 
     player.dimension.getEntities({type: "yes:left_click_ability_entity"}).forEach(entity => {
         entity.remove();

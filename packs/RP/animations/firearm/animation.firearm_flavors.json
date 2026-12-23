@@ -1,0 +1,262 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.firearm_check_first_person": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 1.5,
+			"anim_time_update": "v.flavor_time",
+			"bones": {
+				"bob_pivot": {
+					"rotation": {
+						"0.0": [0, 0.0, 0],
+						"0.16": [1, -2.04, 1],
+						"0.42": [-6, -16.32, 7],
+						"0.58": [-5, -19.04, 8],
+						"0.66": [-1, -13.6, 4],
+						"0.74": [-7, -20.4, 9],
+						"0.84": [-3, -14.96, 5],
+						"0.93": [-6, -18.36, 8],
+						"1.1": [-4, -14.96, 6],
+						"1.36": [0.4, 0.68, -1],
+						"1.5": [0, 0.0, 0]
+					},
+					"position": {
+						"0.0": [0, 0, 0.0],
+						"0.16": [0, 0, 0.36],
+						"0.42": [1, 1, -0.9],
+						"0.58": [1, 1, -1.08],
+						"0.66": [0.65, 1, -0.18],
+						"0.74": [1, 1, -1.26],
+						"0.84": [0.7, 1, -0.36],
+						"0.93": [1, 1, -1.08],
+						"1.1": [0.8, 1, -0.72],
+						"1.36": [0, 0, 0.18],
+						"1.5": [0, 0, 0.0]
+					}
+				}
+			}
+		},
+		"animation.firearm_fidget_lift_first_person": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 1.8,
+			"anim_time_update": "v.flavor_time * v.flavor_rate",
+			"bones": {
+				"bob_pivot": {
+					"rotation": {
+						"0.0": [0, 0.0, 0],
+						"0.25": [2, 0.68, 0],
+						"0.58": [-9, -2.72, 1],
+						"0.79": [-6, -2.04, 1],
+						"0.99": [-8, -2.04, 1],
+						"1.24": [-5, -1.36, 1],
+						"1.62": [0.6, 0.0, 0],
+						"1.8": [0, 0.0, 0]
+					},
+					"position": {
+						"0.0": [0, 0, 0.0],
+						"0.25": [0, 0, 0.54],
+						"0.58": [0.2, 0.4, -1.8],
+						"0.79": [0.1, 0.4, -0.81],
+						"0.99": [0.1, 0.4, -1.44],
+						"1.24": [0, 0.2, -0.72],
+						"1.62": [0, 0, 0.18],
+						"1.8": [0, 0, 0.0]
+					}
+				}
+			}
+		},
+		"animation.firearm_fidget_look_first_person": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 2.1,
+			"anim_time_update": "v.flavor_time * v.flavor_rate",
+			"bones": {
+				"bob_pivot": {
+					"rotation": {
+						"0.0": [0, 0.0, 0],
+						"0.22": [-1, -2.04, 2],
+						"0.63": [-4, -12.24, 10],
+						"0.94": [-3, -10.88, 9],
+						"1.43": [-3, 6.12, -6],
+						"1.65": [-2, 4.76, -5],
+						"2.0": [0, 0.0, 0],
+						"2.1": [0, 0.0, 0]
+					},
+					"position": {
+						"0.0": [0, 0, 0.0],
+						"0.22": [0, 0, -0.18],
+						"0.63": [0.8, 0.7, -0.9],
+						"0.94": [0.7, 0.7, -0.9],
+						"1.43": [-0.3, 0.5, -0.54],
+						"1.65": [-0.2, 0.4, -0.36],
+						"2.0": [0, 0, 0.0],
+						"2.1": [0, 0, 0.0]
+					}
+				}
+			}
+		},
+		"animation.firearm_reload_jitter_first_person": {
+			"loop": true,
+			"bones": {
+				"bob_pivot": {
+					"rotation": ["2.5 * v.reload_rand_rx * v.reload_jitter_env", "2 * v.reload_rand_ry * v.reload_jitter_env", "3 * v.reload_rand_rz * v.reload_jitter_env"],
+					"position": ["0.18 * v.reload_rand_gx * v.reload_jitter_env", "0.16 * v.reload_rand_gy * v.reload_jitter_env", "0.18 * v.reload_rand_gz * v.reload_jitter_env"]
+				},
+				"magazine_leftArm": {
+					"rotation": ["3.5 * v.reload_rand_rx * v.reload_jitter_env", "3 * v.reload_rand_ry * v.reload_jitter_env", "4 * v.reload_rand_rz * v.reload_jitter_env"],
+					"position": ["0.28 * v.reload_rand_gx * v.reload_jitter_env", "0.25 * v.reload_rand_gy * v.reload_jitter_env", "0.22 * v.reload_rand_gz * v.reload_jitter_env"]
+				},
+				"charge_rightArm": {
+					"rotation": ["-2 * v.reload_rand_rx * v.reload_jitter_env", "2 * v.reload_rand_ry * v.reload_jitter_env", "2.5 * v.reload_rand_rz * v.reload_jitter_env"],
+					"position": ["-0.15 * v.reload_rand_gx * v.reload_jitter_env", "0.15 * v.reload_rand_gy * v.reload_jitter_env", "0.15 * v.reload_rand_gz * v.reload_jitter_env"]
+				}
+			}
+		},
+		"animation.firearm_check_third_person": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 1.5,
+			"anim_time_update": "v.flavor_time",
+			"bones": {
+				"recoil_pivot": {
+					"rotation": {
+						"0.0": [0.0, 0.0, 0.0],
+						"0.16": [0.75, 0.49, -0.9],
+						"0.42": [-4.5, 3.41, -7.2],
+						"0.58": [-3.75, 3.9, -8.4],
+						"0.66": [-0.75, 1.95, -6.0],
+						"0.74": [-5.25, 4.39, -9.0],
+						"0.84": [-2.25, 2.44, -6.6],
+						"0.93": [-4.5, 3.9, -8.1],
+						"1.1": [-3.0, 2.93, -6.6],
+						"1.36": [0.3, -0.49, 0.3],
+						"1.5": [0.0, 0.0, 0.0]
+					}
+				},
+				"rightArm_and_firearm": {
+					"position": {
+						"0.0": [0.0, 0.0, 0.0],
+						"0.16": [0.0, -0.01, 0.0],
+						"0.42": [0.06, 0.03, 0.06],
+						"0.58": [0.06, 0.03, 0.06],
+						"0.66": [0.04, 0.01, 0.06],
+						"0.74": [0.06, 0.04, 0.06],
+						"0.84": [0.04, 0.01, 0.06],
+						"0.93": [0.06, 0.03, 0.06],
+						"1.1": [0.04, 0.02, 0.06],
+						"1.36": [0.0, -0.01, 0.0],
+						"1.5": [0.0, 0.0, 0.0]
+					}
+				},
+				"body_leftArm": {
+					"position": {
+						"0.0": [0.0, 0.0, 0.0],
+						"0.16": [0.0, -0.01, 0.0],
+						"0.42": [0.06, 0.03, 0.06],
+						"0.58": [0.06, 0.03, 0.06],
+						"0.66": [0.04, 0.01, 0.06],
+						"0.74": [0.06, 0.04, 0.06],
+						"0.84": [0.04, 0.01, 0.06],
+						"0.93": [0.06, 0.03, 0.06],
+						"1.1": [0.04, 0.02, 0.06],
+						"1.36": [0.0, -0.01, 0.0],
+						"1.5": [0.0, 0.0, 0.0]
+					}
+				}
+			}
+		},
+		"animation.firearm_fidget_lift_third_person": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 1.8,
+			"anim_time_update": "v.flavor_time * v.flavor_rate",
+			"bones": {
+				"recoil_pivot": {
+					"rotation": {
+						"0.0": [0.0, 0.0, 0.0],
+						"0.25": [1.5, 0.0, 0.3],
+						"0.58": [-6.75, 0.49, -1.2],
+						"0.79": [-4.5, 0.49, -0.9],
+						"0.99": [-6.0, 0.49, -0.9],
+						"1.24": [-3.75, 0.49, -0.6],
+						"1.62": [0.45, 0.0, 0.0],
+						"1.8": [0.0, 0.0, 0.0]
+					}
+				},
+				"rightArm_and_firearm": {
+					"position": {
+						"0.0": [0.0, 0.0, 0.0],
+						"0.25": [0.0, -0.02, 0.0],
+						"0.58": [0.01, 0.06, 0.02],
+						"0.79": [0.01, 0.02, 0.02],
+						"0.99": [0.01, 0.04, 0.02],
+						"1.24": [0.0, 0.02, 0.01],
+						"1.62": [0.0, -0.01, 0.0],
+						"1.8": [0.0, 0.0, 0.0]
+					}
+				},
+				"body_leftArm": {
+					"position": {
+						"0.0": [0.0, 0.0, 0.0],
+						"0.25": [0.0, -0.02, 0.0],
+						"0.58": [0.01, 0.06, 0.02],
+						"0.79": [0.01, 0.02, 0.02],
+						"0.99": [0.01, 0.04, 0.02],
+						"1.24": [0.0, 0.02, 0.01],
+						"1.62": [0.0, -0.01, 0.0],
+						"1.8": [0.0, 0.0, 0.0]
+					}
+				}
+			}
+		},
+		"animation.firearm_fidget_look_third_person": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 2.1,
+			"anim_time_update": "v.flavor_time * v.flavor_rate",
+			"bones": {
+				"recoil_pivot": {
+					"rotation": {
+						"0.0": [0.0, 0.0, 0.0],
+						"0.22": [-0.75, 0.98, -0.9],
+						"0.63": [-3.0, 4.88, -5.4],
+						"0.94": [-2.25, 4.39, -4.8],
+						"1.43": [-2.25, -2.93, 2.7],
+						"1.65": [-1.5, -2.44, 2.1],
+						"2.0": [0.0, 0.0, 0.0],
+						"2.1": [0.0, 0.0, 0.0]
+					}
+				},
+				"rightArm_and_firearm": {
+					"position": {
+						"0.0": [0.0, 0.0, 0.0],
+						"0.22": [0.0, 0.01, 0.0],
+						"0.63": [0.04, 0.03, 0.04],
+						"0.94": [0.04, 0.03, 0.04],
+						"1.43": [-0.02, 0.02, 0.03],
+						"1.65": [-0.01, 0.01, 0.02],
+						"2.0": [0.0, 0.0, 0.0],
+						"2.1": [0.0, 0.0, 0.0]
+					}
+				},
+				"body_leftArm": {
+					"position": {
+						"0.0": [0.0, 0.0, 0.0],
+						"0.22": [0.0, 0.01, 0.0],
+						"0.63": [0.04, 0.03, 0.04],
+						"0.94": [0.04, 0.03, 0.04],
+						"1.43": [-0.02, 0.02, 0.03],
+						"1.65": [-0.01, 0.01, 0.02],
+						"2.0": [0.0, 0.0, 0.0],
+						"2.1": [0.0, 0.0, 0.0]
+					}
+				}
+			}
+		},
+		"animation.firearm_reload_jitter_third_person": {
+			"loop": true,
+			"bones": {
+				"rightArm_and_firearm": {
+					"rotation": ["0.8 * v.reload_rand_rx * v.reload_jitter_env", "0.7 * v.reload_rand_ry * v.reload_jitter_env", "1 * v.reload_rand_rz * v.reload_jitter_env"],
+					"position": ["0.07 * v.reload_rand_gx * v.reload_jitter_env", "0.06 * v.reload_rand_gy * v.reload_jitter_env", "0.08 * v.reload_rand_gz * v.reload_jitter_env"]
+				}
+			}
+		}
+	}
+}

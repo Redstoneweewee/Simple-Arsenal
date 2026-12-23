@@ -106,9 +106,10 @@
 					"parent": "leftArm_and_magazine",
 					"pivot": [5, 16, 8]
 				},
+				{"name":"magazine","parent":"leftArm_and_magazine","pivot":[-6,17,-4]},
 				{
-					"name": "magazine",
-					"parent": "leftArm_and_magazine",
+					"name": "magazine_mesh",
+					"parent": "magazine",
 					"pivot": [-6, 15.25502, 0.41758],
 					"rotation": [-10, 0, 0],
 					"cubes": [

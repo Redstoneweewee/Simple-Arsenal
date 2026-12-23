@@ -2,7 +2,7 @@ import { ContainerSlot, Entity, EntityComponentTypes, EntityHealthComponent, Pla
 import { Vector3 } from '../Math/Vector3.js';
 import { Global } from '../Global.js';
 import { AnimationLink } from "../AnimationLink.js";
-import { AnimationUtil, FirearmNameUtil, FirearmUtil, IdUtil, ItemUtil, LoopUtil } from '../Utilities.js';
+import { AnimationUtil, FirearmNameUtil, FirearmUtil, IdUtil, ItemUtil, LoopUtil, SoundsUtil } from '../Utilities.js';
 import { Firearm, Gun, GunWithAbility } from '../2Definitions/FirearmDefinition.js';
 import { SwitchFiringModeAttribute, SwitchScopeZoomAttribute } from '../2Definitions/LeftClickAbilityDefinition.js';
 import { AnimationTypes } from '../1Enums/AnimationEnums.js';
@@ -10,6 +10,7 @@ import { AnimationTypes } from '../1Enums/AnimationEnums.js';
 import * as Reload from '../Reload.js';
 import { ReloadTypes } from '../1Enums/ReloadEnums.js';
 import * as Flavor from '../Flavor.js';
+import * as ShootDetection from './ShootDetection.js';
 const Vector = new Vector3();
 
 /** Two left clicks within this many ticks inspect a gun that has an ability. The first one has switched it already, the second one switches back. */
@@ -64,6 +65,9 @@ function onLeftClick(player) {
 function leftClickAbility(player, firearmContainerSlot, firearmObject) {
 
     if(firearmObject.leftClickAbilityAttribute instanceof SwitchFiringModeAttribute) {
+        ShootDetection.stopAutoFireState(player);
+        ShootDetection.clearTriggerHold(player);
+        SoundsUtil.stopAutoSpray(player, true);
         if(firearmContainerSlot.getDynamicProperty(Global.ItemAbilityDynamicProperties.currentFiringMode) === undefined ||
            firearmContainerSlot.getDynamicProperty(Global.ItemAbilityDynamicProperties.currentFiringMode) === firearmObject.firingMode) {
             firearmContainerSlot.setDynamicProperty(Global.ItemAbilityDynamicProperties.currentFiringMode, firearmObject.leftClickAbilityAttribute.alternateFiringMode);

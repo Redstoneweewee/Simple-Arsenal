@@ -4,7 +4,8 @@
 	"name": "Desert Eagle",
 	"category": "pistols",
 	"class": "pistol",
-	"scope": "red_dot_1",
+	"realLength": 273,
+	"scope": "red_dot_2",
 	"usesGunUpRun": false,
 	"locksSlideOpen": true,
 	"textures": {
@@ -42,7 +43,7 @@
 	"reload": {
 		"swap": { "preset": "pistol.reloadSwap", "ticks": 30 },
 		"noSwap": { "preset": "pistol.reloadNoSwap", "ticks": 15 },
-		"cock": { "preset": "pistol.reloadCock", "ticks": 8 }
+		"cock": { "preset": "pistol.reloadCock", "ticks": 15 }
 	},
 	"shoot": {
 		"sound": "firearm.desert_eagle_shoot",

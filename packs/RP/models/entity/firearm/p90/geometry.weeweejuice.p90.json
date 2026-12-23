@@ -106,9 +106,10 @@
 					"parent": "leftArm_and_magazine",
 					"pivot": [5, 16, 8]
 				},
+				{"name":"magazine","parent":"leftArm_and_magazine","pivot":[-6,17,-4]},
 				{
-					"name": "magazine",
-					"parent": "leftArm_and_magazine",
+					"name": "magazine_mesh",
+					"parent": "magazine",
 					"pivot": [-5.7113, 14.72002, 2.00319],
 					"cubes": [
 						{
@@ -151,7 +152,7 @@
 				},
 				{
 					"name": "hexadecagon11",
-					"parent": "magazine",
+					"parent": "magazine_mesh",
 					"pivot": [-6, 18.59502, 2.62819],
 					"cubes": [
 						{

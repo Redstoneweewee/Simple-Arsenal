@@ -37,7 +37,7 @@
             },
             "minecraft:cooldown": {
                 "category": "yes:awm",
-                "duration": 0.6
+                "duration": 0
             }
         }
     }

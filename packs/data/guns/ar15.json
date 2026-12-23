@@ -4,6 +4,8 @@
 	"name": "AR-15",
 	"category": "ars",
 	"class": "ar",
+	"reloadAnimation": "knock_away",
+	"realLength": 1000,
 	"scope": "red_dot_1",
 	"usesGunUpRun": true,
 	"combat": {
@@ -38,7 +40,7 @@
 	"reload": {
 		"swap": { "preset": "ar.reloadSwapMedium", "ticks": 38 },
 		"noSwap": { "preset": "ar.reloadNoSwapMedium", "ticks": 19 },
-		"cock": { "preset": "ar.reloadCockLight", "ticks": 8 }
+		"cock": { "preset": "ar.reloadCockLight", "ticks": 20 }
 	},
 	"shoot": {
 		"sound": "firearm.ar15_shoot",

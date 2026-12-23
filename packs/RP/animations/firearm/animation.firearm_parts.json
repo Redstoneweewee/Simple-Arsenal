@@ -1,0 +1,68 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.firearm_size": {
+			"loop": true,
+			"bones": {
+				"rightItem": { "scale": "v.firearm_size" },
+				"magazine_leftArm": {
+					"position": ["v.reload_arc", 0, 0],
+					"scale": ["1 / v.firearm_size", "1 / v.firearm_size", "v.is_first_person ? math.max(1, 1 / v.firearm_size) : 1 / v.firearm_size"]
+				},
+				"charge_rightArm": { "scale": ["1 / v.firearm_size", "1 / v.firearm_size", "v.is_first_person ? math.max(1, 1 / v.firearm_size) : 1 / v.firearm_size"] }
+			}
+		},
+		"animation.firearm_scope_ads": {
+			"loop": true,
+			"bones": {
+				"scope_ads_hide": {
+					"scale": ["1 - v.scope_blend", "1 - v.scope_blend", "1 - v.scope_blend"],
+					"position": ["-0.00469 * v.scope_blend", "0.63604 * v.scope_blend", "v.scope_blend * (v.is_holding_acog_firearm ? 2.58594 : 5.62344)"]
+				},
+				"scope_ads_ring": {
+					"scale": "v.scope_blend > 0",
+					"position": [0, 0, "v.scope_z"]
+				},
+				"scope_mask_ring": { "position": [0, 0, "v.scope_z"] },
+				"dot2": { "position": [0, 0, "v.is_holding_acog_firearm ? (4.81 + v.scope_z) * v.scope_lens : 0"] },
+				"glass3": { "position": [0, 0, "(9.16784 + v.scope_z) * v.scope_lens"] }
+			}
+		},
+		"animation.firearm_magazine": {
+			"loop": true,
+			"bones": {
+				"magazine": { "scale": "v.magazine_shown" },
+				"magazine_spare": { "scale": "v.spare_magazine_shown" },
+				"magazine_old": { "scale": 0 },
+				"magazine_new": { "scale": 0 }
+			}
+		},
+		"animation.firearm_slide_open": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.32,
+			"anim_time_update": "v.slide_open_time",
+			"override_previous_animation": true,
+			"bones": {
+				"charging_handle": {
+					"position": {
+						"0.0": [0, 0, 1.37],
+						"0.06": {
+							"pre": [0, 0, 2.77372],
+							"post": [0, 0, 2.77372],
+							"lerp_mode": "catmullrom"
+						},
+						"0.21": {
+							"post": [0, 0, 1.77372],
+							"lerp_mode": "catmullrom"
+						},
+						"0.32": [0, 0, 1.77372]
+					}
+				},
+				"hammer": {
+					"rotation": [-80, 0, 0],
+					"position": [0, 0, 0]
+				}
+			}
+		}
+	}
+}

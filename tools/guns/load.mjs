@@ -31,13 +31,22 @@ export const MAGAZINE_TYPE_IDS = {
 	ShotgunShell:    'yes:shotgun_shell',
 };
 
-const DEFAULT_RESIDUAL_SHAKE = { min: 0.0001, max: 0.0006, minTime: 4, maxTime: 10 };
+// The rate of full-auto fire, in rounds per minute, also through a switch of the firing mode. 0 if the gun can't fire full auto.
+export const autoRpmOf = g =>
+	g.combat.firingMode === 'Auto' ? g.combat.firingRate
+	: (g.ability?.type === 'SwitchFiringMode' && g.ability.alternateFiringMode === 'Auto' ? g.ability.alternateFiringRate : 0);
+// Pooled 3D spray sounds per auto gun, firearm.<id>_spray_0 .. _spray_19. SoundsUtil.SPRAY_POOL_SIZE in Utilities.js has to match.
+export const SPRAY_POOL_SIZE = 20;
+
+const DEFAULT_RESIDUAL_SHAKE ={ min: 0.0001, max: 0.0006, minTime: 4, maxTime: 10 };
 
 const CLASS_DEFAULTS = {
 	ar: {
 		usesGunUpRun: true,
 		locksSlideOpen: false,
 		splitOutOfAmmo: false,
+		reloadAnimation: 'fling',
+		equip: { holster: 0.25, draw: 0.38 },
 		reload: {
 			swap: { preset: 'ar.reloadSwapMedium', ticks: 32 },
 			noSwap: { preset: 'ar.reloadNoSwapMedium', ticks: 16 },
@@ -52,6 +61,8 @@ const CLASS_DEFAULTS = {
 		usesGunUpRun: true,
 		locksSlideOpen: false,
 		splitOutOfAmmo: false,
+		reloadAnimation: 'knock_away',
+		equip: { holster: 0.25, draw: 0.38 },
 		reload: {
 			swap: { preset: 'ar.reloadSwapMedium', ticks: 32 },
 			noSwap: { preset: 'ar.reloadNoSwapMedium', ticks: 16 },
@@ -66,6 +77,8 @@ const CLASS_DEFAULTS = {
 		usesGunUpRun: true,
 		locksSlideOpen: false,
 		splitOutOfAmmo: false,
+		reloadAnimation: 'push_out',
+		equip: { holster: 0.2, draw: 0.3 },
 		reload: {
 			swap: { preset: 'ar.reloadSwapLight', ticks: 26 },
 			noSwap: { preset: 'ar.reloadNoSwapLight', ticks: 13 },
@@ -79,6 +92,8 @@ const CLASS_DEFAULTS = {
 		usesGunUpRun: false,
 		locksSlideOpen: false,
 		splitOutOfAmmo: true,
+		reloadAnimation: 'tactical',
+		equip: { holster: 0.45, draw: 0.45 },
 		reload: {
 			swap: { preset: 'ar.reloadSwapHeavy', ticks: 40 },
 			noSwap: { preset: 'ar.reloadNoSwapHeavy', ticks: 28 },
@@ -93,6 +108,8 @@ const CLASS_DEFAULTS = {
 		usesGunUpRun: false,
 		locksSlideOpen: false,
 		splitOutOfAmmo: false,
+		reloadAnimation: 'normal',
+		equip: { holster: 0.2, draw: 0.3 },
 		reload: {
 			swap: { preset: 'smg.p90ReloadSwap', ticks: 34 },
 			noSwap: { preset: 'smg.p90ReloadNoSwap', ticks: 17 },
@@ -104,6 +121,7 @@ const CLASS_DEFAULTS = {
 		usesGunUpRun: false,
 		locksSlideOpen: true,
 		splitOutOfAmmo: true,
+		equip: { holster: 0.2, draw: 0.3 },
 		reload: {
 			swap: { preset: 'pistol.reloadSwap', ticks: 30 },
 			noSwap: { preset: 'pistol.reloadNoSwap', ticks: 15 },
@@ -115,6 +133,7 @@ const CLASS_DEFAULTS = {
 		usesGunUpRun: false,
 		locksSlideOpen: false,
 		splitOutOfAmmo: true,
+		equip: { holster: 0.35, draw: 0.38 },
 		reload: {
 			swap: { preset: 'shotgun.shotgunReload', ticks: 15 },
 			cock: { preset: 'shotgun.shotgunReloadCock', ticks: 8 },
@@ -133,6 +152,7 @@ function normalizeGun(raw, file) {
 	const scope = raw.scope ?? 'red_dot_1';
 	if (!(scope in SCOPES)) fail(`unknown scope "${scope}". Expected one of: ${Object.keys(SCOPES).join(', ')}`);
 	if (!raw.name) fail('missing "name"');
+	if (!(raw.realLength > 0)) fail('missing "realLength" (how long the real gun is, in mm, with the stock out)');
 	if (!raw.category) fail('missing "category" (ars, smgs, snipers, pistols, shotguns)');
 	if (!raw.combat) fail('missing "combat"');
 	if (!raw.magazine) fail('missing "magazine"');
@@ -171,9 +191,13 @@ function normalizeGun(raw, file) {
 		name: raw.name,
 		category: raw.category,
 		class: raw.class,
+		realLength: raw.realLength,
 		scope,
 		usesGunUpRun: raw.usesGunUpRun ?? cls.usesGunUpRun,
 		locksSlideOpen: raw.locksSlideOpen ?? cls.locksSlideOpen,
+		equip: { ...cls.equip, ...(raw.equip || {}) },
+		// How the magazine is swapped: a name from LIBRARY in tools/anchor_animations/lib/timelines.mjs.
+		reloadAnimation: raw.reloadAnimation ?? cls.reloadAnimation ?? 'normal',
 		cooldownDuration: raw.cooldownDuration ?? 0,
 		textures,
 		combat: {

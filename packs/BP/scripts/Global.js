@@ -64,6 +64,18 @@ class Global {
      */
     static playerCurrentFirearmItemStack = new Map();
 
+    /**
+     * Per-player equip state for 2-part holster + draw timing.
+     * @type {Map<string, { readyTick: number, holsterEndTick: number, holsterDuration: number, drawSoundTimeoutId?: number }>}
+     */
+    static playerEquipState = new Map();
+
+    /**
+     * Pending auto-reload-on-empty timeout ids per player.
+     * @type {Map<string, number>}
+     */
+    static playerAutoReloadTimeoutIds = new Map();
+
 
     /**
      * A list of maps containing all firearmIds and their ammo count
@@ -84,6 +96,7 @@ class Global {
             currentFirearmItemStackSaved: "currentFirearmItemStackSaved", //boolean reset across reload
             currentMultipliersSaved:      "currentMultipliersSaved",      //boolean reset across reload
             isHoldingAbilityFirearm:      "isHoldingAbilityFirearm",      //boolean reset across reload
+            isEquipping:                  "isEquipping",                  //boolean reset across reload
             lastShootTick:                "lastShootTick",         //number reset across reload
         },  
 
@@ -99,7 +112,9 @@ class Global {
             should_cock_on_reload:      "should_cock_on_reload",       //boolean keep across reload
             is_aiming:                  "is_aiming",                   //boolean reset across reload
             is_shooting:                "is_shooting",                 //boolean reset across reload
+            shot_seq:                   "shot_seq",                    //int 0..63, wraps on each semi-auto shot
             is_reloading:               "is_reloading",                //boolean reset across reload
+            equip_timing:               "equip_timing",                //int: round(holster*100)*1000 + round(draw*100)
             should_start_cock:          "should_start_cock",           //boolean reset across reload
             reload_restart:             "reload_restart",              //boolean, changes whenever a reload animation starts over (every shell of a shotgun)
             uses_gun_up_run:            "uses_gun_up_run",             //boolean reset across reload

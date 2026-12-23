@@ -13,6 +13,9 @@ class Firearm {
      * firingMode:          string,
      * firingRate:          number,
      * usesGunUpRun:        boolean,
+     * holsterDuration:     number,
+     * drawDuration:        number,
+     * cooldownDuration?:   number,
      * minSpreadDegrees:    number,
      * maxSpreadDegrees:    number,
      * magazineAttribute:   MagazineAttribute,
@@ -28,6 +31,12 @@ class Firearm {
         this.firingRate       = def.firingRate;
         /** Whether the gun is raised after a second of sprinting. If not, it stays low. */
         this.usesGunUpRun     = def.usesGunUpRun;
+        /** Seconds to put away (holster) this gun. */
+        this.holsterDuration  = def.holsterDuration ?? 0.14;
+        /** Seconds to pull out (draw) this gun. */
+        this.drawDuration     = def.drawDuration ?? 0.21;
+        /** Per-shot cooldown in seconds (e.g. bolt-action / pump cycle), applied by script when a shot actually fires. */
+        this.cooldownDuration = def.cooldownDuration ?? 0;
         this.minSpreadDegrees = def.minSpreadDegrees;
         this.maxSpreadDegrees = def.maxSpreadDegrees;
         

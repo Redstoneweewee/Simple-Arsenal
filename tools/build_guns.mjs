@@ -6,13 +6,18 @@
 //   node tools/build_guns.mjs --no-anim    sync all BP/RP definitions/scripts/controllers only (fast)
 //   node tools/build_guns.mjs ak47 p90     sync all definitions + regenerate animations for these guns
 //   node tools/build_guns.mjs --check      verify everything is in sync without writing (exit 1 if not)
+// Every mode also builds (or with --check verifies) the spray and end sounds of auto guns through tools/build_shoot_audio.py.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, BP, RP, SCOPES, loadGuns } from './guns/load.mjs';
-import { openStage } from './anchor_animations/lib/settings.mjs';
+import { spawnSync } from 'node:child_process';
+import { ROOT, BP, RP, SCOPES, loadGuns, autoRpmOf, SPRAY_POOL_SIZE } from './guns/load.mjs';
+import { droppedScale, groundModel } from './guns/size.mjs';
+import { openStage, settingsOf } from './anchor_animations/lib/settings.mjs';
+import { geometryFile } from './anchor_animations/lib/guns.mjs';
 import { clipsOf, shootArms } from './anchor_animations/lib/build.mjs';
-import { extraClips, FLAVORS } from './anchor_animations/lib/extras.mjs';
-import { save, saveGun, hookUp, patchShoot, saveFlavors, shortName, SHOOT } from './anchor_animations/lib/write.mjs';
+import { extraClips, FLAVORS, SHARED_FLAVORS } from './anchor_animations/lib/extras.mjs';
+import { reloadClips, NEEDS_SPARE } from './anchor_animations/lib/timelines.mjs';
+import { save, saveGun, hookUp, patchShoot, saveFlavors, saveReloads, shortName, SHOOT } from './anchor_animations/lib/write.mjs';
 import { parseJson, formatJson } from './anchor_animations/lib/json.mjs';
 
 const args = process.argv.slice(2);
@@ -70,7 +75,8 @@ function syncItemsAndBlocks() {
 					'minecraft:can_destroy_in_creative': false,
 					'minecraft:should_despawn': { value: false },
 					'minecraft:use_modifiers': { movement_modifier: 1, use_duration: 9999 },
-					'minecraft:cooldown': { category: g.itemTypeId, duration: g.cooldownDuration },
+					// Per-shot cooldown is applied in Shoot.js when a shot fires so holding right-click during swap/reload isn't blocked or penalized.
+					'minecraft:cooldown': { category: g.itemTypeId, duration: 0 },
 				},
 			},
 		};
@@ -307,6 +313,9 @@ ${abilityBlock}        itemTypeId:             Enums.FirearmTypeIds.${g.enumKey}
         firingMode:             Enums.FiringModes.${c.firingMode},
         firingRate:             ${c.firingRate},
         usesGunUpRun:           ${g.usesGunUpRun},
+        holsterDuration:        ${g.equip.holster},
+        drawDuration:           ${g.equip.draw},
+        cooldownDuration:       ${g.cooldownDuration},
         bulletsPerShot:         ${c.bulletsPerShot},
         normalBulletDamage:     ${c.normalBulletDamage},
         headshotBulletDamage:   ${c.headshotBulletDamage},
@@ -425,10 +434,16 @@ function syncFirearmRenderControllers() {
 	const existing = data.render_controllers || {};
 	const next = {};
 	for (const g of guns) {
+		// The scope controller draws the lit artwork. Hide the copy included
+		// in the gun for editing in Blockbench, even if its pivot differs.
+		const visibility = [{ '*': true }];
+		if (g.scope.startsWith('red_dot_') || g.scope === 'acog') visibility.push({ 'dot*': false });
+		if (g.scope === 'm4a1_iron_sight') visibility.push({ FrontSight: false });
 		next[`controller.render.${g.id}`] = {
 			textures: [`Texture.${g.id}`],
 			geometry: `Geometry.${g.id}`,
 			materials: [{ '*': 'Material.firearm' }],
+			...(visibility.length > 1 ? { part_visibility: visibility } : {}),
 		};
 	}
 	// Preserve extra non-gun entries (e.g. famas, rpg7, javelin)
@@ -449,7 +464,54 @@ function syncTerrainTextures() {
 	return writeChecked(file, JSON.stringify(data, null, 2) + '\n');
 }
 
-// ---------------- 9. RP player.entity.json (textures, geometry, scope vars, render_controllers) ----------------
+// The shoot clips of a gun and when the shoot controller plays them, v.shot_gun being the gun's firearm_index.
+const shootClips = (g, i) => g.shoot.splitOutOfAmmo
+	? [[`${g.id}_shoot_with_ammo`, `v.shot_gun == ${i + 1} && v.shot_had_ammo`], [`${g.id}_shoot_out_of_ammo`, `v.shot_gun == ${i + 1} && !v.shot_had_ammo`]]
+	: [[`${g.id}_shoot`, `v.shot_gun == ${i + 1}`]];
+// Guns that can fire full auto, with their firearm_index - 1. Auto fire loops <id>_shoot_auto, letting go plays <id>_shoot_recover.
+const autoGuns = () => guns.map((g, i) => [g, i]).filter(([g]) => autoRpmOf(g) > 0);
+const autoClips = g => [`${g.id}_shoot_auto`, `${g.id}_shoot_recover`];
+// The shot clock of player.entity.json. Auto fire holds v.shot_is_auto for as long as the trigger is down,
+// semi-auto shots (and the last round of an auto gun) arrive through yes:shot_seq. Ignore duplicate and UI passes.
+const SHOT_INITIALIZE = [
+	'v.shot_fire_rate = 0.0;',
+	'v.shot_is_auto = 0.0;',
+	'v.shot_semi_cooldown = 0.0;',
+	'v.shot_seq = 0.0;',
+	'v.shot_seq_init = 0.0;',
+	'v.shot_seq_last = 0.0;',
+	'v.shot_seq_delta = 0.0;',
+	'v.shot_pending = 0.0;',
+	'v.shot_semi_fired = 0.0;',
+	'v.shot_toggle = 0.0;',
+	'v.shot_gun = 0.0;',
+	'v.shot_had_ammo = 1.0;',
+];
+const SHOT_CLOCK = [
+	"v.shot_fire_rate = !v.equip_live ? v.shot_fire_rate : q.property('yes:firearm_fire_rate');",
+	"v.shot_is_auto = !v.equip_live ? v.shot_is_auto : (v.is_holding_firearm && v.is_shooting && v.firearm_has_ammo && !v.is_reloading && v.equip_phase == 0 && q.property('yes:firearm_firing_mode') == 'auto' && v.shot_fire_rate > 0);",
+	'v.shot_semi_cooldown = v.stride_dt > 0 ? math.max(0, v.shot_semi_cooldown - v.stride_dt) : v.shot_semi_cooldown;',
+	"v.shot_seq = !v.equip_live ? v.shot_seq : q.property('yes:shot_seq');",
+	'v.shot_seq_delta = v.stride_dt == 0 ? 0 : (!v.shot_seq_init ? 0 : (!v.shot_is_auto && v.is_holding_firearm && !v.is_reloading && v.equip_phase == 0 ? math.mod(v.shot_seq - v.shot_seq_last + 64, 64) : 0));',
+	'v.shot_seq_last = v.stride_dt == 0 ? v.shot_seq_last : v.shot_seq;',
+	'v.shot_seq_init = v.stride_dt == 0 ? v.shot_seq_init : 1;',
+	'v.shot_pending = v.stride_dt == 0 ? v.shot_pending : ((!v.is_holding_firearm || v.is_reloading || v.equip_phase != 0 || v.shot_is_auto) ? 0 : math.min(4, v.shot_pending + v.shot_seq_delta));',
+	'v.shot_semi_fired = v.stride_dt == 0 ? v.shot_semi_fired : (v.shot_pending > 0 && v.shot_semi_cooldown <= 0);',
+	'v.shot_pending = (v.stride_dt > 0 && v.shot_semi_fired) ? (v.shot_pending - 1) : v.shot_pending;',
+	'v.shot_semi_cooldown = (v.stride_dt > 0 && v.shot_semi_fired) ? 0.045 : v.shot_semi_cooldown;',
+	'v.shot_toggle = (v.stride_dt > 0 && v.shot_semi_fired) ? !v.shot_toggle : v.shot_toggle;',
+	'v.shot_gun = (v.stride_dt > 0 && (v.shot_is_auto || v.shot_semi_fired)) ? v.firearm_index : v.shot_gun;',
+	'v.shot_had_ammo = (v.stride_dt > 0 && v.shot_semi_fired) ? v.firearm_has_ammo : v.shot_had_ammo;',
+];
+// Animations name sounds by the short names in "sound_effects" of player.entity.json.
+const soundEffect = soundId => soundId.replace(/^firearm\./, '');
+const shootSounds = () => [...new Set(guns.flatMap(g => [g.shoot.sound, ...g.shoot.extraWithAmmoSounds.map(s => s.soundId)]))];
+// The shooter hears the shot clips' sounds through a 2D twin (<sound>_fp, is3D false), so turning the head doesn't swap them
+// from ear to ear. Each shot clip has two sound-only clips: <clip>_sound (3D, everybody else) and <clip>_sound_fp (first person).
+const fpSound = soundId => soundId + '_fp';
+const soundClips = name => [`${name}_sound`, `${name}_sound_fp`];
+
+// ---------------- 9. RP player.entity.json (textures, geometry, scope vars, render_controllers, shoot clips, sounds) ----------------
 function syncPlayerEntity() {
 	const file = path.join(RP, 'entity/player.entity.json');
 	let text = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
@@ -457,7 +519,7 @@ function syncPlayerEntity() {
 	const replaceBlockEntries = (blockKey, isGunLine, newLines) => {
 		const blockStart = text.indexOf(`"${blockKey}"`);
 		if (blockStart < 0) throw new Error(`player.entity.json missing "${blockKey}"`);
-		const open = text.indexOf(blockKey === 'render_controllers' ? '[' : '{', blockStart);
+		const open = blockStart + text.slice(blockStart).search(/[[{]/);
 		let depth = 0, end = -1;
 		for (let i = open; i < text.length; i++) {
 			const c = text[i];
@@ -479,9 +541,9 @@ function syncPlayerEntity() {
 			kept.push(line);
 		}
 		if (insertAt < 0) insertAt = kept.length;
-		// Ensure previous non-empty line ends with a comma
+		// Ensure previous non-empty line ends with a comma (a comment line doesn't count)
 		for (let i = insertAt - 1; i >= 0; i--) {
-			if (kept[i].trim() !== '') {
+			if (kept[i].trim() !== '' && !kept[i].trim().startsWith('//')) {
 				if (!kept[i].trimEnd().endsWith(',')) kept[i] = kept[i].replace(/(\s*)$/, ',$1');
 				break;
 			}
@@ -499,7 +561,7 @@ function syncPlayerEntity() {
 		guns.map(g => `"${g.id}": ${JSON.stringify(g.textures.entity)}`)
 	);
 
-	const nonGunGeos = new Set(['default', 'arms', 'screen_display', 'cape', 'outline', 'outline_vanilla', 'akm_iron_sight', 'm4a1_iron_sight', 'red_dot_scope', 'acog', 'sniper_scope']);
+	const nonGunGeos = new Set(['default', 'arms', 'screen_display', 'cape', 'outline', 'outline_vanilla', 'akm_iron_sight', 'm4a1_iron_sight', 'red_dot_scope', 'acog', 'sniper_scope', 'scope_mask']);
 	replaceBlockEntries(
 		'geometry',
 		l => { const m = l.match(/^\s*"([a-z0-9_]+)"\s*:/); return Boolean(m && !nonGunGeos.has(m[1])); },
@@ -512,12 +574,28 @@ function syncPlayerEntity() {
 		'controller.render.player.map', 'controller.render.gold_outline', 'controller.render.blue_outline',
 		'controller.render.player.arms', 'controller.render.player.hit_markers',
 		'controller.render.akm_iron_sight', 'controller.render.m4a1_iron_sight',
-		'controller.render.red_dot_scope', 'controller.render.acog', 'controller.render.sniper_scope',
+		'controller.render.red_dot_scope', 'controller.render.acog', 'controller.render.sniper_scope', 'controller.render.scope_mask',
 	]);
 	replaceBlockEntries(
 		'render_controllers',
 		l => { const m = l.match(/^\s*\{\s*"(controller\.render\.[a-z0-9_.]+)"/); return Boolean(m && !nonGunControllers.has(m[1])); },
-		guns.map(g => `{ "controller.render.${g.id}": "q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:${g.id}') && !query.is_spectator" }`)
+		guns.map((g, i) => `{ "controller.render.${g.id}": "v.firearm_index == ${i + 1} && !query.is_spectator" }`)
+	);
+
+	// Played by controller.animation.firearm_shoot. "firearm_shoot" itself is the controller.
+	replaceBlockEntries(
+		'animations',
+		l => /^\s*"(?!firearm_)[a-z0-9_]+_shoot(?:_with_ammo|_out_of_ammo|_auto|_recover)?(?:_sound(?:_fp)?)?"\s*:/.test(l),
+		guns.flatMap((g, i) => [...shootClips(g, i).flatMap(([name]) => [name, ...soundClips(name)]), ...(autoRpmOf(g) > 0 ? autoClips(g) : [])].map(name => `"${name}": "animation.${name}"`))
+	);
+
+	replaceBlockEntries('initialize', l => /^\s*"v\.shot_\w+\s*=/.test(l), SHOT_INITIALIZE.map(l => JSON.stringify(l)));
+	replaceBlockEntries('pre_animation', l => /^\s*"v\.shot_\w+\s*=/.test(l), SHOT_CLOCK.map(l => JSON.stringify(l)));
+
+	replaceBlockEntries(
+		'sound_effects',
+		l => /^\s*"[a-z0-9_.]+"\s*:/.test(l),
+		shootSounds().flatMap(id => [`"${soundEffect(id)}": ${JSON.stringify(id)}`, `"${soundEffect(fpSound(id))}": ${JSON.stringify(fpSound(id))}`])
 	);
 
 	// Fix operator precedence on red_dot_scope render controller if missing parentheses
@@ -536,10 +614,10 @@ function syncPlayerEntity() {
 	};
 	for (const g of guns) {
 		const varName = SCOPES[g.scope]?.varName;
-		if (varName && scopeGroups[varName]) scopeGroups[varName].push(`'yes:${g.id}'`);
+		if (varName && scopeGroups[varName]) scopeGroups[varName].push('v.firearm_index == ' + (guns.indexOf(g) + 1));
 	}
 	for (const [varName, tags] of Object.entries(scopeGroups)) {
-		const expr = tags.length ? `q.equipped_item_any_tag('slot.weapon.mainhand', ${tags.join(', ')})` : '0';
+		const expr = tags.join(' || ') || '0';
 		const re = new RegExp(`("v\\.${varName}\\s*=\\s*)[^"]+(")`);
 		if (!re.test(text)) throw new Error(`player.entity.json missing v.${varName}`);
 		text = text.replace(re, `$1${expr};$2`);
@@ -547,18 +625,27 @@ function syncPlayerEntity() {
 
 	// Update v.firearm_index and v.locks_slide_open
 	const idxExpr = guns.map((g, i) => `${i + 1}*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:${g.id}')`).join(' + ');
-	text = text.replace(/("v\.firearm_index\s*=\s*)[^"]+(")/, `$1${idxExpr};$2`);
-	const slideLock = guns.filter(g => g.locksSlideOpen).map(g => `'yes:${g.id}'`);
-	const slideExpr = slideLock.length ? `q.equipped_item_any_tag('slot.weapon.mainhand', ${slideLock.join(', ')})` : '0';
+	text = text.replace(/("v\.equipped_firearm_index\s*=\s*)[^"]+(")/, `$1${idxExpr};$2`);
+	const slideExpr = guns.flatMap((g, i) => g.locksSlideOpen ? ['v.firearm_index == ' + (i + 1)] : []).join(' || ') || '0';
+	for (const [i, g] of guns.entries()) {
+		const sight = new RegExp('("controller\\.render\\.' + g.id + '_iron_sight":\\s*")[^"]+');
+		text = text.replace(sight, '$1v.firearm_index == ' + (i + 1) + ' && !query.is_spectator');
+	}
 	text = text.replace(/("v\.locks_slide_open\s*=\s*)[^"]+(")/, `$1${slideExpr};$2`);
 
 	return writeChecked(file, text);
 }
 
-// ---------------- 10. RP animation.shoot.json (ensure every gun has a shoot animation) ----------------
+// ---------------- 10. RP animation.shoot.json (ensure every gun has a shoot animation, sync its sounds) ----------------
 function ensureShootAnimations() {
 	const data = parseJson(fs.readFileSync(SHOOT, 'utf8'));
-	let added = false;
+	// The shot at 0, and after a shot with rounds left the bolt or pump sounds at their tick. fp: the 2D twins.
+	const soundsOf = (g, withAmmo, fp = false) => {
+		const keys = {};
+		for (const [time, soundId] of [['0.0', g.shoot.sound], ...(withAmmo ? g.shoot.extraWithAmmoSounds.map(s => [String(+(s.timeout / 20).toFixed(4)), s.soundId]) : [])])
+			(keys[time] ??= []).push({ effect: soundEffect(fp ? fpSound(soundId) : soundId) });
+		return Object.fromEntries(Object.entries(keys).map(([t, list]) => [t, list.length === 1 ? list[0] : list]));
+	};
 	const makeDefaultShoot = (g, withEject = true) => ({
 		animation_length: 1.5,
 		override_previous_animation: true,
@@ -567,7 +654,7 @@ function ensureShootAnimations() {
 			'0.0': [
 				...(withEject ? [{ effect: 'bullet_casing', locator: `${g.id}_shell_eject` }] : []),
 				{ effect: 'muzzle_blast', locator: `${g.id}_muzzle` },
-				{ effect: 'muzzle_flash', locator: `${g.id}_muzzle` },
+				{ effect: 'muzzle_flash', locator: `${g.id}_muzzle`, pre_effect_script: "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;" },
 			],
 		},
 		bones: {
@@ -594,17 +681,195 @@ function ensureShootAnimations() {
 		},
 	});
 
-	for (const g of guns) {
-		const needed = g.shoot.splitOutOfAmmo ? [`animation.${g.id}_shoot_with_ammo`, `animation.${g.id}_shoot_out_of_ammo`] : [`animation.${g.id}_shoot`];
-		for (const key of needed) {
-			if (!data.animations[key]) {
-				data.animations[key] = makeDefaultShoot(g, !key.endsWith('_out_of_ammo'));
-				added = true;
-			}
+	// The shot clips carry no sounds: they play from the sound-only clips right after each, as long as the shot clip
+	// (the shot states leave on q.any_animation_finished) and on the same clock.
+	const sounding = new Map();
+	for (const [i, g] of guns.entries()) {
+		for (const [name] of shootClips(g, i)) {
+			const key = 'animation.' + name;
+			data.animations[key] ??= makeDefaultShoot(g, !name.endsWith('_out_of_ammo'));
+			const { sound_effects, ...rest } = data.animations[key];
+			data.animations[key] = rest;
+			const [sound, soundFp] = soundClips(name), withAmmo = name.endsWith('_with_ammo');
+			const clip = fp => ({
+				animation_length: rest.animation_length ?? 1.5,
+				...(rest.anim_time_update ? { anim_time_update: rest.anim_time_update } : {}),
+				sound_effects: soundsOf(g, withAmmo, fp),
+			});
+			sounding.set(key, { ['animation.' + sound]: clip(false), ['animation.' + soundFp]: clip(true) });
 		}
 	}
-	if (!added) return false;
+
+	// Full auto: the shot clip looping once per round, with its flash and casing but without its sound (the script plays the spray).
+	// Letting go plays _recover: the recoil of the last round dies away from where it is, and the bolt is left to the pose below.
+	const settle = ['recoil_pivot', 'firearm'], bolts = ['charging_handle', 'ejector'];
+	const derive = (g, shot) => {
+		const override = shot.override_previous_animation ? { override_previous_animation: true } : {};
+		const recover = {};
+		for (const [bone, channels] of Object.entries(shot.bones || {})) if (!bolts.includes(bone))
+			recover[bone] = Object.fromEntries(Object.entries(channels).map(([c, track]) => [c, settle.includes(bone) && track?.['0.02'] !== undefined ? { '0.0': structuredClone(track['0.02']) } : structuredClone(track)]));
+		const [auto, recovering] = autoClips(g);
+		return {
+			['animation.' + auto]: {
+				loop: true,
+				animation_length: +(60 / autoRpmOf(g)).toFixed(5),
+				...override,
+				anim_time_update: 'q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time',
+				...(shot.particle_effects ? { particle_effects: structuredClone(shot.particle_effects) } : {}),
+				bones: structuredClone(shot.bones || {}),
+			},
+			['animation.' + recovering]: {
+				animation_length: 1.5,
+				...override,
+				anim_time_update: 'q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time',
+				bones: recover,
+			},
+		};
+	};
+	// Each pair right after the clip it comes from. Pairs of guns that no longer fire full auto go.
+	const sources = new Map(autoGuns().map(([g, i]) => ['animation.' + shootClips(g, i)[0][0], g]));
+	const animations = {};
+	for (const [key, a] of Object.entries(data.animations)) {
+		if (/^animation\.[a-z0-9_]+_shoot_(?:auto|recover)$/.test(key)) continue;
+		if (/^animation\.[a-z0-9_]+_shoot(?:_with_ammo|_out_of_ammo)?_sound(?:_fp)?$/.test(key)) continue;
+		animations[key] = a;
+		if (sounding.has(key)) Object.assign(animations, sounding.get(key));
+		if (sources.has(key)) Object.assign(animations, derive(sources.get(key), a));
+	}
+	data.animations = animations;
 	return writeChecked(SHOOT, formatJson(data) + '\n');
+}
+
+// ---------------- 10b. RP controller.animation.firearm_shoot.json (a looping clip for auto fire, one clip per semi-auto shot) ----------------
+function syncShootController() {
+	const file = path.join(RP, 'animation_controllers/controller.animation.firearm_shoot.json');
+	// Each shot clip with its sounds: 2D for the shooter in first person, 3D for everybody else (and the shooter's own third person view).
+	const animations = guns.flatMap((g, i) => shootClips(g, i).flatMap(([name, when]) => {
+		const [sound, soundFp] = soundClips(name);
+		return [{ [name]: when }, { [sound]: `${when} && !v.is_first_person` }, { [soundFp]: `${when} && v.is_first_person` }];
+	}));
+	const looping = autoGuns().map(([g, i]) => ({ [autoClips(g)[0]]: `v.shot_gun == ${i + 1}` }));
+	const recovering = autoGuns().map(([g, i]) => ({ [autoClips(g)[1]]: `v.shot_gun == ${i + 1}` }));
+	// Two shot states take turns, so each shot enters a state anew and its clip starts again at 0. No blend: a blend would mix in the last shot.
+	const leave = { idle: '!v.is_holding_firearm || v.is_reloading || v.equip_phase != 0 || v.firearm_index != v.shot_gun' };
+	const auto = { auto_shooting: 'v.equip_live && v.shot_is_auto' }, done = { idle: 'q.any_animation_finished' };
+	const shotA = { shot_a: 'v.equip_live && v.shot_semi_fired && v.shot_toggle' }, shotB = { shot_b: 'v.equip_live && v.shot_semi_fired && !v.shot_toggle' };
+	const controller = {
+		format_version: '1.10.0',
+		animation_controllers: {
+			'controller.animation.firearm_shoot': {
+				initial_state: 'idle',
+				states: {
+					idle: { transitions: [auto, shotA, shotB] },
+					auto_shooting: { animations: looping, transitions: [leave, { auto_recover: '!v.shot_is_auto' }] },
+					auto_recover: { animations: recovering, transitions: [leave, auto, shotA, shotB, done] },
+					shot_a: { animations, transitions: [leave, auto, { shot_b: '!v.shot_toggle' }, done] },
+					shot_b: { animations, transitions: [leave, auto, { shot_a: 'v.shot_toggle' }, done] },
+				},
+			},
+		},
+	};
+	return writeChecked(file, formatJson(controller) + '\n');
+}
+
+// ---------------- 10c. RP sounds/shoot/<id>_(spray_v<n>|end_<k>).ogg (tools/build_shoot_audio.py, only what is missing or stale) ----------------
+function runShootAudio(args) {
+	const argv = [path.join(ROOT, 'tools/build_shoot_audio.py'), ...args];
+	const run = exe => spawnSync(exe, argv, { cwd: ROOT, encoding: 'utf8' });
+	let result = run('python');
+	if (result.error?.code === 'ENOENT') result = run('python3');
+	if (result.error) throw new Error(`Could not run tools/build_shoot_audio.py: ${result.error.message}`);
+	return result;
+}
+
+// { <id>: { periodMs, endAgesMs } } of every auto gun: the ages the spray can be cut at, one end sound each (see build_shoot_audio.py).
+let audioPlan;
+function shootAudioPlan() {
+	if (audioPlan) return audioPlan;
+	const result = runShootAudio(['--plan']);
+	if (result.status !== 0) throw new Error(`tools/build_shoot_audio.py --plan failed:\n${result.stderr || result.stdout}`);
+	audioPlan = JSON.parse(result.stdout);
+	for (const [g] of autoGuns()) if (!audioPlan[g.id]?.endAgesMs?.length) throw new Error(`tools/build_shoot_audio.py --plan has no end sounds for ${g.id}`);
+	return audioPlan;
+}
+
+function syncShootAudio() {
+	const auto = autoGuns().map(([g]) => g.id), ids = chosen.filter(id => auto.includes(id));
+	if (chosen.length && !ids.length) return false;
+	const result = runShootAudio([...(check ? ['--check'] : []), ...ids]);
+	if (check) {
+		if (result.status === 0) return false;
+		if (result.stderr) console.error(result.stderr.trimEnd());
+		outOfSync.push('packs/RP/sounds/shoot/*_(spray_v<n>|end_<k>).ogg');
+		return true;
+	}
+	if (result.status !== 0) throw new Error(`tools/build_shoot_audio.py failed:\n${result.stderr || result.stdout}`);
+	const built = !/already up to date/.test(result.stdout);
+	if (built) console.log(result.stdout.trimEnd());
+	return built;
+}
+
+// ---------------- 10d. RP sound_definitions.json (the spray and end sounds of auto fire, one line each) ----------------
+// <id>_spray_v<n>.ogg and <id>_end_<k>.ogg come from tools/build_shoot_audio.py with the base pitch baked in, so they play at pitch 1.
+// The shooter hears the _fp ones, everybody else one of the pooled 3D sprays and the 3D end sounds. The rest of the file is left as it is.
+function syncSoundDefinitions() {
+	const file = path.join(RP, 'sounds/sound_definitions.json');
+	const old = fs.readFileSync(file, 'utf8');
+	const defs = parseJson(old).sound_definitions;
+	const plan = shootAudioPlan();
+	const lines = autoGuns().flatMap(([g]) => {
+		const volume = defs[g.shoot.sound]?.sounds?.[0]?.volume ?? 1.0, range = g.shoot.soundRange;
+		// Several files in one definition: Bedrock picks one of them at random each time it plays (the spray variants).
+		const def = (files, max_distance, fp) => ({ max_distance, sounds: files.map(file => ({ name: `sounds/shoot/${file}`, volume, pitch: 1.0, ...(fp ? { is3D: false } : {}) })) });
+		const ends = plan[g.id].endAgesMs.map((_, k) => `end_${k}`), sprays = plan[g.id].sprays;
+		return [
+			[`${g.id}_spray_fp`, def(sprays, 16.0, true)],
+			...ends.map(end => [`${g.id}_${end}_fp`, def([`${g.id}_${end}`], 16.0, true)]),
+			...ends.map(end => [`${g.id}_${end}`, def([`${g.id}_${end}`], range)]),
+			...Array.from({ length: SPRAY_POOL_SIZE }, (_, s) => [`${g.id}_spray_${s}`, def(sprays, range)]),
+			// One file each, only for SoundsUtil.warmUpSprays: a sound file loads the first time it plays, late (measured 20-45 ms)
+			...sprays.map(spray => [spray, def([spray], 16.0, true)]),
+		].map(([key, value]) => `"firearm.${key}" : ${JSON.stringify(value)}`);
+	});
+	// 2D twins of the sounds the shot clips play, for the shooter in first person: the same variants, is3D false.
+	const twins = shootSounds().map(id => {
+		const base = defs[id];
+		if (!base?.sounds?.length) throw new Error(`sound_definitions.json has no ${id} to make ${fpSound(id)} from`);
+		const sounds = base.sounds.map(s => ({ ...(typeof s === 'string' ? { name: s } : s), is3D: false }));
+		return `${JSON.stringify(fpSound(id))} : ${JSON.stringify({ ...base, sounds })}`;
+	});
+	lines.push(...twins);
+	const twinIds = new Set(shootSounds().map(fpSound));
+	// Take out the old lines (the tails of the older layout too) and put the new ones at the end of "sound_definitions".
+	const owned = /^\s*"firearm\.[a-z0-9_]+_(?:spray_fp|end_\d+_fp|end_\d+|tail_shot_fp|tail_shot|tail_fp|tail|spray_\d+|spray_v\d+)"\s*:/;
+	const isTwin = l => twinIds.has(l.match(/^\s*"([^"]+)"\s*:/)?.[1]);
+	const kept = old.split(/\r?\n/).filter(l => !owned.test(l) && !isTwin(l));
+	const close = kept.findLastIndex((l, i) => l.trim() === '}' && kept.slice(i + 1).some(r => r.trim() === '}'));
+	const before = kept.findLastIndex((l, i) => i < close && l.trim() !== '');
+	kept[before] = kept[before].replace(/,?\s*$/, lines.length ? ',' : '');
+	kept.splice(close, 0, ...lines.map((l, i) => '      ' + l + (i < lines.length - 1 ? ',' : '')));
+	return writeChecked(file, kept.join('\n'));
+}
+
+// ---------------- 10e. BP scripts: SprayEndList.js (the ages of the end sounds, for SoundsUtil to pick from) ----------------
+function syncSprayEndList() {
+	const file = path.join(BP, 'scripts/3Lists/SprayEndList.js');
+	const plan = shootAudioPlan();
+	const ends = Object.fromEntries(autoGuns().map(([g]) => [g.id, plan[g.id].endAgesMs]));
+	const warm = autoGuns().flatMap(([g]) => [...plan[g.id].sprays.map(spray => `firearm.${spray}`), ...plan[g.id].endAgesMs.map((_, k) => `firearm.${g.id}_end_${k}_fp`)]);
+	const text = `// Written by tools/build_guns.mjs from tools/build_shoot_audio.py --plan. Don't edit it by hand.
+// For each auto gun (item id without namespace): the ages in ms of the latest shot that the end sounds
+// firearm.<gun>_end_<k> (and _end_<k>_fp) start at. The spray is cut on a tick, so the age is always one of these
+// or close to one. Age 0 starts with a shot's crack.
+const SprayEndAgesMs = ${JSON.stringify(ends, null, 4)};
+
+// Every spray and end sound file, played once at no volume when a player joins: Minecraft loads a sound file the first
+// time it plays and starts it late, which left a silent gap between the spray and its end sound.
+const SprayWarmUpSoundIds = ${JSON.stringify(warm, null, 4)};
+
+export { SprayEndAgesMs, SprayWarmUpSoundIds };
+`;
+	return writeChecked(file, text, false);
 }
 
 // ---------------- 11. Test manifest (tests/gametest_bp/scripts/generated_guns.js) ----------------
@@ -612,22 +877,75 @@ function syncTestManifest() {
 	const file = path.join(ROOT, 'tests/gametest_bp/scripts/generated_guns.js');
 	const gunMags = Object.fromEntries(guns.map(g => [g.itemTypeId, g.magazine.defaultMagazineTypeId]));
 	const gunUpRun = Object.fromEntries(guns.map(g => [g.itemTypeId, g.usesGunUpRun]));
+	// How fast the swap has to play to fit the reload time: yes:reload_normal_animation_multiplier
+	const swapSpeed = Object.fromEntries(guns.map(g => [g.itemTypeId, +(reloadClips(openStage(g.id)).swap.length * 20 / g.reload.swap.ticks).toFixed(4)]));
 	const text = `// Generated by tools/build_guns.mjs from packs/data/guns/*.json. Do not edit by hand.
 export const GUNS = ${JSON.stringify(gunMags, null, 4)};
 
 export const GUN_UP_RUN = ${JSON.stringify(gunUpRun, null, 4)};
+
+export const SWAP_SPEED = ${JSON.stringify(swapSpeed, null, 4)};
 `;
 	return writeChecked(file, text, false);
 }
 
+// ---------------- 12a. The second magazine, for reloads that show two at once: a copy of the bone "magazine" and what hangs on it ----------------
+function syncSpareMagazines() {
+	let count = 0;
+	// A bone from its opening bracket to its closing one, as it is written in the file.
+	const find = (text, name) => {
+		const at = text.search(new RegExp(`"name":\\s*"${name}"\\s*[,}]`)), from = text.lastIndexOf('{', at);
+		for (let i = from, depth = 0; i < text.length; i++) {
+			if (text[i] === '{') depth++;
+			else if (text[i] === '}' && --depth === 0) return { from, to: i + 1 };
+		}
+	};
+	const bonesOf = text => parseJson(text)['minecraft:geometry'][0].bones;
+	for (const g of guns) {
+		const file = geometryFile(g.id), old = fs.readFileSync(file, 'utf8');
+		let text = old;
+		for (const { name } of bonesOf(text)) if (name.endsWith('_spare')) {
+			const { from, to } = find(text, name);
+			text = text.slice(0, from).replace(/,\s*$/, '') + text.slice(to);
+		}
+		// Blockbench exports different pivots and bind rotations (including a 180° yaw).
+		// Animate a common, unrotated parent. Keep the authored mesh and its children intact.
+		const source = bonesOf(text), root = source.find(b => b.name === 'magazine');
+		if (root?.parent !== 'leftArm_and_magazine') throw new Error(g.id + ': expected magazine under leftArm_and_magazine');
+		if (!source.some(b => b.name === 'magazine_mesh')) {
+			const { from } = find(text, 'magazine'), indent = text.slice(0, from).match(/\r?\n[ \t]*$/)?.[0] ?? '';
+			const wrapper = { name: 'magazine', parent: root.parent, pivot: [-6, 17, -4] };
+			text = text.replace(/("parent":\s*)"magazine"/g, '$1"magazine_mesh"');
+			const at = find(text, 'magazine');
+			const mesh = text.slice(at.from, at.to).replace(/("name":\s*)"magazine"/, '$1"magazine_mesh"')
+				.replace(/("parent":\s*)"leftArm_and_magazine"/, '$1"magazine"');
+			text = text.slice(0, at.from) + JSON.stringify(wrapper) + ',' + indent + mesh + text.slice(at.to);
+		}
+		if (NEEDS_SPARE.includes(settingsOf(g.id).reload)) {
+			const bones = bonesOf(text), names = ['magazine'];
+			for (const name of names) names.push(...bones.filter(b => b.parent === name).map(b => b.name));
+			const { from, to } = find(text, 'magazine'), indent = text.slice(0, from).match(/\r?\n[ \t]*$/)?.[0] ?? '';
+			const copies = names.map(name => {
+				const at = find(text, name), copy = text.slice(at.from, at.to).replace(/("name":\s*"[^"]+)"/, '$1_spare"');
+				return indent + (name === 'magazine' ? copy : copy.replace(/("parent":\s*"[^"]+)"/, '$1_spare"'));
+			});
+			text = text.slice(0, to) + ',' + copies.join(',') + text.slice(to);
+		}
+		if (writeChecked(file, text)) count++;
+	}
+	return count;
+}
+
 // ---------------- 12. Anchor animations ----------------
 function syncAnchorAnimations() {
-	const names = {}, flavors = {};
+	const names = {}, flavors = {}, reloads = {};
+	const shared = JSON.parse(fs.readFileSync(path.join(RP, 'animations/firearm/animation.firearm_flavors.json'), 'utf8')).animations;
 	let failed = false, animChanges = 0;
 	for (const g of guns) {
 		try {
 			const stages = ['first', 'third'].map(p => openStage(g.id, p));
 			const extras = extraClips(stages[0]), { sounds } = stages[0].settings;
+			for (const f of SHARED_FLAVORS) extras[f] = { length: shared['animation.firearm_' + f + '_first_person'].animation_length, sounds: [] };
 			flavors[g.id] = Object.fromEntries(FLAVORS.map(f => [f, {
 				ticks: Math.round(extras[f].length * 20),
 				sounds: extras[f].sounds.map(({ t, sound }) => {
@@ -636,6 +954,8 @@ function syncAnchorAnimations() {
 				}),
 			}]));
 			names[g.id] = Object.keys(clipsOf(stages[0], true));
+			const lines = reloadClips(stages[0]), ticks = t => Math.round(t * 20);
+			if (stages[0].settings.reloadAnimation !== 'normal') reloads[g.id] = { name: stages[0].settings.reloadAnimation, ticks: ticks(lines.swap.length), sounds: lines.swap.cues.map(ticks) };
 			if (chosen.length && !chosen.includes(g.id)) continue;
 			const animations = {};
 			for (const stage of stages) {
@@ -661,8 +981,29 @@ function syncAnchorAnimations() {
 		process.exit(1);
 	}
 	if (saveFlavors(flavors, { check }) && check) outOfSync.push('packs/BP/scripts/3Lists/FlavorList.js');
+	if (saveReloads(reloads, { check }) && check) outOfSync.push('packs/BP/scripts/3Lists/ReloadAnimationList.js');
 	if (hookUp(names, { check }) && check) outOfSync.push('packs/RP/entity/player.entity.json or animation controllers');
 	return animChanges;
+}
+
+// ---------------- 13. Dropped guns (the display transform "ground" of their block models) ----------------
+function syncDroppedSize() {
+	let count = 0;
+	for (const g of guns) {
+		const { scale, bottom } = droppedScale(g.id), json = groundModel(g.id);
+		for (const file of [json, json.replace(/\.json$/, '.bbmodel')]) {
+			if (!fs.existsSync(file)) continue;
+			const old = fs.readFileSync(file, 'utf8');
+			const text = old.replace(/("ground":\s*\{[^{}]*?"translation":\s*\[[^,\]]+,\s*)([-\d.]+)([^\]]*\],\s*"scale":\s*\[)([-\d.]+)(,\s*)[-\d.]+(,\s*)[-\d.]+/, (all, a, y, b, was, c, d) => {
+				if (+was === scale) return all;
+				// It grows around the middle of the block, 8 pixels up, and has to keep its height above the ground.
+				return a + +(+y + (8 - bottom) * (scale - was)).toFixed(2) + b + scale + c + scale + d + scale;
+			});
+			if (!new RegExp(`"ground":\\s*\\{[^{}]*"scale":\\s*\\[${scale},`).test(text)) throw new Error(`${path.relative(ROOT, file)}: no display transform "ground" with translation and scale`);
+			if (writeChecked(file, text)) count++;
+		}
+	}
+	return count;
 }
 
 // ---------------- Run pipeline ----------------
@@ -676,7 +1017,13 @@ const renderChanged = syncFirearmRenderControllers();
 const terrainChanged = syncTerrainTextures();
 const entityChanged = syncPlayerEntity();
 const shootChanged = ensureShootAnimations();
+const shootControllerChanged = syncShootController();
+const soundsChanged = syncSoundDefinitions();
+const sprayEndsChanged = syncSprayEndList();
+const audioChanged = syncShootAudio();
 const testChanged = syncTestManifest();
+const droppedChanged = syncDroppedSize();
+const spareChanged = syncSpareMagazines();
 const animChanged = noAnim ? 0 : syncAnchorAnimations();
 
 if (check) {
@@ -699,7 +1046,13 @@ if (check) {
 		terrainChanged && 'terrain_texture.json',
 		entityChanged && 'player.entity.json',
 		shootChanged && 'animation.shoot.json',
+		shootControllerChanged && 'controller.animation.firearm_shoot.json',
+		soundsChanged && 'sound_definitions.json',
+		sprayEndsChanged && 'SprayEndList.js',
+		audioChanged && 'spray/end audio',
 		testChanged && 'generated_guns.js',
+		droppedChanged && `${droppedChanged} models of dropped guns`,
+		spareChanged && `spare magazine in ${spareChanged} models`,
 		animChanged && `${animChanged} gun animation pack(s)`,
 	].filter(Boolean);
 	console.log(summary.length ? `Built ${guns.length} guns — updated: ${summary.join(', ')}` : `Built ${guns.length} guns — everything already up to date`);

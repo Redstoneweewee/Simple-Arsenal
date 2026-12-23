@@ -1,6 +1,6 @@
 // All animations of one gun.
 import { staticClips, reloadBase } from './poses.mjs';
-import { buildClip, clipLength, restingArmValues, toTrack, handsOf } from './clip.mjs';
+import { buildClip, clipLength, restingArmValues, handsOf } from './clip.mjs';
 import { reloadClips } from './timelines.mjs';
 import { extraClips, FLAVORS, FIRST_FIDGET } from './extras.mjs';
 import { samplePose, sampleTrack } from './rig.mjs';
@@ -9,8 +9,19 @@ import { SHOOT } from './write.mjs';
 import { sub } from './math.mjs';
 import { reduce } from './motion.mjs';
 
-const SPEED = { swap: 'v.reload_normal_animation_multiplier', no_swap: 'v.reload_no_swap_animation_multiplier', cock: 'v.reload_cock_animation_multiplier' };
-const HIDDEN = { magazine_old: { scale: 0 }, magazine_new: { scale: 0 } };
+// Warp each interval independently so the sound cues and final frame stay fixed.
+function reloadClock(name, line) {
+	if (name === 'cock') return 'q.anim_time + q.delta_time*v.reload_cock_animation_multiplier';
+	const t = line.repeat ? '((q.life_time - v.reload_shell_start)*v.reload_normal_animation_multiplier)' : 'v.reload_clip_t';
+	let start = 0;
+	const waves = [...line.cues, line.length].map(end => {
+		const span = +(end - start).toFixed(4);
+		const wave = '(' + t + ' < ' + end + ' ? ' + span + '*math.sin(180*(' + t + ' - ' + start + ')/' + span + ') : ';
+		start = end;
+		return wave;
+	});
+	return t + ' + 0.045*v.reload_rand_t*' + waves.join('') + '0' + ')'.repeat(waves.length);
+}
 
 // { hold, run, hipfire, aim, swap, ... }: animations ready for the game. `namesOnly` skips the work.
 export function clipsOf(stage, namesOnly) {
@@ -18,30 +29,16 @@ export function clipsOf(stage, namesOnly) {
 	for (const [name, line] of Object.entries(reloadClips(stage))) out[name] = namesOnly ? 0 : {
 		loop: 'hold_on_last_frame', animation_length: clipLength(line), override_previous_animation: true,
 		// A repeated clip starts over whenever the script says so (yes:reload_restart), and waits in its last pose until then.
-		anim_time_update: line.repeat ? `(q.life_time - v.reload_shell_start)*${SPEED[name]}` : `q.anim_time + q.delta_time*${SPEED[name.replace('_empty', '')]}`,
-		bones: { ...reloadBase(stage), ...HIDDEN, ...buildClip(stage, line).bones }
+		anim_time_update: reloadClock(name, line),
+		bones: { ...reloadBase(stage), ...buildClip(stage, line).bones }
 	};
-	for (const [name, line] of Object.entries(extraClips(stage))) out[name] = namesOnly ? 0 : name === 'draw' ? drawClip(stage, line) : {
+	for (const [name, line] of Object.entries(extraClips(stage))) out[name] = namesOnly ? 0 : {
 		loop: 'hold_on_last_frame', animation_length: clipLength(line), override_previous_animation: true,
 		// The small movements play at a random speed. Those with sounds can't, the script plays them at fixed times.
 		...(FLAVORS.indexOf(name) >= FIRST_FIDGET - 1 && !line.sounds.length ? { anim_time_update: 'q.anim_time + q.delta_time*v.flavor_rate' } : {}),
-		bones: { ...reloadBase(stage), ...HIDDEN, ...buildClip(stage, line).bones }
+		bones: { ...reloadBase(stage), ...buildClip(stage, line).bones }
 	};
 	return out;
-}
-
-// Drawing the gun is added on top of hold, run, hipfire or aim, so it is the difference to its own last moment.
-function drawClip(stage, line) {
-	const { samples } = buildClip(stage, line), out = {};
-	delete samples[handsOf(stage).right.bone]; // it never moves in the hand, so the gun and the right arm are one solid piece
-	for (const [bone, channels] of Object.entries(samples)) for (const channel of ['rotation', 'position']) {
-		// Rotate the free arm about its own shoulder, even when drawing over a different stance.
-		if (bone === 'body_leftArm' && channel === 'position') continue;
-		const list = channels[channel], rest = list[list.length - 1].v;
-		const track = toTrack(list.map(k => ({ t: k.t, v: sub(k.v, rest) })), channel === 'rotation' ? 0.3 : 0.035, undefined, clipLength(line));
-		if (!Array.isArray(track) || track.some(v => v)) (out[bone] ??= {})[channel] = track;
-	}
-	return { loop: 'hold_on_last_frame', animation_length: clipLength(line), anim_time_update: 'v.draw_time', bones: out };
 }
 
 // While a pump or bolt is worked after a shot, the hand on it has to come along. The shoot animation is added
@@ -64,7 +61,7 @@ export function shootArms(first, third) {
 	// Include that movement in its path, sampling halfway through the clip's recoil range.
 	const hip = { bones: { [third.mover]: third.moverValues(third.gunMatrix(third.settings.poses.hipfire)) } };
 	const local = { bones: { rightItem: bones.rightItem, firearm: bones.firearm } };
-	const gunAt = t => third.model.matrix('firearm', samplePose([hip, local], t, { v: { recoil: 100 } }));
+	const gunAt = t => third.model.matrix('firearm', samplePose([hip, local, third.sizeLayer], t, { v: { recoil: 100 } })).map(v => v / third.size); // in units of the model
 	const track = (channel, bone) => {
 		const samples = [first, third].map((stage, i) => {
 			if (armBones[i] !== bone) return null;

@@ -4,6 +4,7 @@
 	"name": "AWM",
 	"category": "snipers",
 	"class": "bolt",
+	"realLength": 1230,
 	"scope": "sniper_scope",
 	"usesGunUpRun": false,
 	"cooldownDuration": 0.6,
@@ -37,9 +38,9 @@
 		"mainCameraShake": { "min": 0.04, "max": 0.08, "minTime": 0.05, "maxTime": 0.05 }
 	},
 	"reload": {
-		"swap": { "preset": "sniper.awmReloadSwap", "ticks": 50 },
+		"swap": { "preset": "sniper.awmReloadSwap", "ticks": 35 },
 		"noSwap": { "preset": "sniper.awmReloadNoSwap", "ticks": 32 },
-		"cock": { "preset": "sniper.awmReloadCock", "ticks": 12 }
+		"cock": { "preset": "sniper.awmReloadCock", "ticks": 20 }
 	},
 	"shoot": {
 		"sound": "firearm.awm_shoot",

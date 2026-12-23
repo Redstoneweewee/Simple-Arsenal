@@ -4,6 +4,7 @@
 	"name": "M4A1",
 	"category": "ars",
 	"class": "ar",
+	"realLength": 838,
 	"scope": "m4a1_iron_sight",
 	"usesGunUpRun": true,
 	"combat": {
@@ -38,7 +39,7 @@
 	"reload": {
 		"swap": { "preset": "ar.reloadSwapPubg", "ticks": 35 },
 		"noSwap": { "preset": "ar.reloadNoSwapPubg", "ticks": 18 },
-		"cock": { "preset": "ar.reloadCockPubg", "ticks": 8 }
+		"cock": { "preset": "ar.reloadCockPubg", "ticks": 20 }
 	},
 	"shoot": {
 		"sound": "firearm.m4a1_shoot",

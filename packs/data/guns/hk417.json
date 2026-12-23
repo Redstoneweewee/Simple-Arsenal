@@ -4,6 +4,7 @@
 	"name": "HK417",
 	"category": "ars",
 	"class": "ar",
+	"realLength": 985,
 	"scope": "acog",
 	"usesGunUpRun": true,
 	"combat": {
@@ -38,7 +39,7 @@
 	"reload": {
 		"swap": { "preset": "ar.reloadSwapHeavy", "ticks": 38 },
 		"noSwap": { "preset": "ar.reloadNoSwapHeavy", "ticks": 19 },
-		"cock": { "preset": "ar.reloadCockHeavy", "ticks": 8 }
+		"cock": { "preset": "ar.reloadCockHeavy", "ticks": 20 }
 	},
 	"shoot": {
 		"sound": "firearm.hk417_shoot",

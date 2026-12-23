@@ -333,7 +333,7 @@ const StaticReloadAnimations = {
             animationSounds: [
                 {
                     soundId: "firearm.pistol_reload_magazine_out",
-                    timeout: 16,
+                    timeout: 11,
                     soundRange: 40
                 },
                 {

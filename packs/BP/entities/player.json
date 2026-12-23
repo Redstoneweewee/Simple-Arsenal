@@ -80,9 +80,24 @@
           "default": false,
           "client_sync": true
         },
+        "yes:shot_seq": {
+          "type": "int",
+          "range": [0, 63],
+          "default": 0,
+          "client_sync": true
+        },
         "yes:is_reloading": {
           "type": "bool",
           "default": false,
+          "client_sync": true
+        },
+        "yes:equip_timing": {
+          "type": "int",
+          "range": [
+            5005,
+            500500
+          ],
+          "default": 14021,
           "client_sync": true
         },
         "yes:should_start_cock": {
@@ -102,11 +117,6 @@
           "client_sync": true
         },
         "yes:uses_gun_up_run": {
-          "type": "bool",
-          "default": false,
-          "client_sync": true
-        },
-        "yes:should_keep_bolt_open": {
           "type": "bool",
           "default": false,
           "client_sync": true

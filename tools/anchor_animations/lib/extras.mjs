@@ -1,6 +1,6 @@
-// Animations that are not needed to use a gun: looking at it, drawing it, small movements while standing still.
+// Animations that are not needed to use a gun: looking at it, small movements while standing still.
 //
-// All but `draw` start and end in the hold pose, so they can begin and stop without anybody noticing.
+// All clips start and end in the hold pose, so they can begin and stop without anybody noticing.
 // `sounds` are played by packs/BP/scripts/Flavor.js, which gets their times and the lengths from the generated
 // packs/BP/scripts/3Lists/FlavorList.js. Nothing has to be changed by hand there.
 // The order of FLAVORS is the number in the entity property yes:flavor, starting with 1. From FIRST_FIDGET on they are the small
@@ -9,12 +9,13 @@
 import { boltTrack, near } from './timelines.mjs';
 
 export const FLAVORS = ['inspect', 'check', 'fidget_grip', 'fidget_tap', 'fidget_lift', 'fidget_look', 'fidget_shake'];
+export const SHARED_FLAVORS = ['check', 'fidget_lift', 'fidget_look'];
 export const FIRST_FIDGET = 3;
 const END = Infinity;
 
 export function extraClips(stage) {
 	const s = stage.settings, inspect = { magazine: s.charge?.lift ? inspectBolt : inspectMagazine, p90: inspectTop, pistol: inspectSpin, shotgun: inspectPump }[s.reload];
-	const clips = { inspect: inspect(s), check: check(s), fidget_grip: grip(s), fidget_tap: tap(s), fidget_lift: lift(s), fidget_look: look(s), fidget_shake: shake(s), draw: draw(s) };
+	const clips = { inspect: inspect(s), fidget_grip: grip(s), fidget_tap: tap(s), fidget_shake: shake(s) };
 	clips.inspect.loose = 1.6;
 	for (const clip of Object.values(clips)) for (const side of ['left', 'right'])
 		for (const stay of clip[side] || []) if (stay.to === END) stay.to = clip.length;
@@ -112,15 +113,6 @@ function inspectPump(s) {
 	};
 }
 
-// The trigger was pulled and nothing happened: tips the gun over for a look at the chamber, and shakes it once.
-function check(s) {
-	return {
-		length: 1.5, settle: 0.25,
-		gun: [{ t: 0, pose: 'hold' }, { t: 0.34, pose: 'check' }, { t: 0.95, pose: near(s, 'check', [3, 3, 5, 0, 0.1, 0.2]) }, { t: 1.4, pose: 'hold' }],
-		kicks: [{ t: 0.52, v: [0, 50, 70, 0, 8, 0] }, { t: 0.66, v: [0, -50, -90, 0, -8, 0] }],
-		sounds: []
-	};
-}
 
 // The left hand lets go for a moment and takes a better hold.
 function grip(s) {
@@ -152,25 +144,7 @@ function tap(s) {
 	};
 }
 
-// Weighs the gun: up with the muzzle raised, and a little bounce on the way down.
-function lift(s) {
-	return {
-		length: 1.8, settle: 0.3,
-		gun: [{ t: 0, pose: 'hold' }, { t: 0.5, pose: near(s, 'hold', [-3, 15, 5, -0.3, 1.1, 0.5]) }, { t: 0.95, pose: near(s, 'hold', [1, 4, -3, 0, 0.1, 0.2]) }, { t: 1.25, pose: near(s, 'hold', [0, 9, 1, -0.1, 0.5, 0.2]) }, { t: 1.65, pose: 'hold' }],
-		kicks: [{ t: 0.9, v: [0, 22, 0, 0, 6, 0] }],
-		sounds: []
-	};
-}
 
-// Tips the gun over for a short look at its side, and a little the other way before it goes back.
-function look(s) {
-	return {
-		length: 2.1, settle: 0.3,
-		gun: [{ t: 0, pose: 'hold' }, { t: 0.55, pose: near(s, 'hold', [16, 9, -24, -0.5, 1.0, 0.4]) }, { t: 1.1, pose: near(s, 'hold', [19, 11, -29, -0.6, 1.1, 0.5]) }, { t: 1.55, pose: near(s, 'hold', [-3, 3, 8, 0, 0.2, 0.1]) }, { t: 1.95, pose: 'hold' }],
-		kicks: [],
-		sounds: []
-	};
-}
 
 // The left hand goes down for a moment to shake itself out, and the right one holds the gun alone.
 function shake(s) {
@@ -179,20 +153,6 @@ function shake(s) {
 		gun: [{ t: 0, pose: 'hold' }, { t: 0.5, pose: near(s, 'hold', [3, -7, 6, 0.1, -0.3, 0.4]) }, { t: 1.2, pose: near(s, 'hold', [5, -5, 9, 0.2, -0.2, 0.5]) }, { t: 1.75, pose: near(s, 'hold', [-1, 5, -3, 0, 0.4, 0]) }, { t: 2.05, pose: 'hold' }],
 		kicks: [{ t: 1.58, v: [3, 26, -12, 0, 7, 3] }],
 		left: [{ on: 'grip_left', from: 0, to: 0.25 }, { on: { view: s.belt, reach: s.reach.magazine, size: 1 }, from: 0.75, to: 1.05, arc: [-1, 0, 0] }, { on: 'grip_left', from: 1.6, to: END, arc: [-1, -1, 0] }],
-		sounds: []
-	};
-}
-
-// The right arm lifts the gun from below, turning around its elbow or shoulder, and the left hand takes hold of it. This one is added on top of whatever the player does, so it works
-// from a run or while aiming too. See build.mjs.
-function draw(s) {
-	const { time, from, around } = s.draw;
-	return {
-		length: +(time + 0.35).toFixed(2), settle: 0.2, spring: { frequency: 6.5, damping: 0.5 },
-		around: around || s.shoulders.right, drift: 0,
-		gun: [{ t: 0, pose: from }, { t: time, pose: [0, 0, 0, 0, 0, 0], ease: 'out' }],
-		kicks: [{ t: time * 0.95, v: [0, 45, -35, 0, 0, 0] }],
-		left: [{ on: { view: s.belt, reach: s.reach.magazine, size: 1 }, from: 0, to: time * 0.35 }, { on: 'grip_left', from: time, to: END, arc: [-0.5, -1, 0], ease: 'out' }],
 		sounds: []
 	};
 }

@@ -20,14 +20,12 @@ function aimDetection(player) {
         return;
     }
 
-    if(FirearmUtil.isSwitchingFirearm(player) && player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_aiming)) {
-        renewScopeZoom(player, firearmObject);
-    }
-    else if(FirearmUtil.isHoldingFirearm(player) && 
-            player.isSneaking && 
-            !player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading) && 
-            (!firearmObject.scopeAttribute.stopAimOnCooldown || player.getItemCooldown(firearmItemStack.typeId) === 0)) {
-        tryAddScopeZoom(player, firearmObject);
+    if(player.isSneaking && 
+       !player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading) && 
+       (!firearmObject.scopeAttribute.stopAimOnCooldown || player.getItemCooldown(firearmItemStack.typeId) === 0)) {
+        //Aiming goes on while the guns are swapped: the new one comes up straight into the sights, with its own zoom
+        if(FirearmUtil.isSwitchingFirearm(player)) { renewScopeZoom(player, firearmObject); }
+        else { tryAddScopeZoom(player, firearmObject); }
         //Does not apply night vision for javelin yet
     }
     else {

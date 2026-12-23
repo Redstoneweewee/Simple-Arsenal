@@ -22,6 +22,9 @@ const FirearmObjects = {
         firingMode:             Enums.FiringModes.Auto,
         firingRate:             600,
         usesGunUpRun:           true,
+        holsterDuration:        0.25,
+        drawDuration:           0.38,
+        cooldownDuration:       0,
         bulletsPerShot:         1,
         normalBulletDamage:     1.5,
         headshotBulletDamage:   10,
@@ -33,7 +36,7 @@ const FirearmObjects = {
         animationAttributes: [
             new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadSwapMedium, scaleDurationToValue: 30 }),
             new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadNoSwapMedium, scaleDurationToValue: 15 }),
-            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadCockLight, scaleDurationToValue: 8 }),
+            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadCockLight, scaleDurationToValue: 20 }),
             new NormalAnimation({ staticAnimation: StaticShootAnimations["ak47"] })
         ],
         magazineAttribute: new Def.MagazineAttribute({
@@ -71,6 +74,9 @@ const FirearmObjects = {
         firingMode:             Enums.FiringModes.Auto,
         firingRate:             600,
         usesGunUpRun:           true,
+        holsterDuration:        0.25,
+        drawDuration:           0.38,
+        cooldownDuration:       0,
         bulletsPerShot:         1,
         normalBulletDamage:     2,
         headshotBulletDamage:   12,
@@ -82,7 +88,7 @@ const FirearmObjects = {
         animationAttributes: [
             new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadSwapPubg, scaleDurationToValue: 35 }),
             new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadNoSwapPubg, scaleDurationToValue: 18 }),
-            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadCockPubg, scaleDurationToValue: 8 }),
+            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadCockPubg, scaleDurationToValue: 20 }),
             new NormalAnimation({ staticAnimation: StaticShootAnimations["akm"] })
         ],
         magazineAttribute: new Def.MagazineAttribute({
@@ -120,6 +126,9 @@ const FirearmObjects = {
         firingMode:             Enums.FiringModes.Auto,
         firingRate:             960,
         usesGunUpRun:           true,
+        holsterDuration:        0.25,
+        drawDuration:           0.38,
+        cooldownDuration:       0,
         bulletsPerShot:         1,
         normalBulletDamage:     1,
         headshotBulletDamage:   9.5,
@@ -131,7 +140,7 @@ const FirearmObjects = {
         animationAttributes: [
             new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadSwapPubg, scaleDurationToValue: 35 }),
             new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadNoSwapPubg, scaleDurationToValue: 18 }),
-            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadCockPubg, scaleDurationToValue: 8 }),
+            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadCockPubg, scaleDurationToValue: 20 }),
             new NormalAnimation({ staticAnimation: StaticShootAnimations["m4a1"] })
         ],
         magazineAttribute: new Def.MagazineAttribute({
@@ -169,6 +178,9 @@ const FirearmObjects = {
         firingMode:             Enums.FiringModes.Semi,
         firingRate:             0,
         usesGunUpRun:           true,
+        holsterDuration:        0.25,
+        drawDuration:           0.38,
+        cooldownDuration:       0,
         bulletsPerShot:         1,
         normalBulletDamage:     4,
         headshotBulletDamage:   20,
@@ -180,7 +192,7 @@ const FirearmObjects = {
         animationAttributes: [
             new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadSwapMedium, scaleDurationToValue: 38 }),
             new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadNoSwapMedium, scaleDurationToValue: 19 }),
-            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadCockLight, scaleDurationToValue: 8 }),
+            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadCockLight, scaleDurationToValue: 20 }),
             new NormalAnimation({ staticAnimation: StaticShootAnimations["ar15"] })
         ],
         magazineAttribute: new Def.MagazineAttribute({
@@ -223,6 +235,9 @@ const FirearmObjects = {
         firingMode:             Enums.FiringModes.Semi,
         firingRate:             0,
         usesGunUpRun:           true,
+        holsterDuration:        0.25,
+        drawDuration:           0.38,
+        cooldownDuration:       0,
         bulletsPerShot:         1,
         normalBulletDamage:     5,
         headshotBulletDamage:   20,
@@ -234,7 +249,7 @@ const FirearmObjects = {
         animationAttributes: [
             new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadSwapHeavy, scaleDurationToValue: 38 }),
             new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadNoSwapHeavy, scaleDurationToValue: 19 }),
-            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadCockHeavy, scaleDurationToValue: 8 }),
+            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadCockHeavy, scaleDurationToValue: 20 }),
             new NormalAnimation({ staticAnimation: StaticShootAnimations["hk417"] }),
             new NormalAnimation({ staticAnimation: StaticOtherAnimations.switchFiringModeToSemi }),
             new NormalAnimation({ staticAnimation: StaticOtherAnimations.switchFiringModeToAuto })
@@ -283,6 +298,9 @@ const FirearmObjects = {
         firingMode:             Enums.FiringModes.Semi,
         firingRate:             0,
         usesGunUpRun:           false,
+        holsterDuration:        0.45,
+        drawDuration:           0.45,
+        cooldownDuration:       1,
         bulletsPerShot:         1,
         normalBulletDamage:     18,
         headshotBulletDamage:   40,
@@ -292,9 +310,9 @@ const FirearmObjects = {
         minSpreadDegrees:       0,
         maxSpreadDegrees:       0,
         animationAttributes: [
-            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadSwapHeavy, scaleDurationToValue: 38 }),
+            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadSwapHeavy, scaleDurationToValue: 30 }),
             new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadNoSwapHeavy, scaleDurationToValue: 28 }),
-            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.sniper.sniperReloadCock, scaleDurationToValue: 12 }),
+            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.sniper.sniperReloadCock, scaleDurationToValue: 20 }),
             new NormalAnimation({ staticAnimation: StaticShootAnimations["mk13_with_ammo"] }),
             new NormalAnimation({ staticAnimation: StaticShootAnimations["mk13_out_of_ammo"] }),
             new NormalAnimation({ staticAnimation: StaticOtherAnimations.switchScopeZoomToDefault }),
@@ -335,6 +353,9 @@ const FirearmObjects = {
         firingMode:             Enums.FiringModes.Semi,
         firingRate:             0,
         usesGunUpRun:           false,
+        holsterDuration:        0.45,
+        drawDuration:           0.45,
+        cooldownDuration:       0.6,
         bulletsPerShot:         1,
         normalBulletDamage:     12,
         headshotBulletDamage:   20,
@@ -344,9 +365,9 @@ const FirearmObjects = {
         minSpreadDegrees:       0.1,
         maxSpreadDegrees:       0.3,
         animationAttributes: [
-            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.sniper.awmReloadSwap, scaleDurationToValue: 50 }),
+            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.sniper.awmReloadSwap, scaleDurationToValue: 35 }),
             new ScaledAnimation({ staticAnimation: StaticReloadAnimations.sniper.awmReloadNoSwap, scaleDurationToValue: 32 }),
-            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.sniper.awmReloadCock, scaleDurationToValue: 12 }),
+            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.sniper.awmReloadCock, scaleDurationToValue: 20 }),
             new NormalAnimation({ staticAnimation: StaticShootAnimations["awm_with_ammo"] }),
             new NormalAnimation({ staticAnimation: StaticShootAnimations["awm_out_of_ammo"] })
         ],
@@ -385,6 +406,9 @@ const FirearmObjects = {
         firingMode:             Enums.FiringModes.Auto,
         firingRate:             1200,
         usesGunUpRun:           false,
+        holsterDuration:        0.2,
+        drawDuration:           0.3,
+        cooldownDuration:       0,
         bulletsPerShot:         1,
         normalBulletDamage:     1,
         headshotBulletDamage:   6,
@@ -396,7 +420,7 @@ const FirearmObjects = {
         animationAttributes: [
             new ScaledAnimation({ staticAnimation: StaticReloadAnimations.smg.p90ReloadSwap, scaleDurationToValue: 34 }),
             new ScaledAnimation({ staticAnimation: StaticReloadAnimations.smg.p90ReloadNoSwap, scaleDurationToValue: 17 }),
-            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.smg.p90ReloadCock, scaleDurationToValue: 8 }),
+            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.smg.p90ReloadCock, scaleDurationToValue: 15 }),
             new NormalAnimation({ staticAnimation: StaticShootAnimations["p90"] })
         ],
         magazineAttribute: new Def.MagazineAttribute({
@@ -434,6 +458,9 @@ const FirearmObjects = {
         firingMode:             Enums.FiringModes.Auto,
         firingRate:             540,
         usesGunUpRun:           true,
+        holsterDuration:        0.2,
+        drawDuration:           0.3,
+        cooldownDuration:       0,
         bulletsPerShot:         1,
         normalBulletDamage:     2,
         headshotBulletDamage:   8,
@@ -444,7 +471,7 @@ const FirearmObjects = {
         maxSpreadDegrees:       0.8,
         animationAttributes: [
             new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadSwapLight, scaleDurationToValue: 26 }),
-            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadNoSwapLight, scaleDurationToValue: 13 }),
+            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadNoSwapLight, scaleDurationToValue: 15 }),
             new NormalAnimation({ staticAnimation: StaticShootAnimations["ump45"] })
         ],
         magazineAttribute: new Def.MagazineAttribute({
@@ -482,6 +509,9 @@ const FirearmObjects = {
         firingMode:             Enums.FiringModes.Semi,
         firingRate:             0,
         usesGunUpRun:           false,
+        holsterDuration:        0.2,
+        drawDuration:           0.3,
+        cooldownDuration:       0,
         bulletsPerShot:         1,
         normalBulletDamage:     4.5,
         headshotBulletDamage:   12,
@@ -493,7 +523,7 @@ const FirearmObjects = {
         animationAttributes: [
             new ScaledAnimation({ staticAnimation: StaticReloadAnimations.pistol.reloadSwap, scaleDurationToValue: 30 }),
             new ScaledAnimation({ staticAnimation: StaticReloadAnimations.pistol.reloadNoSwap, scaleDurationToValue: 15 }),
-            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.pistol.reloadCock, scaleDurationToValue: 8 }),
+            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.pistol.reloadCock, scaleDurationToValue: 15 }),
             new NormalAnimation({ staticAnimation: StaticShootAnimations["desert_eagle_with_ammo"] }),
             new NormalAnimation({ staticAnimation: StaticShootAnimations["desert_eagle_out_of_ammo"] })
         ],
@@ -532,6 +562,9 @@ const FirearmObjects = {
         firingMode:             Enums.FiringModes.Semi,
         firingRate:             0,
         usesGunUpRun:           false,
+        holsterDuration:        0.35,
+        drawDuration:           0.38,
+        cooldownDuration:       0.75,
         bulletsPerShot:         8,
         normalBulletDamage:     1,
         headshotBulletDamage:   3,
@@ -542,7 +575,7 @@ const FirearmObjects = {
         maxSpreadDegrees:       1.5,
         animationAttributes: [
             new ScaledAnimation({ staticAnimation: StaticReloadAnimations.shotgun.shotgunReload, scaleDurationToValue: 15 }),
-            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.shotgun.shotgunReloadCock, scaleDurationToValue: 8 }),
+            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.shotgun.shotgunReloadCock, scaleDurationToValue: 10 }),
             new NormalAnimation({ staticAnimation: StaticShootAnimations["remington870_with_ammo"] }),
             new NormalAnimation({ staticAnimation: StaticShootAnimations["remington870_out_of_ammo"] })
         ],

@@ -62,7 +62,7 @@ export class Model {
 const deg = Math.PI / 180;
 const MATH = {
 	cos: x => Math.cos(x * deg), sin: x => Math.sin(x * deg), atan: x => Math.atan(x) / deg,
-	pow: Math.pow, sqrt: Math.sqrt, abs: Math.abs, exp: Math.exp, min: Math.min, max: Math.max,
+	pow: Math.pow, sqrt: Math.sqrt, abs: Math.abs, exp: Math.exp, min: Math.min, max: Math.max, floor: Math.floor,
 	clamp: (x, a, b) => Math.max(a, Math.min(b, x)), mod: (a, b) => a % b, lerp: (a, b, t) => a + (b - a) * t
 };
 const cache = new Map();
@@ -121,7 +121,7 @@ export function samplePose(animations, time, vars = {}) {
 			const out = pose[bone] ??= {};
 			for (const [channel, track] of Object.entries(channels)) {
 				const value = sampleTrack(track, time, env);
-				out[channel] = channel !== 'scale' && out[channel] && !anim.override_previous_animation ? add(out[channel], value) : value;
+				out[channel] = !out[channel] || anim.override_previous_animation ? value : channel === 'scale' ? out[channel].map((v, i) => v * value[i]) : add(out[channel], value);
 			}
 		}
 	}
