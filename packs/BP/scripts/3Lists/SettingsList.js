@@ -9,7 +9,7 @@ import { SettingsUtil, TypeUtil } from '../UtilitiesInit.js';
  * @returns {boolean}
  */
 function craftingRecipesAvailabilityTest() {
-    return true;
+    return false;
 } //not necessary if a DLC download is not needed
 
 

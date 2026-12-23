@@ -397,6 +397,7 @@ console.log("Firearms initialized with no errors.");
 // ---------------- 6. BP scripts: CraftingList.js (FirearmCraftingObjects) ----------------
 function syncCraftingList() {
 	const file = path.join(BP, 'scripts/3Lists/CraftingList.js');
+	if (!fs.existsSync(file)) return false; // the base pack has no crafting recipes
 	const old = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 	const craftEntries = guns.filter(g => g.crafting?.length).map(g => {
 		const items = g.crafting.map(c => `            new Def.CraftingItem({ customMaterial: CustomMaterials.${c.material}, amount: ${c.amount} })`).join(',\n');
