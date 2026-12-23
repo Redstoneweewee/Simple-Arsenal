@@ -7,9 +7,11 @@
 # Where each value goes is explained in .claude/skills/shared-settings/SKILL.md
 # Only numbers are allowed. 20 ticks = 1 second.
 
-# How the gun swings from side to side while walking and sprinting. The crosshair swings with it.
+# How fast the gun swings while walking and sprinting. The crosshair swings with it.
 gun_swing:
-  speed: 28.6275              # higher = faster. Degrees for each 1 of query.modified_distance_moved
+  walk_speed: 486             # degrees per second, 360 = one full swing to both sides
+  sprint_speed: 648
+  start_stop_speed: 14        # higher = the swing starts and stops faster
   catch_up_seconds: 0.1       # how fast the client corrects small differences with the server
 
 # The floating crosshair. Bullets go where it is, so the scripts and the resource pack need the same numbers.
@@ -17,11 +19,12 @@ crosshair:
   turn_lag_seconds: 0.08      # how far it trails behind when turning: the distance the view turns in this time
   turn_smooth_seconds: 0.08   # higher = softer start and stop of the trailing
   turn_lag_max_degrees: 3.5   # the furthest it can trail, however fast you turn
-  walk_swing_degrees: 0.7     # how far it swings to each side while walking
-  walk_swing_height: 0.6      # up and down compared to the sides. 0 = only from side to side
-  sprint_swing_degrees: 1.5
-  sprint_swing_height: 0.26
-  swing_smooth_seconds: 0.15  # how fast the swing starts, stops and changes between walking and sprinting
+  # The path of the swing comes from the gun animations (tools/build_guns.mjs). These are only the sizes: how far it goes
+  # from the middle at most.
+  walk_swing_degrees: 0.7     # walking, and after shooting
+  sprint_swing_degrees: 1.5   # sprinting
+  gun_up_swing_degrees: 1.8   # sprinting with the gun up (usesGunUpRun in packs/data/guns)
+  swing_smooth_seconds: 0.07  # how fast it changes from one path to another. The gun needs 0.2 seconds in total
 
 # How long the gun stays up after shooting, before it goes back to the normal or sprinting pose
 hipfire:

@@ -14,7 +14,7 @@ const crosshairEntityId = "yes:crosshair_entity";
 const CrosshairProperties = {
     visible:     "yes:visible",
     spread:      "yes:spread",       //degrees, the radius of the gap in the middle
-    sway:        "yes:sway",         //the phase of the swing in degrees + 360*BobStates
+    sway:        "yes:sway",         //the phase of the swing in degrees + 360*GunClips + 1440 while sprinting
     strideSpeed: "yes:stride_speed"  //how fast it swings, see nextStrideSpeed() in CrosshairMotion.js
 }
 

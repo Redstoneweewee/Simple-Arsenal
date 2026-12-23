@@ -1,7 +1,9 @@
 // Made by tools/shared_settings/apply.mjs, don't change it here: change packs/data/shared_settings/settings.yaml
 const SharedSettings = {
     "gun_swing": {
-        "speed": 28.6275,
+        "walk_speed": 486,
+        "sprint_speed": 648,
+        "start_stop_speed": 14,
         "catch_up_seconds": 0.1
     },
     "crosshair": {
@@ -9,10 +11,9 @@ const SharedSettings = {
         "turn_smooth_seconds": 0.08,
         "turn_lag_max_degrees": 3.5,
         "walk_swing_degrees": 0.7,
-        "walk_swing_height": 0.6,
         "sprint_swing_degrees": 1.5,
-        "sprint_swing_height": 0.26,
-        "swing_smooth_seconds": 0.15
+        "gun_up_swing_degrees": 1.8,
+        "swing_smooth_seconds": 0.07
     },
     "hipfire": {
         "stay_seconds": 2.5

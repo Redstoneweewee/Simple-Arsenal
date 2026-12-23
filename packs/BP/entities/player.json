@@ -85,7 +85,7 @@
           "type": "int",
           "range": [
             0,
-            1080
+            2880
           ],
           "default": 0,
           "client_sync": true

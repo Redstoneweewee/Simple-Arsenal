@@ -20,7 +20,7 @@
 				},
 				"yes:sway": {
 					"type": "int",
-					"range": [0, 1080],
+					"range": [0, 2880],
 					"default": 0,
 					"client_sync": true
 				},

@@ -26,6 +26,7 @@ python -I tests/harness/bds.py exec "say hi" --wait 3   # ad-hoc console command
   The profiler logs every call, so absolute times are inflated. Compare runs against each other,
   and read rankings rather than exact milliseconds.
 - `node tests/crosshair/compare.mjs` runs the crosshair's Molang (`crosshair_entity.json`) with its server code
-  (`CrosshairMotion.js`) and fails if the drawn crosshair and the bullets drift apart. Run it after changing either.
+  (`CrosshairMotion.js`) and fails if the drawn crosshair and the bullets drift apart, or if the crosshair doesn't move like the guns do on
+  the screen in their generated animations. Run it after changing any of them.
 - `node tools/shared_settings/apply.mjs --check` fails if a value that scripts and JSON files share isn't the same
   everywhere. The values are in `packs/data/shared_settings/settings.yaml`.

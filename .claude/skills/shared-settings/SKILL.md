@@ -52,10 +52,14 @@ The gun and the crosshair move together when the player walks or sprints.
 
 | Setting | Effect | Locations |
 |---|---|---|
-| `gun_swing.speed` | The speed of the swing. A higher value is faster. | Motion script. Player entity: `v.set_swing_speed`. Crosshair entity: `v.set_swing_speed`. |
+| `gun_swing.walk_speed` | The speed of the swing when the player walks, in degrees each second. | Motion script. Player entity and crosshair entity: `v.set_walk_speed`. |
+| `gun_swing.sprint_speed` | The speed of the swing when the player sprints. | Motion script. Player entity and crosshair entity: `v.set_sprint_speed`. |
+| `gun_swing.start_stop_speed` | How fast the swing starts and stops. A higher value is faster. | Motion script. Player entity and crosshair entity: `v.set_swing_start`. |
 | `gun_swing.catch_up_seconds` | The time that the client uses to correct its swing position. | Player entity: `v.set_swing_catch_up`. Crosshair entity: `v.set_swing_catch_up`. |
 
-The player entity calculates `v.swing_phase`. The variables `v.tcos02_fast` and `v.tcos0_fast` use this phase. The gun animations use these two variables. The server sends the correction in the property `yes:gun_swing`.
+The player entity calculates `v.stride_angle`. The gun animations use this angle. The server sends the correction in the property `yes:gun_swing`.
+
+If you change a speed, change `WALK_HZ` or `SPRINT_HZ` in `tools/anchor_animations/lib/rig.mjs` also (speed / 360). Then run `node tools/anchor_animations/check.mjs`.
 
 ### Crosshair
 
@@ -66,13 +70,12 @@ The server uses these values to aim the bullets. The client uses them to show th
 | `crosshair.turn_lag_seconds` | The distance that the crosshair stays behind when the player turns. | Motion script. Crosshair entity: `v.set_turn_lag`. |
 | `crosshair.turn_smooth_seconds` | The time to start and to stop this movement. | Motion script. Crosshair entity: `v.set_turn_smooth`. |
 | `crosshair.turn_lag_max_degrees` | The maximum distance that the crosshair stays behind. | Motion script. Crosshair entity: `v.set_turn_lag_max`. |
-| `crosshair.walk_swing_degrees` | The swing to each side when the player walks. | Motion script. Crosshair entity: `v.set_walk_swing`. |
-| `crosshair.walk_swing_height` | The vertical part of the walk swing. | Motion script. Crosshair entity: `v.set_walk_height`. |
-| `crosshair.sprint_swing_degrees` | The swing to each side when the player sprints. | Motion script. Crosshair entity: `v.set_sprint_swing`. |
-| `crosshair.sprint_swing_height` | The vertical part of the sprint swing. | Motion script. Crosshair entity: `v.set_sprint_height`. |
-| `crosshair.swing_smooth_seconds` | The time to change between no swing, walk swing, and sprint swing. | Motion script. Crosshair entity: `v.set_swing_smooth`. |
+| `crosshair.walk_swing_degrees` | The size of the swing when the player walks, and after a shot. | Motion script. Crosshair entity: `v.set_walk_swing`. |
+| `crosshair.sprint_swing_degrees` | The size of the swing when the player sprints. | Motion script. Crosshair entity: `v.set_sprint_swing`. |
+| `crosshair.gun_up_swing_degrees` | The size of the swing when the player sprints with the gun up. | Motion script. Crosshair entity: `v.set_gun_up_swing`. |
+| `crosshair.swing_smooth_seconds` | The time to change from the path of one animation to the path of a different animation. | Motion script. Crosshair entity: `v.set_swing_smooth`. |
 
-The swing direction is not a setting. It is in two locations: `getSwing()` in the motion script, and `v.x` and `v.y` in the crosshair entity. The direction agrees with the `bob_pivot` bone in `packs/RP/animations/firearm/1animation.firearm_first_person.json`. If you change that bone, change the two locations also.
+The path of the swing is not a setting. The tool `tools/build_guns.mjs` calculates it from the first-person animations. It writes the path in `packs/BP/scripts/Crosshair/GunPaths.js` and in `v.path_x` and `v.path_y` of the crosshair entity. If you change the movement in `tools/anchor_animations`, run `node tools/build_guns.mjs`. Do not change the path directly.
 
 The game shows the crosshair entity two frames after the gun. Thus, `v.sway_shown` in the crosshair entity calculates the position two frames ahead. Do not remove this calculation.
 

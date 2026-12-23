@@ -50,18 +50,20 @@ function targets() {
     const molang = (file, variable, setting) => add(file, setting, `"v\\.${variable} = ${number};"`);
 
     const player = "RP/entity/player.entity.json", crosshair = "RP/entity/crosshair_entity.json";
-    molang(player, "set_swing_speed", "gun_swing.speed");
+    for (const file of [player, crosshair]) {
+        molang(file, "set_walk_speed", "gun_swing.walk_speed");
+        molang(file, "set_sprint_speed", "gun_swing.sprint_speed");
+        molang(file, "set_swing_start", "gun_swing.start_stop_speed");
+    }
     molang(player, "set_swing_catch_up", "gun_swing.catch_up_seconds");
     molang(player, "set_hipfire_stay", "hipfire.stay_seconds");
-    molang(crosshair, "set_swing_speed", "gun_swing.speed");
     molang(crosshair, "set_swing_catch_up", "gun_swing.catch_up_seconds");
     molang(crosshair, "set_turn_lag", "crosshair.turn_lag_seconds");
     molang(crosshair, "set_turn_smooth", "crosshair.turn_smooth_seconds");
     molang(crosshair, "set_turn_lag_max", "crosshair.turn_lag_max_degrees");
     molang(crosshair, "set_walk_swing", "crosshair.walk_swing_degrees");
-    molang(crosshair, "set_walk_height", "crosshair.walk_swing_height");
     molang(crosshair, "set_sprint_swing", "crosshair.sprint_swing_degrees");
-    molang(crosshair, "set_sprint_height", "crosshair.sprint_swing_height");
+    molang(crosshair, "set_gun_up_swing", "crosshair.gun_up_swing_degrees");
     molang(crosshair, "set_swing_smooth", "crosshair.swing_smooth_seconds");
 
     const maximum = (property) => `"yes:${property}":\\s*\\{[^}]*?"range":\\s*\\[\\s*[\\d.]+,\\s*${number}`;

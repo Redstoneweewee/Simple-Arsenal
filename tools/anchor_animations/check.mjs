@@ -204,8 +204,9 @@ for (const fps of [20, 60, 144]) {
 
 // Run the actual client expressions at different frame rates, including the fade after stopping.
 const stride = entity.scripts.pre_animation.map(line => line.match(/^v\.((?:stride|step)_\w+)\s*=\s*(.+);$/)).filter(Boolean);
+const strideSettings = Object.fromEntries(entity.scripts.initialize.map(line => line.match(/^v\.(set_\w+)\s*=\s*([\d.]+);$/)).filter(Boolean).map(([, name, value]) => [name, +value]));
 for (const fps of [20, 30, 60, 144]) for (const running of [0, 1]) {
-	const v = { stride_time: 0, stride_angle: 0, stride_weight: 1, is_running: running };
+	const v = { ...strideSettings, stride_time: 0, stride_angle: 0, stride_weight: 1, is_running: running };
 	const q = { delta_time: 1 / fps, modified_move_speed: 1 };
 	const hz = running ? SPRINT_HZ : WALK_HZ;
 	for (let i = 1; i <= 3 * fps; i++) {
@@ -224,7 +225,7 @@ for (const fps of [20, 30, 60, 144]) for (const running of [0, 1]) {
 // A pause, duplicate update or clock reset must not send the arms through a whole stride.
 // Keep the phase continuous across walk/sprint switches, even with speed effects.
 {
-	const v = { stride_time: 1, stride_angle: 350, stride_weight: 1 };
+	const v = { ...strideSettings, stride_time: 1, stride_angle: 350, stride_weight: 1 };
 	for (const [time, running, elapsed] of [[1.01, 0, 0.01], [1.02, 1, 0.01], [1.02, 1, 0], [1.4, 1, 0.05], [1.41, 1, 0.01], [0, 1, 0], [0.01, 0, 0.01]]) {
 		const q = { life_time: time, delta_time: Math.max(0.01, time - v.stride_time), modified_move_speed: 2 };
 		v.is_running = running;
@@ -237,7 +238,7 @@ for (const fps of [20, 30, 60, 144]) for (const running of [0, 1]) {
 // While sprinting, the game also draws the small player in the corner of the screen. It runs the same expressions once more per
 // frame, on the same variables but with a life_time of its own. That must neither speed up nor stop the cycle.
 for (const fps of [60, 144, 240]) for (const flagged of [0, 1]) for (const offset of [0, 0.05]) {
-	const v = { stride_time: 0, stride_angle: 0, stride_weight: 1, is_running: 1 };
+	const v = { ...strideSettings, stride_time: 0, stride_angle: 0, stride_weight: 1, is_running: 1 };
 	let turned = 0;
 	for (let i = 1; i <= 5 * fps; i++) for (const doll of [0, 1]) {
 		const before = v.stride_angle, life_time = doll ? Math.floor(i / fps * 20 + 1e-9) / 20 + offset : i / fps;

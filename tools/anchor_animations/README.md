@@ -106,7 +106,10 @@ advances at 1.8 cycles per second at full sprint and 1.35 while walking at full 
 player time counts, so repeated evaluations at the same timestamp cannot advance the wave. The small player that the game draws in the
 corner while sprinting runs the same expressions with a slightly different `q.life_time`; it must not touch the clock, or the sprint
 runs too fast (1.7 times was measured in game). After a stall the arms advance by at most 50 ms instead of catching up in a single frame. A smoothed
-speed controls both cadence and amplitude.
+speed controls both cadence and amplitude. The server runs the same clock and corrects this one (`v.swing_error`), because the
+crosshair and the bullets swing together with the gun. Their path on the screen comes from these animations: `lib/screen_path.mjs`
+measures it and `tools/build_guns.mjs` writes it into `GunPaths.js` and `crosshair_entity.json`. The speeds are in
+`packs/data/shared_settings/settings.yaml`; `SPRINT_HZ` and `WALK_HZ` in `lib/rig.mjs` have to match them.
 The generator samples a full turn and fits sine and cosine terms for the stride and each footfall. In `swing`,
 `back` controls the outward sweep, `pass` shapes the return path, `step` adds lift twice per stride and
 `delay` shifts the free arm in degrees. Third person has its own offsets around the shoulder.

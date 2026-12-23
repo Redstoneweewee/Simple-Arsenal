@@ -7,14 +7,14 @@ import { FirearmTypeIds } from '../1Enums/FirearmEnums.js';
 import { FirearmUtil, ItemUtil } from '../Utilities.js';
 import { TypeUtil } from '../UtilitiesInit.js';
 import { CrosshairProperties, followPlayer, hideCrosshairEntities } from './CrosshairEntity.js';
-import { BobStates, CrosshairConfig, createMotionState, getSeenOffset, stepMotion } from './CrosshairMotion.js';
+import { CrosshairConfig, GunClips, createMotionState, getSeenOffset, getSwayToSend, stepMotion } from './CrosshairMotion.js';
 
 /**
  * Floating crosshair: it trails behind when turning, swings when moving, and its size is the bullet spread.
  * The resource pack draws it (RP/entity/crosshair_entity.json), this file tells the bullets where it is.
  */
 
-/** The same as CrosshairProperties.sway, but on the player: the gun swings with it (v.swing_phase in RP/entity/player.entity.json) */
+/** The same as CrosshairProperties.sway, but on the player: the gun swings with it (v.stride_angle in RP/entity/player.entity.json) */
 const gunSwingProperty = "yes:gun_swing";
 
 const secondsPerTick = 0.05;
@@ -22,8 +22,9 @@ const resetAfterTicks = 5;       //too long without an update (just pulled out t
 //smaller changes aren't visible and aren't worth a packet
 const degreeStep = 0.02;
 const strideStep = 0.01;
-const swaySyncTicks = 10;        //the client swings on its own, it only needs a correction sometimes
 const minMoveSpeed = 0.03;       //blocks per tick
+//The client lifts the gun after sprinting for 1 second (v.run_time). It takes 2 ticks to hear that it sprints and to answer
+const gunUpAfterSeconds = 0.9;
 
 /**
  * @typedef {{
@@ -33,8 +34,8 @@ const minMoveSpeed = 0.03;       //blocks per tick
  * spread: number,
  * entityIds: string,
  * sent: Map<string, number>,
- * sentBob: number,
- * sentSwayTick: number
+ * sprintSeconds: number,
+ * sentSway: import('./CrosshairMotion.js').SentSway | undefined
  * }} PlayerCrosshair
  */
 
@@ -79,7 +80,7 @@ function renewCrosshair(player, firearm) {
     let crosshair = crosshairs.get(player.id);
     if(crosshair !== undefined && crosshair.tick === tick) { return crosshair; }
     if(crosshair === undefined || tick - crosshair.tick > resetAfterTicks) {
-        crosshair = { motion: createMotionState(rotation.y, rotation.x), tick: tick-1, location: player.location, spread: 0, entityIds: "", sent: new Map(), sentBob: -1, sentSwayTick: 0 };
+        crosshair = { motion: createMotionState(rotation.y, rotation.x), tick: tick-1, location: player.location, spread: 0, entityIds: "", sent: new Map(), sprintSeconds: 0, sentSway: undefined };
         crosshairs.set(player.id, crosshair);
     }
 
@@ -87,7 +88,7 @@ function renewCrosshair(player, firearm) {
     const isOnGround = player.isOnGround;
     const velocity = player.getVelocity();
     const isMoving = velocity.x*velocity.x + velocity.z*velocity.z > minMoveSpeed*minMoveSpeed;
-    const movement = !isMoving ? BobStates.none : player.isSprinting ? BobStates.run : BobStates.walk;
+    const movement = !isMoving ? 0 : player.isSprinting ? 2 : 1;
 
     const ticks = tick - crosshair.tick;
     const location = player.location;
@@ -101,7 +102,8 @@ function renewCrosshair(player, firearm) {
     stepMotion(crosshair.motion, {
         yaw: rotation.y,
         pitch: rotation.x,
-        bobState: !isOnGround ? BobStates.none : movement === BobStates.run && !isInSprintPose(player) ? BobStates.walk : movement,
+        clip: getGunClip(player, firearm, crosshair, ticks*secondsPerTick),
+        isSprinting: player.isSprinting,
         blocksPerTick: distance/ticks,
         movementSpread: movementSpread
     }, ticks*secondsPerTick);
@@ -127,7 +129,7 @@ function sendToClient(player, crosshair, isVisible) {
     if(ids !== crosshair.entityIds) { //new ones don't know anything yet
         crosshair.entityIds = ids;
         crosshair.sent.clear();
-        crosshair.sentBob = -1;
+        crosshair.sentSway = undefined;
     }
     const visible = isVisible && player.getGameMode() !== GameMode.spectator;
     for(const entity of both) {
@@ -137,13 +139,11 @@ function sendToClient(player, crosshair, isVisible) {
     sendIfChanged(both, crosshair, CrosshairProperties.spread, crosshair.spread, degreeStep);
     sendIfChanged(both, crosshair, CrosshairProperties.strideSpeed, crosshair.motion.strideSpeed, strideStep);
 
-    const { bobState, bobPhase } = crosshair.motion;
-    if(bobState !== crosshair.sentBob || (bobState !== BobStates.none && crosshair.tick - crosshair.sentSwayTick >= swaySyncTicks)) {
-        const sway = Math.floor(bobPhase) + 360*bobState;
-        both.forEach(entity => entity.setProperty(CrosshairProperties.sway, sway));
-        player.setProperty(gunSwingProperty, sway); //in the same tick, so the gun and the crosshair stay together
-        crosshair.sentBob = bobState;
-        crosshair.sentSwayTick = crosshair.tick;
+    const next = getSwayToSend(crosshair.motion, crosshair.sentSway, crosshair.tick);
+    if(next !== undefined) {
+        both.forEach(entity => entity.setProperty(CrosshairProperties.sway, next.sway));
+        player.setProperty(gunSwingProperty, next.sway); //in the same tick, so the gun and the crosshair stay together
+        crosshair.sentSway = next.sent;
     }
 }
 
@@ -170,16 +170,27 @@ function isAimingFirearm(player) {
 }
 
 /**
- * While sprinting, the gun only goes into the sprinting pose when it isn't used (hold_run_state in controller.animation.firearms.json)
+ * Which animation the gun plays, with the same rules as the states in controller.animation.firearms.json
  * @param {Player} player
- * @returns {boolean}
+ * @param {Firearm} firearm
+ * @param {PlayerCrosshair} crosshair
+ * @param {number} seconds since the last time
+ * @returns {number} one of GunClips
  */
-function isInSprintPose(player) {
+function getGunClip(player, firearm, crosshair, seconds) {
     const properties = Global.PlayerDynamicProperties;
+    const isReloading = player.getDynamicProperty(properties.animation.is_reloading) === true;
     const ticksSinceShot = system.currentTick - Number(player.getDynamicProperty(properties.script.lastShootTick) ?? -Infinity);
-    return ticksSinceShot > SharedSettings.hipfire.stay_seconds*20
-        && player.getDynamicProperty(properties.animation.is_shooting) !== true
-        && player.getDynamicProperty(properties.animation.is_reloading) !== true;
+    const isUp = ticksSinceShot <= SharedSettings.hipfire.stay_seconds*20 || player.getDynamicProperty(properties.animation.is_shooting) === true;
+
+    if(isReloading || isUp || !player.isSprinting || !firearm.usesGunUpRun || isAimingFirearm(player)) { crosshair.sprintSeconds = 0; }
+    //a gun that's being pulled out isn't lifted before that is done
+    else if(crosshair.sprintSeconds >= gunUpAfterSeconds || player.getDynamicProperty(properties.script.isEquipping) !== true) { crosshair.sprintSeconds += seconds; }
+
+    if(isReloading)       { return GunClips.hold; }
+    if(isUp)              { return GunClips.hipfire; }
+    if(!player.isSprinting) { return GunClips.hold; }
+    return crosshair.sprintSeconds >= gunUpAfterSeconds ? GunClips.runHigh : GunClips.run;
 }
 
 /**

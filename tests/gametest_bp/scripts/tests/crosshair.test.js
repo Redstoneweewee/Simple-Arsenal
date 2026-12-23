@@ -11,7 +11,8 @@ const prop = (sp, name) => {
     return values[0];
 };
 const spread = (sp) => prop(sp, "yes:spread");
-const sway = (sp) => prop(sp, "yes:sway"); // phase + 360 * (0 standing, 1 walking, 2 running)
+const sway = (sp) => prop(sp, "yes:sway"); // phase + 360 * the animation of the gun + 1440 while sprinting
+const clip = (sp) => ["hold", "hipfire", "run", "runHigh"][Math.floor(sway(sp) / 360) % 4];
 const near = (actual, expected, what) => {
     if (Math.abs(actual - expected) > 0.011) { throw new Error(`${what}: expected about ${expected}, got ${actual}`); }
 };
@@ -22,7 +23,9 @@ satest("crosshair_still_is_min_spread", async (test) => {
     await test.idle(30);
     near(spread(sp), 1, "remington870 spread");
     test.assert(prop(sp, "yes:visible") === true, "should be visible");
-    test.assert(sway(sp) < 360, `should not swing (${sway(sp)})`);
+    const before = sway(sp);
+    await test.idle(20);
+    test.assert(sway(sp) === before && before < 360, `should not swing (${before}, ${sway(sp)})`);
 });
 
 // Walking and running widen it and make it swing, stopping undoes both.
@@ -41,12 +44,38 @@ satest("crosshair_moves_with_player", async (test) => {
     }
     sp.stopMoving();
     test.assert(walk > 0.4, `spread while moving ${walk} should be above 0.4`);
-    const swings = [...sways].filter((s) => s >= 360).length;
-    test.assert(swings >= 2 && swings < 10, `should swing while moving, and sync it sometimes but not every tick (${swings} of 30)`);
+    test.assert(sways.size >= 3 && sways.size < 12, `should swing while moving, and sync it sometimes but not every tick (${sways.size} of 30)`);
     await test.idle(30);
     near(spread(sp), 0.1, "awm spread after stopping");
-    test.assert(sway(sp) < 360, `should stop swinging (${sway(sp)})`);
+    const stopped = sway(sp);
+    await test.idle(20);
+    test.assert(sway(sp) === stopped, `should stop swinging (${stopped}, ${sway(sp)})`);
 }, { maxTicks: 250 });
+
+// The crosshair moves like the gun does in the animation that it plays: v.run_time and hold_run_state in the resource pack.
+for (const [gun, lifts] of [["yes:ak47", true], ["yes:awm", false]]) {
+    satest(`crosshair_follows_sprint_${gun.slice(4)}`, async (test) => {
+        const sp = spawnHolding(test, gun, { x: 3, y: FLOOR_Y + 1, z: 8 });
+        await test.idle(40);
+        test.assert(clip(sp) === "hold", `standing: ${clip(sp)}`);
+        const seen = [];
+        for (let i = 0; i < 40; i++) {
+            sp.isSprinting = true;
+            await test.idle(1);
+            seen.push(clip(sp));
+        }
+        const lifted = seen.indexOf("runHigh");
+        test.assert(seen[5] === "run", `sprinting: ${seen[5]}`);
+        test.assert(lifts ? lifted > 14 && lifted < 24 : lifted < 0, `gun up after ${lifted} ticks`);
+        sp.useItemInSlot(0);
+        await test.idle(3);
+        test.assert(clip(sp) === "hipfire", `shooting: ${clip(sp)}`);
+        sp.stopUsingItem();
+        sp.isSprinting = false;
+        await test.idle(70);
+        test.assert(clip(sp) === "hold", `after shooting: ${clip(sp)}`);
+    }, { maxTicks: 300 });
+}
 
 // Shooting widens it through recoil.
 satest("crosshair_widens_with_recoil", async (test) => {
