@@ -73,11 +73,16 @@ export function hookUp(clips, opts = {}) {
 	}).filter(Boolean);
 	text = replaceLines(text, /"v\.reload_arc_width\s*=/, [`"v.reload_arc_width = ${arcs.join(' + ') || 0};"`], 'reload return arc');
 	// When the bone of the old magazine has taken over from the spare one, in seconds of the clip.
-	const gone = guns.map((gun, i) => {
+	// Not a sum of time*(index == n): the game drops a term when the same number repeats, which hid the AKM's spare.
+	const gone = new Map();
+	guns.forEach((gun, i) => {
 		const { swap } = reloadClips(openStage(gun));
-		return swap.spare ? `${+(swap.magazine.find(k => k.jump).t + SPARE_GONE).toFixed(4)}*(v.firearm_index == ${i + 1})` : null;
-	}).filter(Boolean);
-	text = replaceLines(text, /"v\.spare_magazine_shown\s*=.*reload_time/, [`"v.spare_magazine_shown = v.equip_live && v.is_reloading && v.reload_swaps && v.reload_time >= ${SPARE_APPEARS} && v.reload_clip_t < (${gone.join(' + ') || 0});"`], 'v.spare_magazine_shown');
+		if (!swap.spare) return;
+		const time = +(swap.magazine.find(k => k.jump).t + SPARE_GONE).toFixed(4);
+		gone.set(time, [...gone.get(time) ?? [], `v.firearm_index == ${i + 1}`]);
+	});
+	const showing = [...gone].map(([time, held]) => `(v.reload_clip_t < ${time} && (${held.join(' || ')}))`).join(' || ') || 0;
+	text = replaceLines(text, /"v\.spare_magazine_shown\s*=.*reload_time/, [`"v.spare_magazine_shown = v.equip_live && v.is_reloading && v.reload_swaps && v.reload_time >= ${SPARE_APPEARS} && (${showing});"`], 'v.spare_magazine_shown');
 	const owned = new RegExp(`^\\s*"(?!firearm_)[a-z0-9_]+_(${or(Object.values(NAMES))}|reload_\\w+)_(first|third)_person"`);
 	text = replaceLines(text, owned, guns.flatMap(g => persons.flatMap(p => clips[g].map(c => { const n = shortName(g, c, p); return `"${n}": "animation.${n}"`; }))), 'the animation names');
 	let changed = save(ENTITY, text, true, opts);
