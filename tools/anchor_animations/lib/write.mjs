@@ -51,29 +51,31 @@ function replaceLines(text, owned, lines, what) {
 }
 
 const or = a => a.join('|');
+
+// Molang that gives each gun its own value, from the values in gun order. Guns with the same value share one term:
+// with a repeated number, as in 8*(index == 2) + 8*(index == 3), the game gets the sum wrong.
+function perGun(values) {
+	const held = new Map();
+	values.forEach((value, i) => { if (value) held.set(value, [...held.get(value) ?? [], `v.firearm_index == ${i + 1}`]); });
+	return [...held].map(([value, guns]) => `${value}*(${guns.join(' || ')})`).join(' + ') || '0';
+}
+
 // clips: { gun: ['hold', 'run', ..., 'swap', 'cock'] } with the guns in the order of packs/data/guns/
 export function hookUp(clips, opts = {}) {
 	const guns = Object.keys(clips), persons = ['first', 'third'];
 	const defs = loadGuns();
 	let text = fs.readFileSync(ENTITY, 'utf8');
-	text = replaceLines(text, /"v\.firearm_size\s*=.*firearm_index/, ['"v.firearm_size = v.firearm_index == 0 ? 1 : ' + guns.map((g, i) => `${heldScale(g)}*(v.firearm_index == ${i + 1})`).join(' + ') + ';"'], 'v.firearm_size');
+	text = replaceLines(text, /"v\.firearm_size\s*=.*firearm_index/, ['"v.firearm_size = v.firearm_index == 0 ? 1 : ' + perGun(guns.map(g => heldScale(g))) + ';"'], 'v.firearm_size');
 	// The replicated recoil is cumulative. Keep the shot weight and auto interval when it saturates.
-	const byGun = value => defs.map((d, i) => `${value(d)}*(v.firearm_index == ${i + 1})`).join(' + ');
-	text = replaceLines(text, /"v\.ads_impact\s*=.*firearm_index/, [`"v.ads_impact = ${byGun(d => d.recoil.amountPerShot)};"`], 'v.ads_impact');
-	text = replaceLines(text, /"v\.ads_period\s*=.*firearm_index/, [`"v.ads_period = ${byGun(d => d.combat.firingRate ? +(60 / d.combat.firingRate).toFixed(5) : 0)};"`], 'v.ads_period');
-	const lengths = guns.map((gun, i) => {
+	text = replaceLines(text, /"v\.ads_impact\s*=.*firearm_index/, [`"v.ads_impact = ${perGun(defs.map(d => d.recoil.amountPerShot))};"`], 'v.ads_impact');
+	text = replaceLines(text, /"v\.ads_period\s*=.*firearm_index/, [`"v.ads_period = ${perGun(defs.map(d => d.combat.firingRate ? +(60 / d.combat.firingRate).toFixed(5) : 0))};"`], 'v.ads_period');
+	const lengths = guns.map(gun => {
 		const { swap, no_swap } = reloadClips(openStage(gun));
-		const length = no_swap ? '(v.reload_swaps ? ' + swap.length + ' : ' + no_swap.length + ')' : swap.length;
-		return length + '*(v.firearm_index == ' + (i + 1) + ')';
+		return no_swap ? '(v.reload_swaps ? ' + swap.length + ' : ' + no_swap.length + ')' : swap.length;
 	});
-	text = replaceLines(text, /"v\.reload_clip_length\s*=/, ['"v.reload_clip_length = ' + lengths.join(' + ') + ';"'], 'reload length');
-	const arcs = guns.map((gun, i) => {
-		const width = settingsOf(gun).return_arc;
-		return width ? `${width}*(v.firearm_index == ${i + 1})` : null;
-	}).filter(Boolean);
-	text = replaceLines(text, /"v\.reload_arc_width\s*=/, [`"v.reload_arc_width = ${arcs.join(' + ') || 0};"`], 'reload return arc');
+	text = replaceLines(text, /"v\.reload_clip_length\s*=/, ['"v.reload_clip_length = ' + perGun(lengths) + ';"'], 'reload length');
+	text = replaceLines(text, /"v\.reload_arc_width\s*=/, [`"v.reload_arc_width = ${perGun(guns.map(gun => settingsOf(gun).return_arc))};"`], 'reload return arc');
 	// When the bone of the old magazine has taken over from the spare one, in seconds of the clip.
-	// Not a sum of time*(index == n): the game drops a term when the same number repeats, which hid the AKM's spare.
 	const gone = new Map();
 	guns.forEach((gun, i) => {
 		const { swap } = reloadClips(openStage(gun));
