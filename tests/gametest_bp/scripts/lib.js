@@ -2,6 +2,7 @@
 // so tests read what any pack can see: items, entity health, and SA's `yes:*` player properties.
 import { system, EquipmentSlot, GameMode, ItemStack, EntityComponentTypes } from "@minecraft/server";
 import * as gt from "@minecraft/server-gametest";
+import { PLAYER_FLAGS } from "./generated_guns.js";
 
 const TAG = "[SATEST]";
 export const log = (msg) => console.warn(`${TAG} ${msg}`);
@@ -77,6 +78,13 @@ export function spawnHolding(test, itemId, pos = { x: 3, y: FLOOR_Y + 1, z: 8 },
     const sp = test.spawnSimulatedPlayer(pos, name, GameMode.Survival);
     if (itemId) { sp.setItem(new ItemStack(itemId, 1), 0, true); }
     return sp;
+}
+
+/** One of the true/false properties that share the number yes:flags, e.g. flag(sp, "is_aiming") */
+export function flag(player, name) {
+    const bit = PLAYER_FLAGS.indexOf(name);
+    if (bit < 0) { throw new Error(`unknown flag ${name}`); }
+    return (player.getProperty("yes:flags") >> bit & 1) === 1;
 }
 
 export function offhand(player) {

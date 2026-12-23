@@ -198,7 +198,7 @@ and plays all reloads, with and without the small player in the corner.
   time (`pace` in `spring`); the gun leans in before each contact (`near` in `lib/timelines.mjs`) and gives way after it; the old
   magazine is flung to the left (`fling`). A blend can't overshoot, so `v.settle` adds a small sway after it. The swaying
   while holding the gun must not turn it further to the side or up: the crosshair follows those turns.
-- The shotgun's swap clip plays once per shell. The script flips `yes:reload_restart` at every shell, and the client starts the clip
+- The shotgun's swap clip plays once per shell. The script flips the flag `reload_restart` at every shell, and the client starts the clip
   over (`v.reload_shell_start`). It must not loop by itself: it would begin another shell while the controller blends out.
 - Every reload clip holds its last pose for one more second (`BUFFER` in `lib/clip.mjs`), so that it is still playing while
   the controller blends into the next animation. The time of a reload comes from `scaleDurationToValue` in `FirearmsList.js`: a clip is

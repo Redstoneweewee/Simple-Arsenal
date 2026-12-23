@@ -19,7 +19,7 @@ python -I tests/harness/bds.py exec "say hi" --wait 3   # ad-hoc console command
 - Logs and profiles go to `tests/out/` (gitignored).
 - Tests: `tests/gametest_bp/scripts/tests/*.test.js`, registered with `satest(name, async fn)`.
   They're black-box: SA's dynamic properties are private to its pack, so assert on items, health
-  and the `yes:*` player properties.
+  and the `yes:*` player properties (`flag(sp, "is_aiming")` for the true/false ones, which share `yes:flags`).
 - Profiling: scenarios `idle | hold | fire | mixed`. `/script profiler` writes one file per script
   pack into `%APPDATA%\Minecraft Bedrock Server\logs\profiles`. The harness copies them as
   `profile-<scenario>-<n>p-sa|tests.cpuprofile` and prints a summary of SA's file.

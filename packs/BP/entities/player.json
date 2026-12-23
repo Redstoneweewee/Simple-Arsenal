@@ -24,20 +24,16 @@
           "default": "gold",
           "client_sync": true
         },
-        "yes:outlines_active": {
-          "type": "bool",
-          "default": false,
+        "yes:flags": {
+          "type": "int",
+          "range": [0, 2047],
+          "default": 0,
           "client_sync": true
         },
         "yes:hit_marker_variant": {
           "type": "enum",
           "values": ["none", "normal", "headshot"],
           "default": "none",
-          "client_sync": true
-        },
-        "yes:has_offhand_magazine": {
-          "type": "bool",
-          "default": false,
           "client_sync": true
         },
         "yes:firearm_firing_mode": {
@@ -55,40 +51,10 @@
           "default": 0.0,
           "client_sync": true
         },
-        "yes:firearm_has_ammo": {
-          "type": "bool",
-          "default": false,
-          "client_sync": true
-        },
-        "yes:should_open_cock_on_reload": {
-          "type": "bool",
-          "default": false,
-          "client_sync": true
-        },
-        "yes:should_cock_on_reload": {
-          "type": "bool",
-          "default": false,
-          "client_sync": true
-        },
-        "yes:is_aiming": {
-          "type": "bool",
-          "default": false,
-          "client_sync": true
-        },
-        "yes:is_shooting": {
-          "type": "bool",
-          "default": false,
-          "client_sync": true
-        },
         "yes:shot_seq": {
           "type": "int",
           "range": [0, 63],
           "default": 0,
-          "client_sync": true
-        },
-        "yes:is_reloading": {
-          "type": "bool",
-          "default": false,
           "client_sync": true
         },
         "yes:equip_timing": {
@@ -100,25 +66,10 @@
           "default": 14021,
           "client_sync": true
         },
-        "yes:should_start_cock": {
-          "type": "bool",
-          "default": false,
-          "client_sync": true
-        },
-        "yes:reload_restart": {
-          "type": "bool",
-          "default": false,
-          "client_sync": true
-        },
         "yes:flavor": {
           "type": "int",
           "range": [0, 8],
           "default": 0,
-          "client_sync": true
-        },
-        "yes:uses_gun_up_run": {
-          "type": "bool",
-          "default": false,
           "client_sync": true
         },
         "yes:recoil": {

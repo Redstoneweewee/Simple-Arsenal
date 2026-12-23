@@ -49,6 +49,11 @@ if (unknown.length) {
 	process.exit(1);
 }
 
+// The true/false player properties that share "yes:flags": the position in the list is the bit
+const PLAYER_FLAGS = [...fs.readFileSync(path.join(BP, 'scripts/1Enums/PlayerFlagEnums.js'), 'utf8').match(/const PlayerFlags = \[([^\]]*)\]/)[1].matchAll(/"(\w+)"/g)].map(m => m[1]);
+if (PLAYER_FLAGS.length > 24) throw new Error('PlayerFlagEnums.js: Molang numbers are only exact up to 24 bits, so there can be at most 24 flags');
+const flagMolang = flag => `math.mod(math.floor(q.property('yes:flags') / ${2 ** PLAYER_FLAGS.indexOf(flag)}), 2)`;
+
 const outOfSync = [];
 const writeChecked = (file, text, json = true) => {
 	const changed = save(file, text, json, { check });
@@ -673,7 +678,7 @@ function ensureShootAnimations() {
 			'0.0': [
 				...(withEject ? [{ effect: 'bullet_casing', locator: `${g.id}_shell_eject` }] : []),
 				{ effect: 'muzzle_blast', locator: `${g.id}_muzzle` },
-				{ effect: 'muzzle_flash', locator: `${g.id}_muzzle`, pre_effect_script: "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;" },
+				{ effect: 'muzzle_flash', locator: `${g.id}_muzzle`, pre_effect_script: `v.flash_size = ${flagMolang('is_aiming')} ? 0.35 : 1;` },
 			],
 		},
 		bones: {
@@ -904,8 +909,29 @@ export const GUNS = ${JSON.stringify(gunMags, null, 4)};
 export const GUN_UP_RUN = ${JSON.stringify(gunUpRun, null, 4)};
 
 export const SWAP_SPEED = ${JSON.stringify(swapSpeed, null, 4)};
+
+// The bits of yes:flags, from packs/BP/scripts/1Enums/PlayerFlagEnums.js
+export const PLAYER_FLAGS = ${JSON.stringify(PLAYER_FLAGS, null, 4)};
 `;
 	return writeChecked(file, text, false);
+}
+
+// ---------------- 12. The bits of yes:flags in the resource pack, and its range ----------------
+function syncPlayerFlags() {
+	const FLAG = /math\.mod\(math\.floor\(q\.property\('yes:flags'\) \/ \d+\), 2\)/g;
+	const edit = (file, change) => writeChecked(file, change(fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n')), false);
+	const clientNames = { has_offhand_magazine: 'is_holding_offhand_magazine' }; // all others have the same name in the resource pack
+	const entity = edit(path.join(RP, 'entity/player.entity.json'), text => {
+		for (const flag of PLAYER_FLAGS) {
+			const lines = text.match(new RegExp(`^\\s*"v\\.${clientNames[flag] ?? flag}\\s*=.*'yes:flags'.*$`, 'gm')) ?? [];
+			if (lines.length !== 1) throw new Error(`player.entity.json: expected 1 line that reads the flag ${flag} from yes:flags, found ${lines.length}`);
+			text = text.replace(lines[0], () => lines[0].replace(FLAG, () => flagMolang(flag)));
+		}
+		return text;
+	});
+	const shoot = edit(SHOOT, text => text.replace(new RegExp(`(v\\.flash_size = )${FLAG.source}`, 'g'), (_, start) => start + flagMolang('is_aiming')));
+	const range = edit(path.join(BP, 'entities/player.json'), text => text.replace(/("yes:flags":\s*\{[^}]*?"range":\s*\[0, )\d+/, (_, start) => start + (2 ** PLAYER_FLAGS.length - 1)));
+	return entity || shoot || range;
 }
 
 // ---------------- 12a. The second magazine, for reloads that show two at once: a copy of the bone "magazine" and what hangs on it ----------------
@@ -1040,6 +1066,7 @@ const shootControllerChanged = syncShootController();
 const soundsChanged = syncSoundDefinitions();
 const sprayEndsChanged = syncSprayEndList();
 const audioChanged = syncShootAudio();
+const flagsChanged = syncPlayerFlags();
 const testChanged = syncTestManifest();
 const droppedChanged = syncDroppedSize();
 const spareChanged = syncSpareMagazines();
@@ -1069,6 +1096,7 @@ if (check) {
 		soundsChanged && 'sound_definitions.json',
 		sprayEndsChanged && 'SprayEndList.js',
 		audioChanged && 'spray/end audio',
+		flagsChanged && 'bits of yes:flags',
 		testChanged && 'generated_guns.js',
 		droppedChanged && `${droppedChanged} models of dropped guns`,
 		spareChanged && `spare magazine in ${spareChanged} models`,

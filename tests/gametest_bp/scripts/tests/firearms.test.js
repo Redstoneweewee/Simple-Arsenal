@@ -1,5 +1,5 @@
 import { ItemStack, ItemComponentTypes } from "@minecraft/server";
-import { satest, spawnHolding, offhand, health, eq, FLOOR_Y } from "../lib.js";
+import { satest, spawnHolding, offhand, flag, health, eq, FLOOR_Y } from "../lib.js";
 import { GUNS, GUN_UP_RUN } from "../generated_guns.js";
 
 // Holding a fresh gun initializes it and puts its default magazine in the offhand.
@@ -8,8 +8,8 @@ for (const [gun, mag] of Object.entries(GUNS)) {
         const sp = spawnHolding(test, gun);
         await test.idle(20);
         eq(offhand(sp)?.typeId, mag, "offhand item");
-        eq(sp.getProperty("yes:has_offhand_magazine"), true, "yes:has_offhand_magazine");
-        eq(sp.getProperty("yes:firearm_has_ammo"), true, "yes:firearm_has_ammo");
+        eq(flag(sp, "has_offhand_magazine"), true, "has_offhand_magazine");
+        eq(flag(sp, "firearm_has_ammo"), true, "firearm_has_ammo");
     });
 }
 
@@ -18,7 +18,7 @@ for (const gun of Object.keys(GUNS)) {
     satest(`gun_up_run_${gun.split(":")[1]}`, async (test) => {
         const sp = spawnHolding(test, gun);
         await test.idle(20);
-        eq(sp.getProperty("yes:uses_gun_up_run"), GUN_UP_RUN[gun], "yes:uses_gun_up_run");
+        eq(flag(sp, "uses_gun_up_run"), GUN_UP_RUN[gun], "uses_gun_up_run");
     });
 }
 
@@ -34,8 +34,8 @@ satest("sprint_raised_run_and_stop", async (test) => {
         await test.idle(1);
         eq(sp.isSprinting, true, "sprinting at tick " + tick);
         eq(sp.getProperty("yes:flavor"), 0, "idle animation during sprint");
-        for (const flag of ["is_aiming", "is_reloading", "is_shooting"]) {
-            eq(sp.getProperty("yes:" + flag), false, flag);
+        for (const name of ["is_aiming", "is_reloading", "is_shooting"]) {
+            eq(flag(sp, name), false, name);
         }
     }
     if (sp.location.x - start < 4) throw new Error("simulated player did not run across the arena");
@@ -63,16 +63,16 @@ for (const gun of ["yes:awm", "yes:ak47", "yes:desert_eagle", "yes:remington870"
     }, { maxTicks: 120 });
 }
 
-// Sneaking with a scoped gun sets yes:is_aiming, standing up clears it.
+// Sneaking with a scoped gun sets is_aiming, standing up clears it.
 satest("sneak_aims_and_unaims_mk13", async (test) => {
     const sp = spawnHolding(test, "yes:mk13");
     await test.idle(20);
     sp.isSneaking = true;
     await test.idle(10);
-    eq(sp.getProperty("yes:is_aiming"), true, "is_aiming while sneaking");
+    eq(flag(sp, "is_aiming"), true, "is_aiming while sneaking");
     sp.isSneaking = false;
     await test.idle(10);
-    eq(sp.getProperty("yes:is_aiming"), false, "is_aiming after standing");
+    eq(flag(sp, "is_aiming"), false, "is_aiming after standing");
 });
 
 // 2-part equip blocks shooting until pull-out finishes and scales duration by gun class size.
@@ -95,7 +95,7 @@ satest("equip_blocks_shooting_and_scales_by_gun_size", async (test) => {
     sp.useItemInSlot(1);
     await test.idle(1);
     sp.stopUsingItem();
-    eq(sp.getProperty("yes:is_shooting"), false, "cannot shoot while equipping pistol");
+    eq(flag(sp, "is_shooting"), false, "cannot shoot while equipping pistol");
     const magBefore = offhand(sp);
     eq(magBefore.getComponent(ItemComponentTypes.Durability).damage, 0, "no shot fired during pistol equip");
 
@@ -119,7 +119,7 @@ satest("equip_blocks_shooting_and_scales_by_gun_size", async (test) => {
     sp.useItemInSlot(2);
     await test.idle(1);
     sp.stopUsingItem();
-    eq(sp.getProperty("yes:is_shooting"), false, "cannot shoot AWM during pistol->awm holster+draw");
+    eq(flag(sp, "is_shooting"), false, "cannot shoot AWM during pistol->awm holster+draw");
     eq(sp.getItemCooldown("yes:awm"), 0, "tapping AWM during swap does not trigger premature bolt cooldown");
     const awmMagBefore = offhand(sp);
     eq(awmMagBefore.getComponent(ItemComponentTypes.Durability).damage, 0, "no shot fired during awm equip");
@@ -149,15 +149,15 @@ satest("aiming_goes_on_through_a_gun_swap", async (test) => {
     await test.idle(20);
     sp.isSneaking = true;
     await test.idle(10);
-    eq(sp.getProperty("yes:is_aiming"), true, "is_aiming before the swap");
+    eq(flag(sp, "is_aiming"), true, "is_aiming before the swap");
     sp.selectedSlotIndex = 1;
     for (let i = 0; i < 15; i++) {
         await test.idle(1);
-        eq(sp.getProperty("yes:is_aiming"), true, `is_aiming ${i + 1} ticks into the swap`);
+        eq(flag(sp, "is_aiming"), true, `is_aiming ${i + 1} ticks into the swap`);
     }
     sp.isSneaking = false;
     await test.idle(10);
-    eq(sp.getProperty("yes:is_aiming"), false, "is_aiming after standing");
+    eq(flag(sp, "is_aiming"), false, "is_aiming after standing");
 });
 
 // Semi-auto clicking fires directly on every delivered click, bumps yes:shot_seq once per shot and empties the magazine.
@@ -177,7 +177,7 @@ satest("shoot_semi_rapid_clicks_and_shot_seq", async (test) => {
         eq(sp.getProperty("yes:shot_seq"), (seq0 + i + 1) % 64, `yes:shot_seq after click ${i + 1}`);
         await test.idle(1);
     }
-    eq(sp.getProperty("yes:firearm_has_ammo"), false, "yes:firearm_has_ammo after the last round");
+    eq(flag(sp, "firearm_has_ammo"), false, "firearm_has_ammo after the last round");
     eq(offhand(sp)?.typeId, "yes:pistol_magazine_8_empty", "offhand item");
 });
 
@@ -197,7 +197,7 @@ satest("shoot_auto_does_not_bump_shot_seq", async (test) => {
 });
 
 // A click released in the same tick still fires one real round, not a ghost animation without a bullet.
-// The client never sees yes:is_shooting for it, so the round is signalled through yes:shot_seq like a semi-auto shot (animation and sound).
+// The client never sees is_shooting for it, so the round is signalled through yes:shot_seq like a semi-auto shot (animation and sound).
 satest("shoot_auto_quick_tap_fires_bullet", async (test) => {
     const sp = spawnHolding(test, "yes:m4a1");
     await test.idle(20);
@@ -207,7 +207,7 @@ satest("shoot_auto_quick_tap_fires_bullet", async (test) => {
     await test.idle(2);
     const mag = offhand(sp);
     eq(mag.getComponent(ItemComponentTypes.Durability).damage, 1, "rounds fired by a quick tap");
-    eq(sp.getProperty("yes:is_shooting"), false, "yes:is_shooting after the tap");
+    eq(flag(sp, "is_shooting"), false, "is_shooting after the tap");
     eq(sp.getProperty("yes:shot_seq"), (seq0 + 1) % 64, "yes:shot_seq after the tap");
 });
 
@@ -223,20 +223,20 @@ satest("hold_trigger_during_swap_auto_fires_when_ready", async (test) => {
     sp.useItemInSlot(1);
     // Still mid-swap: must not fire yet
     await test.idle(6);
-    eq(sp.getProperty("yes:is_shooting"), false, "must not fire while swap is still in progress");
+    eq(flag(sp, "is_shooting"), false, "must not fire while swap is still in progress");
     const magMid = offhand(sp);
     eq(magMid.getComponent(ItemComponentTypes.Durability).damage, 0, "0 rounds fired during swap");
 
     // Keep holding past swap completion -> M4A1 automatically starts full-auto spray
     await test.idle(14);
-    eq(sp.getProperty("yes:is_shooting"), true, "auto fire starts once swap finishes");
+    eq(flag(sp, "is_shooting"), true, "auto fire starts once swap finishes");
     const magAfter = offhand(sp);
     const fired = magAfter.getComponent(ItemComponentTypes.Durability).damage;
     test.assert(fired >= 4, `expected continuous auto fire after swap, got ${fired} rounds`);
 
     sp.stopUsingItem();
     await test.idle(2);
-    eq(sp.getProperty("yes:is_shooting"), false, "stops firing on release");
+    eq(flag(sp, "is_shooting"), false, "stops firing on release");
 }, { maxTicks: 200 });
 
 // Holding right-click during a swap with a semi-auto bolt-action gun fires exactly 1 shot when ready and applies bolt cooldown.
@@ -259,7 +259,7 @@ satest("hold_trigger_during_swap_semi_fires_once_when_ready", async (test) => {
     eq(magAfter.getComponent(ItemComponentTypes.Durability).damage, 1, "semi-auto fires exactly 1 shot after swap");
     sp.stopUsingItem();
     await test.idle(2);
-    eq(sp.getProperty("yes:is_shooting"), false, "is_shooting cleared on release");
+    eq(flag(sp, "is_shooting"), false, "is_shooting cleared on release");
 }, { maxTicks: 200 });
 
 // Releasing right-click before the swap finishes cancels the buffered trigger so no shot fires.
@@ -274,7 +274,7 @@ satest("tap_and_release_during_swap_does_not_fire", async (test) => {
     await test.idle(3);
     sp.stopUsingItem();
     await test.idle(20);
-    eq(sp.getProperty("yes:is_shooting"), false, "must not fire after releasing before swap finished");
+    eq(flag(sp, "is_shooting"), false, "must not fire after releasing before swap finished");
     const magAfter = offhand(sp);
     eq(magAfter.getComponent(ItemComponentTypes.Durability).damage, 0, "0 rounds fired");
 }, { maxTicks: 200 });

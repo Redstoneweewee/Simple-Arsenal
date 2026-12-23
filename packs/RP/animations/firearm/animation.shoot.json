@@ -18,7 +18,7 @@
 					{
 						"effect": "muzzle_flash",
 						"locator": "ak47_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = math.mod(math.floor(q.property('yes:flags') / 32), 2) ? 0.35 : 1;"
 					}
 				]
 			},
@@ -92,7 +92,7 @@
 					{
 						"effect": "muzzle_flash",
 						"locator": "ak47_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = math.mod(math.floor(q.property('yes:flags') / 32), 2) ? 0.35 : 1;"
 					}
 				]
 			},
@@ -159,7 +159,7 @@
 					{
 						"effect": "muzzle_flash",
 						"locator": "ar15_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = math.mod(math.floor(q.property('yes:flags') / 32), 2) ? 0.35 : 1;"
 					},
 					{
 						"effect": "bullet_casing",
@@ -232,7 +232,7 @@
 					{
 						"effect": "muzzle_flash",
 						"locator": "hk417_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = math.mod(math.floor(q.property('yes:flags') / 32), 2) ? 0.35 : 1;"
 					},
 					{
 						"effect": "bullet_casing",
@@ -306,7 +306,7 @@
 					{
 						"effect": "muzzle_flash",
 						"locator": "hk417_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = math.mod(math.floor(q.property('yes:flags') / 32), 2) ? 0.35 : 1;"
 					},
 					{
 						"effect": "bullet_casing",
@@ -389,7 +389,7 @@
 					{
 						"effect": "muzzle_flash",
 						"locator": "akm_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = math.mod(math.floor(q.property('yes:flags') / 32), 2) ? 0.35 : 1;"
 					}
 				]
 			},
@@ -463,7 +463,7 @@
 					{
 						"effect": "muzzle_flash",
 						"locator": "akm_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = math.mod(math.floor(q.property('yes:flags') / 32), 2) ? 0.35 : 1;"
 					}
 				]
 			},
@@ -538,7 +538,7 @@
 					{
 						"effect": "muzzle_flash",
 						"locator": "m4a1_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = math.mod(math.floor(q.property('yes:flags') / 32), 2) ? 0.35 : 1;"
 					}
 				]
 			},
@@ -616,7 +616,7 @@
 					{
 						"effect": "muzzle_flash",
 						"locator": "m4a1_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = math.mod(math.floor(q.property('yes:flags') / 32), 2) ? 0.35 : 1;"
 					}
 				]
 			},
@@ -690,7 +690,7 @@
 					{
 						"effect": "muzzle_flash",
 						"locator": "p90_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = math.mod(math.floor(q.property('yes:flags') / 32), 2) ? 0.35 : 1;"
 					},
 					{
 						"effect": "bullet_casing",
@@ -749,7 +749,7 @@
 					{
 						"effect": "muzzle_flash",
 						"locator": "p90_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = math.mod(math.floor(q.property('yes:flags') / 32), 2) ? 0.35 : 1;"
 					},
 					{
 						"effect": "bullet_casing",
@@ -809,7 +809,7 @@
 					{
 						"effect": "muzzle_flash",
 						"locator": "ump45_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = math.mod(math.floor(q.property('yes:flags') / 32), 2) ? 0.35 : 1;"
 					},
 					{
 						"effect": "bullet_casing",
@@ -883,7 +883,7 @@
 					{
 						"effect": "muzzle_flash",
 						"locator": "ump45_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = math.mod(math.floor(q.property('yes:flags') / 32), 2) ? 0.35 : 1;"
 					},
 					{
 						"effect": "bullet_casing",
@@ -958,7 +958,7 @@
 					{
 						"effect": "muzzle_flash",
 						"locator": "desert_eagle_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = math.mod(math.floor(q.property('yes:flags') / 32), 2) ? 0.35 : 1;"
 					},
 					{
 						"effect": "bullet_casing",
@@ -1057,7 +1057,7 @@
 					{
 						"effect": "muzzle_flash",
 						"locator": "desert_eagle_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = math.mod(math.floor(q.property('yes:flags') / 32), 2) ? 0.35 : 1;"
 					},
 					{
 						"effect": "bullet_casing",
@@ -1118,7 +1118,7 @@
 					{
 						"effect": "muzzle_flash",
 						"locator": "remington870_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = math.mod(math.floor(q.property('yes:flags') / 32), 2) ? 0.35 : 1;"
 					},
 					{
 						"effect": "muzzle_blast",
@@ -1338,7 +1338,7 @@
 					{
 						"effect": "muzzle_flash",
 						"locator": "remington870_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = math.mod(math.floor(q.property('yes:flags') / 32), 2) ? 0.35 : 1;"
 					},
 					{
 						"effect": "muzzle_blast",
@@ -1399,7 +1399,7 @@
 					{
 						"effect": "muzzle_flash",
 						"locator": "mk13_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = math.mod(math.floor(q.property('yes:flags') / 32), 2) ? 0.35 : 1;"
 					},
 					{
 						"effect": "muzzle_blast",
@@ -1774,7 +1774,7 @@
 				"0.0": {
 					"effect": "muzzle_flash",
 					"locator": "awm_muzzle",
-					"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					"pre_effect_script": "v.flash_size = math.mod(math.floor(q.property('yes:flags') / 32), 2) ? 0.35 : 1;"
 				},
 				"0.23": {
 					"effect": "sniper_bullet_casing",
@@ -2123,7 +2123,7 @@
 					{
 						"effect": "muzzle_flash",
 						"locator": "mk13_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = math.mod(math.floor(q.property('yes:flags') / 32), 2) ? 0.35 : 1;"
 					},
 					{
 						"effect": "muzzle_blast",
@@ -2178,7 +2178,7 @@
 					{
 						"effect": "muzzle_flash",
 						"locator": "awm_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = math.mod(math.floor(q.property('yes:flags') / 32), 2) ? 0.35 : 1;"
 					},
 					{
 						"effect": "muzzle_blast",

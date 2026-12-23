@@ -40,3 +40,18 @@ export const SWAP_SPEED = {
     "yes:desert_eagle": 1.0667,
     "yes:remington870": 1
 };
+
+// The bits of yes:flags, from packs/BP/scripts/1Enums/PlayerFlagEnums.js
+export const PLAYER_FLAGS = [
+    "outlines_active",
+    "has_offhand_magazine",
+    "firearm_has_ammo",
+    "should_open_cock_on_reload",
+    "should_cock_on_reload",
+    "is_aiming",
+    "is_shooting",
+    "is_reloading",
+    "should_start_cock",
+    "reload_restart",
+    "uses_gun_up_run"
+];

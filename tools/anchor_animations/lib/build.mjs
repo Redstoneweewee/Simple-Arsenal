@@ -28,7 +28,7 @@ export function clipsOf(stage, namesOnly) {
 	const out = namesOnly ? { hold: 0, run: 0, run_high: 0, hipfire: 0, aim: 0 } : staticClips(stage);
 	for (const [name, line] of Object.entries(reloadClips(stage))) out[name] = namesOnly ? 0 : {
 		loop: 'hold_on_last_frame', animation_length: clipLength(line), override_previous_animation: true,
-		// A repeated clip starts over whenever the script says so (yes:reload_restart), and waits in its last pose until then.
+		// A repeated clip starts over whenever the script says so (the flag reload_restart), and waits in its last pose until then.
 		anim_time_update: reloadClock(name, line),
 		bones: { ...reloadBase(stage), ...buildClip(stage, line).bones }
 	};

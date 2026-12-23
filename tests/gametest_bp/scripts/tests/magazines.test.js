@@ -1,5 +1,5 @@
 import { ItemStack, EntityComponentTypes, EquipmentSlot, ItemComponentTypes } from "@minecraft/server";
-import { satest, spawnHolding, offhand, eq, FLOOR_Y } from "../lib.js";
+import { satest, spawnHolding, offhand, flag, eq, FLOOR_Y } from "../lib.js";
 import { GUNS, SWAP_SPEED } from "../generated_guns.js";
 
 function countInInventory(player, typeId) {
@@ -39,20 +39,20 @@ satest("desert_eagle_empties_then_auto_reloads_from_spare", async (test) => {
     await test.idle(2);
     sp.stopUsingItem();
     eq(offhand(sp)?.typeId, "yes:pistol_magazine_8_empty", "offhand immediately after 8th round");
-    eq(sp.getProperty("yes:firearm_has_ammo"), false, "yes:firearm_has_ammo when empty");
+    eq(flag(sp, "firearm_has_ammo"), false, "firearm_has_ammo when empty");
 
     // Auto-reload triggers automatically ~5 ticks after emptying (no extra trigger pull).
     let sawReloading = false;
     for (let i = 0; i < 15; i++) {
-        if (sp.getProperty("yes:is_reloading")) { sawReloading = true; break; }
+        if (flag(sp, "is_reloading")) { sawReloading = true; break; }
         await test.idle(1);
     }
     eq(sawReloading, true, "auto-reload should start automatically after emptying with a spare magazine");
     await test.idle(80);                    // reload swap is 30 ticks + cock 8; leave plenty of slack
     const mag = offhand(sp);
     eq(mag?.typeId, "yes:pistol_magazine_8", "offhand after auto-reload");
-    eq(sp.getProperty("yes:firearm_has_ammo"), true, "yes:firearm_has_ammo after auto-reload");
-    eq(sp.getProperty("yes:is_shooting"), false, "yes:is_shooting after auto-reload");
+    eq(flag(sp, "firearm_has_ammo"), true, "firearm_has_ammo after auto-reload");
+    eq(flag(sp, "is_shooting"), false, "is_shooting after auto-reload");
     const d = mag.getComponent(ItemComponentTypes.Durability);
     eq(d.damage, 0, "desert eagle must not fire an extra round after auto-reload");
     eq(countInInventory(sp, "yes:pistol_magazine_8"), 0, "spare full magazines left in inventory");
@@ -66,7 +66,7 @@ satest("desert_eagle_empties_without_spare_does_not_auto_reload", async (test) =
     const clicks = await fireUntilEmpty(test, sp, 12);
     eq(clicks, 8, "clicks needed to empty");
     await test.idle(15);
-    eq(sp.getProperty("yes:is_reloading"), false, "must not auto-reload when no spare magazine exists");
+    eq(flag(sp, "is_reloading"), false, "must not auto-reload when no spare magazine exists");
     eq(offhand(sp)?.typeId, "yes:pistol_magazine_8_empty", "offhand stays empty");
 }, { maxTicks: 400 });
 
@@ -83,7 +83,7 @@ satest("short_tap_reload_does_not_autofire_after_reload", async (test) => {
     }
     sp.stopUsingItem();
     eq(offhand(sp)?.typeId, "yes:ar_magazine_30_empty", "offhand emptied");
-    eq(sp.getProperty("yes:firearm_has_ammo"), false, "firearm_has_ammo when empty");
+    eq(flag(sp, "firearm_has_ammo"), false, "firearm_has_ammo when empty");
 
     // Auto-reload should kick in automatically; also send a 1-tick short tap during/before reload.
     await test.idle(2);
@@ -93,8 +93,8 @@ satest("short_tap_reload_does_not_autofire_after_reload", async (test) => {
     await test.idle(80); // swap 32 + cock 8 = 40 ticks + plenty of slack
     const mag = offhand(sp);
     eq(mag?.typeId, "yes:ar_magazine_30", "offhand after reload");
-    eq(sp.getProperty("yes:firearm_has_ammo"), true, "firearm_has_ammo after reload");
-    eq(sp.getProperty("yes:is_shooting"), false, "is_shooting stays false after reload");
+    eq(flag(sp, "firearm_has_ammo"), true, "firearm_has_ammo after reload");
+    eq(flag(sp, "is_shooting"), false, "is_shooting stays false after reload");
     const d = mag.getComponent(ItemComponentTypes.Durability);
     eq(d.damage, 0, "ak47 must not fire after reload finishes");
 }, { maxTicks: 400 });
@@ -110,24 +110,24 @@ satest("hold_trigger_through_auto_reload_resumes_auto_fire", async (test) => {
     let sawReloading = false;
     for (let i = 0; i < 120; i++) {
         await test.idle(1);
-        if (sp.getProperty("yes:is_reloading")) { sawReloading = true; break; }
+        if (flag(sp, "is_reloading")) { sawReloading = true; break; }
     }
     eq(sawReloading, true, "auto-reload started while holding trigger");
 
     // Wait for reload to finish while still holding right-click.
-    for (let i = 0; i < 80 && sp.getProperty("yes:is_reloading"); i++) {
+    for (let i = 0; i < 80 && flag(sp, "is_reloading"); i++) {
         await test.idle(1);
     }
-    eq(sp.getProperty("yes:is_reloading"), false, "reload finished");
+    eq(flag(sp, "is_reloading"), false, "reload finished");
     await test.idle(10);
-    eq(sp.getProperty("yes:is_shooting"), true, "full-auto resumed automatically after reload");
+    eq(flag(sp, "is_shooting"), true, "full-auto resumed automatically after reload");
     const magAfter = offhand(sp);
     const fired = magAfter.getComponent(ItemComponentTypes.Durability).damage;
     test.assert(fired >= 3, `expected auto fire to resume after reload, got ${fired} rounds`);
 
     sp.stopUsingItem();
     await test.idle(2);
-    eq(sp.getProperty("yes:is_shooting"), false, "stops firing on release");
+    eq(flag(sp, "is_shooting"), false, "stops firing on release");
 }, { maxTicks: 400 });
 
 // Pressing and holding right-click partway through a reload on a semi-auto gun fires exactly 1 shot when reload finishes.
@@ -145,7 +145,7 @@ satest("hold_trigger_during_reload_semi_fires_once_when_ready", async (test) => 
     // Wait for auto-reload to start, then press and hold right-click mid-reload.
     let sawReloading = false;
     for (let i = 0; i < 15; i++) {
-        if (sp.getProperty("yes:is_reloading")) { sawReloading = true; break; }
+        if (flag(sp, "is_reloading")) { sawReloading = true; break; }
         await test.idle(1);
     }
     eq(sawReloading, true, "auto-reload started");
@@ -154,21 +154,21 @@ satest("hold_trigger_during_reload_semi_fires_once_when_ready", async (test) => 
 
     // Must not fire while still reloading.
     await test.idle(5);
-    eq(sp.getProperty("yes:is_reloading"), true, "still reloading");
-    eq(sp.getProperty("yes:is_shooting"), false, "must not shoot during reload");
+    eq(flag(sp, "is_reloading"), true, "still reloading");
+    eq(flag(sp, "is_shooting"), false, "must not shoot during reload");
 
     // Wait until reload completes + extra ticks while still holding -> must fire exactly 1 round.
-    for (let i = 0; i < 80 && sp.getProperty("yes:is_reloading"); i++) {
+    for (let i = 0; i < 80 && flag(sp, "is_reloading"); i++) {
         await test.idle(1);
     }
-    eq(sp.getProperty("yes:is_reloading"), false, "reload finished");
+    eq(flag(sp, "is_reloading"), false, "reload finished");
     await test.idle(12);
     const magAfter = offhand(sp);
     eq(magAfter.getComponent(ItemComponentTypes.Durability).damage, 1, "semi-auto fires exactly 1 round after reload");
 
     sp.stopUsingItem();
     await test.idle(2);
-    eq(sp.getProperty("yes:is_shooting"), false, "is_shooting cleared on release");
+    eq(flag(sp, "is_shooting"), false, "is_shooting cleared on release");
 }, { maxTicks: 500 });
 
 // A gun always swaps its magazine with its own animation, stretched to its reload time, however much is left in the old magazine.
@@ -180,12 +180,12 @@ for (const [gun, size] of [["yes:ak47", 30], ["yes:hk417", 15], ["yes:p90", 50],
             const next = new ItemStack(GUNS[gun], 1);
             next.getComponent(ItemComponentTypes.Durability).damage = size - rounds;
             sp.getComponent(EntityComponentTypes.Equippable).setEquipment(EquipmentSlot.Offhand, next);
-            for (let k = 0; k < 15 && !sp.getProperty("yes:is_reloading"); k++) { await test.idle(1); }
-            eq(sp.getProperty("yes:is_reloading"), true, "reload started");
+            for (let k = 0; k < 15 && !flag(sp, "is_reloading"); k++) { await test.idle(1); }
+            eq(flag(sp, "is_reloading"), true, "reload started");
             const speed = sp.getProperty("yes:reload_normal_animation_multiplier");
             test.assert(Math.abs(speed - SWAP_SPEED[gun]) < 0.01, `speed ${speed}, expected ${SWAP_SPEED[gun]}`);
-            for (let k = 0; k < 80 && sp.getProperty("yes:is_reloading"); k++) { await test.idle(1); }
-            eq(sp.getProperty("yes:is_reloading"), false, "reload finished");
+            for (let k = 0; k < 80 && flag(sp, "is_reloading"); k++) { await test.idle(1); }
+            eq(flag(sp, "is_reloading"), false, "reload finished");
         }
     }, { maxTicks: 400 });
 }
@@ -211,7 +211,7 @@ satest("empty_magazine_loads_bullets", async (test) => {
 for (const [gun, magazine] of [["yes:desert_eagle", "yes:pistol_magazine_8"], ["yes:ak47", "yes:ar_magazine_30"], ["yes:p90", "yes:p90_magazine_50"]]) {
     satest(`magazine_state_${gun.split(":")[1]}`, async (test) => {
         const sp = spawnHolding(test, gun);
-        const state = () => ["has_offhand_magazine", "firearm_has_ammo", "should_cock_on_reload", "is_reloading"].map((p) => +sp.getProperty(`yes:${p}`)).join("");
+        const state = () => ["has_offhand_magazine", "firearm_has_ammo", "should_cock_on_reload", "is_reloading"].map((p) => +flag(sp, p)).join("");
         const setOffhand = (item) => sp.getComponent(EntityComponentTypes.Equippable).setEquipment(EquipmentSlot.Offhand, item);
         await test.idle(20);
         eq(state(), "1100", "loaded (magazine, ammo, cock, reloading)");
@@ -222,7 +222,7 @@ for (const [gun, magazine] of [["yes:desert_eagle", "yes:pistol_magazine_8"], ["
         await test.idle(5);
         eq(state(), "0011", "new magazine on its way in");
         let cocked = false;
-        for (let i = 0; i < 80 && sp.getProperty("yes:is_reloading"); i++) { cocked ||= sp.getProperty("yes:should_start_cock"); await test.idle(1); }
+        for (let i = 0; i < 80 && flag(sp, "is_reloading"); i++) { cocked ||= flag(sp, "should_start_cock"); await test.idle(1); }
         eq(cocked, true, "cocked at the end");
         eq(state(), "1100", "reloaded");
     }, { maxTicks: 200 });

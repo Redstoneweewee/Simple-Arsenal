@@ -218,10 +218,11 @@
           "variable.map_angle = math.clamp(1 - variable.player_x_rotation / 45.1, 0.0, 1.0);",
           "variable.item_use_normalized = query.main_hand_item_use_duration / query.main_hand_item_max_duration;",
 
+          // yes:flags holds all true/false properties, one bit each: BP/scripts/1Enums/PlayerFlagEnums.js. tools/build_guns.mjs writes the numbers here.
           "v.team                        = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:team');",
-          "v.outlines_active             = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:outlines_active');",
+          "v.outlines_active             = (v.is_paperdoll || q.is_in_ui) ? 0 : math.mod(math.floor(q.property('yes:flags') / 1), 2);",
           "v.hit_marker_variant          = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:hit_marker_variant');",
-          "v.is_aiming                   = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:is_aiming');",
+          "v.is_aiming                   = (v.is_paperdoll || q.is_in_ui) ? 0 : math.mod(math.floor(q.property('yes:flags') / 32), 2);",
           "v.stride_dt = (v.is_paperdoll || q.is_in_ui) ? 0 : math.clamp(q.life_time - v.stride_time, 0, 0.05);",
           "v.equipped_firearm_index = 1*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:ak47') + 2*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:akm') + 3*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:m4a1') + 4*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:ar15') + 5*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:hk417') + 6*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:mk13') + 7*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:awm') + 8*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:p90') + 9*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:ump45') + 10*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:desert_eagle') + 11*q.equipped_item_any_tag('slot.weapon.mainhand', 'yes:remington870');",
           "v.holster_duration = (v.is_paperdoll || q.is_in_ui) ? 0.28 : math.max(0.05, math.floor(q.property('yes:equip_timing') / 1000) / 100);",
@@ -247,18 +248,18 @@
           "v.firearm_index = (v.is_paperdoll || q.is_in_ui) ? v.equipped_firearm_index : v.shown_firearm_index;",
           "v.is_holding_firearm = v.firearm_index > 0;",
 
-          "v.is_holding_offhand_magazine = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:has_offhand_magazine');",
-          "v.firearm_has_ammo            = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:firearm_has_ammo');",
-          "v.should_open_cock_on_reload  = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:should_open_cock_on_reload');",
-          "v.should_cock_on_reload       = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:should_cock_on_reload');",
-          "v.is_shooting                 = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:is_shooting');",
-          "v.is_reloading                = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:is_reloading');",
+          "v.is_holding_offhand_magazine = (v.is_paperdoll || q.is_in_ui) ? 0 : math.mod(math.floor(q.property('yes:flags') / 2), 2);",
+          "v.firearm_has_ammo            = (v.is_paperdoll || q.is_in_ui) ? 0 : math.mod(math.floor(q.property('yes:flags') / 4), 2);",
+          "v.should_open_cock_on_reload  = (v.is_paperdoll || q.is_in_ui) ? 0 : math.mod(math.floor(q.property('yes:flags') / 8), 2);",
+          "v.should_cock_on_reload       = (v.is_paperdoll || q.is_in_ui) ? 0 : math.mod(math.floor(q.property('yes:flags') / 16), 2);",
+          "v.is_shooting                 = (v.is_paperdoll || q.is_in_ui) ? 0 : math.mod(math.floor(q.property('yes:flags') / 64), 2);",
+          "v.is_reloading                = (v.is_paperdoll || q.is_in_ui) ? 0 : math.mod(math.floor(q.property('yes:flags') / 128), 2);",
           "v.reload_swaps                = (v.is_paperdoll || q.is_in_ui || !v.is_reloading || v.reload_time > 0) ? v.reload_swaps : v.is_holding_offhand_magazine;",
           "v.reload_time                 = (v.is_paperdoll || q.is_in_ui) ? v.reload_time : v.is_reloading ? v.reload_time + q.delta_time : 0;",
-          "v.reload_restart              = (v.is_paperdoll || q.is_in_ui) ? v.reload_restart : q.property('yes:reload_restart');",
+          "v.reload_restart              = (v.is_paperdoll || q.is_in_ui) ? v.reload_restart : math.mod(math.floor(q.property('yes:flags') / 512), 2);",
           "v.reload_normal_animation_multiplier    = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:reload_normal_animation_multiplier');",
           "v.reload_no_swap_animation_multiplier   = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:reload_no_swap_animation_multiplier');",
-          "v.should_start_cock           = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:should_start_cock');",
+          "v.should_start_cock           = (v.is_paperdoll || q.is_in_ui) ? 0 : math.mod(math.floor(q.property('yes:flags') / 256), 2);",
           "v.reload_new = v.equip_live && v.is_reloading && (!v.reload_active || v.reload_restart != v.reload_restart_before);",
           // Carry the free hand around the side during the 0.28 s exit blend.
           "v.reload_arc_width = 4.4*(v.firearm_index == 8);",
@@ -319,7 +320,7 @@
 
           "v.is_not_shooting_increment = (v.is_paperdoll || q.is_in_ui) ? v.is_not_shooting_increment : v.is_shooting ? 0 : math.min(1, v.is_not_shooting_increment + q.delta_time / v.set_hipfire_stay);",
 
-          "v.uses_gun_up_run = (v.is_paperdoll || q.is_in_ui) ? v.uses_gun_up_run : q.property('yes:uses_gun_up_run');",
+          "v.uses_gun_up_run = (v.is_paperdoll || q.is_in_ui) ? v.uses_gun_up_run : math.mod(math.floor(q.property('yes:flags') / 1024), 2);",
           // Finish a low draw before beginning the lift. An existing high stride keeps its phase.
           "v.run_time      = !v.equip_live ? v.run_time : (v.uses_gun_up_run && v.is_running && !v.is_aiming && !v.is_reloading && v.is_not_shooting_increment >= 1) ? (v.equip_phase != 0 && v.run_time < 1 ? math.min(0.999, v.run_time + v.stride_dt) : v.run_time + v.stride_dt) : 0;",
           "v.flavor        = (v.is_paperdoll || q.is_in_ui) ? v.flavor_before : q.property('yes:flavor');",
