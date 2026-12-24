@@ -160,6 +160,7 @@ The muzzle flash is a world particle, so the mask cannot hide it. It is drawn at
 `muzzle_flash` in `animation.shoot.json`. That script sees queries only, no `v.` variables of the player, and `q.distance_from_camera` does not work there.
 The shooter's own flash plays from the generated `_flash_fp` and `_flash_fp_aim` clips. It is not bound to the player (`bind_to_actor`): bound, it showed beside the gun in
 Vibrant Visuals, at the muzzle of the shadow's pose. The size for aiming is written into the clip, because an unbound flash cannot read the player's properties.
+Ray tracing draws no particles behind the glass of a sight, so the generator hides the `hologram*` bones of the guns there. A new sight's glass needs a name like that.
 
 ## Magazines and slides
 

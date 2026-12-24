@@ -53,6 +53,14 @@ for (const s of ['reload_state', 'reload_cock_state']) if (!(guard >= blendOf(fi
 for (const [name, rc] of Object.entries(scopeRenderers)) {
 	if (name !== 'controller.render.scope_mask' && !rc.ignore_lighting) report(name + ' reticle depends on world lighting');
 }
+// The glass of the sights, however it is named: ray tracing cuts the muzzle flash out behind it.
+for (const { id } of loadGuns()) {
+	const rules = gunRenderers['controller.render.' + id].part_visibility ?? [];
+	for (const bone of readJson(path.join(RP, `models/entity/firearm/${id}/geometry.weeweejuice.${id}.json`))['minecraft:geometry'][0].bones.filter(b => b.poly_mesh)) {
+		const rule = rules.flatMap(r => Object.entries(r)).filter(([k]) => new RegExp(`^${k.replaceAll('*', '.*')}$`).test(bone.name)).at(-1)?.[1] ?? true;
+		for (const rayTraced of [0, 1]) if (!!molang(String(rule), { v: { scope_only: 0 }, q: { graphics_mode_is_any: () => rayTraced } }) === !!rayTraced) report(`${id}: the glass ${bone.name} has to be hidden in ray tracing, and only there`);
+	}
+}
 for (const acog of [0, 1]) for (const rayTraced of [0, 1]) {
 	const steps = entity.scripts.pre_animation.map(l => l.match(/^v\.(scope_\w+) = (.+);$/)).filter(Boolean);
 	const v = { is_first_person: 1, in_first_person: 1, equip_live: 1, is_holding_acog_firearm: acog, is_holding_sniper_scope_firearm: 1 - acog, scope_progress: 0 };
