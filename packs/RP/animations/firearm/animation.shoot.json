@@ -82,11 +82,34 @@
 					{
 						"effect": "muzzle_blast",
 						"locator": "ak47_muzzle"
-					},
+					}
+				]
+			}
+		},
+		"animation.ak47_shoot_flash_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
 					{
 						"effect": "muzzle_flash",
 						"locator": "ak47_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = 1; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
+			}
+		},
+		"animation.ak47_shoot_flash_fp_aim": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "ak47_muzzle",
+						"pre_effect_script": "v.flash_size = 0.35; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
 					}
 				]
 			}
@@ -148,6 +171,53 @@
 						"effect": "muzzle_flash",
 						"locator": "ak47_muzzle",
 						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					}
+				]
+			}
+		},
+		"animation.ak47_shoot_auto_effects_fp": {
+			"loop": true,
+			"animation_length": 0.1,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "bullet_casing",
+						"locator": "ak47_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "ak47_muzzle"
+					}
+				]
+			}
+		},
+		"animation.ak47_shoot_auto_flash_fp": {
+			"loop": true,
+			"animation_length": 0.1,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "ak47_muzzle",
+						"pre_effect_script": "v.flash_size = 1; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
+			}
+		},
+		"animation.ak47_shoot_auto_flash_fp_aim": {
+			"loop": true,
+			"animation_length": 0.1,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "ak47_muzzle",
+						"pre_effect_script": "v.flash_size = 0.35; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
 					}
 				]
 			}
@@ -247,17 +317,40 @@
 			"particle_effects": {
 				"0.0": [
 					{
-						"effect": "muzzle_flash",
-						"locator": "ar15_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-					},
-					{
 						"effect": "bullet_casing",
 						"locator": "ar15_shell_eject"
 					},
 					{
 						"effect": "muzzle_blast",
 						"locator": "ar15_muzzle"
+					}
+				]
+			}
+		},
+		"animation.ar15_shoot_flash_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "ar15_muzzle",
+						"pre_effect_script": "v.flash_size = 1; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
+			}
+		},
+		"animation.ar15_shoot_flash_fp_aim": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "ar15_muzzle",
+						"pre_effect_script": "v.flash_size = 0.35; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
 					}
 				]
 			}
@@ -337,17 +430,40 @@
 			"particle_effects": {
 				"0.0": [
 					{
-						"effect": "muzzle_flash",
-						"locator": "hk417_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-					},
-					{
 						"effect": "bullet_casing",
 						"locator": "hk417_shell_eject"
 					},
 					{
 						"effect": "muzzle_blast",
 						"locator": "hk417_muzzle"
+					}
+				]
+			}
+		},
+		"animation.hk417_shoot_flash_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "hk417_muzzle",
+						"pre_effect_script": "v.flash_size = 1; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
+			}
+		},
+		"animation.hk417_shoot_flash_fp_aim": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "hk417_muzzle",
+						"pre_effect_script": "v.flash_size = 0.35; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
 					}
 				]
 			}
@@ -409,6 +525,53 @@
 					{
 						"effect": "muzzle_blast",
 						"locator": "hk417_muzzle"
+					}
+				]
+			}
+		},
+		"animation.hk417_shoot_auto_effects_fp": {
+			"loop": true,
+			"animation_length": 0.2,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "bullet_casing",
+						"locator": "hk417_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "hk417_muzzle"
+					}
+				]
+			}
+		},
+		"animation.hk417_shoot_auto_flash_fp": {
+			"loop": true,
+			"animation_length": 0.2,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "hk417_muzzle",
+						"pre_effect_script": "v.flash_size = 1; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
+			}
+		},
+		"animation.hk417_shoot_auto_flash_fp_aim": {
+			"loop": true,
+			"animation_length": 0.2,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "hk417_muzzle",
+						"pre_effect_script": "v.flash_size = 0.35; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
 					}
 				]
 			}
@@ -514,11 +677,34 @@
 					{
 						"effect": "muzzle_blast",
 						"locator": "akm_muzzle"
-					},
+					}
+				]
+			}
+		},
+		"animation.akm_shoot_flash_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
 					{
 						"effect": "muzzle_flash",
 						"locator": "akm_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = 1; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
+			}
+		},
+		"animation.akm_shoot_flash_fp_aim": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "akm_muzzle",
+						"pre_effect_script": "v.flash_size = 0.35; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
 					}
 				]
 			}
@@ -580,6 +766,53 @@
 						"effect": "muzzle_flash",
 						"locator": "akm_muzzle",
 						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					}
+				]
+			}
+		},
+		"animation.akm_shoot_auto_effects_fp": {
+			"loop": true,
+			"animation_length": 0.1,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "bullet_casing",
+						"locator": "akm_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "akm_muzzle"
+					}
+				]
+			}
+		},
+		"animation.akm_shoot_auto_flash_fp": {
+			"loop": true,
+			"animation_length": 0.1,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "akm_muzzle",
+						"pre_effect_script": "v.flash_size = 1; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
+			}
+		},
+		"animation.akm_shoot_auto_flash_fp_aim": {
+			"loop": true,
+			"animation_length": 0.1,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "akm_muzzle",
+						"pre_effect_script": "v.flash_size = 0.35; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
 					}
 				]
 			}
@@ -689,11 +922,34 @@
 					{
 						"effect": "muzzle_blast",
 						"locator": "m4a1_muzzle"
-					},
+					}
+				]
+			}
+		},
+		"animation.m4a1_shoot_flash_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
 					{
 						"effect": "muzzle_flash",
 						"locator": "m4a1_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+						"pre_effect_script": "v.flash_size = 1; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
+			}
+		},
+		"animation.m4a1_shoot_flash_fp_aim": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "m4a1_muzzle",
+						"pre_effect_script": "v.flash_size = 0.35; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
 					}
 				]
 			}
@@ -759,6 +1015,53 @@
 						"effect": "muzzle_flash",
 						"locator": "m4a1_muzzle",
 						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					}
+				]
+			}
+		},
+		"animation.m4a1_shoot_auto_effects_fp": {
+			"loop": true,
+			"animation_length": 0.0625,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "bullet_casing",
+						"locator": "m4a1_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "m4a1_muzzle"
+					}
+				]
+			}
+		},
+		"animation.m4a1_shoot_auto_flash_fp": {
+			"loop": true,
+			"animation_length": 0.0625,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "m4a1_muzzle",
+						"pre_effect_script": "v.flash_size = 1; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
+			}
+		},
+		"animation.m4a1_shoot_auto_flash_fp_aim": {
+			"loop": true,
+			"animation_length": 0.0625,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "m4a1_muzzle",
+						"pre_effect_script": "v.flash_size = 0.35; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
 					}
 				]
 			}
@@ -846,17 +1149,40 @@
 			"particle_effects": {
 				"0.0": [
 					{
-						"effect": "muzzle_flash",
-						"locator": "p90_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-					},
-					{
 						"effect": "bullet_casing",
 						"locator": "p90_shell_eject"
 					},
 					{
 						"effect": "muzzle_blast",
 						"locator": "p90_muzzle"
+					}
+				]
+			}
+		},
+		"animation.p90_shoot_flash_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "p90_muzzle",
+						"pre_effect_script": "v.flash_size = 1; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
+			}
+		},
+		"animation.p90_shoot_flash_fp_aim": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "p90_muzzle",
+						"pre_effect_script": "v.flash_size = 0.35; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
 					}
 				]
 			}
@@ -903,6 +1229,53 @@
 					{
 						"effect": "muzzle_blast",
 						"locator": "p90_muzzle"
+					}
+				]
+			}
+		},
+		"animation.p90_shoot_auto_effects_fp": {
+			"loop": true,
+			"animation_length": 0.05,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "bullet_casing",
+						"locator": "p90_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "p90_muzzle"
+					}
+				]
+			}
+		},
+		"animation.p90_shoot_auto_flash_fp": {
+			"loop": true,
+			"animation_length": 0.05,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "p90_muzzle",
+						"pre_effect_script": "v.flash_size = 1; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
+			}
+		},
+		"animation.p90_shoot_auto_flash_fp_aim": {
+			"loop": true,
+			"animation_length": 0.05,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "p90_muzzle",
+						"pre_effect_script": "v.flash_size = 0.35; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
 					}
 				]
 			}
@@ -1002,17 +1375,40 @@
 			"particle_effects": {
 				"0.0": [
 					{
-						"effect": "muzzle_flash",
-						"locator": "ump45_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-					},
-					{
 						"effect": "bullet_casing",
 						"locator": "ump45_shell_eject"
 					},
 					{
 						"effect": "muzzle_blast",
 						"locator": "ump45_muzzle"
+					}
+				]
+			}
+		},
+		"animation.ump45_shoot_flash_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "ump45_muzzle",
+						"pre_effect_script": "v.flash_size = 1; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
+			}
+		},
+		"animation.ump45_shoot_flash_fp_aim": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "ump45_muzzle",
+						"pre_effect_script": "v.flash_size = 0.35; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
 					}
 				]
 			}
@@ -1074,6 +1470,53 @@
 					{
 						"effect": "muzzle_blast",
 						"locator": "ump45_muzzle"
+					}
+				]
+			}
+		},
+		"animation.ump45_shoot_auto_effects_fp": {
+			"loop": true,
+			"animation_length": 0.11111,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "bullet_casing",
+						"locator": "ump45_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "ump45_muzzle"
+					}
+				]
+			}
+		},
+		"animation.ump45_shoot_auto_flash_fp": {
+			"loop": true,
+			"animation_length": 0.11111,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "ump45_muzzle",
+						"pre_effect_script": "v.flash_size = 1; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
+			}
+		},
+		"animation.ump45_shoot_auto_flash_fp_aim": {
+			"loop": true,
+			"animation_length": 0.11111,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "ump45_muzzle",
+						"pre_effect_script": "v.flash_size = 0.35; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
 					}
 				]
 			}
@@ -1199,17 +1642,40 @@
 			"particle_effects": {
 				"0.0": [
 					{
-						"effect": "muzzle_flash",
-						"locator": "desert_eagle_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-					},
-					{
 						"effect": "bullet_casing",
 						"locator": "desert_eagle_shell_eject"
 					},
 					{
 						"effect": "muzzle_blast",
 						"locator": "desert_eagle_muzzle"
+					}
+				]
+			}
+		},
+		"animation.desert_eagle_shoot_with_ammo_flash_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "desert_eagle_muzzle",
+						"pre_effect_script": "v.flash_size = 1; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
+			}
+		},
+		"animation.desert_eagle_shoot_with_ammo_flash_fp_aim": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "desert_eagle_muzzle",
+						"pre_effect_script": "v.flash_size = 0.35; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
 					}
 				]
 			}
@@ -1278,17 +1744,40 @@
 			"particle_effects": {
 				"0.0": [
 					{
-						"effect": "muzzle_flash",
-						"locator": "desert_eagle_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-					},
-					{
 						"effect": "bullet_casing",
 						"locator": "desert_eagle_shell_eject"
 					},
 					{
 						"effect": "muzzle_blast",
 						"locator": "desert_eagle_muzzle"
+					}
+				]
+			}
+		},
+		"animation.desert_eagle_shoot_out_of_ammo_flash_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "desert_eagle_muzzle",
+						"pre_effect_script": "v.flash_size = 1; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
+			}
+		},
+		"animation.desert_eagle_shoot_out_of_ammo_flash_fp_aim": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "desert_eagle_muzzle",
+						"pre_effect_script": "v.flash_size = 0.35; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
 					}
 				]
 			}
@@ -1515,11 +2004,6 @@
 			"particle_effects": {
 				"0.0": [
 					{
-						"effect": "muzzle_flash",
-						"locator": "remington870_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-					},
-					{
 						"effect": "muzzle_blast",
 						"locator": "remington870_muzzle"
 					},
@@ -1528,10 +2012,40 @@
 						"locator": "remington870_muzzle"
 					}
 				],
-				"0.35": {
-					"effect": "shotgun_bullet_casing",
-					"locator": "remington870_shell_eject"
-				}
+				"0.35": [
+					{
+						"effect": "shotgun_bullet_casing",
+						"locator": "remington870_shell_eject"
+					}
+				]
+			}
+		},
+		"animation.remington870_shoot_with_ammo_flash_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "remington870_muzzle",
+						"pre_effect_script": "v.flash_size = 1; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
+			}
+		},
+		"animation.remington870_shoot_with_ammo_flash_fp_aim": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "remington870_muzzle",
+						"pre_effect_script": "v.flash_size = 0.35; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
 			}
 		},
 		"animation.remington870_shoot_out_of_ammo": {
@@ -1597,17 +2111,40 @@
 			"particle_effects": {
 				"0.0": [
 					{
+						"effect": "muzzle_blast",
+						"locator": "remington870_muzzle"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "remington870_muzzle"
+					}
+				]
+			}
+		},
+		"animation.remington870_shoot_out_of_ammo_flash_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
 						"effect": "muzzle_flash",
 						"locator": "remington870_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-					},
+						"pre_effect_script": "v.flash_size = 1; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
+			}
+		},
+		"animation.remington870_shoot_out_of_ammo_flash_fp_aim": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
 					{
-						"effect": "muzzle_blast",
-						"locator": "remington870_muzzle"
-					},
-					{
-						"effect": "muzzle_blast",
-						"locator": "remington870_muzzle"
+						"effect": "muzzle_flash",
+						"locator": "remington870_muzzle",
+						"pre_effect_script": "v.flash_size = 0.35; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
 					}
 				]
 			}
@@ -1990,11 +2527,6 @@
 			"particle_effects": {
 				"0.0": [
 					{
-						"effect": "muzzle_flash",
-						"locator": "mk13_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-					},
-					{
 						"effect": "muzzle_blast",
 						"locator": "mk13_muzzle"
 					},
@@ -2007,10 +2539,40 @@
 						"locator": "mk13_muzzle"
 					}
 				],
-				"0.43": {
-					"effect": "sniper_bullet_casing",
-					"locator": "mk13_shell_eject"
-				}
+				"0.43": [
+					{
+						"effect": "sniper_bullet_casing",
+						"locator": "mk13_shell_eject"
+					}
+				]
+			}
+		},
+		"animation.mk13_shoot_with_ammo_flash_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "mk13_muzzle",
+						"pre_effect_script": "v.flash_size = 1; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
+			}
+		},
+		"animation.mk13_shoot_with_ammo_flash_fp_aim": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "mk13_muzzle",
+						"pre_effect_script": "v.flash_size = 0.35; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
 			}
 		},
 		"animation.awm_shoot_with_ammo": {
@@ -2361,15 +2923,40 @@
 				}
 			},
 			"particle_effects": {
-				"0.0": {
-					"effect": "muzzle_flash",
-					"locator": "awm_muzzle",
-					"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-				},
-				"0.23": {
-					"effect": "sniper_bullet_casing",
-					"locator": "awm_shell_eject"
-				}
+				"0.23": [
+					{
+						"effect": "sniper_bullet_casing",
+						"locator": "awm_shell_eject"
+					}
+				]
+			}
+		},
+		"animation.awm_shoot_with_ammo_flash_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "awm_muzzle",
+						"pre_effect_script": "v.flash_size = 1; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
+			}
+		},
+		"animation.awm_shoot_with_ammo_flash_fp_aim": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "awm_muzzle",
+						"pre_effect_script": "v.flash_size = 0.35; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
 			}
 		},
 		"animation.mk13_shoot_out_of_ammo": {
@@ -2429,21 +3016,44 @@
 			"particle_effects": {
 				"0.0": [
 					{
+						"effect": "muzzle_blast",
+						"locator": "mk13_muzzle"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "mk13_muzzle"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "mk13_muzzle"
+					}
+				]
+			}
+		},
+		"animation.mk13_shoot_out_of_ammo_flash_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
 						"effect": "muzzle_flash",
 						"locator": "mk13_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-					},
+						"pre_effect_script": "v.flash_size = 1; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
+			}
+		},
+		"animation.mk13_shoot_out_of_ammo_flash_fp_aim": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
 					{
-						"effect": "muzzle_blast",
-						"locator": "mk13_muzzle"
-					},
-					{
-						"effect": "muzzle_blast",
-						"locator": "mk13_muzzle"
-					},
-					{
-						"effect": "muzzle_blast",
-						"locator": "mk13_muzzle"
+						"effect": "muzzle_flash",
+						"locator": "mk13_muzzle",
+						"pre_effect_script": "v.flash_size = 0.35; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
 					}
 				]
 			}
@@ -2505,11 +3115,6 @@
 			"particle_effects": {
 				"0.0": [
 					{
-						"effect": "muzzle_flash",
-						"locator": "awm_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-					},
-					{
 						"effect": "muzzle_blast",
 						"locator": "awm_muzzle"
 					},
@@ -2520,6 +3125,34 @@
 					{
 						"effect": "muzzle_blast",
 						"locator": "mk13_muzzle"
+					}
+				]
+			}
+		},
+		"animation.awm_shoot_out_of_ammo_flash_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "awm_muzzle",
+						"pre_effect_script": "v.flash_size = 1; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
+					}
+				]
+			}
+		},
+		"animation.awm_shoot_out_of_ammo_flash_fp_aim": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "awm_muzzle",
+						"pre_effect_script": "v.flash_size = 0.35; v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);",
+						"bind_to_actor": false
 					}
 				]
 			}

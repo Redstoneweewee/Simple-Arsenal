@@ -436,7 +436,10 @@ function syncFirearmRenderControllers() {
 	for (const g of guns) {
 		// The scope controller draws the lit artwork. Hide the copy included
 		// in the gun for editing in Blockbench, even if its pivot differs.
-		const visibility = [{ '*': true }];
+		// Ray tracing has no scope mask to hide the gun behind the lens: only the ring is drawn there once fully aimed.
+		const scoped = g.scope === 'acog' || g.scope === 'sniper_scope';
+		const visibility = [{ '*': scoped ? '!v.scope_only' : true }];
+		if (scoped) visibility.push({ scope_ads_ring: true });
 		if (g.scope.startsWith('red_dot_') || g.scope === 'acog') visibility.push({ 'dot*': false });
 		if (g.scope === 'm4a1_iron_sight') visibility.push({ FrontSight: false });
 		next[`controller.render.${g.id}`] = {
@@ -470,7 +473,16 @@ const shootClips = (g, i) => g.shoot.splitOutOfAmmo
 	: [[`${g.id}_shoot`, `v.shot_gun == ${i + 1}`]];
 // Guns that can fire full auto, with their firearm_index - 1. Auto fire loops <id>_shoot_auto, letting go plays <id>_shoot_recover.
 const autoGuns = () => guns.map((g, i) => [g, i]).filter(([g]) => autoRpmOf(g) > 0);
-const autoClips = g => [`${g.id}_shoot_auto`, `${g.id}_shoot_recover`, `${g.id}_shoot_auto_effects`];
+const autoClips = g => [`${g.id}_shoot_auto`, `${g.id}_shoot_recover`, `${g.id}_shoot_auto_effects`, `${g.id}_shoot_auto_effects_fp`, ...flashClips(`${g.id}_shoot_auto`)];
+// The flash of your own gun has two clips of its own, from the hip and aiming. A flash bound to the player lands where the muzzle is in the last view drawn, which in
+// Vibrant Visuals is the third person one of the shadow, so this one is not bound. Then it cannot ask the player whether they aim either: the shoot controller does.
+// Ray tracing draws it several times bigger than the other graphics modes do. A particle cannot tell whose view it is in, so all of this is only in the first person clips.
+const flashClips = name => [`${name}_flash_fp`, `${name}_flash_fp_aim`];
+const RAY_TRACED_FLASH = " v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);";
+const pickEffects = (particle_effects, change) => Object.fromEntries(Object.entries(structuredClone(particle_effects)).map(([time, list]) => [time, [list].flat().flatMap(change)]).filter(([, list]) => list.length));
+const withoutFlash = particle_effects => pickEffects(particle_effects, p => p.effect === 'muzzle_flash' ? [] : [p]);
+const ownFlash = (particle_effects, aiming) => pickEffects(particle_effects, p => p.effect !== 'muzzle_flash' ? [] : [{ ...p, bind_to_actor: false,
+	pre_effect_script: (p.pre_effect_script ?? 'v.flash_size = 1;').replace(/(v\.flash_size = )[^;]+ \? ([\d.]+) : ([\d.]+);/, (_, start, aimed, hip) => `${start}${aiming ? aimed : hip};`) + RAY_TRACED_FLASH }]);
 // Vibrant Visuals and ray tracing draw a player twice per frame, the second time for the shadow (see v.frame_dt in player.entity.json). Both views play
 // the clips, so whatever may only happen once per shot is limited to one of them: the shooter's own view, or from outside the one that moves the clock.
 const OWN_VIEW = 'v.is_first_person', OUTSIDE_VIEW = '!v.in_first_person && v.frame_dt > 0';
@@ -489,6 +501,7 @@ const SHOT_INITIALIZE = [
 	'v.shot_toggle = 0.0;',
 	'v.shot_gun = 0.0;',
 	'v.shot_had_ammo = 1.0;',
+	'v.shot_aimed = 0.0;',
 ];
 const SHOT_CLOCK = [
 	"v.shot_fire_rate = !v.equip_live ? v.shot_fire_rate : q.property('yes:firearm_fire_rate');",
@@ -505,6 +518,8 @@ const SHOT_CLOCK = [
 	'v.shot_toggle = (v.stride_dt > 0 && v.shot_semi_fired) ? !v.shot_toggle : v.shot_toggle;',
 	'v.shot_gun = (v.stride_dt > 0 && (v.shot_is_auto || v.shot_semi_fired)) ? v.firearm_index : v.shot_gun;',
 	'v.shot_had_ammo = (v.stride_dt > 0 && v.shot_semi_fired) ? v.firearm_has_ammo : v.shot_had_ammo;',
+	// Kept until the next shot: raising or lowering the gun after a shot must not start the flash clip of the other pose.
+	'v.shot_aimed = (v.stride_dt > 0 && (v.shot_is_auto || v.shot_semi_fired)) ? v.is_aiming : v.shot_aimed;',
 ];
 // Animations name sounds by the short names in "sound_effects" of player.entity.json.
 const soundEffect = soundId => soundId.replace(/^firearm\./, '');
@@ -588,8 +603,8 @@ function syncPlayerEntity() {
 	// Played by controller.animation.firearm_shoot. "firearm_shoot" itself is the controller.
 	replaceBlockEntries(
 		'animations',
-		l => /^\s*"(?!firearm_)[a-z0-9_]+_shoot(?:_with_ammo|_out_of_ammo|_auto_effects|_auto|_recover)?(?:_sound(?:_fp)?)?"\s*:/.test(l),
-		guns.flatMap((g, i) => [...shootClips(g, i).flatMap(([name]) => [name, ...soundClips(name)]), ...(autoRpmOf(g) > 0 ? autoClips(g) : [])].map(name => `"${name}": "animation.${name}"`))
+		l => /^\s*"(?!firearm_)[a-z0-9_]+_shoot(?:_with_ammo|_out_of_ammo|_auto_effects(?:_fp)?|_auto|_recover)?(?:_sound(?:_fp)?|_flash_fp(?:_aim)?)?"\s*:/.test(l),
+		guns.flatMap((g, i) => [...shootClips(g, i).flatMap(([name]) => [name, ...soundClips(name), ...flashClips(name)]), ...(autoRpmOf(g) > 0 ? autoClips(g) : [])].map(name => `"${name}": "animation.${name}"`))
 	);
 
 	replaceBlockEntries('initialize', l => /^\s*"v\.shot_\w+\s*=/.test(l), SHOT_INITIALIZE.map(l => JSON.stringify(l)));
@@ -684,8 +699,9 @@ function ensureShootAnimations() {
 		},
 	});
 
-	// The shot clips carry no sounds and no particles: they play from the two clips right after each, as long as the shot clip
-	// (the shot states leave on q.any_animation_finished) and on the same clock. Edit the particles in the _sound clip, _sound_fp follows it.
+	// The shot clips carry no sounds and no particles: they play from the clips right after each, as long as the shot clip
+	// (the shot states leave on q.any_animation_finished) and on the same clock. Edit the particles in the _sound clip, _sound_fp and the _flash_fp clips follow it.
+	const flashes = (name, timing, particle_effects) => Object.fromEntries(flashClips(name).map((clip, aiming) => ['animation.' + clip, { ...timing, particle_effects: ownFlash(particle_effects ?? {}, aiming) }]));
 	const sounding = new Map(), particles = new Map();
 	for (const [i, g] of guns.entries()) {
 		for (const [name] of shootClips(g, i)) {
@@ -695,13 +711,13 @@ function ensureShootAnimations() {
 			const { sound_effects, particle_effects = data.animations['animation.' + sound]?.particle_effects, ...rest } = data.animations[key];
 			data.animations[key] = rest;
 			particles.set(key, particle_effects);
+			const timing = { animation_length: rest.animation_length ?? 1.5, ...(rest.anim_time_update ? { anim_time_update: rest.anim_time_update } : {}) };
 			const clip = fp => ({
-				animation_length: rest.animation_length ?? 1.5,
-				...(rest.anim_time_update ? { anim_time_update: rest.anim_time_update } : {}),
+				...timing,
 				sound_effects: soundsOf(g, withAmmo, fp),
-				...(particle_effects ? { particle_effects: structuredClone(particle_effects) } : {}),
+				...(particle_effects ? { particle_effects: fp ? withoutFlash(particle_effects) : structuredClone(particle_effects) } : {}),
 			});
-			sounding.set(key, { ['animation.' + sound]: clip(false), ['animation.' + soundFp]: clip(true) });
+			sounding.set(key, { ['animation.' + sound]: clip(false), ['animation.' + soundFp]: clip(true), ...flashes(name, timing, particle_effects) });
 		}
 	}
 
@@ -713,7 +729,7 @@ function ensureShootAnimations() {
 		const recover = {};
 		for (const [bone, channels] of Object.entries(shot.bones || {})) if (!bolts.includes(bone))
 			recover[bone] = Object.fromEntries(Object.entries(channels).map(([c, track]) => [c, settle.includes(bone) && track?.['0.02'] !== undefined ? { '0.0': structuredClone(track['0.02']) } : structuredClone(track)]));
-		const [auto, recovering, effects] = autoClips(g);
+		const [auto, recovering, effects, effectsFp] = autoClips(g);
 		const round = { loop: true, animation_length: +(60 / autoRpmOf(g)).toFixed(5) }, clock = 'q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time';
 		return {
 			['animation.' + auto]: {
@@ -723,6 +739,8 @@ function ensureShootAnimations() {
 				bones: structuredClone(shot.bones || {}),
 			},
 			['animation.' + effects]: { ...round, anim_time_update: clock, ...(particle_effects ? { particle_effects: structuredClone(particle_effects) } : {}) },
+			['animation.' + effectsFp]: { ...round, anim_time_update: clock, ...(particle_effects ? { particle_effects: withoutFlash(particle_effects) } : {}) },
+			...flashes(auto, { ...round, anim_time_update: clock }, particle_effects),
 			['animation.' + recovering]: {
 				animation_length: 1.5,
 				...override,
@@ -735,8 +753,8 @@ function ensureShootAnimations() {
 	const sources = new Map(autoGuns().map(([g, i]) => ['animation.' + shootClips(g, i)[0][0], g]));
 	const animations = {};
 	for (const [key, a] of Object.entries(data.animations)) {
-		if (/^animation\.[a-z0-9_]+_shoot_(?:auto|recover|auto_effects)$/.test(key)) continue;
-		if (/^animation\.[a-z0-9_]+_shoot(?:_with_ammo|_out_of_ammo)?_sound(?:_fp)?$/.test(key)) continue;
+		if (/^animation\.[a-z0-9_]+_shoot_(?:auto|recover|auto_effects(?:_fp)?|auto_flash_fp(?:_aim)?)$/.test(key)) continue;
+		if (/^animation\.[a-z0-9_]+_shoot(?:_with_ammo|_out_of_ammo)?_(?:sound(?:_fp)?|flash_fp(?:_aim)?)$/.test(key)) continue;
 		animations[key] = a;
 		if (sounding.has(key)) Object.assign(animations, sounding.get(key));
 		if (sources.has(key)) Object.assign(animations, derive(sources.get(key), a, particles.get(key)));
@@ -749,11 +767,12 @@ function ensureShootAnimations() {
 function syncShootController() {
 	const file = path.join(RP, 'animation_controllers/controller.animation.firearm_shoot.json');
 	// Each shot clip with its sounds: 2D for the shooter in first person, 3D for everybody else (and the shooter's own third person view).
+	const flashes = (name, when) => flashClips(name).map((clip, aiming) => ({ [clip]: `${when} && ${OWN_VIEW} && ${aiming ? '' : '!'}v.shot_aimed` }));
 	const animations = guns.flatMap((g, i) => shootClips(g, i).flatMap(([name, when]) => {
 		const [sound, soundFp] = soundClips(name);
-		return [{ [name]: when }, { [sound]: `${when} && ${OUTSIDE_VIEW}` }, { [soundFp]: `${when} && ${OWN_VIEW}` }];
+		return [{ [name]: when }, { [sound]: `${when} && ${OUTSIDE_VIEW}` }, { [soundFp]: `${when} && ${OWN_VIEW}` }, ...flashes(name, when)];
 	}));
-	const looping = autoGuns().flatMap(([g, i]) => [{ [autoClips(g)[0]]: `v.shot_gun == ${i + 1}` }, { [autoClips(g)[2]]: `v.shot_gun == ${i + 1} && (${OWN_VIEW} || (${OUTSIDE_VIEW}))` }]);
+	const looping = autoGuns().flatMap(([g, i]) => [{ [autoClips(g)[0]]: `v.shot_gun == ${i + 1}` }, { [autoClips(g)[2]]: `v.shot_gun == ${i + 1} && ${OUTSIDE_VIEW}` }, { [autoClips(g)[3]]: `v.shot_gun == ${i + 1} && ${OWN_VIEW}` }, ...flashes(autoClips(g)[0], `v.shot_gun == ${i + 1}`)]);
 	const recovering = autoGuns().map(([g, i]) => ({ [autoClips(g)[1]]: `v.shot_gun == ${i + 1}` }));
 	// Two shot states take turns, so each shot enters a state anew and its clip starts again at 0. No blend: a blend would mix in the last shot.
 	const leave = { idle: '!v.is_holding_firearm || v.is_reloading || v.equip_phase != 0 || v.firearm_index != v.shot_gun' };

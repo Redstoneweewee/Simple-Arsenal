@@ -81,7 +81,10 @@
 			],
 			"part_visibility": [
 				{
-					"*": true
+					"*": "!v.scope_only"
+				},
+				{
+					"scope_ads_ring": true
 				},
 				{
 					"dot*": false
@@ -97,6 +100,14 @@
 				{
 					"*": "Material.firearm"
 				}
+			],
+			"part_visibility": [
+				{
+					"*": "!v.scope_only"
+				},
+				{
+					"scope_ads_ring": true
+				}
 			]
 		},
 		"controller.render.awm": {
@@ -107,6 +118,14 @@
 			"materials": [
 				{
 					"*": "Material.firearm"
+				}
+			],
+			"part_visibility": [
+				{
+					"*": "!v.scope_only"
+				},
+				{
+					"scope_ads_ring": true
 				}
 			]
 		},

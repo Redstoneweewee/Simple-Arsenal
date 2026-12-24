@@ -66,7 +66,8 @@ const MATH = {
 	clamp: (x, a, b) => Math.max(a, Math.min(b, x)), mod: (a, b) => a % b, lerp: (a, b, t) => a + (b - a) * t
 };
 const cache = new Map();
-const zeroes = o => new Proxy(o, { get: (t, k) => k in t ? t[k] : 0, has: () => true });
+const never = () => 0;
+const zeroes = o => new Proxy(o, { get: (t, k) => k in t ? t[k] : k === 'graphics_mode_is_any' ? never : 0, has: () => true });
 export function molang(expr, vars = {}) {
 	if (typeof expr === 'number') return expr;
 	if (!cache.has(expr)) {
