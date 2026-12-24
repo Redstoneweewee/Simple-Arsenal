@@ -18,6 +18,7 @@ const ToggleTypes = {
  * CraftingRecipes:          "craftingRecipes",
  * GunBreakBlocks:           "gunBreakBlocks",
  * ShowPlayerOutlines:       "showPlayerOutlines",
+ * DynamicCrosshair:         "dynamicCrosshair",
  * ShowSettingsOnEnterWorld: "showSettingsOnEnterWorld"
  * }}
  */
@@ -26,6 +27,7 @@ const SettingsTypes = {
     CraftingRecipes:          "craftingRecipes",
     GunBreakBlocks:           "gunBreakBlocks",
     ShowPlayerOutlines:       "showPlayerOutlines",
+    DynamicCrosshair:         "dynamicCrosshair",
     ShowSettingsOnEnterWorld: "showSettingsOnEnterWorld"
 }
 

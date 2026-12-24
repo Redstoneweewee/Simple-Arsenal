@@ -72,6 +72,15 @@ const SettingsList = {
         onChangeValue: OnChangeSettingsValue.playerOutlines,
         onlyActive:    false
     }),
+    DynamicCrosshair: new Def.Settings({
+        type:          Enums.SettingsTypes.DynamicCrosshair,
+        displayName:   "Dynamic Crosshair",
+        settingsType:  Enums.SettingsTypes.DynamicCrosshair,
+        toggleType:    Enums.ToggleTypes.Dropdown,
+        active:        true,
+        onChangeValue: null, //Crosshair.js reads it every tick
+        onlyActive:    false
+    }),
     ShowSettingsOnEnterWorld: new Def.Settings({
         type:          Enums.SettingsTypes.ShowSettingsOnEnterWorld,
         displayName:   "Show Settings After Entering World",

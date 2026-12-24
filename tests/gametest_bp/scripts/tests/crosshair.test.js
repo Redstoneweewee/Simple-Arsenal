@@ -116,3 +116,24 @@ satest("crosshair_entity_lifecycle", async (test) => {
     await test.idle(10);
     test.assert(prop(sp, "yes:visible") === true, "should come back with the gun");
 }, { maxTicks: 250 });
+
+// Turned off in the settings (a score, so tests can change it): no helper entities, also not from shooting. It comes back when turned on.
+satest("crosshair_setting_off", async (test) => {
+    const set = (value) => test.getDimension().runCommand(`scoreboard players set dynamicCrosshair Settings ${value}`);
+    const sp = spawnHolding(test, "yes:ak47");
+    try {
+        await test.idle(30);
+        test.assert(helpers(sp).length === 2, "should be on by default");
+        set(0);
+        await test.idle(60);
+        test.assert(helpers(sp).length === 0, "should be removed when turned off");
+        sp.useItemInSlot(0);
+        await test.idle(20);
+        sp.stopUsingItem();
+        test.assert(sp.getProperty("yes:recoil") > 0, "should still shoot");
+        test.assert(helpers(sp).length === 0, "shooting should not bring it back");
+    }
+    finally { set(1); }
+    await test.idle(10);
+    test.assert(prop(sp, "yes:visible") === true, "should come back when turned on");
+}, { maxTicks: 250 });

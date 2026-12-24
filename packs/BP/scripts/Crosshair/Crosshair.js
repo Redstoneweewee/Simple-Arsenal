@@ -5,13 +5,15 @@ import { Vector3 } from '../Math/Vector3.js';
 import { Firearm } from '../2Definitions/FirearmDefinition.js';
 import { FirearmTypeIds } from '../1Enums/FirearmEnums.js';
 import { FirearmUtil, ItemUtil } from '../Utilities.js';
-import { TypeUtil } from '../UtilitiesInit.js';
+import { SettingsUtil, TypeUtil } from '../UtilitiesInit.js';
+import { SettingsTypes } from '../1Enums/SettingsEnums.js';
 import { CrosshairProperties, followPlayer, hideCrosshairEntities } from './CrosshairEntity.js';
 import { CrosshairConfig, GunClips, createMotionState, getSeenOffset, getSwayToSend, stepMotion } from './CrosshairMotion.js';
 
 /**
  * Floating crosshair: it trails behind when turning, swings when moving, and its size is the bullet spread.
  * The resource pack draws it (RP/entity/crosshair_entity.json), this file tells the bullets where it is.
+ * When it's turned off in the settings, players get the vanilla crosshair and bullets go to the center of the screen.
  */
 
 /** The same as CrosshairProperties.sway, but on the player: the gun swings with it (v.stride_angle in RP/entity/player.entity.json) */
@@ -56,25 +58,26 @@ world.afterEvents.playerLeave.subscribe(eventData => {
  */
 function crosshairDetection(player) {
     const isHolding = FirearmUtil.isHoldingFirearm(player);
-    if(vanillaHidden.get(player.id) !== isHolding) {
-        player.onScreenDisplay.setHudVisibility(isHolding ? HudVisibility.Hide : HudVisibility.Reset, [HudElement.Crosshair]);
-        vanillaHidden.set(player.id, isHolding);
-    }
-    if(!isHolding) {
+    const firearm = isHolding ? TypeUtil.getValueFromMap(Global.firearms, FirearmTypeIds, ItemUtil.getSelectedItemTypeId(player) ?? "") : undefined;
+    const crosshair = firearm !== undefined ? renewCrosshair(player, firearm) : undefined;
+    if(crosshair === undefined) {
         crosshairs.delete(player.id);
         hideCrosshairEntities(player.id);
-        return;
     }
-    const firearm = TypeUtil.getValueFromMap(Global.firearms, FirearmTypeIds, ItemUtil.getSelectedItemTypeId(player) ?? "");
-    if(firearm !== undefined) { renewCrosshair(player, firearm); }
+    const hideVanilla = crosshair !== undefined || (isHolding && isAimingFirearm(player));
+    if(vanillaHidden.get(player.id) !== hideVanilla) {
+        player.onScreenDisplay.setHudVisibility(hideVanilla ? HudVisibility.Hide : HudVisibility.Reset, [HudElement.Crosshair]);
+        vanillaHidden.set(player.id, hideVanilla);
+    }
 }
 
 /**
  * @param {Player} player
  * @param {Firearm} firearm
- * @returns {PlayerCrosshair}
+ * @returns {PlayerCrosshair | undefined} undefined if it's turned off in the settings
  */
 function renewCrosshair(player, firearm) {
+    if(SettingsUtil.getSettingsValue(SettingsTypes.DynamicCrosshair) !== 1) { return undefined; }
     const tick = system.currentTick;
     const rotation = player.getRotation();
     let crosshair = crosshairs.get(player.id);
@@ -209,7 +212,7 @@ function getFirearmSpread(player, firearm, isAiming) {
 
 /**
  * Where the gun points and how far bullets can land from that.
- * Aiming down sights uses the center of the screen, hipfiring uses the crosshair.
+ * Aiming down sights uses the center of the screen, hipfiring uses the crosshair (also the center if it's turned off).
  * @param {Player} player
  * @param {Firearm} firearm
  * @returns {{direction: Vector3, right: Vector3, up: Vector3, spreadDegrees: number}}
@@ -221,10 +224,11 @@ function getFirearmAim(player, firearm) {
     const right = new Vector3(-Math.cos(yaw), 0, -Math.sin(yaw));
     const up = new Vector3().crossVectors(right, direction);
 
-    if(isAimingFirearm(player)) {
-        return { direction, right, up, spreadDegrees: getFirearmSpread(player, firearm, true) };
+    const isAiming = isAimingFirearm(player);
+    const crosshair = isAiming ? undefined : renewCrosshair(player, firearm);
+    if(crosshair === undefined) {
+        return { direction, right, up, spreadDegrees: getFirearmSpread(player, firearm, isAiming) };
     }
-    const crosshair = renewCrosshair(player, firearm);
     const offset = getSeenOffset(crosshair.motion);
     direction.add(right.clone().multiplyScalar(offset.x/180*Math.PI))
              .add(up.clone().multiplyScalar(offset.y/180*Math.PI))
