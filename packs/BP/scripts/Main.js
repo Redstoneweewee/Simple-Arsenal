@@ -44,7 +44,7 @@ import * as AimDetection from "./Detectors/AimDetection.js";
 import "./Detectors/LoadMagazineDetection.js"; // subscribes on import: using an empty magazine loads bullets into it
 import { crosshairDetection } from "./Crosshair/Crosshair.js";
 import { renewAmmoCount } from "./AmmoText.js";
-import { FirearmUtil } from "./Utilities.js";
+import { FirearmUtil, FirearmStateUtil } from "./Utilities.js";
 import * as Mining from "./Blocks/Mining.js";
 
 //import { teleportHitboxEntity } from "./Hitbox.js";
@@ -78,6 +78,7 @@ system.runInterval(() => {
         crosshairDetection(player); //after recoil & aiming, it needs both
         //FirearmUtil.tryRenewFirearmAmmoOnMagazineChange(player);
         Reload.tryManualReload(player);
+        FirearmStateUtil.trySave(player);
         //LeftClickAbilityDetection.leftClickAbilityDetection(player);
 
         

@@ -1,6 +1,6 @@
 import { world, system, Player, ItemStack, EffectTypes } from '@minecraft/server';
 import { Global } from '../Global.js';
-import { MapUtil, LoopUtil, ItemUtil, FirearmUtil, SoundsUtil } from "../Utilities.js";
+import { MapUtil, LoopUtil, ItemUtil, FirearmUtil, FirearmStateUtil, SoundsUtil } from "../Utilities.js";
 import { AnimationLink } from '../AnimationLink.js';
 import { shoot } from '../Shoot.js';
 import { FiringModes } from '../1Enums/FirearmEnums.js';
@@ -117,6 +117,7 @@ function shootDetection(player, itemStack) {
     const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(itemStack);
     if(firearmObject === undefined) { return false; }
 
+    FirearmStateUtil.setTriggerHeld(player, true); //before the first shot, it may be the last bullet
     const hold = { firearmTypeId: itemStack.typeId, slot: player.selectedSlotIndex, semiConsumed: false };
     playerTriggerHold.set(player.id, hold);
 
@@ -294,6 +295,7 @@ world.afterEvents.itemStopUse.subscribe((eventData) => {
     const player    = eventData.source;
 	const itemStack = eventData.itemStack;
 
+    FirearmStateUtil.setTriggerHeld(player, false);
     stopShooting(player, itemStack, false);
 });
 
@@ -321,6 +323,5 @@ function stopShooting(player, itemStack, forceClearHold = false) {
     AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
     if(!FirearmUtil.isHoldingFirearm(player)) { return; }
     if(itemStack === undefined) { return; }
-    const firearmContainerSlot = ItemUtil.getSelectedContainerSlot(player);
-    if(firearmContainerSlot !== null) { FirearmUtil.tryCopyWorldAmmoToMainhandFirearm(firearmContainerSlot); }
+    FirearmStateUtil.saveAmmoLater(player);
 }

@@ -1,6 +1,6 @@
 import { EntityComponentTypes, EntityInventoryComponent, ItemStack, Player, system, world } from "@minecraft/server";
 import { Global } from "./Global.js";
-import { FirearmIdUtil, FirearmNameUtil, FirearmUtil, ItemUtil } from "./Utilities.js";
+import { FirearmIdUtil, FirearmNameUtil, FirearmStateUtil, FirearmUtil, ItemUtil } from "./Utilities.js";
 import { MagazineTypeIds } from "./1Enums/MagazineEnums.js";
 
 /**
@@ -45,12 +45,12 @@ function tryConvertFirearm(player, slotIndex) {
     const itemStack = slot?.getItem();
     const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(itemStack);
     if(slot === undefined || itemStack === undefined || firearmObject === undefined) { return; }
-    const deprecated = DeprecatedMagazines[String(itemStack.getDynamicProperty(Global.FirearmDynamicProperties.magazineTypeId))];
+    const deprecated = DeprecatedMagazines[FirearmStateUtil.getMagazineTypeId(itemStack)];
     if(deprecated === undefined) { return; }
 
     const firearmId = FirearmIdUtil.getFirearmId(itemStack);
     const ammoCount = FirearmUtil.getWorldAmmoUsingId(firearmId) ?? FirearmUtil.getItemAmmoUsingItemStack(itemStack) ?? 0;
-    const isEmpty = ammoCount <= 0 || Boolean(itemStack.getDynamicProperty(Global.FirearmDynamicProperties.isMagazineEmpty));
+    const isEmpty = ammoCount <= 0 || FirearmStateUtil.isMagazineEmpty(itemStack);
     if(isEmpty && slotIndex === player.selectedSlotIndex) {
         FirearmUtil.setFirearmMagazineToNone(player, slot, firearmId, false);
         return;

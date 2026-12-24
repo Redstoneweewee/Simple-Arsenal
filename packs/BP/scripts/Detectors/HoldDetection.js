@@ -1,5 +1,5 @@
 import { EntityComponentTypes, EntityInventoryComponent, ItemLockMode, ItemStack, Player, system, world } from '@minecraft/server';
-import { FirearmIdUtil, FirearmNameUtil, FirearmUtil, ItemUtil, SoundsUtil } from "../Utilities.js";
+import { FirearmIdUtil, FirearmNameUtil, FirearmStateUtil, FirearmUtil, ItemUtil, SoundsUtil } from "../Utilities.js";
 import * as FirearmInit from '../FirearmInitialization.js';
 import { Global } from '../Global.js';
 import { Vector3 } from '../Math/Vector3.js';
@@ -265,7 +265,7 @@ function tryResetOffhandItem(player, switchingToGun = false) {
     });
 
     if(firearmItemStack === undefined) { return; }
-    const magazineTypeId = firearmItemStack.getDynamicProperty(Global.FirearmDynamicProperties.magazineTypeId);
+    const magazineTypeId = FirearmStateUtil.getMagazineTypeId(firearmItemStack);
     //console.log(FirearmUtil.getWorldAmmoUsingId(FirearmIdUtil.getFirearmId(firearmItemStack)));
     //if no magazine then don't delete offhand item
     if(magazineTypeId === MagazineTypeIds.None) { return; }
@@ -285,7 +285,7 @@ function tryReplaceOffhandItem(player) {
     const offhandContainerSlot = ItemUtil.getPlayerOffhandContainerSlot(player);
     if(offhandContainerSlot === null) { return; }
 
-    const magazineTypeId = String(firearmItemStack.getDynamicProperty(Global.FirearmDynamicProperties.magazineTypeId));
+    const magazineTypeId = FirearmStateUtil.getMagazineTypeId(firearmItemStack);
 
     const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(firearmItemStack);
     if(firearmObject === undefined) { return; }
@@ -309,7 +309,10 @@ function tryReplaceOffhandItem(player) {
     ItemUtil.moveOldOffhandItemOff(player);
     
     let magazineItemStack;
-    const isMagazineEmpty = Boolean(firearmItemStack.getDynamicProperty(Global.FirearmDynamicProperties.isMagazineEmpty));
+    const firearmId = FirearmIdUtil.getFirearmId(firearmItemStack);
+    FirearmStateUtil.takeOver(player, firearmId);
+    //the ammo count is always up to date. The item is not if the server stopped before FirearmStateUtil could save it
+    const isMagazineEmpty = (FirearmUtil.getWorldAmmoUsingId(firearmId) ?? 1) <= 0 || FirearmStateUtil.isMagazineEmpty(firearmItemStack);
     FirearmUtil.setMagazineAnimationState(player, true, !isMagazineEmpty);
     if(!isMagazineEmpty) {
         try { magazineItemStack = new ItemStack(magazineTypeId, firearmObject?.magazineAttribute.maxMagazineItemStackAmount); }
