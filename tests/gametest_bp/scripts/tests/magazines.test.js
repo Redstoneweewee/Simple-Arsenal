@@ -130,6 +130,43 @@ satest("hold_trigger_through_auto_reload_resumes_auto_fire", async (test) => {
     eq(sp.getProperty("yes:is_shooting"), false, "stops firing on release");
 }, { maxTicks: 400 });
 
+// Changing the gun item just when the player lets go makes the server drop the release (only with a real client, simulated players always
+// report it), and the gun fires by itself after the reload. So the item has to stay the same until the trigger has been quiet for a moment.
+satest("gun_item_is_not_changed_while_trigger_is_held", async (test) => {
+    const sp = spawnHolding(test, "yes:ak47");
+    const slot = sp.getComponent("minecraft:inventory").container.getSlot(0);
+    await test.idle(25);
+    sp.useItemInSlot(0); // empty the magazine without a spare one in the inventory
+    const name = slot.nameTag;
+    let changed = 0;
+    for (let i = 0; i < 200 && offhand(sp)?.typeId !== "yes:ar_magazine_30_empty"; i++) { await test.idle(1); if (slot.nameTag !== name) { changed++; } }
+    eq(offhand(sp)?.typeId, "yes:ar_magazine_30_empty", "magazine ran dry");
+    for (let i = 0; i < 20; i++) { await test.idle(1); if (slot.nameTag !== name) { changed++; } }
+    eq(changed, 0, "ticks with another name while held");
+    sp.stopUsingItem();
+    await test.idle(5);
+    eq(slot.nameTag, name, "name right after the release");
+    await test.idle(15);
+    eq(slot.nameTag.includes("Empty"), true, `name after a moment says it is empty: ${slot.nameTag}`);
+}, { maxTicks: 400 });
+
+// What was not saved on the item yet has to survive switching to another slot and back
+satest("switching_away_with_trigger_held_keeps_the_empty_magazine", async (test) => {
+    const sp = spawnHolding(test, "yes:ak47");
+    const slot = sp.getComponent("minecraft:inventory").container.getSlot(0);
+    await test.idle(25);
+    sp.useItemInSlot(0);
+    for (let i = 0; i < 200 && offhand(sp)?.typeId !== "yes:ar_magazine_30_empty"; i++) { await test.idle(1); }
+    sp.selectedSlotIndex = 3;
+    await test.idle(20);
+    eq(offhand(sp)?.typeId, undefined, "offhand is cleared");
+    eq(slot.nameTag.includes("Empty"), true, `saved after switching away: ${slot.nameTag}`);
+    sp.selectedSlotIndex = 0;
+    await test.idle(25);
+    eq(offhand(sp)?.typeId, "yes:ar_magazine_30_empty", "empty magazine is back");
+    sp.stopUsingItem();
+}, { maxTicks: 400 });
+
 // Pressing and holding right-click partway through a reload on a semi-auto gun fires exactly 1 shot when reload finishes.
 satest("hold_trigger_during_reload_semi_fires_once_when_ready", async (test) => {
     const sp = spawnHolding(test, "yes:desert_eagle");

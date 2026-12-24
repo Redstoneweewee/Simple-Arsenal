@@ -43,7 +43,7 @@ import * as OffhandStackCheck from "./Detectors/OffhandStackDetection.js";
 import * as AimDetection from "./Detectors/AimDetection.js";
 import "./Detectors/LoadMagazineDetection.js"; // subscribes on import: using an empty magazine loads bullets into it
 import { renewAmmoCount } from "./AmmoText.js";
-import { FirearmUtil } from "./Utilities.js";
+import { FirearmUtil, FirearmStateUtil } from "./Utilities.js";
 import * as Mining from "./Blocks/Mining.js";
 
 //import { teleportHitboxEntity } from "./Hitbox.js";
@@ -76,6 +76,7 @@ system.runInterval(() => {
         AimDetection.aimDetection(player);
         //FirearmUtil.tryRenewFirearmAmmoOnMagazineChange(player);
         Reload.tryManualReload(player);
+        FirearmStateUtil.trySave(player);
         //LeftClickAbilityDetection.leftClickAbilityDetection(player);
 
         

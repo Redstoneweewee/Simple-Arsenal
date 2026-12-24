@@ -1,6 +1,6 @@
 import { Player, system, world } from "@minecraft/server";
 import { Global } from './Global.js';
-import { ItemUtil, FirearmUtil} from './Utilities.js';
+import { ItemUtil, FirearmUtil, FirearmStateUtil } from './Utilities.js';
 import { MagazineTypes } from "./1Enums/MagazineEnums.js";
 /**
  * 
@@ -19,7 +19,7 @@ function renewAmmoCount(player) {
     const magazineObject = FirearmUtil.getMagazineObjectFromItemStack(magazineItemStack);
 
     const ammoCount = FirearmUtil.getWorldAmmoUsingId(firearmId);
-    const isMagazineEmpty = Boolean(firearmItemStack.getDynamicProperty(Global.FirearmDynamicProperties.isMagazineEmpty));
+    const isMagazineEmpty = FirearmStateUtil.isMagazineEmpty(firearmItemStack);
     if(ammoCount === undefined || isMagazineEmpty === undefined) { return; }
     if(isMagazineEmpty) {
         setAmmoText(player, `Ammo: §l§e<§r§eOut of Ammo§e§l>`);

@@ -494,6 +494,19 @@ class ItemUtil {
     }
 
     /**
+     * @param {Player} player
+     * @param {number} firearmId
+     * @returns {ContainerSlot|undefined}
+     */
+    static findFirearmSlot(player, firearmId) {
+        const container = ItemUtil.#getContainer(player, true);
+        if(container === undefined) { return; }
+        for(let i=0; i<container.size; i++) {
+            if(Number(container.getItem(i)?.getDynamicProperty(Global.FirearmDynamicProperties.id)) === firearmId) { return container.getSlot(i); }
+        }
+    }
+
+    /**
      * @param {Player} player 
      * @param {ItemStack|undefined} itemStack 
      */
@@ -552,6 +565,149 @@ class ItemUtil {
 export { ItemUtil };
 world.afterEvents.playerLeave.subscribe(eventData => ItemUtil.forgetPlayer(eventData.playerId));
 
+
+
+/**
+ * The magazine of a gun (its type, and if it is empty), the ammo count and the name are saved on the gun item.
+ * Changing the item in the player's hand right when they let go of right-click makes the server drop that release (the client still names
+ * the old item in it), and the gun would then keep firing or fire by itself after a reload. So while the trigger is held, and shortly after,
+ * changes are only remembered here and written to the item later. Read the magazine of a gun with the functions below, not from the item.
+ */
+class FirearmStateUtil {
+    /** How long after the last click or release the item is left alone. Has to be longer than the ping, for quick taps */
+    static #quietTicks = 10;
+    /** @type {Map<number, { playerId: string, magazineTypeId: string, isMagazineEmpty: boolean }>} per firearm id */
+    static #unsaved = new Map();
+    /** @type {Map<string, { held: boolean, tick: number }>} per player.id */
+    static #triggers = new Map();
+
+    /**
+     * @param {Player} player
+     * @param {boolean} held
+     */
+    static setTriggerHeld(player, held) {
+        FirearmStateUtil.#triggers.set(player.id, { held, tick: system.currentTick });
+    }
+
+    /**
+     * @param {Player} player
+     * @returns {boolean}
+     */
+    static #canWriteHeldItem(player) {
+        const trigger = FirearmStateUtil.#triggers.get(player.id);
+        return trigger === undefined || (!trigger.held && system.currentTick - trigger.tick >= FirearmStateUtil.#quietTicks);
+    }
+
+    /**
+     * @param {ItemStack|ContainerSlot} firearmItem
+     * @returns {string}
+     */
+    static getMagazineTypeId(firearmItem) {
+        const unsaved = FirearmStateUtil.#unsaved.get(Number(firearmItem.getDynamicProperty(Global.FirearmDynamicProperties.id)));
+        return unsaved?.magazineTypeId ?? String(firearmItem.getDynamicProperty(Global.FirearmDynamicProperties.magazineTypeId));
+    }
+
+    /**
+     * @param {ItemStack|ContainerSlot} firearmItem
+     * @returns {boolean}
+     */
+    static isMagazineEmpty(firearmItem) {
+        const unsaved = FirearmStateUtil.#unsaved.get(Number(firearmItem.getDynamicProperty(Global.FirearmDynamicProperties.id)));
+        return unsaved?.isMagazineEmpty ?? Boolean(firearmItem.getDynamicProperty(Global.FirearmDynamicProperties.isMagazineEmpty));
+    }
+
+    /**
+     * Sets the magazine of the gun in the player's hand. The ammo count has to be set in the world before
+     * @param {Player} player
+     * @param {ContainerSlot} firearmContainerSlot
+     * @param {string} magazineTypeId
+     * @param {boolean} isMagazineEmpty
+     */
+    static setMagazine(player, firearmContainerSlot, magazineTypeId, isMagazineEmpty) {
+        const state = { playerId: player.id, magazineTypeId, isMagazineEmpty };
+        const firearmId = Number(firearmContainerSlot.getDynamicProperty(Global.FirearmDynamicProperties.id));
+        if(Number.isNaN(firearmId) || FirearmStateUtil.#canWriteHeldItem(player)) {
+            FirearmStateUtil.#unsaved.delete(firearmId);
+            FirearmStateUtil.#write(firearmContainerSlot, state);
+            return;
+        }
+        FirearmStateUtil.#unsaved.set(firearmId, state);
+    }
+
+    /**
+     * Copies the ammo count of the gun in the player's hand to the item as soon as that is safe
+     * @param {Player} player
+     */
+    static saveAmmoLater(player) {
+        const firearmItemStack = ItemUtil.getSelectedItemStack(player);
+        if(firearmItemStack === undefined) { return; }
+        const firearmId = FirearmIdUtil.getFirearmId(firearmItemStack);
+        if(Number.isNaN(firearmId) || FirearmStateUtil.#unsaved.has(firearmId)) { return; }
+        FirearmStateUtil.#unsaved.set(firearmId, {
+            playerId: player.id,
+            magazineTypeId: FirearmStateUtil.getMagazineTypeId(firearmItemStack),
+            isMagazineEmpty: FirearmStateUtil.isMagazineEmpty(firearmItemStack)
+        });
+    }
+
+    /**
+     * Writes what is remembered to the player's guns: the one in the hand once the trigger is quiet, others right away. Ran once per tick in Main.js
+     * @param {Player} player
+     */
+    static trySave(player) {
+        if(FirearmStateUtil.#unsaved.size === 0) { return; }
+        let heldId;
+        for(const [firearmId, state] of FirearmStateUtil.#unsaved) {
+            if(state.playerId !== player.id) { continue; }
+            const heldSlot = ItemUtil.getSelectedContainerSlot(player);
+            heldId ??= Number(heldSlot?.getItem()?.getDynamicProperty(Global.FirearmDynamicProperties.id));
+            let slot;
+            if(heldId === firearmId) {
+                if(!FirearmStateUtil.#canWriteHeldItem(player)) { continue; }
+                slot = heldSlot;
+            }
+            else if(system.currentTick % 10 === 0) { slot = ItemUtil.findFirearmSlot(player, firearmId); }
+            //not in the inventory (dropped, or in a chest): stays remembered until a player holds it again
+            if(!slot) { continue; }
+            FirearmStateUtil.#unsaved.delete(firearmId);
+            FirearmStateUtil.#write(slot, state);
+            if(heldId === firearmId) { Global.playerCurrentFirearmItemStack.set(player.id, slot.getItem()); }
+        }
+    }
+
+    /**
+     * A gun with something remembered that another player picked up is saved by them from now on
+     * @param {Player} player
+     * @param {number} firearmId
+     */
+    static takeOver(player, firearmId) {
+        const state = FirearmStateUtil.#unsaved.get(firearmId);
+        if(state !== undefined) { state.playerId = player.id; }
+    }
+
+    /**
+     * @param {ContainerSlot} slot
+     * @param {{ magazineTypeId: string, isMagazineEmpty: boolean }} state
+     */
+    static #write(slot, state) {
+        const properties = Global.FirearmDynamicProperties;
+        FirearmUtil.tryCopyWorldAmmoToMainhandFirearm(slot);
+        if(slot.getDynamicProperty(properties.magazineTypeId) === state.magazineTypeId &&
+           slot.getDynamicProperty(properties.isMagazineEmpty) === state.isMagazineEmpty) { return; }
+        slot.setDynamicProperty(properties.magazineTypeId, state.magazineTypeId);
+        slot.setDynamicProperty(properties.isMagazineEmpty, state.isMagazineEmpty);
+        const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(slot.getItem());
+        if(firearmObject !== undefined) { FirearmNameUtil.renewFirearmName(slot, firearmObject); }
+    }
+
+    /** @param {string} playerId */
+    static forgetPlayer(playerId) {
+        FirearmStateUtil.#triggers.delete(playerId);
+    }
+}
+
+export { FirearmStateUtil };
+world.afterEvents.playerLeave.subscribe(eventData => FirearmStateUtil.forgetPlayer(eventData.playerId));
 
 
 class FirearmUtil {
@@ -852,15 +1008,12 @@ class FirearmUtil {
             return;
         }
         FirearmUtil.setWorldAmmoUsingId(firearmId, ammoCount);
-        firearmContainerSlot.setDynamicProperty(Global.FirearmDynamicProperties.magazineTypeId, newMagazineTypeId);
+        FirearmStateUtil.setMagazine(player, firearmContainerSlot, newMagazineTypeId, FirearmStateUtil.isMagazineEmpty(firearmContainerSlot));
         const firearmItemStack = firearmContainerSlot.getItem();
         if(firearmItemStack !== undefined) {
             Global.playerCurrentFirearmItemStack.set(player.id, firearmItemStack);
         }
         FirearmUtil.setMagazineAnimationState(player, true, true);
-        const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(firearmContainerSlot.getItem());
-        if(firearmObject === undefined) { return; }
-        FirearmNameUtil.renewFirearmName(firearmContainerSlot, firearmObject);
     }
     /**
      * 
@@ -871,8 +1024,7 @@ class FirearmUtil {
      */
     static setFirearmMagazineToEmpty(player, newMagazineTypeId, firearmContainerSlot, firearmId) {
         FirearmUtil.setWorldAmmoUsingId(firearmId, 0);
-        firearmContainerSlot.setDynamicProperty(Global.FirearmDynamicProperties.isMagazineEmpty, true);
-        firearmContainerSlot.setDynamicProperty(Global.FirearmDynamicProperties.magazineTypeId, newMagazineTypeId);
+        FirearmStateUtil.setMagazine(player, firearmContainerSlot, newMagazineTypeId, true);
         const firearmItemStack = firearmContainerSlot.getItem();
         if(firearmItemStack !== undefined) {
             Global.playerCurrentFirearmItemStack.set(player.id, firearmItemStack);
@@ -880,9 +1032,6 @@ class FirearmUtil {
         player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, false);
         AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
         FirearmUtil.setMagazineAnimationState(player, true, false);
-        const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(firearmContainerSlot.getItem());
-        if(firearmObject === undefined) { return; }
-        FirearmNameUtil.renewFirearmName(firearmContainerSlot, firearmObject);
     }
     /**
      * 
@@ -894,8 +1043,7 @@ class FirearmUtil {
     static setFirearmMagazineToNone(player, firearmContainerSlot, firearmId, isSwappingOrReloading) {
 
         FirearmUtil.setWorldAmmoUsingId(firearmId, 0);
-        firearmContainerSlot.setDynamicProperty(Global.FirearmDynamicProperties.isMagazineEmpty, false);
-        firearmContainerSlot.setDynamicProperty(Global.FirearmDynamicProperties.magazineTypeId, MagazineTypeIds.None);
+        FirearmStateUtil.setMagazine(player, firearmContainerSlot, MagazineTypeIds.None, false);
         const firearmItemStack = firearmContainerSlot.getItem();
         if(firearmItemStack !== undefined) {
             Global.playerCurrentFirearmItemStack.set(player.id, firearmItemStack);
@@ -907,9 +1055,6 @@ class FirearmUtil {
         }
 
         //this.printFirearmDynamicProperties(firearmContainerSlot.getItem());
-        const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(firearmContainerSlot.getItem());
-        if(firearmObject === undefined) { return; }
-        FirearmNameUtil.renewFirearmName(firearmContainerSlot, firearmObject);
     }
 
     
@@ -1546,8 +1691,8 @@ class FirearmNameUtil {
      * @param {Firearm} firearm
      */
     static renewFirearmName(firearmContainerSlot, firearm) {
-        const magazineTypeId = TypeUtil.getValueFromList(MagazineTypeIds, String(firearmContainerSlot.getDynamicProperty(Global.FirearmDynamicProperties.magazineTypeId)));
-        const isMagazineEmpty = Boolean(firearmContainerSlot.getDynamicProperty(Global.FirearmDynamicProperties.isMagazineEmpty));
+        const magazineTypeId = TypeUtil.getValueFromList(MagazineTypeIds, FirearmStateUtil.getMagazineTypeId(firearmContainerSlot));
+        const isMagazineEmpty = FirearmStateUtil.isMagazineEmpty(firearmContainerSlot);
         if(magazineTypeId === undefined) { return; }
         const magazineName = this.#convertMagazineTypeIdToName(magazineTypeId, isMagazineEmpty);
         //firearmContainerSlot.setLore([`§r§f${firearm.normalName}\n§r§7Magazine: ${magazineName}`]);
