@@ -161,6 +161,8 @@ draws an invisible disc there (`geometry.weeweejuice.scope_mask.json`) before ev
 
 The muzzle flash is a world particle, so the mask cannot hide it. It is drawn at 0.35 of its size while the player aims: `pre_effect_script` of
 `muzzle_flash` in `animation.shoot.json`. That script sees queries only, no `v.` variables of the player, and `q.distance_from_camera` does not work there.
+The shooter's own flash plays from the generated `_flash_fp` and `_flash_fp_aim` clips. It is not bound to the player (`bind_to_actor`): bound, it showed beside the gun in
+Vibrant Visuals, at the muzzle of the shadow's pose. The size for aiming is written into the clip, because an unbound flash cannot read the player's properties.
 
 ## Magazines and slides
 
