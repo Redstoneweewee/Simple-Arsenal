@@ -466,6 +466,8 @@ function syncFirearmRenderControllers() {
 		const visibility = [{ '*': scoped ? '!v.scope_only' : true }];
 		if (scoped) visibility.push({ scope_ads_ring: true });
 		if (g.scope.startsWith('red_dot_') || g.scope === 'acog') visibility.push({ 'dot*': false });
+		// Ray tracing draws no particles behind the glass, however clear it is, so the muzzle flash would be cut out in its shape.
+		if (!g.scope.endsWith('_iron_sight')) visibility.push({ 'hologram*': "!q.graphics_mode_is_any('raytraced')" });
 		if (g.scope === 'm4a1_iron_sight') visibility.push({ FrontSight: false });
 		next[`controller.render.${g.id}`] = {
 			textures: [`Texture.${g.id}`],
