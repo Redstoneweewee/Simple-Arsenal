@@ -44,8 +44,11 @@
     "scope_mask:entity_nocull": {
       "+states": [ "DisableColorWrite" ]
     },
-    "crosshair:entity_alphatest": {
-      "+states": [ "DisableCulling" ],
+    // Inverts the colors behind it, like the vanilla crosshair (ui_invert_overlay): white inverts, black changes nothing
+    "crosshair:entity_nocull": {
+      "+states": [ "Blending" ],
+      "blendSrc": "OneMinusDestColor",
+      "blendDst": "OneMinusSrcColor",
       "depthFunc": "Always"
     }
   }

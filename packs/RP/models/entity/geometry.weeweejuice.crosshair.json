@@ -4,8 +4,8 @@
 		{
 			"description": {
 				"identifier": "geometry.weeweejuice.crosshair",
-				"texture_width": 16,
-				"texture_height": 16,
+				"texture_width": 256,
+				"texture_height": 128,
 				"visible_bounds_width": 64,
 				"visible_bounds_height": 64,
 				"visible_bounds_offset": [
@@ -33,6 +33,41 @@
 					]
 				},
 				{
+					"name": "crosshair_dot",
+					"parent": "crosshair",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-1.6938,
+								-1.6938,
+								0
+							],
+							"size": [
+								3.3875,
+								3.3875,
+								0
+							],
+							"uv": {
+								"north": {
+									"uv": [
+										0,
+										56
+									],
+									"uv_size": [
+										56,
+										56
+									]
+								}
+							}
+						}
+					]
+				},
+				{
 					"name": "crosshair_top",
 					"parent": "crosshair",
 					"pivot": [
@@ -43,34 +78,24 @@
 					"cubes": [
 						{
 							"origin": [
-								-1,
-								0.0,
+								-1.6938,
+								4.5006,
 								0
 							],
 							"size": [
-								2,
-								6,
+								3.3875,
+								7.259,
 								0
 							],
 							"uv": {
 								"north": {
 									"uv": [
-										0,
+										120,
 										0
 									],
 									"uv_size": [
-										4,
-										12
-									]
-								},
-								"south": {
-									"uv": [
-										0,
-										0
-									],
-									"uv_size": [
-										4,
-										12
+										56,
+										120
 									]
 								}
 							}
@@ -88,34 +113,24 @@
 					"cubes": [
 						{
 							"origin": [
-								-1,
-								-6.0,
+								-1.6938,
+								-11.7596,
 								0
 							],
 							"size": [
-								2,
-								6,
+								3.3875,
+								7.259,
 								0
 							],
 							"uv": {
 								"north": {
 									"uv": [
-										0,
+										120,
 										0
 									],
 									"uv_size": [
-										4,
-										12
-									]
-								},
-								"south": {
-									"uv": [
-										0,
-										0
-									],
-									"uv_size": [
-										4,
-										12
+										56,
+										120
 									]
 								}
 							}
@@ -133,34 +148,24 @@
 					"cubes": [
 						{
 							"origin": [
-								0,
-								-1.0,
+								4.5006,
+								-1.6938,
 								0
 							],
 							"size": [
-								6,
-								2,
+								7.259,
+								3.3875,
 								0
 							],
 							"uv": {
 								"north": {
 									"uv": [
-										4,
+										0,
 										0
 									],
 									"uv_size": [
-										12,
-										4
-									]
-								},
-								"south": {
-									"uv": [
-										4,
-										0
-									],
-									"uv_size": [
-										12,
-										4
+										120,
+										56
 									]
 								}
 							}
@@ -178,34 +183,24 @@
 					"cubes": [
 						{
 							"origin": [
-								-6,
-								-1.0,
+								-11.7596,
+								-1.6938,
 								0
 							],
 							"size": [
-								6,
-								2,
+								7.259,
+								3.3875,
 								0
 							],
 							"uv": {
 								"north": {
 									"uv": [
-										4,
+										0,
 										0
 									],
 									"uv_size": [
-										12,
-										4
-									]
-								},
-								"south": {
-									"uv": [
-										4,
-										0
-									],
-									"uv_size": [
-										12,
-										4
+										120,
+										56
 									]
 								}
 							}
