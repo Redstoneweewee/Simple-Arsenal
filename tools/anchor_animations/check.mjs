@@ -55,7 +55,7 @@ for (const [name, rc] of Object.entries(scopeRenderers)) {
 }
 for (const acog of [0, 1]) {
 	const steps = entity.scripts.pre_animation.map(l => l.match(/^v\.(scope_\w+) = (.+);$/)).filter(Boolean);
-	const v = { is_first_person: 1, equip_live: 1, is_holding_acog_firearm: acog, is_holding_sniper_scope_firearm: 1 - acog, scope_progress: 0 };
+	const v = { is_first_person: 1, in_first_person: 1, equip_live: 1, is_holding_acog_firearm: acog, is_holding_sniper_scope_firearm: 1 - acog, scope_progress: 0 };
 	const advance = (aim, dt) => {
 		Object.assign(v, { is_aiming: aim, stride_dt: dt });
 		for (const [, key, expr] of steps) v[key] = molang(expr, { v });
@@ -69,7 +69,7 @@ for (const acog of [0, 1]) {
 	if (!(mid > 0 && mid < 1 && advance(0, 0.01) > mid)) report('scope did not smoothly reverse');
 	advance(1, 0.05);
 	if (advance(1, 0.05) !== 0) report('scope housing still visible at full ADS');
-	v.is_first_person = 0;
+	v.is_first_person = v.in_first_person = 0;
 	if (advance(1, 0.01) !== 1) report('third person lost its scope housing');
 }
 
@@ -98,7 +98,9 @@ for (const def of loadGuns()) {
 	if (!ages.length || ages[0] !== 0 || ages.some((a, i) => i && !(a > ages[i - 1])) || !(Math.abs(ages.at(-1) - 60000 / rpm) < 1e-3))
 		report(`SprayEndList.js: ${def.id} needs its end ages sorted from 0 to the period ${+(60000 / rpm).toFixed(4)} ms, has [${ages}]`);
 	const loop = all[`animation.${def.id}_shoot_auto`], recover = all[`animation.${def.id}_shoot_recover`];
-	if (!loop || loop.loop !== true || !(Math.abs(loop.animation_length - 60 / rpm) < 1e-4) || loop.sound_effects) report(`animation.${def.id}_shoot_auto has to loop every ${+(60 / rpm).toFixed(5)} s without a sound`);
+	if (!loop || loop.loop !== true || !(Math.abs(loop.animation_length - 60 / rpm) < 1e-4) || loop.sound_effects || loop.particle_effects) report(`animation.${def.id}_shoot_auto has to loop every ${+(60 / rpm).toFixed(5)} s without sounds and particles`);
+	const effects = all[`animation.${def.id}_shoot_auto_effects`];
+	if (!effects?.particle_effects || effects.loop !== true || effects.animation_length !== loop?.animation_length) report(`animation.${def.id}_shoot_auto_effects has to loop along with _shoot_auto and carry its particles`);
 	if (!recover || recover.sound_effects || recover.particle_effects) report(`animation.${def.id}_shoot_recover has to exist without sounds and particles`);
 	for (const key of ['spray_fp', ...ages.flatMap((_, k) => [`end_${k}_fp`, `end_${k}`]), ...Array.from({ length: SPRAY_POOL_SIZE }, (_, s) => 'spray_' + s)]) {
 		const id = `firearm.${def.id}_${key}`;
@@ -175,10 +177,10 @@ for (const fps of [20, 60, 144]) {
 // Use deterministic stand-ins for the random draws and count actual reseeds.
 {
 	const steps = entity.scripts.pre_animation.map(l => l.match(/^v\.(reload_(?:new|active|rand_\w+|clip_t|jitter_env|restart_before))\s*=\s*(.+);$/)).filter(Boolean);
-	const v = { equip_live: 1, is_reloading: 1, reload_swaps: 1, reload_normal_animation_multiplier: 2, reload_no_swap_animation_multiplier: 1.5, reload_clip_length: 1 };
+	const v = { equip_live: 1, is_reloading: 1, reload_swaps: 1, reload_normal_animation_multiplier: 2, reload_no_swap_animation_multiplier: 1.5, reload_clip_length: 1, frame_dt: 0.05 };
 	let draws = 0;
 	const frame = () => {
-		for (const [, key, expr] of steps) v[key] = molang(expr.replace('math.random(-1, 1)', 'q.roll()'), { v, q: { delta_time: 0.05, roll: () => (++draws % 2 ? 1 : -1) } });
+		for (const [, key, expr] of steps) v[key] = molang(expr.replace('math.random(-1, 1)', 'q.roll()'), { v, q: { roll: () => (++draws % 2 ? 1 : -1) } });
 	};
 	frame();
 	if (draws !== 7 || v.reload_clip_t || v.reload_jitter_env) report('reload did not start cleanly');
@@ -249,14 +251,69 @@ for (const fps of [60, 144, 240]) for (const flagged of [0, 1]) for (const offse
 	if (!(Math.abs(hz - SPRINT_HZ) < 0.03)) report(`with the small player on screen the sprint runs at ${hz.toFixed(2)} Hz instead of ${SPRINT_HZ} (${fps} fps${flagged ? '' : ', not flagged'})`);
 }
 
+// Vibrant Visuals and ray tracing draw a player twice per frame: first for the shadow, always as third person, one frame ahead and on the same variables.
+// Every clock has to run as if there was only one view, and a shot may sound and flash in only one of them.
+{
+	for (const line of entity.scripts.pre_animation) if (/q\.delta_time|query\.delta_time/.test(line)) report(`pre_animation adds up q.delta_time, which runs twice as fast with a shadow view (use v.frame_dt): ${line.slice(0, 60)}`);
+	const names = 'frame_dt|stride_dt|views_since_first_person|in_first_person|reload_swaps|reload_time|reload_clip_t|cock_time|movement_clamp2?|movement_direction_prop_val|stride_time|scope_\\w+|slide_open|slide_open_time|is_not_shooting_increment|flavor_time|reload_blend_out';
+	const exprs = entity.scripts.pre_animation.map(line => line.match(new RegExp(`^v\\.(${names})\\s*=\\s*(.+);$`))).filter(Boolean);
+	const start = Object.fromEntries(entity.scripts.initialize.map(line => line.match(/^v\.(\w+)\s*=\s*([\d.]+);$/i)).filter(Boolean).map(([, n, x]) => [n.toLowerCase(), +x]));
+	const clocks = ['reload_time', 'reload_clip_t', 'cock_time', 'movement_clamp', 'scope_progress', 'slide_open_time', 'is_not_shooting_increment', 'flavor_time', 'reload_blend_out'];
+	const sounds = Object.assign({}, ...shoot.states.shot_a.animations), sound = sounds.hk417_shoot_sound, soundFp = sounds.hk417_shoot_sound_fp;
+	const spray = Object.assign({}, ...shoot.states.auto_shooting.animations).hk417_shoot_auto_effects;
+	// Aim, let go, then reload while strafing. Returns the values of the view on screen after every frame.
+	const play = (fps, first, shadow) => {
+		const v = { ...start, equip_live: 1, is_holding_acog_firearm: 1, reload_swaps: 1, locks_slide_open: 1, flavor: 0, flavor_before: 0, run_time: 0, shot_gun: 5 }, seen = [];
+		let wrong = 0;
+		for (let i = 1; i <= 3 * fps; i++) {
+			const t = i / fps, reloading = +(t > 1.5);
+			let heard = 0, flashes = 0;
+			for (const extra of shadow ? [1, 0] : [0]) {
+				Object.assign(v, { is_first_person: +(first && !extra), is_aiming: +(t > 0.3 && t < 1), is_reloading: reloading, should_start_cock: +(t > 2.5), is_holding_offhand_magazine: 1, firearm_has_ammo: 0, reload_new: 0, equip_replace: 0,
+					reload_normal_animation_multiplier: 1, reload_no_swap_animation_multiplier: 1, is_shooting: 0, movement_direction: 'right' });
+				const q = { life_time: 5 + (i + extra) / fps, delta_time: 1 / fps, is_moving: 1, property: name => /cock_animation/.test(name) ? 1 : /movement_direction_value/.test(name) ? 0.01 : 0 };
+				for (const [, name, expr] of exprs) v[name] = molang(expr, { v, q });
+				heard += +!!molang(sound, { v, q }) + +!!molang(soundFp, { v, q });
+				flashes += +!!molang(spray, { v, q });
+			}
+			if (i > 5 && (heard !== 1 || flashes !== 1) && !wrong) wrong = report(`a shot plays ${heard} sounds and ${flashes} flashes instead of one (${first ? 'first' : 'third'} person, ${shadow ? 'with' : 'no'} shadow view)`) ?? 1;
+			seen.push(Object.fromEntries(clocks.map(n => [n, v[n]])));
+		}
+		return seen;
+	};
+	for (const fps of [20, 60, 240]) for (const first of [1, 0]) {
+		const [alone, both] = [play(fps, first, 0), play(fps, first, 1)];
+		for (const n of clocks) {
+			const off = Math.max(...both.map((f, i) => Math.min(...[-2, -1, 0, 1, 2].map(d => Math.abs(f[n] - (alone[i + d] ?? alone[i])[n])))));
+			if (!(off < 0.001 + 1.5 / fps)) report(`with a shadow view v.${n} is off by up to ${off.toFixed(3)} (${fps} fps, ${first ? 'first' : 'third'} person)`);
+		}
+		if (first && !(Math.max(...both.map(f => f.scope_progress)) > 0.99)) report(`with a shadow view the scope never zooms in (${fps} fps)`);
+	}
+}
+
+// Whatever ignores lighting is black in Vibrant Visuals unless its texture has a texture set that makes it glow. Additive particles without lighting get a pale blue core.
+{
+	const glows = texture => { const set = path.join(RP, texture + '.texture_set.json'); return fs.existsSync(set) && readJson(set)['minecraft:texture_set'].metalness_emissive_roughness?.[1] === 255; };
+	for (const file of fs.readdirSync(path.join(RP, 'particles')).filter(f => f.endsWith('.json'))) {
+		const { description: { basic_render_parameters: look }, components } = readJson(path.join(RP, 'particles', file)).particle_effect;
+		if (look.material === 'particles_add' && !components['minecraft:particle_appearance_lighting'] && !glows(look.texture)) report(`${file}: ${look.texture} needs a .texture_set.json that glows, or it looks pale blue in Vibrant Visuals`);
+	}
+	const short = Object.fromEntries(Object.entries(entity.textures).map(([k, f]) => [k.toLowerCase(), f]));
+	for (const file of ['controller.render.scopes', 'yes.entity.outlines', 'controller.render.custom_player_renderers'])
+		for (const [name, rc] of Object.entries(readJson(path.join(RP, `render_controllers/${file}.json`)).render_controllers)) if (rc.ignore_lighting)
+			for (const [, id] of JSON.stringify([rc.textures, rc.arrays ?? 0]).matchAll(/texture\.(\w+)/gi)) {
+				if (!glows(short[id.toLowerCase()])) report(`${name}: ${short[id.toLowerCase()]} needs a .texture_set.json that glows, or it is black in Vibrant Visuals`);
+			}
+}
+
 // Strafing leans the gun, and the lean is kept: standing still or aiming must not take it back, and neither must the small player.
 {
 	const lean = entity.scripts.pre_animation.map(line => line.match(/^v\.(movement_clamp2?)\s*=\s*(.+);$/)).filter(Boolean);
 	const v = { movement_clamp: 0, movement_clamp2: 0 };
 	const run = (seconds, direction, value, aiming, moving) => {
 		for (let i = 0; i < seconds * 60; i++) for (const doll of [1, 0]) {
-			Object.assign(v, { movement_direction: doll ? 0 : direction, movement_direction_prop_val: doll ? 0 : value * 40 / 60, is_aiming: doll ? 0 : aiming });
-			for (const [, name, expr] of lean) v[name] = molang(expr, { v, q: { delta_time: 1 / 60, is_moving: moving } });
+			Object.assign(v, { movement_direction: doll ? 0 : direction, movement_direction_prop_val: doll ? 0 : value * 40 / 60, frame_dt: doll ? 0 : 1 / 60, is_aiming: doll ? 0 : aiming });
+			for (const [, name, expr] of lean) v[name] = molang(expr, { v, q: { is_moving: moving } });
 		}
 		return [v.movement_clamp, v.movement_clamp2].map(x => +x.toFixed(3)).join();
 	};
@@ -277,8 +334,8 @@ for (const fps of [60, 144, 240]) for (const flagged of [0, 1]) for (const offse
 			const v = { ...start, locks_slide_open: locks };
 			for (const [seconds, state, expected] of phases) for (let i = 0; i < seconds * fps - 1e-9; i++) for (const ui of doll ? [1, 0] : [0]) {
 				const on = x => ui ? 0 : x || 0;
-				Object.assign(v, { is_paperdoll: ui, is_holding_offhand_magazine: on(state.mag), firearm_has_ammo: on(state.ammo), is_reloading: on(state.reloading), should_start_cock: on(state.cock) });
-				for (const [, name, expr] of exprs) v[name] = molang(expr, { v, q: { delta_time: 1 / fps, property: () => 1 } }); // property: the speed of the cock
+				Object.assign(v, { is_paperdoll: ui, frame_dt: ui ? 0 : 1 / fps, is_holding_offhand_magazine: on(state.mag), firearm_has_ammo: on(state.ammo), is_reloading: on(state.reloading), should_start_cock: on(state.cock) });
+				for (const [, name, expr] of exprs) v[name] = molang(expr, { v, q: { property: () => 1 } }); // property: the speed of the cock
 				if (ui) continue;
 				const time = i / fps, want = expected(time);
 				for (const [name, value] of Object.entries(want)) if (value !== undefined && !!v[name] !== !!value)

@@ -5,23 +5,6 @@
 			"animation_length": 1.5,
 			"override_previous_animation": true,
 			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"particle_effects": {
-				"0.0": [
-					{
-						"effect": "bullet_casing",
-						"locator": "ak47_shell_eject"
-					},
-					{
-						"effect": "muzzle_blast",
-						"locator": "ak47_muzzle"
-					},
-					{
-						"effect": "muzzle_flash",
-						"locator": "ak47_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-					}
-				]
-			},
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
@@ -63,22 +46,7 @@
 				"0.0": {
 					"effect": "ak47_shoot"
 				}
-			}
-		},
-		"animation.ak47_shoot_sound_fp": {
-			"animation_length": 1.5,
-			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"sound_effects": {
-				"0.0": {
-					"effect": "ak47_shoot_fp"
-				}
-			}
-		},
-		"animation.ak47_shoot_auto": {
-			"loop": true,
-			"animation_length": 0.1,
-			"override_previous_animation": true,
-			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			},
 			"particle_effects": {
 				"0.0": [
 					{
@@ -95,7 +63,39 @@
 						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
 					}
 				]
+			}
+		},
+		"animation.ak47_shoot_sound_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"sound_effects": {
+				"0.0": {
+					"effect": "ak47_shoot_fp"
+				}
 			},
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "bullet_casing",
+						"locator": "ak47_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "ak47_muzzle"
+					},
+					{
+						"effect": "muzzle_flash",
+						"locator": "ak47_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					}
+				]
+			}
+		},
+		"animation.ak47_shoot_auto": {
+			"loop": true,
+			"animation_length": 0.1,
+			"override_previous_animation": true,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
@@ -130,6 +130,28 @@
 				}
 			}
 		},
+		"animation.ak47_shoot_auto_effects": {
+			"loop": true,
+			"animation_length": 0.1,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "bullet_casing",
+						"locator": "ak47_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "ak47_muzzle"
+					},
+					{
+						"effect": "muzzle_flash",
+						"locator": "ak47_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					}
+				]
+			}
+		},
 		"animation.ak47_shoot_recover": {
 			"animation_length": 1.5,
 			"override_previous_animation": true,
@@ -154,23 +176,6 @@
 			"animation_length": 1.5,
 			"override_previous_animation": true,
 			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"particle_effects": {
-				"0.0": [
-					{
-						"effect": "muzzle_flash",
-						"locator": "ar15_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-					},
-					{
-						"effect": "bullet_casing",
-						"locator": "ar15_shell_eject"
-					},
-					{
-						"effect": "muzzle_blast",
-						"locator": "ar15_muzzle"
-					}
-				]
-			},
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
@@ -212,6 +217,23 @@
 				"0.0": {
 					"effect": "ar15_shoot"
 				}
+			},
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "ar15_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					},
+					{
+						"effect": "bullet_casing",
+						"locator": "ar15_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "ar15_muzzle"
+					}
+				]
 			}
 		},
 		"animation.ar15_shoot_sound_fp": {
@@ -221,29 +243,29 @@
 				"0.0": {
 					"effect": "ar15_shoot_fp"
 				}
+			},
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "ar15_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					},
+					{
+						"effect": "bullet_casing",
+						"locator": "ar15_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "ar15_muzzle"
+					}
+				]
 			}
 		},
 		"animation.hk417_shoot": {
 			"animation_length": 1.5,
 			"override_previous_animation": true,
 			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"particle_effects": {
-				"0.0": [
-					{
-						"effect": "muzzle_flash",
-						"locator": "hk417_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-					},
-					{
-						"effect": "bullet_casing",
-						"locator": "hk417_shell_eject"
-					},
-					{
-						"effect": "muzzle_blast",
-						"locator": "hk417_muzzle"
-					}
-				]
-			},
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
@@ -285,22 +307,7 @@
 				"0.0": {
 					"effect": "hk417_shoot"
 				}
-			}
-		},
-		"animation.hk417_shoot_sound_fp": {
-			"animation_length": 1.5,
-			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"sound_effects": {
-				"0.0": {
-					"effect": "hk417_shoot_fp"
-				}
-			}
-		},
-		"animation.hk417_shoot_auto": {
-			"loop": true,
-			"animation_length": 0.2,
-			"override_previous_animation": true,
-			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			},
 			"particle_effects": {
 				"0.0": [
 					{
@@ -317,7 +324,39 @@
 						"locator": "hk417_muzzle"
 					}
 				]
+			}
+		},
+		"animation.hk417_shoot_sound_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"sound_effects": {
+				"0.0": {
+					"effect": "hk417_shoot_fp"
+				}
 			},
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "hk417_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					},
+					{
+						"effect": "bullet_casing",
+						"locator": "hk417_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "hk417_muzzle"
+					}
+				]
+			}
+		},
+		"animation.hk417_shoot_auto": {
+			"loop": true,
+			"animation_length": 0.2,
+			"override_previous_animation": true,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
@@ -352,6 +391,28 @@
 				}
 			}
 		},
+		"animation.hk417_shoot_auto_effects": {
+			"loop": true,
+			"animation_length": 0.2,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "hk417_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					},
+					{
+						"effect": "bullet_casing",
+						"locator": "hk417_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "hk417_muzzle"
+					}
+				]
+			}
+		},
 		"animation.hk417_shoot_recover": {
 			"animation_length": 1.5,
 			"override_previous_animation": true,
@@ -376,23 +437,6 @@
 			"animation_length": 1.5,
 			"override_previous_animation": true,
 			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"particle_effects": {
-				"0.0": [
-					{
-						"effect": "bullet_casing",
-						"locator": "akm_shell_eject"
-					},
-					{
-						"effect": "muzzle_blast",
-						"locator": "akm_muzzle"
-					},
-					{
-						"effect": "muzzle_flash",
-						"locator": "akm_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-					}
-				]
-			},
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
@@ -434,22 +478,7 @@
 				"0.0": {
 					"effect": "akm_shoot"
 				}
-			}
-		},
-		"animation.akm_shoot_sound_fp": {
-			"animation_length": 1.5,
-			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"sound_effects": {
-				"0.0": {
-					"effect": "akm_shoot_fp"
-				}
-			}
-		},
-		"animation.akm_shoot_auto": {
-			"loop": true,
-			"animation_length": 0.1,
-			"override_previous_animation": true,
-			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			},
 			"particle_effects": {
 				"0.0": [
 					{
@@ -466,7 +495,39 @@
 						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
 					}
 				]
+			}
+		},
+		"animation.akm_shoot_sound_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"sound_effects": {
+				"0.0": {
+					"effect": "akm_shoot_fp"
+				}
 			},
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "bullet_casing",
+						"locator": "akm_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "akm_muzzle"
+					},
+					{
+						"effect": "muzzle_flash",
+						"locator": "akm_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					}
+				]
+			}
+		},
+		"animation.akm_shoot_auto": {
+			"loop": true,
+			"animation_length": 0.1,
+			"override_previous_animation": true,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
@@ -501,6 +562,28 @@
 				}
 			}
 		},
+		"animation.akm_shoot_auto_effects": {
+			"loop": true,
+			"animation_length": 0.1,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "bullet_casing",
+						"locator": "akm_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "akm_muzzle"
+					},
+					{
+						"effect": "muzzle_flash",
+						"locator": "akm_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					}
+				]
+			}
+		},
 		"animation.akm_shoot_recover": {
 			"animation_length": 1.5,
 			"override_previous_animation": true,
@@ -525,23 +608,6 @@
 			"animation_length": 1.5,
 			"override_previous_animation": true,
 			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"particle_effects": {
-				"0.0": [
-					{
-						"effect": "bullet_casing",
-						"locator": "m4a1_shell_eject"
-					},
-					{
-						"effect": "muzzle_blast",
-						"locator": "m4a1_muzzle"
-					},
-					{
-						"effect": "muzzle_flash",
-						"locator": "m4a1_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-					}
-				]
-			},
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
@@ -587,22 +653,7 @@
 				"0.0": {
 					"effect": "m4a1_shoot"
 				}
-			}
-		},
-		"animation.m4a1_shoot_sound_fp": {
-			"animation_length": 1.5,
-			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"sound_effects": {
-				"0.0": {
-					"effect": "m4a1_shoot_fp"
-				}
-			}
-		},
-		"animation.m4a1_shoot_auto": {
-			"loop": true,
-			"animation_length": 0.0625,
-			"override_previous_animation": true,
-			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			},
 			"particle_effects": {
 				"0.0": [
 					{
@@ -619,7 +670,39 @@
 						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
 					}
 				]
+			}
+		},
+		"animation.m4a1_shoot_sound_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"sound_effects": {
+				"0.0": {
+					"effect": "m4a1_shoot_fp"
+				}
 			},
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "bullet_casing",
+						"locator": "m4a1_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "m4a1_muzzle"
+					},
+					{
+						"effect": "muzzle_flash",
+						"locator": "m4a1_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					}
+				]
+			}
+		},
+		"animation.m4a1_shoot_auto": {
+			"loop": true,
+			"animation_length": 0.0625,
+			"override_previous_animation": true,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
@@ -658,6 +741,28 @@
 				}
 			}
 		},
+		"animation.m4a1_shoot_auto_effects": {
+			"loop": true,
+			"animation_length": 0.0625,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "bullet_casing",
+						"locator": "m4a1_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "m4a1_muzzle"
+					},
+					{
+						"effect": "muzzle_flash",
+						"locator": "m4a1_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					}
+				]
+			}
+		},
 		"animation.m4a1_shoot_recover": {
 			"animation_length": 1.5,
 			"override_previous_animation": true,
@@ -685,23 +790,6 @@
 			"animation_length": 1.5,
 			"override_previous_animation": true,
 			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"particle_effects": {
-				"0.0": [
-					{
-						"effect": "muzzle_flash",
-						"locator": "p90_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-					},
-					{
-						"effect": "bullet_casing",
-						"locator": "p90_shell_eject"
-					},
-					{
-						"effect": "muzzle_blast",
-						"locator": "p90_muzzle"
-					}
-				]
-			},
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
@@ -728,22 +816,7 @@
 				"0.0": {
 					"effect": "p90_shoot"
 				}
-			}
-		},
-		"animation.p90_shoot_sound_fp": {
-			"animation_length": 1.5,
-			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"sound_effects": {
-				"0.0": {
-					"effect": "p90_shoot_fp"
-				}
-			}
-		},
-		"animation.p90_shoot_auto": {
-			"loop": true,
-			"animation_length": 0.05,
-			"override_previous_animation": true,
-			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			},
 			"particle_effects": {
 				"0.0": [
 					{
@@ -760,7 +833,39 @@
 						"locator": "p90_muzzle"
 					}
 				]
+			}
+		},
+		"animation.p90_shoot_sound_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"sound_effects": {
+				"0.0": {
+					"effect": "p90_shoot_fp"
+				}
 			},
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "p90_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					},
+					{
+						"effect": "bullet_casing",
+						"locator": "p90_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "p90_muzzle"
+					}
+				]
+			}
+		},
+		"animation.p90_shoot_auto": {
+			"loop": true,
+			"animation_length": 0.05,
+			"override_previous_animation": true,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
@@ -778,6 +883,28 @@
 						"0.02": [0, 0, "0.003*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
 					}
 				}
+			}
+		},
+		"animation.p90_shoot_auto_effects": {
+			"loop": true,
+			"animation_length": 0.05,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "p90_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					},
+					{
+						"effect": "bullet_casing",
+						"locator": "p90_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "p90_muzzle"
+					}
+				]
 			}
 		},
 		"animation.p90_shoot_recover": {
@@ -804,23 +931,6 @@
 			"animation_length": 1.5,
 			"override_previous_animation": true,
 			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"particle_effects": {
-				"0.0": [
-					{
-						"effect": "muzzle_flash",
-						"locator": "ump45_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-					},
-					{
-						"effect": "bullet_casing",
-						"locator": "ump45_shell_eject"
-					},
-					{
-						"effect": "muzzle_blast",
-						"locator": "ump45_muzzle"
-					}
-				]
-			},
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
@@ -862,22 +972,7 @@
 				"0.0": {
 					"effect": "ump45_shoot"
 				}
-			}
-		},
-		"animation.ump45_shoot_sound_fp": {
-			"animation_length": 1.5,
-			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"sound_effects": {
-				"0.0": {
-					"effect": "ump45_shoot_fp"
-				}
-			}
-		},
-		"animation.ump45_shoot_auto": {
-			"loop": true,
-			"animation_length": 0.11111,
-			"override_previous_animation": true,
-			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			},
 			"particle_effects": {
 				"0.0": [
 					{
@@ -894,7 +989,39 @@
 						"locator": "ump45_muzzle"
 					}
 				]
+			}
+		},
+		"animation.ump45_shoot_sound_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"sound_effects": {
+				"0.0": {
+					"effect": "ump45_shoot_fp"
+				}
 			},
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "ump45_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					},
+					{
+						"effect": "bullet_casing",
+						"locator": "ump45_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "ump45_muzzle"
+					}
+				]
+			}
+		},
+		"animation.ump45_shoot_auto": {
+			"loop": true,
+			"animation_length": 0.11111,
+			"override_previous_animation": true,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
@@ -929,6 +1056,28 @@
 				}
 			}
 		},
+		"animation.ump45_shoot_auto_effects": {
+			"loop": true,
+			"animation_length": 0.11111,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "ump45_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					},
+					{
+						"effect": "bullet_casing",
+						"locator": "ump45_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "ump45_muzzle"
+					}
+				]
+			}
+		},
 		"animation.ump45_shoot_recover": {
 			"animation_length": 1.5,
 			"override_previous_animation": true,
@@ -953,23 +1102,6 @@
 			"animation_length": 1.5,
 			"override_previous_animation": true,
 			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"particle_effects": {
-				"0.0": [
-					{
-						"effect": "muzzle_flash",
-						"locator": "desert_eagle_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-					},
-					{
-						"effect": "bullet_casing",
-						"locator": "desert_eagle_shell_eject"
-					},
-					{
-						"effect": "muzzle_blast",
-						"locator": "desert_eagle_muzzle"
-					}
-				]
-			},
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
@@ -1037,21 +1169,7 @@
 				"0.0": {
 					"effect": "desert_eagle_shoot"
 				}
-			}
-		},
-		"animation.desert_eagle_shoot_with_ammo_sound_fp": {
-			"animation_length": 1.5,
-			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"sound_effects": {
-				"0.0": {
-					"effect": "desert_eagle_shoot_fp"
-				}
-			}
-		},
-		"animation.desert_eagle_shoot_out_of_ammo": {
-			"animation_length": 1.5,
-			"override_previous_animation": true,
-			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			},
 			"particle_effects": {
 				"0.0": [
 					{
@@ -1068,7 +1186,38 @@
 						"locator": "desert_eagle_muzzle"
 					}
 				]
+			}
+		},
+		"animation.desert_eagle_shoot_with_ammo_sound_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"sound_effects": {
+				"0.0": {
+					"effect": "desert_eagle_shoot_fp"
+				}
 			},
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "desert_eagle_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					},
+					{
+						"effect": "bullet_casing",
+						"locator": "desert_eagle_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "desert_eagle_muzzle"
+					}
+				]
+			}
+		},
+		"animation.desert_eagle_shoot_out_of_ammo": {
+			"animation_length": 1.5,
+			"override_previous_animation": true,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
@@ -1099,6 +1248,23 @@
 				"0.0": {
 					"effect": "desert_eagle_shoot"
 				}
+			},
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "desert_eagle_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					},
+					{
+						"effect": "bullet_casing",
+						"locator": "desert_eagle_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "desert_eagle_muzzle"
+					}
+				]
 			}
 		},
 		"animation.desert_eagle_shoot_out_of_ammo_sound_fp": {
@@ -1108,32 +1274,28 @@
 				"0.0": {
 					"effect": "desert_eagle_shoot_fp"
 				}
+			},
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "desert_eagle_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					},
+					{
+						"effect": "bullet_casing",
+						"locator": "desert_eagle_shell_eject"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "desert_eagle_muzzle"
+					}
+				]
 			}
 		},
 		"animation.remington870_shoot_with_ammo": {
 			"animation_length": 1.5,
 			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"particle_effects": {
-				"0.0": [
-					{
-						"effect": "muzzle_flash",
-						"locator": "remington870_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-					},
-					{
-						"effect": "muzzle_blast",
-						"locator": "remington870_muzzle"
-					},
-					{
-						"effect": "muzzle_blast",
-						"locator": "remington870_muzzle"
-					}
-				],
-				"0.35": {
-					"effect": "shotgun_bullet_casing",
-					"locator": "remington870_shell_eject"
-				}
-			},
 			"bones": {
 				"body_leftArm": {
 					"rotation": {
@@ -1313,26 +1475,7 @@
 				"0.6": {
 					"effect": "shotgun_reload_cock_away"
 				}
-			}
-		},
-		"animation.remington870_shoot_with_ammo_sound_fp": {
-			"animation_length": 1.5,
-			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"sound_effects": {
-				"0.0": {
-					"effect": "remington870_shoot_fp"
-				},
-				"0.3": {
-					"effect": "shotgun_reload_cock_toward_fp"
-				},
-				"0.6": {
-					"effect": "shotgun_reload_cock_away_fp"
-				}
-			}
-		},
-		"animation.remington870_shoot_out_of_ammo": {
-			"animation_length": 1.5,
-			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			},
 			"particle_effects": {
 				"0.0": [
 					{
@@ -1348,8 +1491,52 @@
 						"effect": "muzzle_blast",
 						"locator": "remington870_muzzle"
 					}
-				]
+				],
+				"0.35": {
+					"effect": "shotgun_bullet_casing",
+					"locator": "remington870_shell_eject"
+				}
+			}
+		},
+		"animation.remington870_shoot_with_ammo_sound_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"sound_effects": {
+				"0.0": {
+					"effect": "remington870_shoot_fp"
+				},
+				"0.3": {
+					"effect": "shotgun_reload_cock_toward_fp"
+				},
+				"0.6": {
+					"effect": "shotgun_reload_cock_away_fp"
+				}
 			},
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "remington870_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "remington870_muzzle"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "remington870_muzzle"
+					}
+				],
+				"0.35": {
+					"effect": "shotgun_bullet_casing",
+					"locator": "remington870_shell_eject"
+				}
+			}
+		},
+		"animation.remington870_shoot_out_of_ammo": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
@@ -1380,6 +1567,23 @@
 				"0.0": {
 					"effect": "remington870_shoot"
 				}
+			},
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "remington870_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "remington870_muzzle"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "remington870_muzzle"
+					}
+				]
 			}
 		},
 		"animation.remington870_shoot_out_of_ammo_sound_fp": {
@@ -1389,36 +1593,28 @@
 				"0.0": {
 					"effect": "remington870_shoot_fp"
 				}
+			},
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "remington870_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "remington870_muzzle"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "remington870_muzzle"
+					}
+				]
 			}
 		},
 		"animation.mk13_shoot_with_ammo": {
 			"animation_length": 1.5,
 			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"particle_effects": {
-				"0.0": [
-					{
-						"effect": "muzzle_flash",
-						"locator": "mk13_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-					},
-					{
-						"effect": "muzzle_blast",
-						"locator": "mk13_muzzle"
-					},
-					{
-						"effect": "muzzle_blast",
-						"locator": "mk13_muzzle"
-					},
-					{
-						"effect": "muzzle_blast",
-						"locator": "mk13_muzzle"
-					}
-				],
-				"0.43": {
-					"effect": "sniper_bullet_casing",
-					"locator": "mk13_shell_eject"
-				}
-			},
 			"bones": {
 				"charge_rightArm": {
 					"rotation": {
@@ -1750,6 +1946,31 @@
 				"0.7": {
 					"effect": "sniper_reload_bolt_pull_away"
 				}
+			},
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "mk13_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "mk13_muzzle"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "mk13_muzzle"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "mk13_muzzle"
+					}
+				],
+				"0.43": {
+					"effect": "sniper_bullet_casing",
+					"locator": "mk13_shell_eject"
+				}
 			}
 		},
 		"animation.mk13_shoot_with_ammo_sound_fp": {
@@ -1765,22 +1986,36 @@
 				"0.7": {
 					"effect": "sniper_reload_bolt_pull_away_fp"
 				}
+			},
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "mk13_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "mk13_muzzle"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "mk13_muzzle"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "mk13_muzzle"
+					}
+				],
+				"0.43": {
+					"effect": "sniper_bullet_casing",
+					"locator": "mk13_shell_eject"
+				}
 			}
 		},
 		"animation.awm_shoot_with_ammo": {
 			"animation_length": 1.5,
 			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"particle_effects": {
-				"0.0": {
-					"effect": "muzzle_flash",
-					"locator": "awm_muzzle",
-					"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-				},
-				"0.23": {
-					"effect": "sniper_bullet_casing",
-					"locator": "awm_shell_eject"
-				}
-			},
 			"bones": {
 				"charge_rightArm": {
 					"rotation": {
@@ -2098,6 +2333,17 @@
 				"0.55": {
 					"effect": "awm_reload_bolt_pull_away"
 				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "muzzle_flash",
+					"locator": "awm_muzzle",
+					"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+				},
+				"0.23": {
+					"effect": "sniper_bullet_casing",
+					"locator": "awm_shell_eject"
+				}
 			}
 		},
 		"animation.awm_shoot_with_ammo_sound_fp": {
@@ -2113,32 +2359,22 @@
 				"0.55": {
 					"effect": "awm_reload_bolt_pull_away_fp"
 				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "muzzle_flash",
+					"locator": "awm_muzzle",
+					"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+				},
+				"0.23": {
+					"effect": "sniper_bullet_casing",
+					"locator": "awm_shell_eject"
+				}
 			}
 		},
 		"animation.mk13_shoot_out_of_ammo": {
 			"animation_length": 1.5,
 			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"particle_effects": {
-				"0.0": [
-					{
-						"effect": "muzzle_flash",
-						"locator": "mk13_muzzle",
-						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
-					},
-					{
-						"effect": "muzzle_blast",
-						"locator": "mk13_muzzle"
-					},
-					{
-						"effect": "muzzle_blast",
-						"locator": "mk13_muzzle"
-					},
-					{
-						"effect": "muzzle_blast",
-						"locator": "mk13_muzzle"
-					}
-				]
-			},
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
@@ -2159,30 +2395,17 @@
 				"0.0": {
 					"effect": "mk13_shoot"
 				}
-			}
-		},
-		"animation.mk13_shoot_out_of_ammo_sound_fp": {
-			"animation_length": 1.5,
-			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
-			"sound_effects": {
-				"0.0": {
-					"effect": "mk13_shoot_fp"
-				}
-			}
-		},
-		"animation.awm_shoot_out_of_ammo": {
-			"animation_length": 1.5,
-			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			},
 			"particle_effects": {
 				"0.0": [
 					{
 						"effect": "muzzle_flash",
-						"locator": "awm_muzzle",
+						"locator": "mk13_muzzle",
 						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
 					},
 					{
 						"effect": "muzzle_blast",
-						"locator": "awm_muzzle"
+						"locator": "mk13_muzzle"
 					},
 					{
 						"effect": "muzzle_blast",
@@ -2193,7 +2416,41 @@
 						"locator": "mk13_muzzle"
 					}
 				]
+			}
+		},
+		"animation.mk13_shoot_out_of_ammo_sound_fp": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
+			"sound_effects": {
+				"0.0": {
+					"effect": "mk13_shoot_fp"
+				}
 			},
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "mk13_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "mk13_muzzle"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "mk13_muzzle"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "mk13_muzzle"
+					}
+				]
+			}
+		},
+		"animation.awm_shoot_out_of_ammo": {
+			"animation_length": 1.5,
+			"anim_time_update": "q.is_in_ui || (v.is_paperdoll??0) ? 999999999 : q.anim_time + q.delta_time",
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
@@ -2214,6 +2471,27 @@
 				"0.0": {
 					"effect": "awm_shoot"
 				}
+			},
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "awm_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "awm_muzzle"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "mk13_muzzle"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "mk13_muzzle"
+					}
+				]
 			}
 		},
 		"animation.awm_shoot_out_of_ammo_sound_fp": {
@@ -2223,6 +2501,27 @@
 				"0.0": {
 					"effect": "awm_shoot_fp"
 				}
+			},
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "muzzle_flash",
+						"locator": "awm_muzzle",
+						"pre_effect_script": "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "awm_muzzle"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "mk13_muzzle"
+					},
+					{
+						"effect": "muzzle_blast",
+						"locator": "mk13_muzzle"
+					}
+				]
 			}
 		}
 	}
