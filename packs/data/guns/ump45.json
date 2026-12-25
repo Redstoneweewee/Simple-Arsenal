@@ -39,7 +39,8 @@
 	},
 	"reload": {
 		"swap": { "preset": "ar.reloadSwapLight", "ticks": 26 },
-		"noSwap": { "preset": "ar.reloadNoSwapLight", "ticks": 15 }
+		"noSwap": { "preset": "ar.reloadNoSwapLight", "ticks": 15 },
+		"cock": { "preset": "ar.reloadCockLight", "ticks": 20 }
 	},
 	"shoot": {
 		"sound": "firearm.ump45_shoot",
@@ -51,6 +52,7 @@
 		{ "material": "steelIngot", "amount": 4 }
 	],
 	"animations": {
+		"charge": { "hand": "left", "travel": 2.2, "along": ["ejector"] },
 		"sounds": {
 			"out": "firearm.ar_reload_magazine_out_light",
 			"in": "firearm.ar_reload_magazine_in_light"

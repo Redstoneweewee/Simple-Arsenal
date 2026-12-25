@@ -472,6 +472,7 @@ const FirearmObjects = {
         animationAttributes: [
             new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadSwapLight, scaleDurationToValue: 26 }),
             new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadNoSwapLight, scaleDurationToValue: 15 }),
+            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadCockLight, scaleDurationToValue: 20 }),
             new NormalAnimation({ staticAnimation: StaticShootAnimations["ump45"] })
         ],
         magazineAttribute: new Def.MagazineAttribute({

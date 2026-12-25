@@ -574,7 +574,7 @@ function syncPlayerEntity() {
 		text = text.slice(0, open + 1) + kept.join('\n') + text.slice(end);
 	};
 
-	const nonGunTextures = new Set(['cape', 'normal_hit_marker', 'headshot_hit_marker', 'gold_outline', 'blue_outline', 'iron_sight', 'iron_sight_ray_traced', 'red_dot_scope', 'red_dot_scope_ray_traced', 'acog', 'acog_ray_traced', 'sniper_scope']);
+	const nonGunTextures = new Set(['cape', 'normal_hit_marker', 'headshot_hit_marker', 'gold_outline', 'blue_outline', 'iron_sight', 'iron_sight_ray_traced', 'red_dot_scope', 'red_dot_scope_ray_traced', 'acog', 'acog_ray_traced', 'sniper_scope', 'sniper_scope_ray_traced']);
 	replaceBlockEntries(
 		'textures',
 		l => { const m = l.match(/^\s*"([a-z0-9_]+)"\s*:/); return Boolean(m && !nonGunTextures.has(m[1])); },

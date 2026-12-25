@@ -52,6 +52,7 @@
 		{ "material": "steelIngot", "amount": 4 }
 	],
 	"animations": {
+		"charge": { "along": ["ejector"] },
 		"poses": {
 			"inspect_right": [-50, 10, 24, -1.5, -4.8, -9.8]
 		},

@@ -136,7 +136,7 @@
     },
     "p90_magazine_50_empty": {
       "textures": [
-        "textures/entity/magazines/p90_magazine_50_texture"
+        "textures/entity/magazines/p90_magazine_50_empty_texture"
       ]
     },
     "sniper_magazine_3": {

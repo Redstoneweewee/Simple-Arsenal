@@ -92,7 +92,7 @@ const FlavorList = {
     "yes:ump45": {
         inspect: {"ticks":104,"sounds":[[38,"firearm.ar_reload_magazine_out_light"],[61,"firearm.ar_reload_magazine_in_light"]]},
         flinch: {"ticks":12,"sounds":[]},
-        check: {"ticks":38,"sounds":[]},
+        check: {"ticks":66,"sounds":[[22,"firearm.ar_reload_magazine_cock_toward_light"],[39,"firearm.ar_reload_magazine_cock_away_light"]]},
         fidget_grip: {"ticks":34,"sounds":[]},
         fidget_tap: {"ticks":38,"sounds":[[13,"firearm.magazine_tap"],[19,"firearm.magazine_tap"]]},
         fidget_lift: {"ticks":36,"sounds":[]},

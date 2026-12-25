@@ -65,6 +65,8 @@ node tools/convert_gun/convert.mjs inspect <model> '{"box": [[-2, 0, -2], [2, 7,
 | `points` | see below |
 | `pivots` | optional turning points of parts; needed for `hammer` |
 | `noIronSight` | the reason, see rule 4 |
+| `rearSightOn` | optional: the bone that carries the rear sight, `charging_handle` for a pistol, whose rear sight moves with the slide |
+| `ironEye` | optional: distance between the eye and the rear sight while aiming over the iron sights, in units of the pack. 2.6 makes a sight 16 mm wide fill about 15% of the screen height, like on the other guns |
 | `questions` | things the user has to decide; printed with the proposal |
 | `definition` | what you learned for the later gun definition, for example `reloadAnimation`. Only the trial uses it |
 

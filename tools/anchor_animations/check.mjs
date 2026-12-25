@@ -4,6 +4,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { RP } from './lib/guns.mjs';
 import { readJson } from './lib/json.mjs';
+import { readPng } from './lib/png.mjs';
 import { openStage, GUN_LIST } from './lib/settings.mjs';
 import { reloadClips, MAGAZINE_APPEARS, SLIDE_HELD, reloadNames, SPARE_APPEARS, SPARE_GONE } from './lib/timelines.mjs';
 import { loadGuns, autoRpmOf, SPRAY_POOL_SIZE } from '../guns/load.mjs';
@@ -50,8 +51,16 @@ for (const s of ['run_high_state', 'flavor_state']) if (!(guard2 >= blendOf(fire
 for (const s of ['reload_state', 'reload_cock_state']) if (!(guard >= blendOf(firearms.states[s]).length)) report(`v.reload_blend_out is shorter than the blend of ${s}`);
 
 // Follow the actual scope clock in both directions, including an interrupted raise.
-for (const [name, rc] of Object.entries(scopeRenderers)) {
-	if (name !== 'controller.render.scope_mask' && !rc.ignore_lighting) report(name + ' reticle depends on world lighting');
+for (const [name, rc] of Object.entries(scopeRenderers)) if (name !== 'controller.render.scope_mask') {
+	if (!rc.ignore_lighting) report(name + ' reticle depends on world lighting');
+	// The reticle has to glow in every graphics mode: bright pixels instead of a tint over dark ones, nearly see-through (that is what glows in Fancy), and opaque in ray tracing.
+	if (rc.overlay_color) report(name + ' tints its reticle: put the color into the texture');
+	const [normal, rayTraced] = (Object.values(rc.arrays?.textures ?? {})[0] ?? []).map(t => entity.textures[t.split('.')[1].toLowerCase()]);
+	if (!rayTraced || !/graphics_mode_is_any\('raytraced'\)/.test(rc.textures[0])) { report(name + ' has no texture of its own for ray tracing'); continue; }
+	for (const [file, good] of [[normal, a => a <= 64], [rayTraced, a => a === 255]]) {
+		const { data } = readPng(path.join(RP, file + '.png'));
+		for (let i = 0; i < data.length; i += 4) if (data[i + 3] && (Math.max(data[i], data[i + 1], data[i + 2]) < 150 || !good(data[i + 3]))) { report(`${file}: a reticle pixel is too dark or has the wrong alpha to glow`); break; }
+	}
 }
 // The glass of the sights, however it is named: ray tracing cuts the muzzle flash out behind it.
 for (const { id } of loadGuns()) {

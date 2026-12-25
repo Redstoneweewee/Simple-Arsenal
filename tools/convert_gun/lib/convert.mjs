@@ -9,7 +9,7 @@ import { RP, blockbenchFile, geometryFile } from '../../anchor_animations/lib/gu
 import { readAnchors } from '../../anchor_animations/lib/anchors.mjs';
 import { readJson } from '../../anchor_animations/lib/json.mjs';
 import { readPng } from '../../anchor_animations/lib/png.mjs';
-import { apply, chain, flip, invertRigid, mul, translation } from '../../anchor_animations/lib/math.mjs';
+import { apply, chain, flip, invertRigid, mul, rotationOnly, translation } from '../../anchor_animations/lib/math.mjs';
 import { heldScale, groundModel, BODY_SCALE } from '../../guns/size.mjs';
 import { loadSource, corners, placement, matches, boxOf, bbRotation, outline, packTexture } from './source.mjs';
 import { element, group, locator, exportGeometry, idOf, round, encodePng } from './project.mjs';
@@ -36,7 +36,7 @@ const safe = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, 
 
 export function readRecipe(file) {
 	const r = readJson(file), fail = m => { throw new Error(`${path.basename(file)}: ${m}`); };
-	const known = ['id', 'name', 'source', 'realLength', 'class', 'template', 'turn', 'scope', 'drop', 'parts', 'points', 'pivots', 'noIronSight', 'questions', 'definition'];
+	const known = ['id', 'name', 'source', 'realLength', 'class', 'template', 'turn', 'scope', 'drop', 'parts', 'points', 'pivots', 'noIronSight', 'rearSightOn', 'ironEye', 'questions', 'definition'];
 	for (const k of Object.keys(r)) if (!known.includes(k)) fail(`unknown key "${k}" (known: ${known.join(', ')})`);
 	if (!/^[a-z0-9_]+$/.test(r.id || '')) fail('"id" has to be lowercase letters, digits and underscores');
 	if (!(r.realLength > 0)) fail('"realLength" (mm, stock out) is missing');
@@ -132,11 +132,12 @@ export function restTilt(cubes) {
 	return sides.length ? sides.map(tilt).sort((x, y) => Math.abs(x - tilt(i)) - Math.abs(y - tilt(i)))[0] : tilt(i);
 }
 
-export function convert(source, recipe, scratch, { ironOnly = false } = {}) {
+// dress: changes the scope before it is put on the gun, for new scope models (tools/remodel_guns/scopes.mjs).
+export function convert(source, recipe, scratch, { ironOnly = false, dress = s => s } = {}) {
 	const { id, template, points: P } = recipe, seed = 'convert_gun/' + id, warnings = [], warn = m => warnings.push(m);
 	if (source.meshes.length) throw new Error(`the source has meshes (${source.meshes.slice(0, 5).map(m => m.name).join(', ')}). Only cube models are supported: replace them with cubes in Blockbench first`);
 	const sorted = sortCubes(source, recipe), kept = Object.entries(sorted).filter(([n]) => n !== 'drop').flatMap(([, c]) => c);
-	const templateAnchors = readAnchors(template), scope = recipe.scope === 'none' ? null : packScope(recipe.scope, scratch);
+	const templateAnchors = readAnchors(template), scope = recipe.scope === 'none' ? null : dress(packScope(recipe.scope, scratch), recipe.scope);
 	const needed = ['muzzle', 'eject', 'rail', ...(recipe.noIronSight ? [] : ['iron_rear', 'iron_front']), ...Object.keys(templateAnchors).filter(a => !['sight', 'ads_camera'].includes(a))];
 	for (const n of needed) if (!Array.isArray(P[n]) || P[n].length !== 3) throw new Error(`the point "${n}" is missing (a gun with template ${template} needs ${needed.join(', ')})`);
 	for (const n of Object.keys(P)) if (!needed.includes(n)) throw new Error(`unknown point "${n}" (a gun with template ${template} has ${needed.join(', ')})`);
@@ -172,7 +173,10 @@ export function convert(source, recipe, scratch, { ironOnly = false } = {}) {
 	roots.forEach(r => strip(r, false));
 	const firearm = find(roots, 'firearm'), others = find(roots, 'other_firearm_parts'), hold = find(roots, 'rightItem');
 	if (!firearm || !others || !hold || JSON.stringify([firearm.origin, firearm.rotation]) !== JSON.stringify([FIREARM.pivot, FIREARM.rotation])) throw new Error(`${template} doesn't have the usual skeleton; choose another template`);
-	const fill = (node, cubes, color) => { cubes.forEach(c => { const e = element(seed, c, safe(c.name), color); elements.push(e); node.children.push(e.uuid); }); return node; };
+	// How the bones above and including `name` turn what is in them, inside the gun. Some guns have moving bones in a bone that is turned by 180 degrees.
+	const turnOf = (name, itself) => { const path = (nodes, to) => { for (const n of nodes) if (typeof n !== 'string') { const here = [...to, n]; if (n.name === name) return here; const hit = path(n.children, here); if (hit) return hit; } }, chainOf = path(firearm.children, []) || []; return (itself ? chainOf : chainOf.slice(0, -1)).filter(n => n.rotation?.some(v => v)).map(n => chain(translation(n.origin), bbRotation(n.rotation), translation(mul(n.origin, -1)))).reduce((a, b) => a ? chain(a, b) : b, null); };
+	const into = (m, c) => { if (!m) return c; const back = invertRigid(m), pivot = apply(back, apply(c.matrix, c.pivot)), size = c.from.map((v, i) => [v - c.pivot[i], c.to[i] - c.pivot[i]]), t = rotationOnly(chain(back, c.matrix)); return { ...c, pivot, from: size.map((q, i) => pivot[i] + q[0]), to: size.map((q, i) => pivot[i] + q[1]), matrix: chain(translation(pivot), t, translation(mul(pivot, -1))) }; };
+	const fill = (node, cubes, color) => { const m = turnOf(node.name, true); cubes.forEach(c => { const e = element(seed, into(m, c), safe(c.name), color); elements.push(e); node.children.push(e.uuid); }); return node; };
 	const missing = MOVING.filter(n => find(outline(raw), n) && !parts[n]);
 	if (missing.length) warn(`the animations move ${missing.join(' and ')} on ${template}, but the recipe has no such part: nothing will move there`);
 	const middle = n => { const b = boxOf(parts[n]).mid; return n === 'charging_handle' && recipe.class === 'bolt' ? [6, at.muzzle[1], b[2]] : b; }; // a bolt handle turns around the bore
@@ -180,8 +184,9 @@ export function convert(source, recipe, scratch, { ironOnly = false } = {}) {
 	special.forEach((n, i) => {
 		let node = find(roots, n);
 		if (!node) others.children.push(node = group(seed, n, [0, 0, 0]));
-		node.origin = (recipe.pivots[n] ? place.point(recipe.pivots[n]) : middle(n)).map(v => round(v));
 		delete node.rotation;
+		const above = turnOf(n), origin = recipe.pivots[n] ? place.point(recipe.pivots[n]) : middle(n);
+		node.origin = (above ? apply(invertRigid(above), origin) : origin).map(v => round(v));
 		fill(node, parts[n], 1 + i);
 	});
 	const bodies = new Map();
@@ -191,11 +196,15 @@ export function convert(source, recipe, scratch, { ironOnly = false } = {}) {
 		const iron = group(seed, 'iron_sight', at.iron_rear);
 		for (const n of IRON) iron.children.push(fill(group(seed, n, at[n === 'rear_sight' ? 'iron_rear' : 'iron_front']), parts[n], 7));
 		others.children.push(iron);
+		if (recipe.rearSightOn) { // a pistol: the rear sight sits on the slide and moves with it
+			const on = find(roots, recipe.rearSightOn); if (!on || turnOf(on.name, true)) throw new Error(`"rearSightOn": there is no usable bone ${recipe.rearSightOn}`);
+			on.children.push(iron.children.shift());
+		}
 	}
 	if (withScope) { others.children.push(scope.tree); elements.push(...scope.elements); }
 
 	// ---- Locators ----
-	const put = (bone, name, position, rotation) => { const l = locator(seed, name, position, rotation); elements.push(l); find(roots, bone).children.push(l.uuid); };
+	const put = (bone, name, position, rotation) => { const m = turnOf(bone, true), l = locator(seed, name, m ? apply(invertRigid(m), position) : position, rotation); elements.push(l); find(roots, bone).children.push(l.uuid); };
 	// The bone the template has an anchor in, or the closest one above it that is still there.
 	const holder = name => { const path = (nodes, to) => { for (const n of nodes) if (typeof n !== 'string') { if (n.name === name) return [...to, n.name]; const hit = path(n.children, [...to, n.name]); if (hit) return hit; } }; return path(outline(raw), []).reverse().find(n => KEEP.includes(n) || special.includes(n) || n === 'firearm'); };
 	const fromBelow = !HELD_BY_GRIP.includes(recipe.class);
@@ -203,7 +212,7 @@ export function convert(source, recipe, scratch, { ironOnly = false } = {}) {
 	put('rightItem', id + '_muzzle', apply(FROM_GUN, at.muzzle), old[template + '_muzzle']);
 	put('rightItem', id + '_shell_eject', apply(FROM_GUN, at.eject), old[template + '_shell_eject']);
 	for (const [n, a] of Object.entries(templateAnchors)) if (at[n]) put(holder(a.bone), 'anchor_' + n, n === 'grip_left' && fromBelow ? [at[n][0], at[n][1] - PALM_BELOW, at[n][2]] : at[n], [-a.rotation[0], -a.rotation[1], a.rotation[2]].map(v => v || 0));
-	const iron = recipe.noIronSight ? null : { sight: at.iron_rear, camera: [at.iron_rear[0], at.iron_rear[1], Math.min(2.1, Math.max(0.6, at.iron_rear[2] + 6.1))] };
+	const iron = recipe.noIronSight ? null : { sight: at.iron_rear, camera: [at.iron_rear[0], at.iron_rear[1], recipe.ironEye ? at.iron_rear[2] + recipe.ironEye : Math.min(2.1, Math.max(0.6, at.iron_rear[2] + 6.1))] };
 	const aim = withScope ? scope : iron;
 	put('firearm', 'anchor_sight', aim.sight);
 	if (aim.camera) put('firearm', 'anchor_ads_camera', aim.camera);
