@@ -55,9 +55,9 @@ for (const [name, rc] of Object.entries(scopeRenderers)) if (name !== 'controlle
 	if (!rc.ignore_lighting) report(name + ' reticle depends on world lighting');
 	// The reticle has to glow in every graphics mode: its middle is full red or green in the texture itself, not through a tint, nearly see-through (that is what glows in Fancy), and opaque in ray tracing.
 	if (rc.overlay_color) report(name + ' tints its reticle: put the color into the texture');
-	const [normal, rayTraced] = (Object.values(rc.arrays?.textures ?? {})[0] ?? []).map(t => entity.textures[t.split('.')[1].toLowerCase()]);
+	const [normal, rayTraced, fancy] = (Object.values(rc.arrays?.textures ?? {})[0] ?? []).map(t => entity.textures[t.split('.')[1].toLowerCase()]);
 	if (!rayTraced || !/graphics_mode_is_any\('raytraced'\)/.test(rc.textures[0])) { report(name + ' has no texture of its own for ray tracing'); continue; }
-	for (const [file, good] of [[normal, a => a <= 64], [rayTraced, a => a === 255]]) {
+	for (const [file, good] of [[normal, a => a <= 64], [rayTraced, a => a === 255], ...fancy ? [[fancy, a => a <= 64]] : []]) {
 		const { data } = readPng(path.join(RP, file + '.png')), seen = []; for (let i = 0; i < data.length; i += 4) if (data[i + 3]) seen.push([Math.max(data[i], data[i + 1], data[i + 2]), data[i + 3]]);
 		if (!seen.some(([light]) => light >= 240)) report(`${file}: no part of the reticle is bright enough to glow`);
 		if (!seen.every(([, alpha]) => good(alpha))) report(`${file}: a reticle pixel has the wrong alpha to glow`);
@@ -348,8 +348,8 @@ for (const def of loadGuns()) for (const clip of ['_flash_fp', '_flash_fp_aim'])
 // Whatever ignores lighting is black in Vibrant Visuals unless its texture has a texture set that makes it glow. Additive particles without lighting get a pale blue core.
 {
 	const glow = texture => { const set = path.join(RP, texture + '.texture_set.json'); return fs.existsSync(set) ? readJson(set)['minecraft:texture_set'].metalness_emissive_roughness?.[1] ?? 0 : 0; }, glows = texture => glow(texture) === 255;
-	// The reticles need much less: at night Vibrant Visuals brightens everything, and with 255 they burn out to white and the fade to black is lost. Measured in game: 24 for the dots (alpha 10), 76 for the ACOG and 50 for the snipers (alpha 38) give the same light red at night, and full red by day.
-	const RETICLE = /\/(iron_sight|red_dot_scope|acog|sniper_scope)$/;
+	// The reticles need much less: at night Vibrant Visuals brightens everything, and with 255 they burn out to white and the fade to black is lost. Measured in game: 24 for the dots (alpha 10), 76 for the ACOG and 70 for the snipers (alpha 38) give the same light red at night, and full red by day.
+	const RETICLE = /\/(iron_sight|red_dot_scope|acog|acog_fancy|sniper_scope|sniper_scope_fancy)$/;
 	for (const file of fs.readdirSync(path.join(RP, 'particles')).filter(f => f.endsWith('.json'))) {
 		const { description: { basic_render_parameters: look }, components } = readJson(path.join(RP, 'particles', file)).particle_effect;
 		if (look.material === 'particles_add' && !components['minecraft:particle_appearance_lighting'] && !glows(look.texture)) report(`${file}: ${look.texture} needs a .texture_set.json that glows, or it looks pale blue in Vibrant Visuals`);
@@ -359,7 +359,7 @@ for (const def of loadGuns()) for (const clip of ['_flash_fp', '_flash_fp_aim'])
 		for (const [name, rc] of Object.entries(readJson(path.join(RP, `render_controllers/${file}.json`)).render_controllers)) if (rc.ignore_lighting)
 			for (const [, id] of JSON.stringify([rc.textures, rc.arrays ?? 0]).matchAll(/texture\.(\w+)/gi)) {
 				const texture = short[id.toLowerCase()];
-				if (RETICLE.test(texture)) { if (glow(texture) < 12 || glow(texture) > 100) report(`${name}: ${texture} glows with ${glow(texture)} instead of 24 (dots), 76 (ACOG) or 50 (snipers), so in Vibrant Visuals it is too dark or burns out to white`); }
+				if (RETICLE.test(texture)) { if (glow(texture) < 12 || glow(texture) > 100) report(`${name}: ${texture} glows with ${glow(texture)} instead of 24 (dots), 76 (ACOG) or 70 (snipers), so in Vibrant Visuals it is too dark or burns out to white`); }
 				else if (!glows(texture)) report(`${name}: ${short[id.toLowerCase()]} needs a .texture_set.json that glows, or it is black in Vibrant Visuals`);
 			}
 }
