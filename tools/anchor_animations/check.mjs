@@ -650,7 +650,7 @@ for (const gun of GUN_LIST) for (const person of ['first', 'third']) {
 				p.some(v => s * v[0] < -v[2] * k * 16 / 9) && p.some(v => s * v[1] < -v[2] * k));
 		});
 	};
-	for (const [action, length] of Object.entries({ draw: 1, holster: 1, draw_run_high: 1, holster_run_high: 1, check: 1.5, fidget_lift: 1.8, fidget_look: 2.1 })) {
+	for (const [action, length] of Object.entries({ draw: 1, holster: 1, draw_run_high: 1, holster_run_high: 1, flinch: 0.6, fidget_lift: 1.8, fidget_look: 2.1 })) {
 		const id = 'firearm_' + action + '_' + person + '_person', layer = all['animation.' + id];
 		if (!used.has(id) || layer?.animation_length !== length || layer.override_previous_animation) { report('invalid layer ' + id); continue; }
 		if (all['animation.' + gun + '_' + action + '_' + person + '_person']) report(gun + ' still generates ' + action);

@@ -51,6 +51,7 @@
 	],
 	"animations": {
 		"eye_relief": 3.4,
+		"charge": { "along": ["ejector"] },
 		"sounds": {
 			"out": "firearm.ar_reload_magazine_out_pubg",
 			"in": "firearm.ar_reload_magazine_in_pubg"

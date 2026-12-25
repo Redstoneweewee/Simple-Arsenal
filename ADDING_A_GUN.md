@@ -4,6 +4,8 @@ All a developer needs to add a new gun is **a Blockbench model with anchors** an
 
 ## 1. Provide the model & assets
 
+Starting from a finished gun model that wasn't made for this pack? [CONVERTING_A_GUN.md](CONVERTING_A_GUN.md) turns it into the files below.
+
 1. **First/third-person model (with anchors)**:
    - `packs/RP/models/entity/firearm/<gun>/geometry.weeweejuice.<gun>.bbmodel` (containing the `anchor_*` locators: `anchor_grip_right`, `anchor_grip_left`, `anchor_magazine`, `anchor_charge`, `anchor_sight`, `anchor_ads_camera` for first-person ADS eye position, plus `anchor_smack` for P90-style or `anchor_shell_port` for shotgun-style; for ACOG/sniper scopes, group the outer housing under `scope_ads_hide` and add a thin ADS rim bone `scope_ads_ring` so the scope becomes see-through while ADSing)
    - Exported Bedrock geometry: `packs/RP/models/entity/firearm/<gun>/geometry.weeweejuice.<gun>.json`
@@ -64,7 +66,7 @@ Class defaults (`ar`, `ak`, `smg`, `bolt`, `p90`, `pistol`, `shotgun`) automatic
 
 ### How it reloads
 
-`"reloadAnimation"` is the name of the animation that swaps the magazine: `normal`, `tactical`, `push_out`, `knock_away` or `fling` for a magazine from below, `normal`, `tactical` or `throw` for the P90, only `normal` for pistols and single shells. Left out, the class decides (`ar` fling, `ak` knock_away, `smg` push_out, `bolt` tactical, `p90` normal). See [Reloads](tools/anchor_animations/README.md#reloads).
+`"reloadAnimation"` is the name of the animation that swaps the magazine: `normal`, `tactical`, `knock_away` or `fling` for a magazine from below, `normal`, `tactical` or `throw` for the P90, only `normal` for pistols and single shells. Left out, the class decides (`ar` fling, `ak` knock_away, `smg` knock_away, `bolt` tactical, `p90` normal). See [Reloads](tools/anchor_animations/README.md#reloads).
 
 ### How big the gun is
 
