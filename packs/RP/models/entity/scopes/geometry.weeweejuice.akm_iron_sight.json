@@ -86,6 +86,9 @@
 					"parent": "iron_sight",
 					"pivot": [-6, 15.6, -5.1],
 					"rotation": [0, 180, 0],
+					"locators": {
+						"reticle_glow_akm": { "offset": [-6, 20.2905, 5.79], "rotation": [90, 0, 0] }
+					},
 					"cubes": [
 						{
 							"origin": [-6.031, 20.2595, 5.79836],

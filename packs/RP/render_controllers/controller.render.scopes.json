@@ -15,7 +15,7 @@
 		},
 		// Only the reticle geometry ignores lighting. Housings are drawn by the gun controllers.
 		// The low alpha of the normal textures makes them glow, but ray tracing takes it as see-through, so there they are opaque.
-		// The textures have their final bright colors: a dark pixel tinted with overlay_color does not glow in Vibrant Visuals and ray tracing.
+		// The textures have their final colors, full red in the middle and black at the edge: a dark pixel tinted with overlay_color does not glow in Vibrant Visuals and ray tracing.
 		"controller.render.akm_iron_sight": {
 			"ignore_lighting": true,
 			"arrays": { "textures": { "Array.sight": [ "Texture.iron_sight", "Texture.iron_sight_ray_traced" ] } },
@@ -42,14 +42,18 @@
 			"arrays": { "textures": { "Array.sight": [ "Texture.acog", "Texture.acog_ray_traced" ] } },
 			"textures": [ "Array.sight[q.graphics_mode_is_any('raytraced')]" ],
 			"geometry": "Geometry.acog",
-			"materials": [ { "*": "Material.scope" } ]
+			"materials": [ { "*": "Material.scope" } ],
+			// In ray tracing a glowing particle takes over once fully aimed. Its locator needs this model, so only the shape is hidden.
+			"part_visibility": [ { "*": "!v.scope_only" } ]
 		},
 		"controller.render.sniper_scope": {
 			"ignore_lighting": true,
 			"arrays": { "textures": { "Array.sight": [ "Texture.sniper_scope", "Texture.sniper_scope_ray_traced" ] } },
 			"textures": [ "Array.sight[q.graphics_mode_is_any('raytraced')]" ],
 			"geometry": "Geometry.sniper_scope",
-			"materials": [ { "*": "Material.scope" } ]
+			"materials": [ { "*": "Material.scope" } ],
+			// In ray tracing a glowing particle takes over once fully aimed. Its locator needs this model, so only the shape is hidden.
+			"part_visibility": [ { "*": "!v.scope_only" } ]
 		}
 	}
 }

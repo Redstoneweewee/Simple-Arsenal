@@ -1,6 +1,7 @@
 // The four scopes of the pack, remodelled: housings with turrets, clamps, screws and marks on their sides. trial.mjs puts them on the guns.
 // Sizes in mm with 0 in the middle of the view: x right, y up, z towards the eye. 32 mm = 1 unit of the pack, and the top of the rail is at y = -35.84.
 //   ads: what is in the bone scope_ads_ring, the only part drawn once fully aimed through the ACOG and the sniper scope.
+//        Turrets and mounting block go into its child scope_ads_ring_sides: ray tracing has no scope mask that cuts them out of the view, so they are hidden there.
 import { Gun } from './lib.mjs';
 import { placement } from '../convert_gun/lib/source.mjs';
 import { element, group, round } from '../convert_gun/lib/project.mjs';
@@ -148,7 +149,7 @@ export function dress(scope, name) {
 	for (const [im, y0] of [[old, 0], [art, old.height]]) for (let y = 0; y < im.height; y++) data.set(im.data.subarray(y * im.width * 4, (y + 1) * im.width * 4), (y0 + y) * W * 4);
 	const place = placement({ scale: 1 / U, to: MID }), cubes = g.cubes.map(place.cube), elements = [], root = group(seed, scope.bone, scope.tree.origin), nodes = { [scope.bone]: root };
 	const under = (parent, child) => { (parent ? nodes[parent] : root).children.push(child); return nodes[child.name] = child; };
-	if (spec.housing) under(null, group(seed, spec.housing, find(scope.tree, spec.housing).origin)); if (spec.ads) under(null, group(seed, 'scope_ads_ring', [6, 21.12, 0.1]));
+	if (spec.housing) under(null, group(seed, spec.housing, find(scope.tree, spec.housing).origin)); if (spec.ads) { under(null, group(seed, 'scope_ads_ring', [6, 21.12, 0.1])); under('scope_ads_ring', group(seed, 'scope_ads_ring_sides', [6, 21.12, 0.1])); }
 	if (spec.keep.hologram) under(null, group(seed, spec.keep.hologram, find(scope.tree, spec.keep.hologram)?.origin || root.origin));
 	const byId = new Map(scope.elements.map(e => [e.uuid, e])), kept = Object.entries(spec.keep).map(([n, parent]) => under(parent, find(scope.tree, n) || (() => { throw new Error(`${name}: the group ${n} is missing`); })()));
 	for (const e of kept.flatMap(uuids).map(u => byId.get(u))) { for (const f of Object.values(e.faces)) if (f.texture !== null) f.uv = Array.isArray(f.uv) ? f.uv.map(v => v * k) : Object.fromEntries(Object.entries(f.uv).map(([n, p]) => [n, p.map(v => v * k)])); elements.push(e); }
@@ -158,7 +159,7 @@ export function dress(scope, name) {
 		const s = WINDOW / U * spec.lens / Math.max(...m.positions.map(p => Math.abs(p[0] + 6))), c = [6, 21.12]; m.positions = m.positions.map(p => [round((p[0] + 6) * s - 6), round((p[1] - 21.12) * s + 21.12), p[2]]);
 		for (const e of uuids(find(root, n)).map(u => byId.get(u)).filter(e => e.type === 'mesh')) { e.origin = e.origin.map((v, i) => i < 2 ? round((v - c[i]) * s + c[i]) : v); for (const v of Object.values(e.vertices)) for (let i = 0; i < 3; i++) v[i] = round(v[i] * s); }
 	}
-	cubes.forEach((c, i) => { const e = element(seed, { ...c, faces: Object.fromEntries(Object.entries(c.faces).map(([s, f]) => [s, { ...f, uv: [f.uv[0], f.uv[1] + old.height, f.uv[2], f.uv[3] + old.height] }])) }, c.name); elements.push(e); nodes[g.cubes[i].group === 'ads' ? 'scope_ads_ring' : spec.housing || scope.bone].children.push(e.uuid); });
+	cubes.forEach((c, i) => { const e = element(seed, { ...c, faces: Object.fromEntries(Object.entries(c.faces).map(([s, f]) => [s, { ...f, uv: [f.uv[0], f.uv[1] + old.height, f.uv[2], f.uv[3] + old.height] }])) }, c.name); elements.push(e); nodes[g.cubes[i].group === 'ads' ? (/^ring/.test(c.name) ? 'scope_ads_ring' : 'scope_ads_ring_sides') : spec.housing || scope.bone].children.push(e.uuid); });
 	const lowest = MID[1] + RAIL / U, foot = cubes.filter(c => /^mount/.test(c.name)), lo = Math.min(...foot.map(c => c.lo[2])), hi = Math.max(...foot.map(c => c.hi[2])); // box: where it stands on the rail
 	return { ...scope, tree: root, elements, meshes, k: 1, image: { width: W, height: H, data }, box: { lo: [6 - 0.6, lowest, lo], hi: [6 + 0.6, 22.2, hi] }, camera: spec.lens ? [6, 21.12, EYE] : scope.camera };
 }

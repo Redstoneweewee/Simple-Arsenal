@@ -81,6 +81,9 @@
 					"parent": "other_firearm_parts",
 					"pivot": [-6, 18.35, -5.925],
 					"rotation": [-180, 0, 180],
+					"locators": {
+						"reticle_glow_m4a1": { "offset": [-6, 20.8137, -1.44], "rotation": [90, 0, 0] }
+					},
 					"cubes": [
 						{
 							"origin": [-6.031, 20.78267, -1.4345],

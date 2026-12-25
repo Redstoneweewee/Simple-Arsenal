@@ -85,6 +85,9 @@
 					"name": "glass3",
 					"parent": "sniper_scope",
 					"pivot": [-6.05352, 21.12383, -9.3],
+					"locators": {
+						"reticle_glow_sniper_scope": { "offset": [-6.0005, 21.1195, -10.67], "rotation": [90, 0, 0] }
+					},
 					"cubes": [
 						{
 							"origin": [-6.55726, 20.57125, -9.06784],

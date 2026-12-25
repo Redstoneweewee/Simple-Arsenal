@@ -5,11 +5,11 @@ import fs from 'node:fs';
 const table = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
 const crc = buf => { let c = 0xffffffff; for (const b of buf) c = table[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
 
-export function writePng(file, { width, height, data }) {
-	const raw = Buffer.alloc((width * 3 + 1) * height);
-	for (let y = 0, o = 0; y < height; y++) { raw[o++] = 0; for (let x = 0; x < width; x++) { const i = (y * width + x) * 4; raw[o++] = data[i]; raw[o++] = data[i + 1]; raw[o++] = data[i + 2]; } }
+export function writePng(file, { width, height, data }, { alpha = false } = {}) {
+	const raw = Buffer.alloc((width * (alpha ? 4 : 3) + 1) * height);
+	for (let y = 0, o = 0; y < height; y++) { raw[o++] = 0; for (let x = 0; x < width; x++) { const i = (y * width + x) * 4; raw[o++] = data[i]; raw[o++] = data[i + 1]; raw[o++] = data[i + 2]; if (alpha) raw[o++] = data[i + 3]; } }
 	const chunk = (type, body) => { const b = Buffer.alloc(body.length + 12); b.writeUInt32BE(body.length, 0); b.write(type, 4, 'latin1'); body.copy(b, 8); b.writeUInt32BE(crc(b.subarray(4, 8 + body.length)), 8 + body.length); return b; };
-	const head = Buffer.alloc(13); head.writeUInt32BE(width, 0); head.writeUInt32BE(height, 4); head[8] = 8; head[9] = 2;
+	const head = Buffer.alloc(13); head.writeUInt32BE(width, 0); head.writeUInt32BE(height, 4); head[8] = 8; head[9] = alpha ? 6 : 2;
 	fs.writeFileSync(file, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]));
 }
 

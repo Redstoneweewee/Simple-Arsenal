@@ -37,7 +37,7 @@ for (const gun of fs.readdirSync(dir)) {
 			if (Array.isArray(o.uv)) return void problems.push(`${b.name} cube ${i}: box uv`);
 			for (const side of new Set([...Object.keys(c.uv), ...Object.keys(o.uv)])) {
 				const p = c.uv[side], q = o.uv[side];
-				if (!p || !q || (!(near([...p.uv, 0], [...q.uv, 0]) && near([...p.uv_size, 0], [...q.uv_size, 0])) && !(b.name === 'scope_ads_ring' && rect(p).every((v, i) => Math.abs(v - rect(q)[i]) < 2e-3)))) { problems.push(`${b.name} cube ${i} ${side}: uv ${JSON.stringify(p)} / ${JSON.stringify(q)}`); break; }
+				if (!p || !q || (!(near([...p.uv, 0], [...q.uv, 0]) && near([...p.uv_size, 0], [...q.uv_size, 0])) && !(b.name.startsWith('scope_ads_ring') && rect(p).every((v, i) => Math.abs(v - rect(q)[i]) < 2e-3)))) { problems.push(`${b.name} cube ${i} ${side}: uv ${JSON.stringify(p)} / ${JSON.stringify(q)}`); break; }
 			}
 		});
 	}

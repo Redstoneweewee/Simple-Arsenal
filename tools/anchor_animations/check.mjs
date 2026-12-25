@@ -53,15 +53,36 @@ for (const s of ['reload_state', 'reload_cock_state']) if (!(guard >= blendOf(fi
 // Follow the actual scope clock in both directions, including an interrupted raise.
 for (const [name, rc] of Object.entries(scopeRenderers)) if (name !== 'controller.render.scope_mask') {
 	if (!rc.ignore_lighting) report(name + ' reticle depends on world lighting');
-	// The reticle has to glow in every graphics mode: bright pixels instead of a tint over dark ones, nearly see-through (that is what glows in Fancy), and opaque in ray tracing.
+	// The reticle has to glow in every graphics mode: its middle is full red or green in the texture itself, not through a tint, nearly see-through (that is what glows in Fancy), and opaque in ray tracing.
 	if (rc.overlay_color) report(name + ' tints its reticle: put the color into the texture');
 	const [normal, rayTraced] = (Object.values(rc.arrays?.textures ?? {})[0] ?? []).map(t => entity.textures[t.split('.')[1].toLowerCase()]);
 	if (!rayTraced || !/graphics_mode_is_any\('raytraced'\)/.test(rc.textures[0])) { report(name + ' has no texture of its own for ray tracing'); continue; }
 	for (const [file, good] of [[normal, a => a <= 64], [rayTraced, a => a === 255]]) {
-		const { data } = readPng(path.join(RP, file + '.png'));
-		for (let i = 0; i < data.length; i += 4) if (data[i + 3] && (Math.max(data[i], data[i + 1], data[i + 2]) < 150 || !good(data[i + 3]))) { report(`${file}: a reticle pixel is too dark or has the wrong alpha to glow`); break; }
+		const { data } = readPng(path.join(RP, file + '.png')), seen = []; for (let i = 0; i < data.length; i += 4) if (data[i + 3]) seen.push([Math.max(data[i], data[i + 1], data[i + 2]), data[i + 3]]);
+		if (!seen.some(([light]) => light >= 240)) report(`${file}: no part of the reticle is bright enough to glow`);
+		if (!seen.every(([, alpha]) => good(alpha))) report(`${file}: a reticle pixel has the wrong alpha to glow`);
 	}
 }
+// Ray tracing: nothing drawn on the player glows there, so each reticle has a particle on top (tools/reticle_glow.mjs). It has to exist, hang on a locator of the reticle's model, and stop by itself.
+{
+	const states = readJson(path.join(RP, 'animation_controllers/controller.animation.reticle_glow.json')).animation_controllers['controller.animation.reticle_glow'].states, models = { red_dot_scope: 'red_dot', sniper_scope: 'awm_scope' };
+	const size = entity.scripts.pre_animation.find(l => l.startsWith('v.firearm_size = '));
+	for (const [name, gun, units] of [['acog', 5, 0.62], ['mk13', 6, 1.1135], ['awm', 7, 1.1135]]) {
+		const own = units * 1.8 / 32 * 0.185 * molang(size.slice(17, -1), { v: { firearm_index: gun }, q: {} }), used = readJson(path.join(RP, `particles/reticle_glow_${name}.particle.json`)).particle_effect.components['minecraft:particle_appearance_billboard'].size[0];
+		if (!(Math.abs(own - used) < 1e-5)) report(`the glow of the ${name} reticle does not have the size of its gun: run node tools/reticle_glow.mjs`);
+	}
+	for (const [name, rc] of Object.entries(scopeRenderers)) if (name !== 'controller.render.scope_mask') {
+		const reticle = name.replace('controller.render.', ''), state = states[reticle] ?? states[models[reticle]], glow = state?.particle_effects?.[0];
+		if (!glow || !entity.particle_effects[glow.effect]) { report(`${reticle}: no particle that glows in ray tracing`); continue; }
+		if (!readJson(path.join(RP, `models/entity/scopes/geometry.weeweejuice.${reticle}.json`))['minecraft:geometry'][0].bones.some(b => b.locators?.[glow.locator])) report(`${reticle}: the locator ${glow.locator} for the glow is missing`);
+		if (!state.transitions.some(t => t.none?.startsWith('!v.reticle_glow'))) report(`${reticle}: the glow does not stop outside ray tracing or first person`);
+		if (!(readJson(path.join(RP, `particles/${glow.effect}.particle.json`)).particle_effect.components['minecraft:particle_lifetime_expression'].max_lifetime <= 0.2)) report(`${glow.effect}: its particles stay after the gun is lowered or switched`);
+	}
+	if (!entity.scripts.pre_animation.some(l => /^v\.reticle_glow = v\.in_first_person && .*'raytraced'/.test(l))) report('the glow of the reticles is only for ray tracing in first person');
+}
+// Ray tracing has no scope mask, so nothing in the bone that stays may lie across the view: turrets and the mounting block belong into scope_ads_ring_sides.
+for (const { id } of loadGuns()) for (const bone of readJson(path.join(RP, `models/entity/firearm/${id}/geometry.weeweejuice.${id}.json`))['minecraft:geometry'][0].bones.filter(b => b.name === 'scope_ads_ring'))
+	if (bone.cubes?.some(c => !c.rotation?.some(Boolean) && [-6, 21.12].every((v, i) => c.origin[i] < v && v < c.origin[i] + c.size[i]))) report(`${id}: a part in scope_ads_ring blocks the view through the scope in ray tracing`);
 // The glass of the sights, however it is named: ray tracing cuts the muzzle flash out behind it.
 for (const { id } of loadGuns()) {
 	const rules = gunRenderers['controller.render.' + id].part_visibility ?? [];
@@ -326,7 +347,9 @@ for (const def of loadGuns()) for (const clip of ['_flash_fp', '_flash_fp_aim'])
 
 // Whatever ignores lighting is black in Vibrant Visuals unless its texture has a texture set that makes it glow. Additive particles without lighting get a pale blue core.
 {
-	const glows = texture => { const set = path.join(RP, texture + '.texture_set.json'); return fs.existsSync(set) && readJson(set)['minecraft:texture_set'].metalness_emissive_roughness?.[1] === 255; };
+	const glow = texture => { const set = path.join(RP, texture + '.texture_set.json'); return fs.existsSync(set) ? readJson(set)['minecraft:texture_set'].metalness_emissive_roughness?.[1] ?? 0 : 0; }, glows = texture => glow(texture) === 255;
+	// The reticles need much less: at night Vibrant Visuals brightens everything, and with 255 they burn out to white and the fade to black is lost. Measured in game: 24 for the dots (alpha 10), 76 for the ACOG and 50 for the snipers (alpha 38) give the same light red at night, and full red by day.
+	const RETICLE = /\/(iron_sight|red_dot_scope|acog|sniper_scope)$/;
 	for (const file of fs.readdirSync(path.join(RP, 'particles')).filter(f => f.endsWith('.json'))) {
 		const { description: { basic_render_parameters: look }, components } = readJson(path.join(RP, 'particles', file)).particle_effect;
 		if (look.material === 'particles_add' && !components['minecraft:particle_appearance_lighting'] && !glows(look.texture)) report(`${file}: ${look.texture} needs a .texture_set.json that glows, or it looks pale blue in Vibrant Visuals`);
@@ -335,7 +358,9 @@ for (const def of loadGuns()) for (const clip of ['_flash_fp', '_flash_fp_aim'])
 	for (const file of ['controller.render.scopes', 'yes.entity.outlines', 'controller.render.custom_player_renderers'])
 		for (const [name, rc] of Object.entries(readJson(path.join(RP, `render_controllers/${file}.json`)).render_controllers)) if (rc.ignore_lighting)
 			for (const [, id] of JSON.stringify([rc.textures, rc.arrays ?? 0]).matchAll(/texture\.(\w+)/gi)) {
-				if (!glows(short[id.toLowerCase()])) report(`${name}: ${short[id.toLowerCase()]} needs a .texture_set.json that glows, or it is black in Vibrant Visuals`);
+				const texture = short[id.toLowerCase()];
+				if (RETICLE.test(texture)) { if (glow(texture) < 12 || glow(texture) > 100) report(`${name}: ${texture} glows with ${glow(texture)} instead of 24 (dots), 76 (ACOG) or 50 (snipers), so in Vibrant Visuals it is too dark or burns out to white`); }
+				else if (!glows(texture)) report(`${name}: ${short[id.toLowerCase()]} needs a .texture_set.json that glows, or it is black in Vibrant Visuals`);
 			}
 }
 

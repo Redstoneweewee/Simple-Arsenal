@@ -87,7 +87,7 @@ function propose(id) {
 	writePng(path.join(out, '1_parts.png'), stack([legend, names2]));
 	// 2. Every part that moves or can be taken off, alone, and the gun without them
 	const inBone = (c, k) => c.groups.includes(k), gBox = boxOf(cubes), list = [...names.filter(k => k !== 'drop'), ...(result.scope ? [result.scope.bone] : [])], pieces = [];
-	for (const k of list) { const own = cubes.filter(c => inBone(c, k) && c.groups.at(-1) !== 'scope_ads_ring'), pb = boxOf(own); pieces.push(drawView(own, 'right', { width: 0, scale: 40, textures: texture, title: k, box: { ...pb, hi: [pb.hi[0], pb.hi[1], Math.max(pb.hi[2], pb.lo[2] + 5)], mid: [pb.mid[0], pb.mid[1], (pb.lo[2] + Math.max(pb.hi[2], pb.lo[2] + 5)) / 2] } })); }
+	for (const k of list) { const own = cubes.filter(c => inBone(c, k) && !c.groups.at(-1).startsWith('scope_ads_ring')), pb = boxOf(own); pieces.push(drawView(own, 'right', { width: 0, scale: 40, textures: texture, title: k, box: { ...pb, hi: [pb.hi[0], pb.hi[1], Math.max(pb.hi[2], pb.lo[2] + 5)], mid: [pb.mid[0], pb.mid[1], (pb.lo[2] + Math.max(pb.hi[2], pb.lo[2] + 5)) / 2] } })); }
 	const bare = cubes.filter(c => !list.some(k => inBone(c, k)));
 	writePng(path.join(out, '2_moving_parts.png'), stack([stack(pieces, 4), drawView(bare, 'right', { width: 1300, textures: texture, box: gBox, title: 'gun without them' })]));
 	// 3. The result

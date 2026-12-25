@@ -110,6 +110,7 @@
           "v.scope_progress = 0;",
           "v.scope_blend = 0;",
           "v.scope_only = 0;",
+          "v.reticle_glow = 0;",
           "v.reload_active = 0;",
           "v.spare_magazine_shown = 0;",
           "v.reload_jitter_env = 0;",
@@ -310,6 +311,7 @@
           "v.scope_blend = v.scope_phase * v.scope_phase * (3 - 2 * v.scope_phase);",
           // Ray tracing has no scope mask: once fully aimed only the ring of the scope and the reticle are drawn, not the gun and the hands behind them.
           "v.scope_only = v.scope_blend > 0.9 && q.graphics_mode_is_any('raytraced');",
+          "v.reticle_glow = v.in_first_person && v.is_holding_firearm && !q.is_spectator && q.graphics_mode_is_any('raytraced');",
           "v.scope_z = (v.scope_blend - 1) * (v.is_holding_acog_firearm ? 0.96 : 2.85);",
           "v.scope_lens = v.scope_active && v.is_first_person ? math.min(1, v.scope_progress / 0.4) : 0;",
 
@@ -453,7 +455,8 @@
           },
           "firearms_controller",
           "firearm_layers",
-          "firearm_shoot"
+          "firearm_shoot",
+          "reticle_glow"
         ]
       },
       "animations": {
@@ -550,6 +553,7 @@
         "firearms_controller": "controller.animation.firearms",
         "firearm_layers": "controller.animation.firearm_layers",
         "firearm_shoot": "controller.animation.firearm_shoot",
+        "reticle_glow": "controller.animation.reticle_glow",
         "firearm_jump_first_person": "animation.firearm_jump_first_person",
         "firearm_jump_third_person": "animation.firearm_jump_third_person",
         "firearm_ads_third_person": "animation.firearm_ads_third_person",
@@ -1012,7 +1016,13 @@
           "breech_flash": "yes:breech_flash",
           "rpg_smoke": "yes:rpg_smoke",
           "rpg_blast": "yes:rpg_blast",
-          "rpg_blast2": "yes:rpg_blast2"
+          "rpg_blast2": "yes:rpg_blast2",
+
+          "reticle_glow_red_dot": "yes:reticle_glow_red_dot",
+          "reticle_glow_iron_sight": "yes:reticle_glow_iron_sight",
+          "reticle_glow_acog": "yes:reticle_glow_acog",
+          "reticle_glow_mk13": "yes:reticle_glow_mk13",
+          "reticle_glow_awm": "yes:reticle_glow_awm"
       },
       "sound_effects": {
           "ak47_shoot": "firearm.ak47_shoot",

@@ -1,0 +1,45 @@
+{
+	"format_version": "1.10.0",
+	"animation_controllers": {
+		// The shooter's own reticle in ray tracing, where only particles glow: see tools/reticle_glow.mjs. The magnified scopes start once fully aimed, when v.scope_only is set.
+		"controller.animation.reticle_glow": {
+			"initial_state": "none",
+			"states": {
+				"none": {
+					"transitions": [
+						{ "red_dot": "v.reticle_glow && (v.is_holding_red_dot_scope_variant_1_firearm || v.is_holding_red_dot_scope_variant_2_firearm)" },
+						{ "acog": "v.reticle_glow && v.scope_only && v.is_holding_acog_firearm" },
+						{ "mk13_scope": "v.reticle_glow && v.scope_only && v.firearm_index == 6" },
+						{ "awm_scope": "v.reticle_glow && v.scope_only && v.firearm_index == 7" },
+						{ "akm_iron_sight": "v.reticle_glow && v.firearm_index == 2" },
+						{ "m4a1_iron_sight": "v.reticle_glow && v.firearm_index == 3" }
+					]
+				},
+				"red_dot": {
+					"particle_effects": [ { "effect": "reticle_glow_red_dot", "locator": "reticle_glow_red_dot" } ],
+					"transitions": [ { "none": "!v.reticle_glow || !(v.is_holding_red_dot_scope_variant_1_firearm || v.is_holding_red_dot_scope_variant_2_firearm)" } ]
+				},
+				"acog": {
+					"particle_effects": [ { "effect": "reticle_glow_acog", "locator": "reticle_glow_acog" } ],
+					"transitions": [ { "none": "!v.reticle_glow || !v.scope_only || !v.is_holding_acog_firearm" } ]
+				},
+				"mk13_scope": {
+					"particle_effects": [ { "effect": "reticle_glow_mk13", "locator": "reticle_glow_sniper_scope" } ],
+					"transitions": [ { "none": "!v.reticle_glow || !v.scope_only || v.firearm_index != 6" } ]
+				},
+				"awm_scope": {
+					"particle_effects": [ { "effect": "reticle_glow_awm", "locator": "reticle_glow_sniper_scope" } ],
+					"transitions": [ { "none": "!v.reticle_glow || !v.scope_only || v.firearm_index != 7" } ]
+				},
+				"akm_iron_sight": {
+					"particle_effects": [ { "effect": "reticle_glow_iron_sight", "locator": "reticle_glow_akm" } ],
+					"transitions": [ { "none": "!v.reticle_glow || v.firearm_index != 2" } ]
+				},
+				"m4a1_iron_sight": {
+					"particle_effects": [ { "effect": "reticle_glow_iron_sight", "locator": "reticle_glow_m4a1" } ],
+					"transitions": [ { "none": "!v.reticle_glow || v.firearm_index != 3" } ]
+				}
+			}
+		}
+	}
+}
