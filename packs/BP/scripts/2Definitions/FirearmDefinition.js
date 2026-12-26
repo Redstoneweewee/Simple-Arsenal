@@ -10,6 +10,7 @@ class Firearm {
      * @param {{
      * itemTypeId:          string,
      * normalName:          string,
+     * statLore:            string[],
      * firingMode:          string,
      * firingRate:          number,
      * usesGunUpRun:        boolean,
@@ -27,6 +28,8 @@ class Firearm {
     constructor(def) {
         this.itemTypeId       = def.itemTypeId;
         this.normalName       = def.normalName;
+        /** The lines of the stat panel, made by tools/guns/stats.mjs. */
+        this.statLore         = def.statLore;
         this.firingMode       = def.firingMode;
         this.firingRate       = def.firingRate;
         /** Whether the gun is raised after a second of sprinting. If not, it stays low. */

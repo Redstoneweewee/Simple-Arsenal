@@ -37,6 +37,7 @@ function convertMagazine(itemStack) {
 
 /**
  * A firearm remembers which magazine is in it. Changes that too, or it would bring back the old magazine when it is held.
+ * Also adds the stats to guns that don't have the current ones yet.
  * @param {Player} player
  * @param {number} slotIndex
  */
@@ -46,7 +47,10 @@ function tryConvertFirearm(player, slotIndex) {
     const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(itemStack);
     if(slot === undefined || itemStack === undefined || firearmObject === undefined) { return; }
     const deprecated = DeprecatedMagazines[FirearmStateUtil.getMagazineTypeId(itemStack)];
-    if(deprecated === undefined) { return; }
+    if(deprecated === undefined) {
+        if(slotIndex !== player.selectedSlotIndex) { FirearmNameUtil.tryRenewStats(slot, itemStack, firearmObject); }
+        return;
+    }
 
     const firearmId = FirearmIdUtil.getFirearmId(itemStack);
     const ammoCount = FirearmUtil.getWorldAmmoUsingId(firearmId) ?? FirearmUtil.getItemAmmoUsingItemStack(itemStack) ?? 0;

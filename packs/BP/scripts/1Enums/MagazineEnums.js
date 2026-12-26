@@ -93,26 +93,4 @@ const MagazineClasses = {
 }
 
 
-/** 
- * @enum {string} 
- * @type {Record<keyof typeof MagazineClasses, string>}
- */
-const MagazineClassTextNames = {
-   Sniper:  "Round Magazine",
-   AR:      "Round Magazine",
-   DMR:     "Round Magazine",
-   SMG:     "Round Magazine",
-   Pistol:  "Round Magazine",
-   P90:     "Round Magazine",
-   Minigun: "Round Magazine",
-
-   Shotgun: "Shotgun Shells",
-   RPG:     "RPG Rockets",
-   Javelin: "Javelin Missiles",
-   MGL:     "MGL Shells",
-}
-
-
-
-
-export { MagazineTypeIds, MagazineTypes, DurabilityMagazineClasses, StackMagazineClasses, MagazineClasses, MagazineClassTextNames }
+export { MagazineTypeIds, MagazineTypes, DurabilityMagazineClasses, StackMagazineClasses, MagazineClasses }

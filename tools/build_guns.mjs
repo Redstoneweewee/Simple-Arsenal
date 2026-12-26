@@ -12,6 +12,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, BP, RP, SCOPES, loadGuns, autoRpmOf, SPRAY_POOL_SIZE } from './guns/load.mjs';
 import { droppedScale, groundModel } from './guns/size.mjs';
+import { loreOf } from './guns/stats.mjs';
 import { openStage, settingsOf } from './anchor_animations/lib/settings.mjs';
 import { geometryFile } from './anchor_animations/lib/guns.mjs';
 import { clipsOf, shootArms } from './anchor_animations/lib/build.mjs';
@@ -44,13 +45,11 @@ const writeChecked = (file, text, json = true) => {
 function syncItemsAndBlocks() {
 	let count = 0;
 	for (const g of guns) {
-		let displayName = `${g.name}\n§7[Interact to shoot]\n§7Magazine: §7<§a${g.magazine.displayName}§7>`;
-		if (g.ability?.type === 'SwitchFiringMode') {
-			const label = g.combat.firingMode === 'Semi' ? 'Semi Auto' : g.combat.firingMode === 'Auto' ? 'Full Auto' : g.combat.firingMode;
-			displayName += `\n§7Firing Mode: <§a${label}§7>`;
-		} else if (g.ability?.type === 'SwitchScopeZoom') {
-			displayName += `\n§7Scope Zoom: <§aLevel ${g.scopeStats.slowness}§7>`;
-		}
+		// The same as FirearmNameUtil.renewFirearmName() gives a gun in someone's inventory, which also adds the stats.
+		const zoom = g.ability?.type === 'SwitchScopeZoom' ? `, zoom ${g.scopeStats.slowness}` : '';
+		// The stats are in the item's own name for the creative inventory and recipes, which can't show lore.
+		// A gun that a player has gets a name of one line and the stats as lore, see FirearmNameUtil.
+		const displayName = [`${g.name} §7${g.combat.firingMode}${zoom}`, ...loreOf(g)].join('\n');
 
 		const item = {
 			format_version: '1.21.50',
@@ -309,7 +308,10 @@ function syncFirearmsList() {
 		const mainShake = r.mainCameraShake, resShake = r.residualCameraShake;
 		return `    ${g.enumKey}: new ${ctor}({
 ${abilityBlock}        itemTypeId:             Enums.FirearmTypeIds.${g.enumKey},
-        normalName:             ${JSON.stringify(g.name + '\n§7[Interact to shoot]')},
+        normalName:             ${JSON.stringify(g.name)},
+        statLore: [
+${loreOf(g).map(l => `            ${JSON.stringify(l).replace(/[\ue000-\uf8ff]/g, c => '\\u' + c.charCodeAt(0).toString(16))}`).join(',\n')}
+        ],
         firingMode:             Enums.FiringModes.${c.firingMode},
         firingRate:             ${c.firingRate},
         usesGunUpRun:           ${g.usesGunUpRun},

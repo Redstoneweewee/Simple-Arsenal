@@ -1,60 +1,120 @@
-import { Player, system, world } from "@minecraft/server";
+import { GameMode, Player, world, system } from "@minecraft/server";
 import { Global } from './Global.js';
+import { Firearm } from './2Definitions/FirearmDefinition.js';
 import { ItemUtil, FirearmUtil, FirearmStateUtil } from './Utilities.js';
 import { MagazineTypes } from "./1Enums/MagazineEnums.js";
+
+/*
+ * The ammo display next to the hotbar. It is sent as a title that packs/RP/ui/hud_screen.json (made by tools/build_ammo_hud.py) hides and takes apart by position, so other packs can use the
+ * action bar. A title from another pack still shows, and the display keeps its last text meanwhile.
+ *
+ * "sa:" + count (4 characters, a color letter first) + picture (3) + reload bar (3) + the line below. Spaces fill up a short count.
+ * Every part has to start with a letter or a color code: the game turns text that starts with a digit into a number. It counts § as two characters.
+ */
+const NO_PICTURE = "non";
+const HIDDEN = `sa:f   ${NO_PICTURE}${NO_PICTURE}`;
+const INFINITE = "\ue230"; // in packs/RP/font/glyph_E2.png
+const SPARE_ROUNDS_REFRESH_TICKS = 10;
+
+/** @type {Map<string, string>} what every player's display shows, per player.id */
+const lastText = new Map();
+/** @type {Map<string, { count: number, itemTypeId: string, tick: number }>} per player.id */
+const spareRounds = new Map();
+
 /**
- * 
- * @param {Player} player 
+ * Runs every tick for every player who holds a gun.
+ * @param {Player} player
  */
 function renewAmmoCount(player) {
-    if(!FirearmUtil.isHoldingFirearm(player)) { return; }
+    if(!FirearmUtil.isHoldingFirearm(player)) { hideAmmoCount(player); return; }
     const isReloading = Boolean(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading));
     if(isReloading) { return; }
     const firearmItemStack = ItemUtil.getSelectedItemStack(player);
     const firearm = FirearmUtil.getFirearmObjectFromItemStack(firearmItemStack);
-    if(firearmItemStack === undefined) { return; }
-    const firearmId = Number(firearmItemStack.getDynamicProperty(Global.FirearmDynamicProperties.id));
+    if(firearmItemStack === undefined || firearm === undefined) { return; }
 
-    const magazineItemStack = ItemUtil.getPlayerOffhandContainerSlot(player)?.getItem();
-    const magazineObject = FirearmUtil.getMagazineObjectFromItemStack(magazineItemStack);
-
-    const ammoCount = FirearmUtil.getWorldAmmoUsingId(firearmId);
-    const isMagazineEmpty = FirearmStateUtil.isMagazineEmpty(firearmItemStack);
-    if(ammoCount === undefined || isMagazineEmpty === undefined) { return; }
-    if(isMagazineEmpty) {
-        setAmmoText(player, `Ammo: §l§e<§r§eOut of Ammo§e§l>`);
+    const ammoCount = FirearmUtil.getWorldAmmoUsingId(Number(firearmItemStack.getDynamicProperty(Global.FirearmDynamicProperties.id)));
+    if(ammoCount === undefined) { return; }
+    const magazineObject = FirearmUtil.getMagazineObjectFromItemStackBoth(ItemUtil.getPlayerOffhandContainerSlot(player)?.getItem());
+    if(magazineObject === undefined) {
+        const isStackBased = firearm.magazineAttribute.defaultMagazine.magazineType === MagazineTypes.StackBased; // the offhand is empty after the last shell
+        showAmmo(player, firearm, 0, isStackBased ? getSpareText(player, firearm) : "§cNo mag");
     }
-    else if(magazineObject === undefined) {
-        setAmmoText(player, `Ammo: §l§e<§r§cNo Magazine§e§l>`);
-    }
-    else if(firearm?.magazineAttribute.magazineClass !== magazineObject.magazineClass) {
-        setAmmoText(player, `Ammo: §l§e<§r§eWrong Magazine Type§e§l>`);
-    }
-    else {
-        const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(firearmItemStack);
-        if(firearmObject === undefined) { return; }
-        const maxAmmo = magazineObject.magazineType === MagazineTypes.DurabilityBased ? magazineObject.maxAmmo : firearmObject.magazineAttribute.maxMagazineItemStackAmount;
-        setAmmoText(player, `Ammo: §l§e<§r§a${ammoCount}/${maxAmmo}§e§l>`);
-    }
+    else if(firearm.magazineAttribute.magazineClass !== magazineObject.magazineClass) { showAmmo(player, firearm, 0, "§cWrong mag"); }
+    else { showAmmo(player, firearm, FirearmStateUtil.isMagazineEmpty(firearmItemStack) ? 0 : ammoCount, getSpareText(player, firearm)); }
 }
 
-/** @type {Map<string, {text: string, tick: number}>} */
-const lastAmmoText = new Map();
-const AMMO_TEXT_REFRESH_TICKS = 20; // the action bar fades after a few seconds, so refresh unchanged text this often
+/**
+ * @param {Player} player
+ * @param {Firearm} firearm
+ * @param {number} ammoCount before the reload
+ * @param {number} progress 0 to 1
+ */
+function showReload(player, firearm, ammoCount, progress) {
+    const step = Math.floor(Math.min(1, Math.max(0, progress)) * 20);
+    showAmmo(player, firearm, ammoCount, "§7Reloading", `p${twoDigits(step)}`);
+    if(progress >= 1) { spareRounds.delete(player.id); }
+}
 
 /**
- * renewAmmoCount() runs every tick for every player holding a gun. Sending the action bar is a
- * packet each time, so only send when the text changed or the refresh interval passed.
+ * @param {Player} player
+ */
+function hideAmmoCount(player) {
+    if(lastText.has(player.id)) { send(player, HIDDEN); }
+}
+
+/**
+ * @param {Player} player
+ * @param {Firearm} firearm
+ * @param {number} ammoCount
+ * @param {string} line
+ * @param {string} [reloadPicture]
+ */
+function showAmmo(player, firearm, ammoCount, line, reloadPicture = NO_PICTURE) {
+    const isStackBased = firearm.magazineAttribute.defaultMagazine.magazineType === MagazineTypes.StackBased;
+    const loadedMagazine = FirearmUtil.getMagazineObjectFromItemStackBoth(ItemUtil.getPlayerOffhandContainerSlot(player)?.getItem()) ?? firearm.magazineAttribute.defaultMagazine;
+    const maxAmmo = isStackBased ? firearm.magazineAttribute.maxMagazineItemStackAmount : loadedMagazine.maxAmmo;
+    const fullness = Math.min(1, ammoCount / maxAmmo);
+    const picture = isStackBased ? `s${twoDigits(Math.ceil(fullness * 6))}` : `m${twoDigits(Math.ceil(fullness * 10))}`;
+    const color = fullness <= 0.2 ? "c" : "f";
+    send(player, `sa:${(color + ammoCount).padEnd(4)}${picture}${reloadPicture}${line}`);
+}
+
+/**
+ * @param {Player} player
+ * @param {Firearm} firearm
+ * @returns {string}
+ */
+function getSpareText(player, firearm) {
+    if(player.getGameMode() === GameMode.creative) { return `§7${INFINITE}`; }
+    let spare = spareRounds.get(player.id);
+    if(spare === undefined || spare.itemTypeId !== firearm.itemTypeId || system.currentTick - spare.tick >= SPARE_ROUNDS_REFRESH_TICKS) {
+        spare = { count: FirearmUtil.getSpareRounds(player, firearm), itemTypeId: firearm.itemTypeId, tick: system.currentTick };
+        spareRounds.set(player.id, spare);
+    }
+    return `${spare.count === 0 ? "§c" : "§7"}+${spare.count}`;
+}
+
+/**
+ * @param {number} value
+ * @returns {string}
+ */
+function twoDigits(value) { return String(value).padStart(2, "0"); }
+
+/**
+ * Only when the text changed: every title is a packet, and it would cut off a title of another pack.
  * @param {Player} player
  * @param {string} text
  */
-function setAmmoText(player, text) {
-    const last = lastAmmoText.get(player.id);
-    const tick = system.currentTick;
-    if(last !== undefined && last.text === text && tick - last.tick < AMMO_TEXT_REFRESH_TICKS) { return; }
-    player.onScreenDisplay.setActionBar(text);
-    lastAmmoText.set(player.id, { text, tick });
+function send(player, text) {
+    if(lastText.get(player.id) === text) { return; }
+    player.onScreenDisplay.setTitle(text);
+    if(text === HIDDEN) { lastText.delete(player.id); }
+    else { lastText.set(player.id, text); }
 }
-world.afterEvents.playerLeave.subscribe(eventData => lastAmmoText.delete(eventData.playerId));
 
-export { renewAmmoCount };
+world.afterEvents.playerSpawn.subscribe(eventData => lastText.delete(eventData.player.id));
+world.afterEvents.playerDimensionChange.subscribe(eventData => lastText.delete(eventData.player.id));
+world.afterEvents.playerLeave.subscribe(eventData => { lastText.delete(eventData.playerId); spareRounds.delete(eventData.playerId); });
+
+export { renewAmmoCount, showReload, hideAmmoCount };
