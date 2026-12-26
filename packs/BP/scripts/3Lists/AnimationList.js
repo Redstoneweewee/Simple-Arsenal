@@ -453,8 +453,8 @@ const StaticShootAnimations = {
         type:     Enums.AnimationTypes.ShootWithAmmo,
         animationSounds: [
             { soundId: "firearm.mk13_shoot", timeout: 0, soundRange: 225 },
-            { soundId: "firearm.sniper_reload_bolt_pull_toward", timeout: 8, soundRange: 40 },
-            { soundId: "firearm.sniper_reload_bolt_pull_away", timeout: 14, soundRange: 40 }
+            { soundId: "firearm.sniper_reload_bolt_pull_toward", timeout: 5, soundRange: 40 },
+            { soundId: "firearm.sniper_reload_bolt_pull_away", timeout: 11, soundRange: 40 }
         ],
         animationId: "animation.mk13_shoot_with_ammo"
     }),

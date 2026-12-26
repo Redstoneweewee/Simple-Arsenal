@@ -7,7 +7,7 @@
 	"realLength": 1207,
 	"scope": "sniper_scope",
 	"usesGunUpRun": false,
-	"cooldownDuration": 1,
+	"cooldownDuration": 0.75,
 	"combat": {
 		"firingMode": "Semi",
 		"firingRate": 0,
@@ -47,8 +47,8 @@
 		"soundRange": 225,
 		"splitOutOfAmmo": true,
 		"extraWithAmmoSounds": [
-			{ "soundId": "firearm.sniper_reload_bolt_pull_toward", "timeout": 8, "soundRange": 40 },
-			{ "soundId": "firearm.sniper_reload_bolt_pull_away", "timeout": 14, "soundRange": 40 }
+			{ "soundId": "firearm.sniper_reload_bolt_pull_toward", "timeout": 5, "soundRange": 40 },
+			{ "soundId": "firearm.sniper_reload_bolt_pull_away", "timeout": 11, "soundRange": 40 }
 		]
 	},
 	"ability": {
