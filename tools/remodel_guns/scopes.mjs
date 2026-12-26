@@ -44,14 +44,16 @@ function square(g) {
 	g.bev('base', 'body', [-17.4, 17.4], [-29, -18.4], [-163, -100], 2.6); g.bev('battery', 'bodylight', [-13.6, 13.6], [-29, -20.4], [-101, -80], 2.6); g.box('battery_seam', 'seam', [-14, 14], [-28.4, -20.2], [-101.4, -100.2]); g.box('base_top', 'deep', [-11, 11], [-18.8, -17.6], [-126, -103]); for (let i = 0; i < 6; i++) g.box('base_rib', 'seam', [-9, 9], [-17.9, -17.4], [-123 + i * 3.4, -121.6 + i * 3.4]);
 	// Towards the eye: two buttons with arrows, a screw between them.
 	g.both(s => { g.bev('button', 'rubber', s > 0 ? [4, 11] : [-11, -4], [-27.4, -22], [-81, -78.6], 1); g.box('button_mark', 'mark', [s * 7.5 - 1.5, s * 7.5 + 1.5], [-25, -24.4], [-78.7, -78.4]); if (s > 0) g.box('button_mark', 'mark', [7.2, 7.8], [-26.2, -23.2], [-78.7, -78.4]); }); g.tube('battery_screw', 'steel', 1.7, [-80.4, -79], [0, -24.7], { n: 6 });
-	// The window: half a ring on two posts, and the light that draws the dot.
-	ring(g, 'window', 'deep', r + 2.2, r, [-157, -150], [0, 0], 16, 0, 5); ring(g, 'window', 'deep', r + 2.2, r, [-157, -150], [0, 0], 16, 12, 16); g.both(s => g.box('window_post', 'deep', [s * r, s * (r + 2.2)], [-18.6, 3.6], [-157, -150])); g.box('window_sill', 'deep', [-r, r], [-18.8, -17.2], [-157, -149]);
+	// The window: an arch through a solid block that fills the hood from front to rear, so there are no gaps around it. The frame of the glass is a dark edge at the front end.
+	const x = r + 4.4, wall = x - 1.2, Zin = [Z[0] + 5, Z[1] - 1.2];
+	for (let i = -4; i <= 4; i++) { const out = [22.4, 23, 24.8, 23.4, wall][Math.abs(i)], half = r * Math.tan(Math.PI / 16); for (const [name, mat, lo, z] of [['window', 'inner', r, [Zin[0], -150]], ['window_wall', 'deep', r + 0.5, [-150, Zin[1]]]]) g.at([0, 0, 0], [0, 0, i * 22.5], () => g.box(name, mat, [-half - 0.35, half + 0.35], [lo, out], [z[0], z[1] - (i & 1) * 0.08])); }
+	g.both(s => { g.box('window_post', 'inner', [s * r, s * wall], [-21.5, 3.6], [Zin[0], -150]); g.box('window_wall', 'deep', [s * (r + 0.5), s * wall], [-21.5, 3.6], [-150, Zin[1]]); });
+	g.box('window_sill', 'inner', [-r, r], [-21.5, -17.4], [Zin[0], -149]); g.box('window_floor', 'deep', [-r - 0.5, r + 0.5], [-21.5, -18.2], [-149, Zin[1]]);
 	g.box('emitter', 'deep', [-4.4, 4.4], [-18.6, -17], [-138, -128]); g.box('emitter_eye', 'red', [-1.4, 1.4], [-17.8, -16.9], [-138.2, -137]);
 	// The hood: cut plates on both sides, slanted corners, a ribbed roof.
-	const x = r + 4.4;
 	g.both(s => {
 		g.box('hood_front', 'body', [s * (x - 1.8), s * x], [-26, 12], [Z[0], -157]); g.box('hood_rear', 'body', [s * (x - 1.8), s * x], [-26, 12], [-134, Z[1]]); g.box('hood_low', 'body', [s * (x - 1.75), s * (x - 0.05)], [-26, -9], [-157, -134]); g.box('hood_high', 'body', [s * (x - 1.75), s * (x - 0.05)], [5, 12], [-157, -134]); g.at([s * (x - 0.9), -2, -145.5], [38, 0, 0], () => g.box('hood_brace', 'bodylight', [-0.7, 0.7], [-1.6, 1.6], [-15, 15]));
-		g.box('hood_foot', 'body', [s * 16.8, s * (x - 0.4)], [-26, -21], Z); g.at([s * (x - 0.9), 12, -145.5], [0, 0, s * 43], () => g.box('hood_slant', 'body', [-0.9, 0.9], [-0.6, 14.4], [-17.4, 17.4]));
+		g.box('hood_panel', 'deep', [s * (x - 1.75), s * (x - 0.8)], [-9.5, 5.5], [-157.5, -133.5]); g.box('hood_foot', 'body', [s * 16.8, s * (x - 0.4)], [-26, -21], Z); g.at([s * (x - 0.9), 12, -145.5], [0, 0, s * 43], () => g.box('hood_slant', 'body', [-0.9, 0.9], [-0.6, 14.4], [-17.4, 17.4]));
 		g.box('hood_lip', 'grey', [s * (x - 1.5), s * (x - 0.3)], [-20, 12], [Z[1] - 0.2, Z[1] + 0.35]); for (const [y, z] of [[-22.4, -158], [-22.4, -133], [8.6, -158], [8.6, -133]]) hexBolt(g, s, x - 0.6, y, z, 2.1);
 		for (let i = 0; i < 4; i++) g.box('hood_groove', 'seam', [s * (x - 1), s * (x + 0.15)], [-17.6 + i * 1.9, -16.9 + i * 1.9], [-152, -139]);
 	});
