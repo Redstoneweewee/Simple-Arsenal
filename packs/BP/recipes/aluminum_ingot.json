@@ -18,7 +18,7 @@
           "item": "yes:raw_aluminum"
         },
         "B": {
-          "item": "minecraft:coal"
+          "item": "minecraft:blaze_powder"
         }
       },
       "unlock": [
@@ -29,7 +29,7 @@
           "item": "yes:raw_aluminum"
         },
         {
-          "item": "minecraft:coal"
+          "item": "minecraft:blaze_powder"
         }
       ],
       "result": {
