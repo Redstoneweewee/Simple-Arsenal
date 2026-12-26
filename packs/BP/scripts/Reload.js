@@ -11,6 +11,7 @@ import { ReloadTypes } from './1Enums/ReloadEnums.js';
 import { TypeUtil } from './UtilitiesInit.js';
 import { ReloadAnimationList } from './3Lists/ReloadAnimationList.js';
 import * as ShootDetection from './Detectors/ShootDetection.js';
+import { showReload } from './AmmoText.js';
 const Vector = new Vector3();
 
 // const ReloadTypes = {
@@ -519,7 +520,7 @@ function reloading(mainLoopId, player, firearm, reloadTimeInTicks, magazineReloa
     
     const currentReloadTime = system.currentTick - startingTick;
     const remainingReloadTime = reloadTimeInTicks - currentReloadTime;
-    player.onScreenDisplay.setActionBar(`Reloading: §l§e<§r§7Reload: §a[${Math.round(remainingReloadTime/2)/10}]§e§l>`);
+    showReload(player, firearm, oldAmmoCount, currentReloadTime / reloadTimeInTicks);
     
     if(remainingReloadTime <= 0) {
         finishedReloading(mainLoopId, player, firearm, oldMagazineItemStack, newMagazineItemStack, newMagazineTypeId, oldAmmoCount, newAmmoCount, soundTimeoutIdObjects, reloadType, finalMagazineItemStack);
@@ -548,7 +549,6 @@ function reloading(mainLoopId, player, firearm, reloadTimeInTicks, magazineReloa
  * @param {ItemStack} [finalMagazineItemStack]
  */
 function finishedReloading(mainLoopId, player, firearm, oldMagazineItemStack, newMagazineItemStack, newMagazineTypeId, oldAmmoCount, newAmmoCount, soundTimeoutIdObjects, reloadType, finalMagazineItemStack) {
-    player.onScreenDisplay.setActionBar(`Reloading: §l§e<§r§7Reload: §aFinished§e§l>`);
     const firearmContainerSlot = ItemUtil.getSelectedContainerSlot(player);
     if(firearmContainerSlot === null) {
         stopReloading(mainLoopId, player, firearm, soundTimeoutIdObjects);
@@ -634,7 +634,6 @@ function tryCancelReload(mainLoopId, player, firearm, oldMagazineItemStack, newM
         (magazineType === MagazineTypes.DurabilityBased && currentOffhandAmmoCount === oldAmmoCount) ||
         (magazineType === MagazineTypes.StackBased && currentOffhandAmmoCount < oldAmmoCount)) {
         console.log(`cancelled: ${currentOffhandAmmoCount}, ${oldAmmoCount}`);
-        player.onScreenDisplay.setActionBar(`Reloading: §l§e<§r§7Reload: §cCancelled§e§l>`);
         stopReloading(mainLoopId, player, firearm, soundTimeoutIdObjects);
         
         //if(newMagazineItemStack !== undefined) { FirearmNameUtil.renewMagazineName(newMagazineItemStack, newAmmoCount); }

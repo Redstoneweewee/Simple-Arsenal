@@ -87,7 +87,7 @@
 			},
 			"draw": { "from": [0, -58, 0, 0, 0, 0], "around": null },
 			"peek": { "at": [-2.5, 20, -10], "turn": [-25, 12, -8] },
-			"shoulders": { "left": [-5, 22, 0], "right": [5, 22, 0], "run_left": null, "run_right": null, "charge": null, "magazine": null, "smack": null, "inspect_bolt": null },
+			"shoulders": { "left": [-5, 22, 0], "right": [5, 22, 0], "run_left": null, "run_right": null, "charge": null, "magazine": null, "smack": null, "inspect_bolt": null, "inspect_charge": null },
 			"reach": { "magazine": 0.8, "charge": 0.5, "smack": 0, "shell_port": 0.8 },
 			"size": { "charge": 1, "magazine": 1, "smack": 1 },
 			"fling": { "at": [-9, 17.5, -5.5], "turn": [40, 20, 50] },
@@ -99,7 +99,7 @@
 		"ar": { "reload": "magazine", "shoulders": { "charge": [-15, -22, 2] }, "reach": { "charge": 1.7 }, "charge": { "hand": "left", "travel": 2.8 } },
 		"ak": {   // the bolt handle is on the right side
 			"reload": "magazine", "magazine": { "out": [0, -3.4, -1.2], "rock": -28, "hinge": [-6, 18, -7] },
-			"charge": { "hand": "right", "travel": 2.8 }, "shoulders": { "charge": [24, -18, 1] }, "reach": { "charge": 1.9 },
+			"charge": { "hand": "right", "travel": 2.8 }, "shoulders": { "charge": [24, -18, 1], "inspect_charge": [-24, -18, -2] }, "reach": { "charge": 1.9 },
 			"poses": { "ready": [12, 12, -8, 2.3, -5.0, -11.2], "charge": [10, 2, 22, 1.8, -5.2, -11.0] }, "third": { "poses": { "charge": [20, -10, 10, 2.6, 21.2, -6.6] } }
 		},
 		"smg": { "reload": "magazine", "draw": { "time": 0.36 } },

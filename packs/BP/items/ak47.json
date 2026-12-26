@@ -25,7 +25,7 @@
             "minecraft:max_stack_size": 1,
             "minecraft:allow_off_hand": false,
             "minecraft:display_name": {
-                "value": "AK-47\n§7[Interact to shoot]\n§7Magazine: §7<§a30 Round Magazine§7>"
+                "value": "AK-47 §7Auto\n§r§7DPSAmmo\n§r§7Body DMGReload\n§r§7Head DMGDraw\n§r§7AccuracyAim move\n§r§7ControlQuiet"
             },
             "minecraft:can_destroy_in_creative": false,
             "minecraft:should_despawn": {

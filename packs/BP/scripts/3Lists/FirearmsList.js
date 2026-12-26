@@ -19,7 +19,14 @@ import { TypeUtil } from '../UtilitiesInit.js';
 const FirearmObjects = {
     AK47: new Def.Gun({
         itemTypeId:             Enums.FirearmTypeIds.AK47,
-        normalName:             "AK-47\n§7[Interact to shoot]",
+        normalName:             "AK-47",
+        statLore: [
+            "§r§7\ue200\ue220DPS\ue22f\ue22e\ue211\ue211\ue211\ue213\ue213\ue226\ue205\ue220Ammo\ue22f\ue222\ue210\ue210\ue210\ue210\ue213",
+            "§r§7\ue201\ue220Body DMG\ue223\ue212\ue213\ue213\ue213\ue213\ue226\ue206\ue220Reload\ue22a\ue211\ue211\ue211\ue213\ue213",
+            "§r§7\ue202\ue220Head DMG\ue223\ue211\ue211\ue211\ue213\ue213\ue226\ue207\ue220Draw\ue22f\ue222\ue211\ue211\ue211\ue213\ue213",
+            "§r§7\ue203\ue220Accuracy\ue221\ue211\ue211\ue211\ue213\ue213\ue226\ue208\ue220Aim move\ue221\ue211\ue211\ue211\ue213\ue213",
+            "§r§7\ue204\ue220Control\ue22c\ue210\ue210\ue210\ue210\ue213\ue226\ue209\ue220Quiet\ue22f\ue222\ue211\ue211\ue211\ue213\ue213"
+        ],
         firingMode:             Enums.FiringModes.Auto,
         firingRate:             600,
         usesGunUpRun:           true,
@@ -71,7 +78,14 @@ const FirearmObjects = {
     }),
     AKM: new Def.Gun({
         itemTypeId:             Enums.FirearmTypeIds.AKM,
-        normalName:             "AKM\n§7[Interact to shoot]",
+        normalName:             "AKM",
+        statLore: [
+            "§r§7\ue200\ue220DPS\ue22f\ue22e\ue210\ue210\ue210\ue210\ue210\ue226\ue205\ue220Ammo\ue22f\ue222\ue210\ue210\ue210\ue210\ue213",
+            "§r§7\ue201\ue220Body DMG\ue223\ue211\ue211\ue213\ue213\ue213\ue226\ue206\ue220Reload\ue22a\ue211\ue211\ue213\ue213\ue213",
+            "§r§7\ue202\ue220Head DMG\ue223\ue210\ue210\ue210\ue210\ue213\ue226\ue207\ue220Draw\ue22f\ue222\ue211\ue211\ue211\ue213\ue213",
+            "§r§7\ue203\ue220Accuracy\ue221\ue211\ue211\ue213\ue213\ue213\ue226\ue208\ue220Aim move\ue221\ue211\ue211\ue211\ue213\ue213",
+            "§r§7\ue204\ue220Control\ue22c\ue211\ue211\ue211\ue213\ue213\ue226\ue209\ue220Quiet\ue22f\ue222\ue211\ue211\ue213\ue213\ue213"
+        ],
         firingMode:             Enums.FiringModes.Auto,
         firingRate:             600,
         usesGunUpRun:           true,
@@ -123,7 +137,14 @@ const FirearmObjects = {
     }),
     M4A1: new Def.Gun({
         itemTypeId:             Enums.FirearmTypeIds.M4A1,
-        normalName:             "M4A1\n§7[Interact to shoot]",
+        normalName:             "M4A1",
+        statLore: [
+            "§r§7\ue200\ue220DPS\ue22f\ue22e\ue211\ue211\ue211\ue213\ue213\ue226\ue205\ue220Ammo\ue22f\ue222\ue210\ue210\ue210\ue210\ue213",
+            "§r§7\ue201\ue220Body DMG\ue223\ue212\ue213\ue213\ue213\ue213\ue226\ue206\ue220Reload\ue22a\ue211\ue211\ue213\ue213\ue213",
+            "§r§7\ue202\ue220Head DMG\ue223\ue211\ue211\ue213\ue213\ue213\ue226\ue207\ue220Draw\ue22f\ue222\ue211\ue211\ue211\ue213\ue213",
+            "§r§7\ue203\ue220Accuracy\ue221\ue211\ue211\ue213\ue213\ue213\ue226\ue208\ue220Aim move\ue221\ue211\ue211\ue211\ue213\ue213",
+            "§r§7\ue204\ue220Control\ue22c\ue211\ue211\ue211\ue213\ue213\ue226\ue209\ue220Quiet\ue22f\ue222\ue211\ue211\ue213\ue213\ue213"
+        ],
         firingMode:             Enums.FiringModes.Auto,
         firingRate:             960,
         usesGunUpRun:           true,
@@ -175,7 +196,14 @@ const FirearmObjects = {
     }),
     AR15: new Def.Gun({
         itemTypeId:             Enums.FirearmTypeIds.AR15,
-        normalName:             "AR-15\n§7[Interact to shoot]",
+        normalName:             "AR-15",
+        statLore: [
+            "§r§7\ue200\ue220DPS\ue22f\ue22e\ue210\ue210\ue210\ue210\ue213\ue226\ue205\ue220Ammo\ue22f\ue222\ue211\ue211\ue211\ue213\ue213",
+            "§r§7\ue201\ue220Body DMG\ue223\ue211\ue211\ue211\ue213\ue213\ue226\ue206\ue220Reload\ue22a\ue212\ue213\ue213\ue213\ue213",
+            "§r§7\ue202\ue220Head DMG\ue223\ue210\ue210\ue210\ue210\ue210\ue226\ue207\ue220Draw\ue22f\ue222\ue211\ue211\ue211\ue213\ue213",
+            "§r§7\ue203\ue220Accuracy\ue221\ue210\ue210\ue210\ue210\ue213\ue226\ue208\ue220Aim move\ue221\ue211\ue211\ue211\ue213\ue213",
+            "§r§7\ue204\ue220Control\ue22c\ue211\ue211\ue211\ue213\ue213\ue226\ue209\ue220Quiet\ue22f\ue222\ue211\ue211\ue213\ue213\ue213"
+        ],
         firingMode:             Enums.FiringModes.Semi,
         firingRate:             0,
         usesGunUpRun:           true,
@@ -232,7 +260,14 @@ const FirearmObjects = {
             alternateFiringRate:  300
         }),
         itemTypeId:             Enums.FirearmTypeIds.HK417,
-        normalName:             "HK417\n§7[Interact to shoot]",
+        normalName:             "HK417",
+        statLore: [
+            "§r§7\ue200\ue220DPS\ue22f\ue22e\ue210\ue210\ue210\ue210\ue210\ue226\ue205\ue220Ammo\ue22f\ue222\ue211\ue211\ue211\ue213\ue213",
+            "§r§7\ue201\ue220Body DMG\ue223\ue211\ue211\ue211\ue213\ue213\ue226\ue206\ue220Reload\ue22a\ue212\ue213\ue213\ue213\ue213",
+            "§r§7\ue202\ue220Head DMG\ue223\ue210\ue210\ue210\ue210\ue210\ue226\ue207\ue220Draw\ue22f\ue222\ue211\ue211\ue211\ue213\ue213",
+            "§r§7\ue203\ue220Accuracy\ue221\ue211\ue211\ue211\ue213\ue213\ue226\ue208\ue220Aim move\ue221\ue211\ue211\ue211\ue213\ue213",
+            "§r§7\ue204\ue220Control\ue22c\ue211\ue211\ue213\ue213\ue213\ue226\ue209\ue220Quiet\ue22f\ue222\ue211\ue211\ue213\ue213\ue213"
+        ],
         firingMode:             Enums.FiringModes.Semi,
         firingRate:             0,
         usesGunUpRun:           true,
@@ -295,7 +330,14 @@ const FirearmObjects = {
             })
         }),
         itemTypeId:             Enums.FirearmTypeIds.MK13,
-        normalName:             "MK13\n§7[Interact to shoot]",
+        normalName:             "MK13",
+        statLore: [
+            "§r§7\ue200\ue220DPS\ue22f\ue22e\ue211\ue211\ue211\ue213\ue213\ue226\ue205\ue220Ammo\ue22f\ue222\ue212\ue213\ue213\ue213\ue213",
+            "§r§7\ue201\ue220Body DMG\ue223\ue210\ue210\ue210\ue210\ue210\ue226\ue206\ue220Reload\ue22a\ue211\ue211\ue211\ue213\ue213",
+            "§r§7\ue202\ue220Head DMG\ue223\ue210\ue210\ue210\ue210\ue210\ue226\ue207\ue220Draw\ue22f\ue222\ue212\ue213\ue213\ue213\ue213",
+            "§r§7\ue203\ue220Accuracy\ue221\ue210\ue210\ue210\ue210\ue210\ue226\ue208\ue220Aim move\ue221\ue211\ue211\ue211\ue213\ue213",
+            "§r§7\ue204\ue220Control\ue22c\ue212\ue213\ue213\ue213\ue213\ue226\ue209\ue220Quiet\ue22f\ue222\ue212\ue213\ue213\ue213\ue213"
+        ],
         firingMode:             Enums.FiringModes.Semi,
         firingRate:             0,
         usesGunUpRun:           false,
@@ -350,7 +392,14 @@ const FirearmObjects = {
     }),
     AWM: new Def.Gun({
         itemTypeId:             Enums.FirearmTypeIds.AWM,
-        normalName:             "AWM\n§7[Interact to shoot]",
+        normalName:             "AWM",
+        statLore: [
+            "§r§7\ue200\ue220DPS\ue22f\ue22e\ue211\ue211\ue213\ue213\ue213\ue226\ue205\ue220Ammo\ue22f\ue222\ue211\ue211\ue213\ue213\ue213",
+            "§r§7\ue201\ue220Body DMG\ue223\ue210\ue210\ue210\ue210\ue213\ue226\ue206\ue220Reload\ue22a\ue211\ue211\ue213\ue213\ue213",
+            "§r§7\ue202\ue220Head DMG\ue223\ue210\ue210\ue210\ue210\ue210\ue226\ue207\ue220Draw\ue22f\ue222\ue212\ue213\ue213\ue213\ue213",
+            "§r§7\ue203\ue220Accuracy\ue221\ue210\ue210\ue210\ue210\ue213\ue226\ue208\ue220Aim move\ue221\ue211\ue211\ue211\ue213\ue213",
+            "§r§7\ue204\ue220Control\ue22c\ue212\ue213\ue213\ue213\ue213\ue226\ue209\ue220Quiet\ue22f\ue222\ue212\ue213\ue213\ue213\ue213"
+        ],
         firingMode:             Enums.FiringModes.Semi,
         firingRate:             0,
         usesGunUpRun:           false,
@@ -403,7 +452,14 @@ const FirearmObjects = {
     }),
     P90: new Def.Gun({
         itemTypeId:             Enums.FirearmTypeIds.P90,
-        normalName:             "P90\n§7[Interact to shoot]",
+        normalName:             "P90",
+        statLore: [
+            "§r§7\ue200\ue220DPS\ue22f\ue22e\ue210\ue210\ue210\ue210\ue213\ue226\ue205\ue220Ammo\ue22f\ue222\ue210\ue210\ue210\ue210\ue210",
+            "§r§7\ue201\ue220Body DMG\ue223\ue212\ue213\ue213\ue213\ue213\ue226\ue206\ue220Reload\ue22a\ue211\ue211\ue213\ue213\ue213",
+            "§r§7\ue202\ue220Head DMG\ue223\ue212\ue213\ue213\ue213\ue213\ue226\ue207\ue220Draw\ue22f\ue222\ue210\ue210\ue210\ue210\ue210",
+            "§r§7\ue203\ue220Accuracy\ue221\ue212\ue213\ue213\ue213\ue213\ue226\ue208\ue220Aim move\ue221\ue211\ue211\ue211\ue213\ue213",
+            "§r§7\ue204\ue220Control\ue22c\ue210\ue210\ue210\ue210\ue210\ue226\ue209\ue220Quiet\ue22f\ue222\ue210\ue210\ue210\ue210\ue213"
+        ],
         firingMode:             Enums.FiringModes.Auto,
         firingRate:             1200,
         usesGunUpRun:           false,
@@ -455,7 +511,14 @@ const FirearmObjects = {
     }),
     UMP45: new Def.Gun({
         itemTypeId:             Enums.FirearmTypeIds.UMP45,
-        normalName:             "UMP-45\n§7[Interact to shoot]",
+        normalName:             "UMP-45",
+        statLore: [
+            "§r§7\ue200\ue220DPS\ue22f\ue22e\ue211\ue211\ue213\ue213\ue213\ue226\ue205\ue220Ammo\ue22f\ue222\ue210\ue210\ue210\ue210\ue213",
+            "§r§7\ue201\ue220Body DMG\ue223\ue211\ue211\ue213\ue213\ue213\ue226\ue206\ue220Reload\ue22a\ue210\ue210\ue210\ue210\ue213",
+            "§r§7\ue202\ue220Head DMG\ue223\ue211\ue211\ue213\ue213\ue213\ue226\ue207\ue220Draw\ue22f\ue222\ue210\ue210\ue210\ue210\ue210",
+            "§r§7\ue203\ue220Accuracy\ue221\ue211\ue211\ue211\ue213\ue213\ue226\ue208\ue220Aim move\ue221\ue211\ue211\ue211\ue213\ue213",
+            "§r§7\ue204\ue220Control\ue22c\ue210\ue210\ue210\ue210\ue213\ue226\ue209\ue220Quiet\ue22f\ue222\ue210\ue210\ue210\ue210\ue213"
+        ],
         firingMode:             Enums.FiringModes.Auto,
         firingRate:             540,
         usesGunUpRun:           true,
@@ -473,6 +536,7 @@ const FirearmObjects = {
         animationAttributes: [
             new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadSwapLight, scaleDurationToValue: 26 }),
             new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadNoSwapLight, scaleDurationToValue: 15 }),
+            new ScaledAnimation({ staticAnimation: StaticReloadAnimations.ar.reloadCockLight, scaleDurationToValue: 20 }),
             new NormalAnimation({ staticAnimation: StaticShootAnimations["ump45"] })
         ],
         magazineAttribute: new Def.MagazineAttribute({
@@ -506,7 +570,14 @@ const FirearmObjects = {
     }),
     DesertEagle: new Def.Gun({
         itemTypeId:             Enums.FirearmTypeIds.DesertEagle,
-        normalName:             "Desert Eagle\n§7[Interact to shoot]",
+        normalName:             "Desert Eagle",
+        statLore: [
+            "§r§7\ue200\ue220DPS\ue22f\ue22e\ue211\ue211\ue213\ue213\ue213\ue226\ue205\ue220Ammo\ue22f\ue222\ue211\ue211\ue213\ue213\ue213",
+            "§r§7\ue201\ue220Body DMG\ue223\ue211\ue211\ue211\ue213\ue213\ue226\ue206\ue220Reload\ue22a\ue211\ue211\ue211\ue213\ue213",
+            "§r§7\ue202\ue220Head DMG\ue223\ue210\ue210\ue210\ue210\ue213\ue226\ue207\ue220Draw\ue22f\ue222\ue210\ue210\ue210\ue210\ue210",
+            "§r§7\ue203\ue220Accuracy\ue221\ue211\ue211\ue213\ue213\ue213\ue226\ue208\ue220Aim move\ue221\ue211\ue211\ue211\ue213\ue213",
+            "§r§7\ue204\ue220Control\ue22c\ue211\ue211\ue213\ue213\ue213\ue226\ue209\ue220Quiet\ue22f\ue222\ue211\ue211\ue213\ue213\ue213"
+        ],
         firingMode:             Enums.FiringModes.Semi,
         firingRate:             0,
         usesGunUpRun:           false,
@@ -559,7 +630,14 @@ const FirearmObjects = {
     }),
     Remington870: new Def.Gun({
         itemTypeId:             Enums.FirearmTypeIds.Remington870,
-        normalName:             "Remington 870\n§7[Interact to shoot]",
+        normalName:             "Remington 870",
+        statLore: [
+            "§r§7\ue200\ue220DPS\ue22f\ue22e\ue211\ue211\ue213\ue213\ue213\ue226\ue205\ue220Ammo\ue22f\ue222\ue211\ue211\ue213\ue213\ue213",
+            "§r§7\ue201\ue220Body DMG\ue223\ue210\ue210\ue210\ue210\ue210\ue226\ue206\ue220Reload\ue22a\ue212\ue213\ue213\ue213\ue213",
+            "§r§7\ue202\ue220Head DMG\ue223\ue210\ue210\ue210\ue210\ue210\ue226\ue207\ue220Draw\ue22f\ue222\ue211\ue211\ue211\ue213\ue213",
+            "§r§7\ue203\ue220Accuracy\ue221\ue212\ue213\ue213\ue213\ue213\ue226\ue208\ue220Aim move\ue221\ue211\ue211\ue211\ue213\ue213",
+            "§r§7\ue204\ue220Control\ue22c\ue211\ue211\ue213\ue213\ue213\ue226\ue209\ue220Quiet\ue22f\ue222\ue211\ue211\ue211\ue213\ue213"
+        ],
         firingMode:             Enums.FiringModes.Semi,
         firingRate:             0,
         usesGunUpRun:           false,

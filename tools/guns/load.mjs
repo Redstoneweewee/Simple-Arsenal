@@ -77,7 +77,7 @@ const CLASS_DEFAULTS = {
 		usesGunUpRun: true,
 		locksSlideOpen: false,
 		splitOutOfAmmo: false,
-		reloadAnimation: 'push_out',
+		reloadAnimation: 'knock_away',
 		equip: { holster: 0.2, draw: 0.3 },
 		reload: {
 			swap: { preset: 'ar.reloadSwapLight', ticks: 26 },
@@ -142,6 +142,18 @@ const CLASS_DEFAULTS = {
 	},
 };
 
+// The sounds of the bolt while looking into an empty chamber: the same ones as in the reload.
+const BOLT_SOUNDS = {
+	'ar.reloadCockLight': ['firearm.ar_reload_magazine_cock_toward_light', 'firearm.ar_reload_magazine_cock_away_light'],
+	'ar.reloadCockHeavy': ['firearm.ar_reload_magazine_cock_toward_heavy', 'firearm.ar_reload_magazine_cock_away_heavy'],
+	'ar.reloadCockPubg': ['firearm.ar_reload_magazine_cock_toward_pubg', 'firearm.ar_reload_magazine_cock_away_pubg'],
+	'smg.p90ReloadCock': ['firearm.p90_reload_cock_toward', 'firearm.p90_reload_cock_away'],
+	'pistol.reloadCock': ['firearm.pistol_reload_cock_toward', 'firearm.pistol_reload_cock_away'],
+	'shotgun.shotgunReloadCock': ['firearm.shotgun_reload_cock_toward', 'firearm.shotgun_reload_cock_away'],
+	'sniper.sniperReloadCock': ['firearm.sniper_reload_bolt_pull_toward', 'firearm.sniper_reload_bolt_pull_away'],
+	'sniper.awmReloadCock': ['firearm.awm_reload_bolt_pull_toward', 'firearm.awm_reload_bolt_pull_away'],
+};
+
 const toPascal = id => id.split('_').map(s => s ? s[0].toUpperCase() + s.slice(1) : '').join('');
 
 function normalizeGun(raw, file) {
@@ -180,9 +192,8 @@ function normalizeGun(raw, file) {
 	};
 
 	const anims = raw.animations ? { ...raw.animations } : {};
-	if (cls.animationSounds && Object.keys(cls.animationSounds).length) {
-		anims.sounds = { ...cls.animationSounds, ...(anims.sounds || {}) };
-	}
+	const [back, forward] = BOLT_SOUNDS[reload.cock?.preset] ?? BOLT_SOUNDS['ar.reloadCockLight'];
+	anims.sounds = { back, forward, ...cls.animationSounds, ...(anims.sounds || {}) };
 
 	return {
 		id,

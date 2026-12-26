@@ -1,0 +1,31 @@
+// VSS Vintorez. All points and boxes are in the coordinates of the source model.
+{
+	"id": "vintorez",
+	"name": "VSS Vintorez",
+	"source": "sources/vintorez.bbmodel",
+	"realLength": 894,
+	"class": "ak",                 // bolt handle on the right side, magazine rocks in
+	"scope": "acog",
+	"drop": { "group": "scope" },  // the PSO-1 and its side mount
+	"parts": {
+		"magazine": { "group": "magazine" },
+		"charging_handle": { "group": "bolt" },
+		"rear_sight": { "name": "rs_*" },
+		"front_sight": { "name": "fs_*", "not": { "name": "fs_band" } }   // the band goes around the suppressor and stays on it
+	},
+	"points": {
+		"grip_right": [0, 4.5, 11.2],
+		"grip_left": [-0.4, 7, -6],
+		"magazine": [0, -0.1, 2.3],       // its lower end: held any higher, this short magazine pokes through the hand
+		"charge": [2.9, 10, 0.3],
+		"muzzle": [0, 8.95, -34.12],
+		"eject": [1.5, 10.05, 2.6],
+		"rail": [0, 11.92, 6],
+		"iron_rear": [0, 12.95, -5.36],
+		"iron_front": [0, 13.15, -29.03]
+	},
+	// For the gun definition that is still to be written. Only the trial uses it.
+	"definition": {
+		"animations": { "charge": { "travel": 1.7 } }       // the ejection port is 5 long, 2 in the finished gun
+	}
+}

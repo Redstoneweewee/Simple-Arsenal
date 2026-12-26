@@ -278,3 +278,21 @@ satest("tap_and_release_during_swap_does_not_fire", async (test) => {
     const magAfter = offhand(sp);
     eq(magAfter.getComponent(ItemComponentTypes.Durability).damage, 0, "0 rounds fired");
 }, { maxTicks: 200 });
+
+// The stats are lore, because the popup above the hotbar shows the name but no lore.
+satest("guns_have_stats_in_their_lore", async (test) => {
+    const guns = Object.keys(GUNS);
+    const sp = spawnHolding(test, guns[0]);
+    const container = sp.getComponent("minecraft:inventory").container;
+    guns.forEach((id, i) => { if (i > 0) { container.setItem(i, new ItemStack(id, 1)); } });
+    await test.idle(30);
+    guns.forEach((id, i) => {
+        const item = container.getItem(i);
+        const lore = item.getLore();
+        for (const [line, label] of ["DPS", "Body DMG", "Head DMG", "Accuracy", "Control"].entries()) {
+            test.assert(lore[line]?.includes(label) ?? false, `${id}: line ${line} of the lore should have ${label}: ${lore[line]}`);
+        }
+        eq((item.nameTag ?? "\n").includes("\n"), false, `${id}: the name is one line: ${item.nameTag}`);
+    });
+    test.assert(container.getItem(0).getLore()[5]?.includes("-round magazine") ?? false, "a gun that was held shows its magazine");
+}, { maxTicks: 200 });

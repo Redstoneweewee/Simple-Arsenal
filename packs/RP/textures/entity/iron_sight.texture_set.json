@@ -4,7 +4,7 @@
 		"color": "iron_sight",
 		"metalness_emissive_roughness": [
 			0,
-			255,
+			24,
 			255
 		]
 	}

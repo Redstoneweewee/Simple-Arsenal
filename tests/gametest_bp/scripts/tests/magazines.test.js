@@ -137,17 +137,18 @@ satest("gun_item_is_not_changed_while_trigger_is_held", async (test) => {
     const slot = sp.getComponent("minecraft:inventory").container.getSlot(0);
     await test.idle(25);
     sp.useItemInSlot(0); // empty the magazine without a spare one in the inventory
-    const name = slot.nameTag;
+    const textOf = () => [slot.nameTag, ...slot.getLore()].join("\n");
+    const text = textOf();
     let changed = 0;
-    for (let i = 0; i < 200 && offhand(sp)?.typeId !== "yes:ar_magazine_30_empty"; i++) { await test.idle(1); if (slot.nameTag !== name) { changed++; } }
+    for (let i = 0; i < 200 && offhand(sp)?.typeId !== "yes:ar_magazine_30_empty"; i++) { await test.idle(1); if (textOf() !== text) { changed++; } }
     eq(offhand(sp)?.typeId, "yes:ar_magazine_30_empty", "magazine ran dry");
-    for (let i = 0; i < 20; i++) { await test.idle(1); if (slot.nameTag !== name) { changed++; } }
-    eq(changed, 0, "ticks with another name while held");
+    for (let i = 0; i < 20; i++) { await test.idle(1); if (textOf() !== text) { changed++; } }
+    eq(changed, 0, "ticks with another name or lore while held");
     sp.stopUsingItem();
     await test.idle(5);
-    eq(slot.nameTag, name, "name right after the release");
+    eq(textOf(), text, "name and lore right after the release");
     await test.idle(15);
-    eq(slot.nameTag.includes("Empty"), true, `name after a moment says it is empty: ${slot.nameTag}`);
+    eq(textOf().includes("Empty"), true, `lore after a moment says it is empty: ${textOf()}`);
 }, { maxTicks: 400 });
 
 // What was not saved on the item yet has to survive switching to another slot and back
@@ -160,7 +161,7 @@ satest("switching_away_with_trigger_held_keeps_the_empty_magazine", async (test)
     sp.selectedSlotIndex = 3;
     await test.idle(20);
     eq(offhand(sp)?.typeId, undefined, "offhand is cleared");
-    eq(slot.nameTag.includes("Empty"), true, `saved after switching away: ${slot.nameTag}`);
+    eq(slot.getLore().join().includes("Empty"), true, `saved after switching away: ${slot.getLore().join()}`);
     sp.selectedSlotIndex = 0;
     await test.idle(25);
     eq(offhand(sp)?.typeId, "yes:ar_magazine_30_empty", "empty magazine is back");
@@ -280,3 +281,76 @@ satest("deprecated_shotgun_batches_become_shells", async (test) => {
     eq(countInInventory(sp, "yes:shotgun_magazine_6") + countInInventory(sp, "yes:shotgun_magazine_6_empty"), 0, "batches left");
     eq(`${offhand(sp)?.amount} ${offhand(sp)?.typeId}`, "60 yes:shotgun_shell", "offhand");
 });
+
+// The last line of the lore names the magazine in the gun
+satest("lore_names_the_magazine", async (test) => {
+    const lineOf = (sp) => sp.getComponent("minecraft:inventory").container.getItem(0).getLore()[5]?.replace(/§./g, "").slice(2);
+    const ak = spawnHolding(test, "yes:ak47");
+    const shotgun = spawnHolding(test, "yes:remington870", { x: 6, y: FLOOR_Y + 1, z: 8 }, "shotgun");
+    await test.idle(30);
+    eq(lineOf(ak), "30-round magazine", "ak47 when it is new");
+    eq(lineOf(shotgun), "Shotgun shells", "remington870 when it is new");
+    ak.getComponent(EntityComponentTypes.Equippable).setEquipment(EquipmentSlot.Offhand, new ItemStack("yes:ar_magazine_50", 1));
+    await test.idle(100);
+    eq(lineOf(ak), "50-round magazine", "ak47 after a bigger magazine");
+    ak.getComponent(EntityComponentTypes.Equippable).setEquipment(EquipmentSlot.Offhand, new ItemStack("yes:ar_magazine_30_empty", 1));
+    await test.idle(30);
+    eq(lineOf(ak), "Empty 30-round magazine", "ak47 after an empty magazine");
+    ak.getComponent(EntityComponentTypes.Equippable).setEquipment(EquipmentSlot.Offhand, undefined);
+    await test.idle(30);
+    eq(lineOf(ak), "No magazine", "ak47 without a magazine");
+}, { maxTicks: 400 });
+
+/** All rounds in the inventory and the offhand, in magazines with durability */
+function roundsOf(player) {
+    const c = player.getComponent(EntityComponentTypes.Inventory).container;
+    const items = [offhand(player)];
+    for (let i = 0; i < c.size; i++) { items.push(c.getItem(i)); }
+    return items.reduce((sum, item) => {
+        const d = item?.getComponent(ItemComponentTypes.Durability);
+        return item?.typeId.includes("_magazine_") && d ? sum + item.amount * (d.maxDurability - d.damage) : sum;
+    }, 0);
+}
+
+// A reload takes one magazine, however the magazines are spread over the inventory
+satest("reload_takes_one_magazine_from_a_stack", async (test) => {
+    const sp = spawnHolding(test, "yes:desert_eagle");
+    const container = sp.getComponent(EntityComponentTypes.Inventory).container;
+    const layouts = { "a stack": { 1: 4 }, "a stack and a single one": { 1: 4, 20: 1 }, "two stacks": { 1: 3, 20: 2 }, "single ones": { 1: 1, 2: 1, 20: 1 } };
+    await test.idle(25);
+    for (const [name, layout] of Object.entries(layouts)) {
+        for (let i = 1; i < container.size; i++) { container.setItem(i, undefined); }
+        const used = new ItemStack("yes:pistol_magazine_8", 1);
+        used.getComponent(ItemComponentTypes.Durability).damage = 7;
+        sp.getComponent(EntityComponentTypes.Equippable).setEquipment(EquipmentSlot.Offhand, used);
+        await test.idle(80);
+        for (let i = 1; i < container.size; i++) { container.setItem(i, undefined); } // what the swap gave back
+        for (const [slot, amount] of Object.entries(layout)) { container.setItem(Number(slot), new ItemStack("yes:pistol_magazine_8", amount)); }
+        const before = roundsOf(sp);
+        await clickFire(test, sp, 1); // the last round, so it reloads by itself
+        await test.idle(100);
+        eq(offhand(sp)?.amount, 1, `${name}: magazines in the offhand`);
+        eq(roundsOf(sp), before - 1, `${name}: rounds after one shot and a reload`);
+    }
+}, { maxTicks: 1600 });
+
+// Putting the gun away during a reload gives the new magazine back, once
+satest("cancelled_reload_from_a_stack_keeps_every_magazine", async (test) => {
+    const sp = spawnHolding(test, "yes:desert_eagle");
+    sp.setItem(new ItemStack("yes:pistol_magazine_8", 4), 1, false);
+    await test.idle(25);
+    const used = new ItemStack("yes:pistol_magazine_8", 1);
+    used.getComponent(ItemComponentTypes.Durability).damage = 7;
+    sp.getComponent(EntityComponentTypes.Equippable).setEquipment(EquipmentSlot.Offhand, used); // gives the old magazine back: 5 full ones
+    await test.idle(80);
+    const full = countInInventory(sp, "yes:pistol_magazine_8");
+    sp.useItemInSlot(0); // the last round, so it reloads by itself
+    await test.idle(2);
+    sp.stopUsingItem();
+    for (let i = 0; i < 30 && !flag(sp, "is_reloading"); i++) { await test.idle(1); }
+    eq(flag(sp, "is_reloading"), true, "reload started");
+    await test.idle(5);
+    sp.selectedSlotIndex = 5;
+    await test.idle(30);
+    eq(countInInventory(sp, "yes:pistol_magazine_8"), full, "full magazines after the cancelled reload");
+}, { maxTicks: 700 });

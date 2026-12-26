@@ -3,7 +3,7 @@ import { FirearmIdUtil, FirearmNameUtil, FirearmStateUtil, FirearmUtil, ItemUtil
 import * as FirearmInit from '../FirearmInitialization.js';
 import { Global } from '../Global.js';
 import { Vector3 } from '../Math/Vector3.js';
-import { renewAmmoCount } from '../AmmoText.js';
+import { hideAmmoCount, renewAmmoCount } from '../AmmoText.js';
 import { AnimationLink } from '../AnimationLink.js';
 import { convertHeldFirearm } from '../Deprecation.js';
 import { AnimationTypes } from '../1Enums/AnimationEnums.js';
@@ -44,6 +44,7 @@ function holdingFirearmDetectionPart2(player) {
     if(!FirearmUtil.isHoldingFirearm(player)) {
         tryResetCurrentFirearmId(player);
         tryResetCurrentFirearmItemStack(player);
+        hideAmmoCount(player);
         return;
     }
     //console.log("is saving");

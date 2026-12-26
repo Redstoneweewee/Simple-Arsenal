@@ -116,7 +116,7 @@ Each of these values applies to:
 - `packs/BP/scripts/3Lists/CraftingList.js`: the name in the workbench.
 - `packs/BP/items/magazines/`: `max_durability` and the name.
 - `packs/BP/items/empty_magazines/`: the name.
-- `packs/data/guns/<gun>.json`: `magazine.maxAmmo` and `packs/BP/items/<gun>.json`: the name.
+- `packs/data/guns/<gun>.json`: `magazine.maxAmmo`. After a change, run `node tools/build_guns.mjs`: the stat panel shows the magazine size and DPS.
 
 The setting name is the item identifier. Do not change the identifier when you change the number. Players would lose the items that they have.
 

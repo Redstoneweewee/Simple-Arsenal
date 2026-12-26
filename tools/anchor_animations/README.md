@@ -88,7 +88,8 @@ Animations that are only for show. All but the first two are in `lib/extras.mjs`
 | Aiming in third person: breathing, sway, walking, recoil of the body | while aiming, the recoil also a little in hipfire | strengths: `v.ads_breath`, `v.ads_sway`, `v.ads_walk`, `v.ads_seat`, `v.ads_recoil` in `player.entity.json` (1 is normal, 0 is off); how far each bone goes: `animation.firearm_ads.json` |
 | Holster and draw | when the gun in hand changes: down out of the picture, the new one up from below. Other clips while running with the gun up; while aiming the new gun comes straight into the sights | `animation.firearm_equip.json`, one for all guns and written by hand, keys from 0 to 1. How long it takes: `equip` in `tools/guns/load.mjs` or in the gun's file. The earlier version, over the shoulder, is kept in `unused/` |
 | Inspect | left click with a full magazine (double left click with the HK417 and MK13), and by itself now and then | `inspect...` in `lib/extras.mjs` |
-| Check | pulling the trigger without ammunition | `check` in `lib/extras.mjs` |
+| Flinch | the first 2 pulls of the trigger without ammunition (`flinches` in `Flavor.js`) | `flinch` in `animation.firearm_flavors.json` |
+| Check | every pull after that: the bolt is held open for a look into the empty chamber and closed before the gun goes back. A reload or another gun starts over. `charge.along` of a gun lists more bones that move with the handle, such as the bolt of the M4A1 | `check` in `lib/extras.mjs` |
 | `fidget_...` | standing still for 6 to 15 s | `lib/extras.mjs`; how often: `Flavor.js` |
 
 - The script (`packs/BP/scripts/Flavor.js`) says which one plays through the property `yes:flavor`. Shooting, aiming, reloading,
@@ -133,7 +134,6 @@ Every gun swaps its magazine with one animation, always the same: `"reloadAnimat
 |---|---|---|
 | `normal` | the old magazine goes away to the left, a new one comes in | every gun |
 | `tactical` | calm, the old magazine is put away | magazine from below, P90 |
-| `push_out` | the new magazine pushes the old one out from below | magazine from below |
 | `knock_away` | the new magazine hits the old one out of the gun | magazine from below |
 | `fling` | a flick of the gun flings the old magazine out | magazine from below |
 | `throw` | the hand throws the old magazine away with force | P90 |

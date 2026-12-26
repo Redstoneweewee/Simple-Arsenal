@@ -5,7 +5,7 @@ import { SharedSettings } from "./SharedSettings.js";
 import { Firearm, Gun, Explosive, GunWithAbility } from './2Definitions/FirearmDefinition.js';
 import { FirearmTypeIds, FiringModes } from './1Enums/FirearmEnums.js';
 import { Magazine } from './2Definitions/MagazineDefinition.js';
-import { DurabilityMagazineClasses, MagazineClasses, MagazineClassTextNames, MagazineTypeIds, MagazineTypes, StackMagazineClasses } from './1Enums/MagazineEnums.js';
+import { DurabilityMagazineClasses, MagazineClasses, MagazineTypeIds, MagazineTypes, StackMagazineClasses } from './1Enums/MagazineEnums.js';
 //import { startReloadCooldown } from './Reload.js';
 import { AnimationLink } from './AnimationLink.js';
 import { SwitchFiringModeAttribute, SwitchScopeZoomAttribute } from './2Definitions/LeftClickAbilityDefinition.js';
@@ -518,25 +518,26 @@ class ItemUtil {
         if(!(inv instanceof EntityInventoryComponent)) { return; }
         const container = inv.container;
         if(container === undefined) { return; }
+        let amountLeft = itemStack.amount; //the item itself stays as it is, the caller still uses it
         
         //find stackable in inv before hotbar
         for(let i=9; i<container.size; i++) {
             const slotItemStack = container.getSlot(i).getItem();
             if(slotItemStack === undefined) { continue; }
             if(slotItemStack.typeId === itemStack.typeId && ItemUtil.tryGetDurability(slotItemStack) === ItemUtil.tryGetDurability(itemStack)) {
-                if(slotItemStack.amount > itemStack.amount) {
-                    slotItemStack.amount -= itemStack.amount;
+                if(slotItemStack.amount > amountLeft) {
+                    slotItemStack.amount -= amountLeft;
                     container.getSlot(i).setItem(slotItemStack);
                     return;
                 }
-                else if(slotItemStack.amount === itemStack.amount) {
+                else if(slotItemStack.amount === amountLeft) {
                     container.getSlot(i).setItem();
                     return;
                 }
                 else {
                     const removeAmount = slotItemStack.amount;
                     container.getSlot(i).setItem();
-                    itemStack.amount -= removeAmount;
+                    amountLeft -= removeAmount;
                 }
             }
         }
@@ -544,19 +545,19 @@ class ItemUtil {
             const slotItemStack = container.getSlot(i).getItem();
             if(slotItemStack === undefined) { continue; }
             if(slotItemStack.typeId === itemStack.typeId && ItemUtil.tryGetDurability(slotItemStack) === ItemUtil.tryGetDurability(itemStack)) {
-                if(slotItemStack.amount > itemStack.amount) {
-                    slotItemStack.amount -= itemStack.amount;
+                if(slotItemStack.amount > amountLeft) {
+                    slotItemStack.amount -= amountLeft;
                     container.getSlot(i).setItem(slotItemStack);
                     return;
                 }
-                else if(slotItemStack.amount === itemStack.amount) {
+                else if(slotItemStack.amount === amountLeft) {
                     container.getSlot(i).setItem();
                     return;
                 }
                 else {
                     const removeAmount = slotItemStack.amount;
                     container.getSlot(i).setItem();
-                    itemStack.amount -= removeAmount;
+                    amountLeft -= removeAmount;
                 }
             }
         }
@@ -1428,7 +1429,28 @@ class FirearmUtil {
             }
         } 
         if(mostAmmoIndex === -1) { return; }
-        return container.getItem(mostAmmoIndex);
+        const magazineItemStack = container.getItem(mostAmmoIndex);
+        if(magazineItemStack !== undefined) { magazineItemStack.amount = 1; } //full magazines can be in a stack, and a reload takes one
+        return magazineItemStack;
+    }
+
+    /**
+     * The rounds in all magazines of the inventory that fit the gun. The magazine in the offhand is the loaded one and doesn't count.
+     * @param {Player} player
+     * @param {Firearm} firearm
+     * @returns {number}
+     */
+    static getSpareRounds(player, firearm) {
+        const container = player.getComponent(EntityComponentTypes.Inventory)?.container;
+        if(container === undefined) { return 0; }
+        let rounds = 0;
+        for(let i=0; i<container.size; i++) {
+            const itemStack = container.getItem(i);
+            const magazine = FirearmUtil.getMagazineObjectFromItemStack(itemStack);
+            if(itemStack === undefined || magazine === undefined || magazine.magazineClass !== firearm.magazineAttribute.magazineClass) { continue; }
+            rounds += itemStack.amount * (magazine.magazineType === MagazineTypes.DurabilityBased ? ItemUtil.tryGetDurability(itemStack) ?? 0 : 1);
+        }
+        return rounds;
     }
 
     /**
@@ -1687,7 +1709,7 @@ export { FirearmIdUtil };
 class FirearmNameUtil {
 
     /**
-     * 
+     * The name has the firing mode and the zoom. The stats and the magazine go into the lore, which only shows in the inventory and not above the hotbar.
      * @param {ContainerSlot} firearmContainerSlot 
      * @param {Firearm} firearm
      */
@@ -1695,126 +1717,67 @@ class FirearmNameUtil {
         const magazineTypeId = TypeUtil.getValueFromList(MagazineTypeIds, FirearmStateUtil.getMagazineTypeId(firearmContainerSlot));
         const isMagazineEmpty = FirearmStateUtil.isMagazineEmpty(firearmContainerSlot);
         if(magazineTypeId === undefined) { return; }
-        const magazineName = this.#convertMagazineTypeIdToName(magazineTypeId, isMagazineEmpty);
-        //firearmContainerSlot.setLore([`§r§f${firearm.normalName}\n§r§7Magazine: ${magazineName}`]);
-        firearmContainerSlot.nameTag = `§r§f${firearm.normalName}`;
-        firearmContainerSlot.nameTag += `\n§r§7Magazine: ${magazineName}`;
-        console.log(`renew name mag: ${magazineName}`);
-        if(firearm instanceof GunWithAbility) {
-            if(firearm.leftClickAbilityAttribute instanceof SwitchFiringModeAttribute) {
-                let firingMode = firearmContainerSlot.getDynamicProperty(Global.ItemAbilityDynamicProperties.currentFiringMode);
-                if(firingMode === undefined) {
-                    firingMode = firearm.firingMode;
-                }
-                else if(firingMode === FiringModes.Semi) {
-                    firearmContainerSlot.nameTag += `\n§r§7Firing Mode: <§aSemi Auto§7>`;
-                }
-                else if(firingMode === FiringModes.Auto) {
-                    firearmContainerSlot.nameTag += `\n§r§7Firing Mode: <§aFull Auto§7>`;
-                }
-                else if(firingMode === FiringModes.Burst) {
-                    firearmContainerSlot.nameTag += `\n§r§7Firing Mode: <§aBurst§7>`;
-                }
-                else {
-                    console.error(`undefined firing mode ${firingMode} in renewFirearmName()`);
-                }
-            }
-            else if(firearm.leftClickAbilityAttribute instanceof SwitchScopeZoomAttribute) {
-                const scopeZoom = firearmContainerSlot.getDynamicProperty(Global.ItemAbilityDynamicProperties.currentScopeZoom);
-                if(scopeZoom === undefined) {
-                    const zoomLevel = firearm.scopeAttribute.slowness;
-                    firearmContainerSlot.nameTag += `\n§r§7Scope Zoom: <§aLevel ${zoomLevel}§7>`
-                }
-                else if(scopeZoom === 1) {
-                    const zoomLevel = firearm.scopeAttribute.slowness;
-                    firearmContainerSlot.nameTag += `\n§r§7Scope Zoom: <§aLevel ${zoomLevel}§7>`
-                }
-                else if(scopeZoom === 2) {
-                    const zoomLevel = firearm.leftClickAbilityAttribute.alternateScopeAttribute.slowness;
-                    firearmContainerSlot.nameTag += `\n§r§7Scope Zoom: <§aLevel ${zoomLevel}§7>`
-                }
-                else {
-                    console.error(`undefined scope zoom level ${scopeZoom} in renewFirearmName()`);
-                }
-            }
-            else {
-                console.error(`undefined left click ability type ${typeof(firearm.leftClickAbilityAttribute)} in renewFirearmName()`);
-            }
-        }
-        
+        firearmContainerSlot.nameTag = this.#getNameText(firearmContainerSlot, firearm);
+        firearmContainerSlot.setLore([...firearm.statLore, this.#getMagazineText(magazineTypeId, isMagazineEmpty)]);
     }
 
     /**
-     * 
-     * @param {typeof MagazineTypeIds[keyof typeof MagazineTypeIds]} magazineTypeId
-     * @param {boolean} isMagazineEmpty 
+     * Gives a gun its stats if it has none or old ones: new guns, and those from before an update. Not for the held gun,
+     * because changing the held item can get in the way of the trigger.
+     * @param {ContainerSlot} firearmContainerSlot
+     * @param {ItemStack} itemStack the item in that slot
+     * @param {Firearm} firearm
+     */
+    static tryRenewStats(firearmContainerSlot, itemStack, firearm) {
+        const lore = itemStack.getLore();
+        if(itemStack.nameTag !== undefined && firearm.statLore.every((line, i) => line === lore[i])) { return; }
+        if(itemStack.getDynamicProperty(Global.FirearmDynamicProperties.magazineTypeId) !== undefined) { FirearmNameUtil.renewFirearmName(firearmContainerSlot, firearm); }
+        else { //never held yet, so it has no magazine
+            firearmContainerSlot.nameTag = this.#getNameText(firearmContainerSlot, firearm);
+            firearmContainerSlot.setLore(firearm.statLore);
+        }
+    }
+
+    /**
+     * One line, because it shows above the hotbar. The item's own name has the stats in it too, for the creative inventory.
+     * @param {ContainerSlot} firearmContainerSlot
+     * @param {Firearm} firearm
      * @returns {string}
      */
-    static #convertMagazineTypeIdToName(magazineTypeId, isMagazineEmpty) {
-        if(magazineTypeId === MagazineTypeIds.None) { return "§7<§cNone§r§7>"; }
-        const magazineClass = this.#convertMagazineTypeIdToMagazineClass(magazineTypeId);
-        if(magazineClass === undefined) { return "§7<§cNone§r§7>"; }
-        let name = "";
-        let numbers = magazineTypeId.match(/\d+/g);
-        let ammoCount = undefined;
-        if(numbers) {
-            ammoCount = Number(numbers[numbers.length-1]);
-        }
-        if(ammoCount !== undefined) {
-            name += ammoCount.toString()+" ";
-        }
-        for(const [key, magClass] of TypeUtil.getIterable(MagazineClasses)) {
-            if(magazineClass === magClass) {
-                const className = MagazineClassTextNames[key];
-                if(ammoCount === 1 && className.endsWith("s")) {
-                    name += className.substring(0, className.length-1);
-                }
-                else {
-                    name += className;
-                }
-            }
-        }
-        if(isMagazineEmpty) {
-            name = "§7<§eEmpty "+name+"§7>";
-        }
-        else {
-            name = "§7<§a"+name+"§7>";
-        }
-        return name;
-        /*
-        const parts = magazineTypeId.split(":")[1].split("_");
-        let magazineName = "";
-        if(!isMagazineEmpty) {
-          parts.forEach(substring => {
-              substring = substring[0].toUpperCase() + (substring.slice(1)??"");
-              magazineName += `§a${substring}§r `;
-          });
-          return magazineName.slice(0, magazineName.length-1);
-        }
-        else {
-            magazineName += "§eEmpty ";
-            parts.forEach(substring => {
-                substring = substring[0].toUpperCase() + (substring.slice(1)??"");
-                magazineName += `§e${substring}§r `;
-            });
-            return magazineName.slice(0, magazineName.length-1);
-        }
-            */
+    static #getNameText(firearmContainerSlot, firearm) {
+        return `§r§f${firearm.normalName} §7${this.#getModeText(firearmContainerSlot, firearm)}`;
     }
 
     /**
-     * 
-     * @param {typeof MagazineTypeIds[keyof typeof MagazineTypeIds]} magazineTypeId
-     * @returns {typeof MagazineClasses[keyof typeof MagazineClasses]|undefined}
+     * @param {ContainerSlot} firearmContainerSlot
+     * @param {Firearm} firearm
+     * @returns {string}
      */
-    static #convertMagazineTypeIdToMagazineClass(magazineTypeId) {
-        for(const [, magClass] of TypeUtil.getIterable(MagazineClasses)) {
-            if(magazineTypeId.includes(magClass)) {
-                return magClass;
-            }
+    static #getModeText(firearmContainerSlot, firearm) {
+        const modeName = (/** @type {string} */ mode) => mode.charAt(0).toUpperCase() + mode.slice(1);
+        const ability = firearm instanceof GunWithAbility ? firearm.leftClickAbilityAttribute : undefined;
+        if(ability instanceof SwitchFiringModeAttribute) {
+            return modeName(String(firearmContainerSlot.getDynamicProperty(Global.ItemAbilityDynamicProperties.currentFiringMode) ?? firearm.firingMode));
         }
-        console.error(`Could not convert magazineTypeId [${magazineTypeId}] to any AmmoType.`);
-        return;
+        if(ability instanceof SwitchScopeZoomAttribute) {
+            const isAlternate = firearmContainerSlot.getDynamicProperty(Global.ItemAbilityDynamicProperties.currentScopeZoom) === 2;
+            const scope = isAlternate ? ability.alternateScopeAttribute : firearm.scopeAttribute;
+            return `${modeName(firearm.firingMode)}, zoom ${scope.slowness}`;
+        }
+        return modeName(firearm.firingMode);
+    }
+
+    /**
+     * The magazine in the gun, for the last line of the lore. The icon is from packs/RP/font/glyph_E2.png.
+     * @param {typeof MagazineTypeIds[keyof typeof MagazineTypeIds]} magazineTypeId
+     * @param {boolean} isMagazineEmpty
+     * @returns {string}
+     */
+    static #getMagazineText(magazineTypeId, isMagazineEmpty) {
+        const magazine = Global.magazines.get(magazineTypeId);
+        if(magazine === undefined) { return "§r§7\ue205 §cNo magazine"; }
+        const name = magazine.magazineType === MagazineTypes.DurabilityBased ? `${magazine.maxAmmo}-round magazine` : "Shotgun shells";
+        return `§r§7\ue205 ${isMagazineEmpty ? "§cEmpty§7 " : ""}${name}`;
     }
 
     /**

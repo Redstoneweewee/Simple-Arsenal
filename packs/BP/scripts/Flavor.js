@@ -18,11 +18,14 @@ const idleCheckInterval = 10;  //ticks between two looks at whether a player sta
 const idleTime = [110, 300];   //ticks of standing still before the next small movement
 const idleInspectAfter = 3;    //this many small movements at least before a whole inspect
 const idleInspectChance = 0.4;
+const flinches = 2;              //so many times the player only flinches when an empty gun doesn't fire. After that they look into the chamber
 const soundRange = 12;
 const soundVolume = 0.7;
 
 /** @type {Map<string, { name: string, end: number, slot: number, soundIds: number[], done: boolean, next?: string }>} */
 const playing = new Map();
+/** @type {Map<string, { slot: number, typeId: string | undefined, pulls: number, count: number }>} - pulls of the trigger and flinches since the gun had ammunition */
+const flinched = new Map();
 /** @type {Map<string, { x: number, y: number, z: number, slot: number, next: number, count: number, last?: string }>} */
 const idle = new Map();
 
@@ -49,13 +52,16 @@ function playFlavor(player, name) {
     const flavor = FlavorList[ItemUtil.getSelectedItemTypeId(player) ?? ""]?.[name];
     if(flavor === undefined) { return false; }
     player.setProperty(flavorProperty, FlavorNames.indexOf(name) + 1);
+    const last = name === "flinch" ? flinched.get(player.id) : undefined;
+    if(last !== undefined) { last.count++; }
+    const next = last !== undefined && last.count >= flinches && last.pulls > flinches ? "check" : undefined; //the trigger was pulled faster than the player flinches
     const soundIds = flavor.sounds.map(([tick, soundId]) => system.runTimeout(() => {
         if(player.isValid()) {
             const [minPitch, maxPitch] = soundId === "firearm.magazine_tap" ? [0.7, 1.1] : [0.95, 1.05];
             SoundsUtil.playSound(player, soundId, player.getHeadLocation(), soundRange, soundVolume, minPitch, maxPitch);
         }
     }, tick));
-    playing.set(player.id, { name: name, end: system.currentTick + flavor.ticks, slot: player.selectedSlotIndex, soundIds: soundIds, done: false });
+    playing.set(player.id, { name: name, end: system.currentTick + flavor.ticks, slot: player.selectedSlotIndex, soundIds: soundIds, done: false, next: next });
     return true;
 }
 
@@ -81,8 +87,33 @@ function tryCheckEmpty(player) {
         if(!player.isValid() || player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading)) { return; }
         if(!FirearmUtil.isHoldingFirearm(player)) { return; }
         SoundsUtil.playSound(player, "firearm.dry_fire", player.getHeadLocation(), soundRange, soundVolume, 0.95, 1.05);
-        playFlavor(player, "check");
+        reactToEmpty(player);
     }, 2);
+}
+
+/**
+ * The first times the player flinches, then looks into the chamber and works the bolt.
+ * @param {Player} player
+ */
+function reactToEmpty(player) {
+    if(isBusy(player)) { return; }
+    const last = isSameGun(player) ? flinched.get(player.id) : undefined;
+    const state = last ?? { slot: player.selectedSlotIndex, typeId: ItemUtil.getSelectedItemTypeId(player), pulls: 0, count: 0 };
+    state.pulls++;
+    flinched.set(player.id, state);
+    const name = state.count < flinches ? "flinch" : "check";
+    const current = playing.get(player.id);
+    if(current === undefined) { playFlavor(player, name); }
+    else if(current.name !== "check") { current.next = name; } //a flinch is played to its end first
+}
+
+/**
+ * @param {Player} player
+ * @returns {boolean} - true if it is still the gun that the player flinched with
+ */
+function isSameGun(player) {
+    const last = flinched.get(player.id);
+    return last !== undefined && last.slot === player.selectedSlotIndex && last.typeId === ItemUtil.getSelectedItemTypeId(player);
 }
 
 /**
@@ -116,7 +147,7 @@ system.runInterval(() => {
         if(!(player instanceof Player)) { playing.delete(playerId); continue; }
         const interrupted = isBusy(player) || player.selectedSlotIndex !== flavor.slot || !FirearmUtil.isHoldingFirearm(player);
         if(interrupted) { flavor.next = undefined; }
-        if(!interrupted && flavor.next === undefined && system.currentTick < flavor.end) { continue; }
+        if(!interrupted && (flavor.next === undefined || flavor.name === "flinch") && system.currentTick < flavor.end) { continue; }
         if(interrupted || flavor.next !== undefined) { flavor.soundIds.forEach(id => system.clearRun(id)); }
         player.setProperty(flavorProperty, 0);
         flavor.done = true;
@@ -127,6 +158,7 @@ system.runInterval(() => {
 //Small movements of players who stand still.
 system.runInterval(() => {
     for(const player of world.getAllPlayers()) {
+        if(flinched.has(player.id) && (!isSameGun(player) || (FirearmUtil.getAmmoCountFromOffhand(player) ?? 0) > 0)) { flinched.delete(player.id); }
         if(!FirearmUtil.isHoldingFirearm(player) || isBusy(player)) { idle.delete(player.id); continue; }
         const { x, y, z } = player.location, slot = player.selectedSlotIndex;
         const state = idle.get(player.id);
@@ -157,5 +189,6 @@ world.afterEvents.playerSpawn.subscribe(eventData => {
 world.afterEvents.playerLeave.subscribe(eventData => {
     playing.delete(eventData.playerId);
     idle.delete(eventData.playerId);
+    flinched.delete(eventData.playerId);
 });
 world.getAllPlayers().forEach(player => player.setProperty(flavorProperty, 0)); //after a reload of the scripts

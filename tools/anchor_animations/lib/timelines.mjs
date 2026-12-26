@@ -32,7 +32,6 @@ export const near = (s, name, by) => s.poses[name].map((v, i) => v + by[i]);
 // defaults per class in tools/guns/load.mjs.
 //   normal      the old magazine goes away to the left and a new one comes in. The only one for a pistol and for single shells
 //   tactical    calm, the old magazine is put away                   magazine, p90
-//   push_out    the new magazine pushes the old one out from below   magazine
 //   knock_away  the new magazine hits the old one out of the gun     magazine
 //   fling       a flick of the gun flings the old magazine out       magazine
 //   throw       the hand throws the old magazine away with force     p90
@@ -40,7 +39,7 @@ export const near = (s, name, by) => s.poses[name].map((v, i) => v + by[i]);
 // order of the sounds in AnimationList.js). The game stretches it into the reload time of the gun. The script gets both from
 // packs/BP/scripts/3Lists/ReloadAnimationList.js, which is generated.
 const LIBRARY = {
-	magazine: { tactical: retain, push_out: pushOut, knock_away: knockAway, fling: flingOut },
+	magazine: { tactical: retain, knock_away: knockAway, fling: flingOut },
 	p90: { tactical: retainTop, throw: throwTop },
 	pistol: {}, shotgun: {}
 };
@@ -215,8 +214,9 @@ function p90(s, stage) {
 // Pistol: the old magazine drops out by itself while the hand fetches the new one.
 // The empty slide is held open by animation.firearm_slide_open on top of every clip, until the cock has taken over (v.slide_open in
 // player.entity.json). The cock therefore starts with the slide at the same place and must not move it before SLIDE_HELD.
+export const SLIDE_OPEN = 1.77; // the place of the slide in animation.firearm_slide_open
 function pistol(s) {
-	const back = 1.77; // the place of the slide in animation.firearm_slide_open
+	const back = SLIDE_OPEN;
 	const release = 0.55, jump = 0.94;
 	const swap = {
 		length: 1.6, raised: true,
@@ -321,49 +321,6 @@ function throwTop(s, stage) {
 	};
 }
 
-// The support hand brings the spare up behind the old prop. Leave a beat
-// between the impact and the return so their silhouettes separate.
-function pushOut(s, stage) {
-	const hinged = !!s.magazine.rock, hit = 0.75, jump = 1.12;
-	const contact = { move: [-0.35, -1.65, hinged ? 3.1 : 1.9], rock: hinged ? -9 : -5 };
-	const ready = { move: [-1.1, -6.1, 1.3], rock: hinged ? -31 : -12 };
-	const low = belt(s);
-	if (stage.person === 'first') low.view = s.belt.map((v, i) => i === 1 ? v - 3 : v);
-	return {
-		length: 1.65, raised: true, cues: [hit, 1.4], loose: 0.7,
-		gun: [
-			{ t: 0, pose: 'reload' },
-			{ t: 0.32, pose: near(s, 'reload_high', [3, 3, -6, 0, 0.55, -0.4]) },
-			{ t: 0.67, pose: near(s, 'reload_high', [-1, -9, -10, 0.2, 1.65, -1.5]) },
-			{ t: 0.84, pose: near(s, 'reload_high', [6, 4, -15, 0.5, 1.85, -1.7]) },
-			{ t: 1.08, pose: near(s, 'reload_high', [1, -2, -4, 0.1, 0.8, -0.6]) },
-			{ t: 1.32, pose: near(s, 'reload_seat', [-3, -8, 8, 0, -0.45, 0]) },
-			{ t: 1.54, pose: 'reload_seat' }
-		],
-		kicks: [{ t: hit, v: [115, 175, -215, 13, 15, -22] }, { t: 1.4, push: 56, lift: 275 }],
-		spare: [
-			{ t: 0, at: low }, { t: 0.42, at: low },
-			{ t: hit, at: contact, through: [{ move: [-1.8, -5.1, 3.6], rock: -18 }], ease: 'spin' },
-			{ t: 0.83, at: { move: [-0.8, -2.8, 2.5], rock: -16 }, ease: 'out' },
-			{ t: jump, at: ready }
-		],
-		magazine: [
-			{ t: 0, at: 'seated' }, { t: hit, at: 'seated' },
-			{ t: 0.86, at: pulled(s), ease: 'out', fall: {
-				center: stage.anchorInGun('magazine'), gravity: 380, land: jump,
-				impulse: [-15, -26, -22], spin: [-310, 50, 185]
-			} },
-			{ t: jump, at: ready, jump: true },
-			{ t: 1.46, at: 'seated', through: [pulled(s)] }
-		],
-		left: [
-			{ on: 'grip_left', from: 0, to: 0.035 },
-			{ on: 'spare', from: 0.38, to: jump, arc: [-1.5, -1, 0.5] },
-			{ on: 'magazine', from: jump, to: END }
-		]
-	};
-}
-
 // Show the spare broadside across the near edge of the seated magazine.
 // The wrist sweeps up and left while the gun tips right. Let the old one
 // turn over close to the gun as the hand dips for the return.
@@ -376,9 +333,11 @@ function knockAway(s, stage) {
 	const at = apply(stage.gunMatrix(strike), center);
 	// A lower grip on a curved magazine brings the near edge closer to the camera.
 	// For short straight magazines hold the base so the hand leaves the tip exposed.
-	const gripDrop = 13.6 - center[1];
+	const lower = 13.6 - center[1], gripDrop = Math.max(0, lower);
+	// A curved magazine shorter than an AK's is held higher. The hand has to come closer for the two to meet.
+	const short = Math.max(0, -lower) * 0.8;
 	const depth = first ? 3.2 * gripDrop : 1.4 * gripDrop - 0.55;
-	const origin = add(at, curved ? [0, 0, depth] : [1.6, -1.15, -0.85]);
+	const origin = add(at, curved ? [first ? short : 0, 0, depth] : [1.6, -1.15, -0.85]);
 	const grip = curved ? 'spare' : { on: 'spare', offset: [-1.75, 0, 0] };
 	const sweep = (offset, roll) => ({
 		view: add(origin, offset),

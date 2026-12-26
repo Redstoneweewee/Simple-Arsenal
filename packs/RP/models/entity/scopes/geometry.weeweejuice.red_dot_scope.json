@@ -95,6 +95,9 @@
 					"name": "dot",
 					"parent": "hologram",
 					"pivot": [-6, 21.11586, -4.75587],
+					"locators": {
+						"reticle_glow_red_dot": { "offset": [-6, 21.11586, -4.735], "rotation": [90, 0, 0] }
+					},
 					"cubes": [
 						{
 							"origin": [-6.01894, 21.09692, -4.76534],

@@ -1,7 +1,7 @@
 import { ContainerSlot, Player, world } from "@minecraft/server";
 import { Global } from "./Global.js";
 import { Firearm } from './2Definitions/FirearmDefinition.js';
-import { FirearmUtil, ItemUtil, FirearmIdUtil, IdUtil } from './Utilities.js';
+import { FirearmUtil, ItemUtil, FirearmIdUtil, FirearmNameUtil, IdUtil } from './Utilities.js';
 import { MagazineTypes } from "./1Enums/MagazineEnums.js";
 
 
@@ -39,6 +39,7 @@ function initializeFirearm(player, firearm, firearmContainerSlot) {
     FirearmIdUtil.initializeFirearmIdAndAmmo(newId, firearmContainerSlot, ammoCount);
     console.log(`item has new id: ${firearmContainerSlot.getDynamicProperty(Global.FirearmDynamicProperties.id)}`);
 
+    FirearmNameUtil.renewFirearmName(firearmContainerSlot, firearm);
     checkInitialization(firearmContainerSlot);
 }
 

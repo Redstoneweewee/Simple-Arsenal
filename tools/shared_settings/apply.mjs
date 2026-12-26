@@ -94,7 +94,6 @@ function targets() {
         add(`BP/items/magazines/${item}.json`, setting, `§7/§a${number} Rounds`);
         add(`BP/items/empty_magazines/${item}_empty.json`, setting, `§7/§a${number} Rounds`);
         for (const gun of gunsByMag.get(id) ?? []) {
-            add(`BP/items/${gun}.json`, setting, `§7<§a${number} Round Magazine`);
             add(`data/guns/${gun}.json`, setting, `"maxAmmo":\\s*${number}`);
         }
     }
