@@ -333,7 +333,7 @@
           "v.flavor_time   = (v.is_paperdoll || q.is_in_ui) ? v.flavor_time : v.flavor != v.flavor_before ? 0 : v.flavor_time + v.frame_dt;",
           "v.flavor_before = v.flavor;",
           "v.flavor_shown  = v.flavor > 0 ? v.flavor : v.flavor_shown;",
-          "v.reload_blend_out = (v.is_paperdoll || q.is_in_ui) ? v.reload_blend_out : v.is_reloading ? 0.28 : (v.run_time >= 1.0 || (v.flavor > 0 && v.flavor_time > 0.3)) ? 0.2 : math.max(0, v.reload_blend_out - v.frame_dt);",
+          "v.reload_blend_out = (v.is_paperdoll || q.is_in_ui) ? v.reload_blend_out : v.is_reloading ? 0.28 : (v.run_time >= 1.0 || ((v.flavor == 1 || v.flavor == 3 || v.flavor == 4 || v.flavor == 5 || v.flavor == 8) && v.flavor_time > 0.3)) ? 0.2 : math.max(0, v.reload_blend_out - v.frame_dt);",
 
           "v.jump_dt        = v.stride_dt;",
           "v.jump_3d_speed  = math.sqrt(q.ground_speed * q.ground_speed + q.vertical_speed * q.vertical_speed);",

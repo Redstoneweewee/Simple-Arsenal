@@ -70,6 +70,30 @@ satest("desert_eagle_empties_without_spare_does_not_auto_reload", async (test) =
     eq(offhand(sp)?.typeId, "yes:pistol_magazine_8_empty", "offhand stays empty");
 }, { maxTicks: 400 });
 
+// Pulling the trigger of an empty gun while aiming: two flinches that leave the aim alone, then a look into the chamber that takes the gun out of it and brings it back.
+satest("empty_gun_reacts_while_aiming", async (test) => {
+    const FLINCH = 2, CHECK = 3, sp = spawnHolding(test, "yes:desert_eagle"), flavor = () => sp.getProperty("yes:flavor"), aiming = () => sp.getProperty("yes:is_aiming");
+    await test.idle(20);
+    sp.lookAtBlock({ x: 3, y: FLOOR_Y + 1, z: 15 });
+    await fireUntilEmpty(test, sp, 12);
+    sp.isSneaking = true;
+    await test.idle(30);
+    eq(aiming(), true, "is_aiming with an empty gun");
+    for (let pull = 1; pull <= 2; pull++) {
+        await clickFire(test, sp, 1, 3);
+        eq(flavor(), FLINCH, `yes:flavor after pull ${pull}`);
+        for (let i = 0; i < 25; i++) { eq(aiming(), true, `is_aiming during flinch ${pull}`); await test.idle(1); }
+        eq(flavor(), 0, `yes:flavor when flinch ${pull} is over`);
+    }
+    await clickFire(test, sp, 1, 4);
+    eq(flavor(), CHECK, "yes:flavor after pull 3");
+    let ticks = 0;
+    for (; flavor() === CHECK && ticks < 100; ticks++) { if (ticks > 1) { eq(aiming(), false, `is_aiming ${ticks} ticks into the look into the chamber`); } await test.idle(1); }
+    if (ticks < 40 || ticks > 60) { throw new Error(`the look into the chamber took ${ticks} ticks`); }
+    await test.idle(3);
+    eq(aiming(), true, "is_aiming when the look into the chamber is over");
+}, { maxTicks: 500 });
+
 // Emptying a full-auto gun (holding or tapping trigger) auto-reloads and must not keep firing once reload finishes.
 satest("short_tap_reload_does_not_autofire_after_reload", async (test) => {
     const sp = spawnHolding(test, "yes:ak47");

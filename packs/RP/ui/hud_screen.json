@@ -49,7 +49,7 @@
   "sa_ammo": {
     "type": "panel",
     "size": [
-      74,
+      110,
       26
     ],
     "anchor_from": "bottom_right",
@@ -132,7 +132,7 @@
               "binding_type": "view",
               "source_control_name": "sa_ammo_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "(#preserved_text - ('%.13s' * #preserved_text))",
+              "source_property_name": "(#preserved_text - ('%.23s' * #preserved_text))",
               "target_property_name": "#text"
             }
           ]
@@ -436,6 +436,546 @@
         }
       },
       {
+        "n30": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            1
+          ],
+          "texture": "textures/ui/sa_ammo_n30",
+          "keep_ratio": false,
+          "size": [
+            14,
+            24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.10s' * #preserved_text) - ('%.7s' * #preserved_text)) = 'n30')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "n31": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            1
+          ],
+          "texture": "textures/ui/sa_ammo_n31",
+          "keep_ratio": false,
+          "size": [
+            14,
+            24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.10s' * #preserved_text) - ('%.7s' * #preserved_text)) = 'n31')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "n32": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            1
+          ],
+          "texture": "textures/ui/sa_ammo_n32",
+          "keep_ratio": false,
+          "size": [
+            14,
+            24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.10s' * #preserved_text) - ('%.7s' * #preserved_text)) = 'n32')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "n33": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            1
+          ],
+          "texture": "textures/ui/sa_ammo_n33",
+          "keep_ratio": false,
+          "size": [
+            14,
+            24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.10s' * #preserved_text) - ('%.7s' * #preserved_text)) = 'n33')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "n60": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            1
+          ],
+          "texture": "textures/ui/sa_ammo_n60",
+          "keep_ratio": false,
+          "size": [
+            14,
+            24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.10s' * #preserved_text) - ('%.7s' * #preserved_text)) = 'n60')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "n61": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            1
+          ],
+          "texture": "textures/ui/sa_ammo_n61",
+          "keep_ratio": false,
+          "size": [
+            14,
+            24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.10s' * #preserved_text) - ('%.7s' * #preserved_text)) = 'n61')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "n62": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            1
+          ],
+          "texture": "textures/ui/sa_ammo_n62",
+          "keep_ratio": false,
+          "size": [
+            14,
+            24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.10s' * #preserved_text) - ('%.7s' * #preserved_text)) = 'n62')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "n63": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            1
+          ],
+          "texture": "textures/ui/sa_ammo_n63",
+          "keep_ratio": false,
+          "size": [
+            14,
+            24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.10s' * #preserved_text) - ('%.7s' * #preserved_text)) = 'n63')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "n64": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            1
+          ],
+          "texture": "textures/ui/sa_ammo_n64",
+          "keep_ratio": false,
+          "size": [
+            14,
+            24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.10s' * #preserved_text) - ('%.7s' * #preserved_text)) = 'n64')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "n65": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            1
+          ],
+          "texture": "textures/ui/sa_ammo_n65",
+          "keep_ratio": false,
+          "size": [
+            14,
+            24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.10s' * #preserved_text) - ('%.7s' * #preserved_text)) = 'n65')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "n66": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            1
+          ],
+          "texture": "textures/ui/sa_ammo_n66",
+          "keep_ratio": false,
+          "size": [
+            14,
+            24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.10s' * #preserved_text) - ('%.7s' * #preserved_text)) = 'n66')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "n80": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            1
+          ],
+          "texture": "textures/ui/sa_ammo_n80",
+          "keep_ratio": false,
+          "size": [
+            14,
+            24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.10s' * #preserved_text) - ('%.7s' * #preserved_text)) = 'n80')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "n81": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            1
+          ],
+          "texture": "textures/ui/sa_ammo_n81",
+          "keep_ratio": false,
+          "size": [
+            14,
+            24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.10s' * #preserved_text) - ('%.7s' * #preserved_text)) = 'n81')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "n82": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            1
+          ],
+          "texture": "textures/ui/sa_ammo_n82",
+          "keep_ratio": false,
+          "size": [
+            14,
+            24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.10s' * #preserved_text) - ('%.7s' * #preserved_text)) = 'n82')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "n83": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            1
+          ],
+          "texture": "textures/ui/sa_ammo_n83",
+          "keep_ratio": false,
+          "size": [
+            14,
+            24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.10s' * #preserved_text) - ('%.7s' * #preserved_text)) = 'n83')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "n84": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            1
+          ],
+          "texture": "textures/ui/sa_ammo_n84",
+          "keep_ratio": false,
+          "size": [
+            14,
+            24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.10s' * #preserved_text) - ('%.7s' * #preserved_text)) = 'n84')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "n85": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            1
+          ],
+          "texture": "textures/ui/sa_ammo_n85",
+          "keep_ratio": false,
+          "size": [
+            14,
+            24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.10s' * #preserved_text) - ('%.7s' * #preserved_text)) = 'n85')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "n86": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            1
+          ],
+          "texture": "textures/ui/sa_ammo_n86",
+          "keep_ratio": false,
+          "size": [
+            14,
+            24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.10s' * #preserved_text) - ('%.7s' * #preserved_text)) = 'n86')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "n87": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            1
+          ],
+          "texture": "textures/ui/sa_ammo_n87",
+          "keep_ratio": false,
+          "size": [
+            14,
+            24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.10s' * #preserved_text) - ('%.7s' * #preserved_text)) = 'n87')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "n88": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            1
+          ],
+          "texture": "textures/ui/sa_ammo_n88",
+          "keep_ratio": false,
+          "size": [
+            14,
+            24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.10s' * #preserved_text) - ('%.7s' * #preserved_text)) = 'n88')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
         "s00": {
           "type": "image",
           "layer": 33,
@@ -631,8 +1171,8 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [
-            45,
-            5
+            75,
+            18
           ],
           "texture": "textures/ui/sa_ammo_p00",
           "keep_ratio": false,
@@ -658,8 +1198,8 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [
-            45,
-            5
+            75,
+            18
           ],
           "texture": "textures/ui/sa_ammo_p01",
           "keep_ratio": false,
@@ -685,8 +1225,8 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [
-            45,
-            5
+            75,
+            18
           ],
           "texture": "textures/ui/sa_ammo_p02",
           "keep_ratio": false,
@@ -712,8 +1252,8 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [
-            45,
-            5
+            75,
+            18
           ],
           "texture": "textures/ui/sa_ammo_p03",
           "keep_ratio": false,
@@ -739,8 +1279,8 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [
-            45,
-            5
+            75,
+            18
           ],
           "texture": "textures/ui/sa_ammo_p04",
           "keep_ratio": false,
@@ -766,8 +1306,8 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [
-            45,
-            5
+            75,
+            18
           ],
           "texture": "textures/ui/sa_ammo_p05",
           "keep_ratio": false,
@@ -793,8 +1333,8 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [
-            45,
-            5
+            75,
+            18
           ],
           "texture": "textures/ui/sa_ammo_p06",
           "keep_ratio": false,
@@ -820,8 +1360,8 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [
-            45,
-            5
+            75,
+            18
           ],
           "texture": "textures/ui/sa_ammo_p07",
           "keep_ratio": false,
@@ -847,8 +1387,8 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [
-            45,
-            5
+            75,
+            18
           ],
           "texture": "textures/ui/sa_ammo_p08",
           "keep_ratio": false,
@@ -874,8 +1414,8 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [
-            45,
-            5
+            75,
+            18
           ],
           "texture": "textures/ui/sa_ammo_p09",
           "keep_ratio": false,
@@ -901,8 +1441,8 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [
-            45,
-            5
+            75,
+            18
           ],
           "texture": "textures/ui/sa_ammo_p10",
           "keep_ratio": false,
@@ -928,8 +1468,8 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [
-            45,
-            5
+            75,
+            18
           ],
           "texture": "textures/ui/sa_ammo_p11",
           "keep_ratio": false,
@@ -955,8 +1495,8 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [
-            45,
-            5
+            75,
+            18
           ],
           "texture": "textures/ui/sa_ammo_p12",
           "keep_ratio": false,
@@ -982,8 +1522,8 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [
-            45,
-            5
+            75,
+            18
           ],
           "texture": "textures/ui/sa_ammo_p13",
           "keep_ratio": false,
@@ -1009,8 +1549,8 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [
-            45,
-            5
+            75,
+            18
           ],
           "texture": "textures/ui/sa_ammo_p14",
           "keep_ratio": false,
@@ -1036,8 +1576,8 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [
-            45,
-            5
+            75,
+            18
           ],
           "texture": "textures/ui/sa_ammo_p15",
           "keep_ratio": false,
@@ -1063,8 +1603,8 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [
-            45,
-            5
+            75,
+            18
           ],
           "texture": "textures/ui/sa_ammo_p16",
           "keep_ratio": false,
@@ -1090,8 +1630,8 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [
-            45,
-            5
+            75,
+            18
           ],
           "texture": "textures/ui/sa_ammo_p17",
           "keep_ratio": false,
@@ -1117,8 +1657,8 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [
-            45,
-            5
+            75,
+            18
           ],
           "texture": "textures/ui/sa_ammo_p18",
           "keep_ratio": false,
@@ -1144,8 +1684,8 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [
-            45,
-            5
+            75,
+            18
           ],
           "texture": "textures/ui/sa_ammo_p19",
           "keep_ratio": false,
@@ -1171,8 +1711,8 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [
-            45,
-            5
+            75,
+            18
           ],
           "texture": "textures/ui/sa_ammo_p20",
           "keep_ratio": false,
@@ -1186,6 +1726,303 @@
               "source_control_name": "sa_ammo_data",
               "resolve_sibling_scope": true,
               "source_property_name": "((('%.13s' * #preserved_text) - ('%.10s' * #preserved_text)) = 'p20')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "g00": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            45,
+            -4
+          ],
+          "texture": "textures/ui/sa_gun_ak47",
+          "keep_ratio": false,
+          "size": [
+            64,
+            23
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.16s' * #preserved_text) - ('%.13s' * #preserved_text)) = 'g00')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "g01": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            45,
+            -4
+          ],
+          "texture": "textures/ui/sa_gun_akm",
+          "keep_ratio": false,
+          "size": [
+            64,
+            23
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.16s' * #preserved_text) - ('%.13s' * #preserved_text)) = 'g01')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "g02": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            45,
+            -4
+          ],
+          "texture": "textures/ui/sa_gun_m4a1",
+          "keep_ratio": false,
+          "size": [
+            64,
+            23
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.16s' * #preserved_text) - ('%.13s' * #preserved_text)) = 'g02')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "g03": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            45,
+            -4
+          ],
+          "texture": "textures/ui/sa_gun_ar15",
+          "keep_ratio": false,
+          "size": [
+            64,
+            23
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.16s' * #preserved_text) - ('%.13s' * #preserved_text)) = 'g03')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "g04": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            45,
+            -4
+          ],
+          "texture": "textures/ui/sa_gun_hk417",
+          "keep_ratio": false,
+          "size": [
+            64,
+            23
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.16s' * #preserved_text) - ('%.13s' * #preserved_text)) = 'g04')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "g05": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            45,
+            -4
+          ],
+          "texture": "textures/ui/sa_gun_mk13",
+          "keep_ratio": false,
+          "size": [
+            64,
+            23
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.16s' * #preserved_text) - ('%.13s' * #preserved_text)) = 'g05')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "g06": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            45,
+            -4
+          ],
+          "texture": "textures/ui/sa_gun_awm",
+          "keep_ratio": false,
+          "size": [
+            64,
+            23
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.16s' * #preserved_text) - ('%.13s' * #preserved_text)) = 'g06')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "g07": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            45,
+            -4
+          ],
+          "texture": "textures/ui/sa_gun_p90",
+          "keep_ratio": false,
+          "size": [
+            64,
+            23
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.16s' * #preserved_text) - ('%.13s' * #preserved_text)) = 'g07')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "g08": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            45,
+            -4
+          ],
+          "texture": "textures/ui/sa_gun_ump45",
+          "keep_ratio": false,
+          "size": [
+            64,
+            23
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.16s' * #preserved_text) - ('%.13s' * #preserved_text)) = 'g08')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "g09": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            45,
+            -4
+          ],
+          "texture": "textures/ui/sa_gun_desert_eagle",
+          "keep_ratio": false,
+          "size": [
+            64,
+            23
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.16s' * #preserved_text) - ('%.13s' * #preserved_text)) = 'g09')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "g10": {
+          "type": "image",
+          "layer": 33,
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            45,
+            -4
+          ],
+          "texture": "textures/ui/sa_gun_remington870",
+          "keep_ratio": false,
+          "size": [
+            64,
+            23
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "sa_ammo_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.16s' * #preserved_text) - ('%.13s' * #preserved_text)) = 'g10')",
               "target_property_name": "#visible"
             }
           ]

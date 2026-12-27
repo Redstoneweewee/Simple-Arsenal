@@ -77,7 +77,7 @@
 							"hold_to_reload_state" : "!v.should_open_cock_on_reload && v.is_reloading"
 						},
 						{
-							"flavor_state" : "(v.flavor == 1 || v.flavor == 3 || v.flavor == 4 || v.flavor == 7) && v.reload_blend_out <= 0"
+							"flavor_state" : "(v.flavor == 1 || v.flavor == 3 || v.flavor == 4 || v.flavor == 5 || v.flavor == 8) && v.reload_blend_out <= 0"
 						},
 						{
 							"default" : "!v.is_holding_firearm"
@@ -222,6 +222,9 @@
                     "blend_transition": { "0.0": 1.0, "0.025": 0.957, "0.05": 0.844, "0.075": 0.684, "0.1": 0.5, "0.125": 0.316, "0.15": 0.156, "0.175": 0.043, "0.2": 0.0 },
                     "blend_via_shortest_path": true,
 					"transitions" : [
+						{
+							"flavor_state" : "(v.flavor == 1 || v.flavor == 3 || v.flavor == 4 || v.flavor == 5 || v.flavor == 8) && !v.is_shooting && !v.is_aiming && v.reload_blend_out <= 0"
+						},
 						{
 							"hipfire_to_aim_state" : "!v.is_first_person && v.is_aiming && v.reload_blend_out <= 0"
 						},
@@ -399,6 +402,9 @@
                     "blend_transition": { "0.0": 1.0, "0.0225": 0.957, "0.045": 0.844, "0.0675": 0.684, "0.09": 0.5, "0.1125": 0.316, "0.135": 0.156, "0.1575": 0.043, "0.18": 0.0 },
                     "blend_via_shortest_path": true,
 					"transitions" : [
+						{
+							"flavor_state" : "(v.flavor == 1 || v.flavor == 3 || v.flavor == 4 || v.flavor == 5 || v.flavor == 8) && !v.is_aiming && v.reload_blend_out <= 0"
+						},
 						{
 							"aim_to_low_state" : "!v.is_first_person && !v.is_paperdoll && !q.is_in_ui && !v.is_aiming && !v.is_reloading && v.is_holding_firearm && v.reload_blend_out <= 0"
 						},
@@ -656,7 +662,7 @@
 							"hold_run_state" : "v.is_running"
 						},
 						{
-							"hold_state" : "!(v.flavor == 1 || v.flavor == 3 || v.flavor == 4 || v.flavor == 7)"
+							"hold_state" : "!(v.flavor == 1 || v.flavor == 3 || v.flavor == 4 || v.flavor == 5 || v.flavor == 8)"
 						},
 						{
 							"default" : "!v.is_holding_firearm"

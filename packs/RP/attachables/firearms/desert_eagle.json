@@ -1,0 +1,33 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:attachable": {
+		"description": {
+			"identifier": "yes:desert_eagle",
+			"materials": {
+				"default": "entity_alphatest"
+			},
+			"textures": {
+				"default": "textures/entity/desert_eagle_texture_lighter"
+			},
+			"geometry": {
+				"default": "geometry.weeweejuice.desert_eagle_ground"
+			},
+			"animations": {
+				"hold": "animation.dropped_firearm.in_hand"
+			},
+			"scripts": {
+				"pre_animation": [
+					"v.firearm_size = 1.685;"
+				],
+				"animate": [
+					"hold"
+				]
+			},
+			"render_controllers": [
+				{
+					"controller.render.item_default": "q.owner_identifier != 'minecraft:player'"
+				}
+			]
+		}
+	}
+}

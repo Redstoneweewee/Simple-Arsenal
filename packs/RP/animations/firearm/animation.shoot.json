@@ -9,11 +9,11 @@
 				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.02": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+						"0.02": ["-0.3536*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 5))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.02": [0, "v.is_first_person ? 0.8132*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 5))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*0.8132*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 5))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"charging_handle": {
@@ -32,9 +32,13 @@
 					}
 				},
 				"firearm": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.02": [0, 0, 0]
+					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, 0, "0.002*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
+						"0.02": [0, 0, 0]
 					}
 				}
 			}
@@ -123,11 +127,11 @@
 				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.02": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+						"0.02": ["-0.3536*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 5))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.02": [0, "v.is_first_person ? 0.8132*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 5))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*0.8132*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 5))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"charging_handle": {
@@ -146,9 +150,13 @@
 					}
 				},
 				"firearm": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.02": [0, 0, 0]
+					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, 0, "0.002*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
+						"0.02": [0, 0, 0]
 					}
 				}
 			}
@@ -229,15 +237,18 @@
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
-						"0.0": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+						"0.0": ["-0.3536*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 5))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
-						"0.0": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.0": [0, "v.is_first_person ? 0.8132*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 5))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*0.8132*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 5))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"firearm": {
+					"rotation": {
+						"0.0": [0, 0, 0]
+					},
 					"position": {
-						"0.0": [0, 0, "0.002*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
+						"0.0": [0, 0, 0]
 					}
 				}
 			}
@@ -250,11 +261,11 @@
 				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.02": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+						"0.02": ["-0.4*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 10))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.02": [0, "v.is_first_person ? 1.1*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 10))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*1.1*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 10))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"ejector": {
@@ -273,9 +284,13 @@
 					}
 				},
 				"firearm": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.02": [0, 0, 0]
+					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, 0, "0.002*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
+						"0.02": [0, 0, 0]
 					}
 				}
 			}
@@ -363,11 +378,11 @@
 				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.02": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+						"0.02": ["-0.5657*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 20))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.02": [0, "v.is_first_person ? 1.5556*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 20))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*1.5556*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 20))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"ejector": {
@@ -386,9 +401,13 @@
 					}
 				},
 				"firearm": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.02": [0, 0, 0]
+					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, 0, "0.003*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
+						"0.02": [0, 0, 0]
 					}
 				}
 			}
@@ -477,11 +496,11 @@
 				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.02": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+						"0.02": ["-0.5657*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 20))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.02": [0, "v.is_first_person ? 1.5556*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 20))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*1.5556*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 20))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"ejector": {
@@ -500,9 +519,13 @@
 					}
 				},
 				"firearm": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.02": [0, 0, 0]
+					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, 0, "0.003*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
+						"0.02": [0, 0, 0]
 					}
 				}
 			}
@@ -583,15 +606,18 @@
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
-						"0.0": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+						"0.0": ["-0.5657*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 20))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
-						"0.0": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.0": [0, "v.is_first_person ? 1.5556*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 20))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*1.5556*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 20))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"firearm": {
+					"rotation": {
+						"0.0": [0, 0, 0]
+					},
 					"position": {
-						"0.0": [0, 0, "0.003*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
+						"0.0": [0, 0, 0]
 					}
 				}
 			}
@@ -604,11 +630,11 @@
 				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, 0, 0]
+						"0.02": ["-0.4472*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 8))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.02": [0, "v.is_first_person ? 1.0286*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 8))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*1.0286*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 8))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"charging_handle": {
@@ -627,6 +653,10 @@
 					}
 				},
 				"firearm": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.02": [0, 0, 0]
+					},
 					"position": {
 						"0.0": [0, 0, 0],
 						"0.02": [0, 0, 0]
@@ -718,11 +748,11 @@
 				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, 0, 0]
+						"0.02": ["-0.4472*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 8))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.02": [0, "v.is_first_person ? 1.0286*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 8))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*1.0286*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 8))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"charging_handle": {
@@ -741,6 +771,10 @@
 					}
 				},
 				"firearm": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.02": [0, 0, 0]
+					},
 					"position": {
 						"0.0": [0, 0, 0],
 						"0.02": [0, 0, 0]
@@ -824,13 +858,16 @@
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
-						"0.0": [0, 0, 0]
+						"0.0": ["-0.4472*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 8))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
-						"0.0": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.0": [0, "v.is_first_person ? 1.0286*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 8))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*1.0286*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 8))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"firearm": {
+					"rotation": {
+						"0.0": [0, 0, 0]
+					},
 					"position": {
 						"0.0": [0, 0, 0]
 					}
@@ -845,11 +882,11 @@
 				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, 0, 0]
+						"0.02": ["-0.3578*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 8))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.02": [0, "v.is_first_person ? 0.9839*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 8))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*0.9839*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 8))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"ejector": {
@@ -963,11 +1000,11 @@
 				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, 0, 0]
+						"0.02": ["-0.3578*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 8))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.02": [0, "v.is_first_person ? 0.9839*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 8))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*0.9839*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 8))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"ejector": {
@@ -1073,10 +1110,10 @@
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
-						"0.0": [0, 0, 0]
+						"0.0": ["-0.3578*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 8))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
-						"0.0": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.0": [0, "v.is_first_person ? 0.9839*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 8))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*0.9839*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 8))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"firearm": {
@@ -1097,17 +1134,21 @@
 				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.02": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+						"0.02": ["-0.1342*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 2))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.02": [0, "v.is_first_person ? 0.4919*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 2))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*0.4919*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 2))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"firearm": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.02": [0, 0, 0]
+					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, 0, "0.003*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
+						"0.02": [0, 0, 0]
 					}
 				}
 			}
@@ -1196,17 +1237,21 @@
 				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.02": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+						"0.02": ["-0.1342*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 2))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.02": [0, "v.is_first_person ? 0.4919*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 2))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*0.4919*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 2))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"firearm": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.02": [0, 0, 0]
+					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, 0, "0.003*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
+						"0.02": [0, 0, 0]
 					}
 				}
 			}
@@ -1287,15 +1332,18 @@
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
-						"0.0": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+						"0.0": ["-0.1342*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 2))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
-						"0.0": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.0": [0, "v.is_first_person ? 0.4919*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 2))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*0.4919*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 2))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"firearm": {
+					"rotation": {
+						"0.0": [0, 0, 0]
+					},
 					"position": {
-						"0.0": [0, 0, "0.003*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
+						"0.0": [0, 0, 0]
 					}
 				}
 			}
@@ -1308,11 +1356,11 @@
 				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.02": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+						"0.02": ["-0.253*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 4))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.02": [0, "v.is_first_person ? 0.6325*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 4))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*0.6325*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 4))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"ejector": {
@@ -1331,9 +1379,13 @@
 					}
 				},
 				"firearm": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.02": [0, 0, 0]
+					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, 0, "0.002*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
+						"0.02": [0, 0, 0]
 					}
 				}
 			}
@@ -1422,11 +1474,11 @@
 				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.02": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+						"0.02": ["-0.253*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 4))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.02": [0, "v.is_first_person ? 0.6325*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 4))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*0.6325*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 4))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"ejector": {
@@ -1445,9 +1497,13 @@
 					}
 				},
 				"firearm": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.02": [0, 0, 0]
+					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, 0, "0.002*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
+						"0.02": [0, 0, 0]
 					}
 				}
 			}
@@ -1528,15 +1584,18 @@
 			"bones": {
 				"recoil_pivot": {
 					"rotation": {
-						"0.0": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+						"0.0": ["-0.253*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 4))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
-						"0.0": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.0": [0, "v.is_first_person ? 0.6325*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 4))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*0.6325*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 4))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"firearm": {
+					"rotation": {
+						"0.0": [0, 0, 0]
+					},
 					"position": {
-						"0.0": [0, 0, "0.002*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))"]
+						"0.0": [0, 0, 0]
 					}
 				}
 			}
@@ -1549,11 +1608,11 @@
 				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.02": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+						"0.02": [0, 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.02": [0, "v.is_first_person ? 1.3856*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 30))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*1.3856*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 30))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"charging_handle": {
@@ -1596,11 +1655,11 @@
 				"firearm": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.01": ["-v.recoil/3*(math.pow(((q.anim_time-0.3 > 0 ? 0 : q.anim_time-0.3)/-0.3),4))", 0, 0]
+						"0.02": ["-12.4708*(v.shot_aimed ? 0.75 : 1)*(1 + 0.024*math.max(0, v.recoil - 30))*math.pow(math.max(0, 1 - q.anim_time/0.3), 4)", 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.01": [0, "-0.03*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-0.3 > 0 ? 0 : q.anim_time-0.3)/-0.3),8))", "0.015*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-0.3 > 0 ? 0 : q.anim_time-0.3)/-0.3),8))"]
+						"0.02": [0, "-0.09*12.4708*(v.shot_aimed ? 0.75 : 1)*(1 + 0.024*math.max(0, v.recoil - 30))*math.pow(math.max(0, 1 - q.anim_time/0.3), 4)", "0.045*12.4708*(v.shot_aimed ? 0.75 : 1)*(1 + 0.024*math.max(0, v.recoil - 30))*math.pow(math.max(0, 1 - q.anim_time/0.3), 4)"]
 					}
 				}
 			}
@@ -1688,21 +1747,21 @@
 				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.02": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+						"0.02": [0, 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.02": [0, "v.is_first_person ? 1.3856*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 30))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*1.3856*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 30))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"firearm": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.01": ["-v.recoil/3*(math.pow(((q.anim_time-0.3 > 0 ? 0 : q.anim_time-0.3)/-0.3),4))", 0, 0]
+						"0.02": ["-12.4708*(v.shot_aimed ? 0.75 : 1)*(1 + 0.024*math.max(0, v.recoil - 30))*math.pow(math.max(0, 1 - q.anim_time/0.3), 4)", 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.01": [0, "-0.03*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-0.3 > 0 ? 0 : q.anim_time-0.3)/-0.3),8))", "0.015*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-0.3 > 0 ? 0 : q.anim_time-0.3)/-0.3),8))"]
+						"0.02": [0, "-0.09*12.4708*(v.shot_aimed ? 0.75 : 1)*(1 + 0.024*math.max(0, v.recoil - 30))*math.pow(math.max(0, 1 - q.anim_time/0.3), 4)", "0.045*12.4708*(v.shot_aimed ? 0.75 : 1)*(1 + 0.024*math.max(0, v.recoil - 30))*math.pow(math.max(0, 1 - q.anim_time/0.3), 4)"]
 					}
 				}
 			}
@@ -1789,65 +1848,63 @@
 				"body_leftArm": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.0083": ["v.is_first_person ? 0 : -2.18", "v.is_first_person ? 0 : -0.118", 0],
-						"0.0125": ["v.is_first_person ? 0 : -2.568", "v.is_first_person ? 0 : -0.122", 0],
-						"0.1": ["v.is_first_person ? 0 : -1.639", "v.is_first_person ? 0 : 0.039", 0],
-						"0.2": ["v.is_first_person ? 0 : -0.897", "v.is_first_person ? 0 : 0.069", 0],
-						"0.25": ["v.is_first_person ? 0 : -0.615", "v.is_first_person ? 0 : 0.712", 0],
-						"0.2625": ["v.is_first_person ? 0 : -0.555", "v.is_first_person ? 0 : 1.01", 0],
-						"0.325": ["v.is_first_person ? 0 : -0.302", "v.is_first_person ? 0 : 3.437", 0],
-						"0.3458": ["v.is_first_person ? 0 : -0.24", "v.is_first_person ? 0 : 4.087", 0],
-						"0.3708": ["v.is_first_person ? 0 : -0.179", "v.is_first_person ? 0 : 4.532", 0],
-						"0.3958": ["v.is_first_person ? 0 : -0.129", "v.is_first_person ? 0 : 4.706", 0],
-						"0.4208": ["v.is_first_person ? 0 : -0.09", "v.is_first_person ? 0 : 4.543", 0],
-						"0.4458": ["v.is_first_person ? 0 : -0.059", "v.is_first_person ? 0 : 4.014", 0],
-						"0.4625": ["v.is_first_person ? 0 : -0.039", "v.is_first_person ? 0 : 3.411", 0],
-						"0.5167": ["v.is_first_person ? 0 : -0.019", "v.is_first_person ? 0 : 0.944", 0],
-						"0.55": ["v.is_first_person ? 0 : -0.024", "v.is_first_person ? 0 : -0.018", 0],
+						"0.0125": ["v.is_first_person ? 0 : -1.626", "v.is_first_person ? 0 : -0.156", 0],
+						"0.0208": ["v.is_first_person ? 0 : -2.476", "v.is_first_person ? 0 : -0.22", 0],
+						"0.1083": ["v.is_first_person ? 0 : -1.549", "v.is_first_person ? 0 : -0.149", 0],
+						"0.2": ["v.is_first_person ? 0 : -0.882", "v.is_first_person ? 0 : -0.09", 0],
+						"0.25": ["v.is_first_person ? 0 : -0.599", "v.is_first_person ? 0 : 0.581", 0],
+						"0.2625": ["v.is_first_person ? 0 : -0.538", "v.is_first_person ? 0 : 0.886", 0],
+						"0.325": ["v.is_first_person ? 0 : -0.283", "v.is_first_person ? 0 : 3.342", 0],
+						"0.3458": ["v.is_first_person ? 0 : -0.222", "v.is_first_person ? 0 : 4.004", 0],
+						"0.3708": ["v.is_first_person ? 0 : -0.164", "v.is_first_person ? 0 : 4.462", 0],
+						"0.3958": ["v.is_first_person ? 0 : -0.117", "v.is_first_person ? 0 : 4.65", 0],
+						"0.4208": ["v.is_first_person ? 0 : -0.08", "v.is_first_person ? 0 : 4.5", 0],
+						"0.4458": ["v.is_first_person ? 0 : -0.052", "v.is_first_person ? 0 : 3.982", 0],
+						"0.4625": ["v.is_first_person ? 0 : -0.034", "v.is_first_person ? 0 : 3.384", 0],
+						"0.5167": ["v.is_first_person ? 0 : -0.018", "v.is_first_person ? 0 : 0.932", 0],
+						"0.55": ["v.is_first_person ? 0 : -0.023", "v.is_first_person ? 0 : -0.025", 0],
 						"1.2": [0, 0, 0]
 					},
 					"position": {
 						"0.0": ["v.is_first_person ? 0 : 0.001", 0, "v.is_first_person ? 0 : -0.004"],
-						"0.0083": ["v.is_first_person ? 0 : 0.025", "v.is_first_person ? 0 : 0.017", "v.is_first_person ? 0 : -0.19"],
-						"0.0125": ["v.is_first_person ? 0 : 0.029", "v.is_first_person ? 0 : 0.022", "v.is_first_person ? 0 : -0.217"],
-						"0.05": ["v.is_first_person ? 0 : 0.018", "v.is_first_person ? 0 : 0.02", "v.is_first_person ? 0 : -0.144"],
-						"0.0917": ["v.is_first_person ? 0 : 0.01", "v.is_first_person ? 0 : 0.017", "v.is_first_person ? 0 : -0.088"],
-						"0.1417": ["v.is_first_person ? 0 : 0.005", "v.is_first_person ? 0 : 0.014", "v.is_first_person ? 0 : -0.047"],
-						"0.2": ["v.is_first_person ? 0 : 0.002", "v.is_first_person ? 0 : 0.011", "v.is_first_person ? 0 : -0.021"],
-						"0.25": ["v.is_first_person ? 0 : -0.042", "v.is_first_person ? 0 : 0.041", "v.is_first_person ? 0 : 0.302"],
-						"0.2583": ["v.is_first_person ? 0 : -0.053", "v.is_first_person ? 0 : 0.049", "v.is_first_person ? 0 : 0.388"],
-						"0.2667": ["v.is_first_person ? 0 : -0.066", "v.is_first_person ? 0 : 0.061", "v.is_first_person ? 0 : 0.496"],
-						"0.2792": ["v.is_first_person ? 0 : -0.086", "v.is_first_person ? 0 : 0.081", "v.is_first_person ? 0 : 0.687"],
-						"0.3083": ["v.is_first_person ? 0 : -0.126", "v.is_first_person ? 0 : 0.135", "v.is_first_person ? 0 : 1.19"],
-						"0.3208": ["v.is_first_person ? 0 : -0.136", "v.is_first_person ? 0 : 0.157", "v.is_first_person ? 0 : 1.395"],
-						"0.3333": ["v.is_first_person ? 0 : -0.141", "v.is_first_person ? 0 : 0.177", "v.is_first_person ? 0 : 1.572"],
-						"0.3417": ["v.is_first_person ? 0 : -0.143", "v.is_first_person ? 0 : 0.188", "v.is_first_person ? 0 : 1.668"],
-						"0.3542": ["v.is_first_person ? 0 : -0.144", "v.is_first_person ? 0 : 0.199", "v.is_first_person ? 0 : 1.771"],
-						"0.3708": ["v.is_first_person ? 0 : -0.144", "v.is_first_person ? 0 : 0.211", "v.is_first_person ? 0 : 1.871"],
-						"0.3833": ["v.is_first_person ? 0 : -0.143", "v.is_first_person ? 0 : 0.216", "v.is_first_person ? 0 : 1.917"],
-						"0.3958": ["v.is_first_person ? 0 : -0.143", "v.is_first_person ? 0 : 0.219", "v.is_first_person ? 0 : 1.935"],
-						"0.4125": ["v.is_first_person ? 0 : -0.144", "v.is_first_person ? 0 : 0.217", "v.is_first_person ? 0 : 1.911"],
-						"0.425": ["v.is_first_person ? 0 : -0.144", "v.is_first_person ? 0 : 0.211", "v.is_first_person ? 0 : 1.855"],
-						"0.4375": ["v.is_first_person ? 0 : -0.144", "v.is_first_person ? 0 : 0.201", "v.is_first_person ? 0 : 1.762"],
-						"0.45": ["v.is_first_person ? 0 : -0.143", "v.is_first_person ? 0 : 0.187", "v.is_first_person ? 0 : 1.637"],
-						"0.4583": ["v.is_first_person ? 0 : -0.14", "v.is_first_person ? 0 : 0.174", "v.is_first_person ? 0 : 1.523"],
-						"0.4708": ["v.is_first_person ? 0 : -0.132", "v.is_first_person ? 0 : 0.151", "v.is_first_person ? 0 : 1.314"],
-						"0.5042": ["v.is_first_person ? 0 : -0.084", "v.is_first_person ? 0 : 0.077", "v.is_first_person ? 0 : 0.665"],
-						"0.5208": ["v.is_first_person ? 0 : -0.05", "v.is_first_person ? 0 : 0.043", "v.is_first_person ? 0 : 0.366"],
-						"0.5292": ["v.is_first_person ? 0 : -0.033", "v.is_first_person ? 0 : 0.027", "v.is_first_person ? 0 : 0.233"],
-						"0.5375": ["v.is_first_person ? 0 : -0.017", "v.is_first_person ? 0 : 0.014", "v.is_first_person ? 0 : 0.12"],
-						"0.55": ["v.is_first_person ? 0 : 0.001", 0, "v.is_first_person ? 0 : -0.007"],
+						"0.0125": ["v.is_first_person ? 0 : 0.024", "v.is_first_person ? 0 : 0.008", "v.is_first_person ? 0 : -0.172"],
+						"0.0208": ["v.is_first_person ? 0 : 0.036", "v.is_first_person ? 0 : 0.017", "v.is_first_person ? 0 : -0.259"],
+						"0.1083": ["v.is_first_person ? 0 : 0.023", "v.is_first_person ? 0 : 0.008", "v.is_first_person ? 0 : -0.165"],
+						"0.2": ["v.is_first_person ? 0 : 0.013", "v.is_first_person ? 0 : 0.003", "v.is_first_person ? 0 : -0.096"],
+						"0.25": ["v.is_first_person ? 0 : -0.035", "v.is_first_person ? 0 : 0.034", "v.is_first_person ? 0 : 0.243"],
+						"0.2583": ["v.is_first_person ? 0 : -0.046", "v.is_first_person ? 0 : 0.043", "v.is_first_person ? 0 : 0.332"],
+						"0.2667": ["v.is_first_person ? 0 : -0.06", "v.is_first_person ? 0 : 0.055", "v.is_first_person ? 0 : 0.443"],
+						"0.2792": ["v.is_first_person ? 0 : -0.081", "v.is_first_person ? 0 : 0.075", "v.is_first_person ? 0 : 0.638"],
+						"0.3083": ["v.is_first_person ? 0 : -0.123", "v.is_first_person ? 0 : 0.13", "v.is_first_person ? 0 : 1.149"],
+						"0.3208": ["v.is_first_person ? 0 : -0.134", "v.is_first_person ? 0 : 0.153", "v.is_first_person ? 0 : 1.358"],
+						"0.3333": ["v.is_first_person ? 0 : -0.14", "v.is_first_person ? 0 : 0.173", "v.is_first_person ? 0 : 1.539"],
+						"0.3417": ["v.is_first_person ? 0 : -0.143", "v.is_first_person ? 0 : 0.184", "v.is_first_person ? 0 : 1.637"],
+						"0.3542": ["v.is_first_person ? 0 : -0.144", "v.is_first_person ? 0 : 0.197", "v.is_first_person ? 0 : 1.743"],
+						"0.3708": ["v.is_first_person ? 0 : -0.144", "v.is_first_person ? 0 : 0.209", "v.is_first_person ? 0 : 1.847"],
+						"0.3875": ["v.is_first_person ? 0 : -0.144", "v.is_first_person ? 0 : 0.216", "v.is_first_person ? 0 : 1.905"],
+						"0.4": ["v.is_first_person ? 0 : -0.143", "v.is_first_person ? 0 : 0.217", "v.is_first_person ? 0 : 1.916"],
+						"0.4167": ["v.is_first_person ? 0 : -0.144", "v.is_first_person ? 0 : 0.214", "v.is_first_person ? 0 : 1.88"],
+						"0.4292": ["v.is_first_person ? 0 : -0.144", "v.is_first_person ? 0 : 0.206", "v.is_first_person ? 0 : 1.814"],
+						"0.4458": ["v.is_first_person ? 0 : -0.143", "v.is_first_person ? 0 : 0.191", "v.is_first_person ? 0 : 1.673"],
+						"0.4542": ["v.is_first_person ? 0 : -0.141", "v.is_first_person ? 0 : 0.18", "v.is_first_person ? 0 : 1.571"],
+						"0.4625": ["v.is_first_person ? 0 : -0.138", "v.is_first_person ? 0 : 0.166", "v.is_first_person ? 0 : 1.447"],
+						"0.475": ["v.is_first_person ? 0 : -0.128", "v.is_first_person ? 0 : 0.141", "v.is_first_person ? 0 : 1.228"],
+						"0.5042": ["v.is_first_person ? 0 : -0.083", "v.is_first_person ? 0 : 0.076", "v.is_first_person ? 0 : 0.659"],
+						"0.5208": ["v.is_first_person ? 0 : -0.049", "v.is_first_person ? 0 : 0.042", "v.is_first_person ? 0 : 0.361"],
+						"0.5292": ["v.is_first_person ? 0 : -0.032", "v.is_first_person ? 0 : 0.027", "v.is_first_person ? 0 : 0.229"],
+						"0.5375": ["v.is_first_person ? 0 : -0.017", "v.is_first_person ? 0 : 0.014", "v.is_first_person ? 0 : 0.116"],
+						"0.55": ["v.is_first_person ? 0 : 0.002", "v.is_first_person ? 0 : -0.001", "v.is_first_person ? 0 : -0.01"],
 						"1.2": ["v.is_first_person ? 0 : 0.001", 0, "v.is_first_person ? 0 : -0.004"]
 					}
 				},
 				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.02": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+						"0.02": [0, 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, "v.is_first_person ? 0.04*(v.is_aiming ? 0.75 : 1)*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.04*(v.is_aiming ? 0.75 : 1)*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.02": [0, "v.is_first_person ? 1.9053*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 30))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*1.9053*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 30))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"rightItem": {
@@ -1901,11 +1958,11 @@
 				"firearm": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.01": ["(v.recoil < 70 ? 70 : v.recoil)/-30*(math.pow(((q.anim_time-0.8 > 0 ? 0 : q.anim_time-0.8)/-0.8),4))", 0, 0]
+						"0.02": ["-2.5981*(v.shot_aimed ? 0.75 : 1)*(1 + 0.008*math.max(0, v.recoil - 30))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)", 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.01": [0, "-0.003*(v.recoil < 70 ? 70 : v.recoil)*(math.pow(((q.anim_time-0.8 > 0 ? 0 : q.anim_time-0.8)/-0.8),8))", "0.0003*(v.recoil < 70 ? 70 : v.recoil)*(math.pow(((q.anim_time-0.8 > 0 ? 0 : q.anim_time-0.8)/-0.8),8))"]
+						"0.02": [0, "-0.09*2.5981*(v.shot_aimed ? 0.75 : 1)*(1 + 0.008*math.max(0, v.recoil - 30))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)", "0.045*2.5981*(v.shot_aimed ? 0.75 : 1)*(1 + 0.008*math.max(0, v.recoil - 30))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"magazine_leftArm": {
@@ -2057,21 +2114,21 @@
 				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.02": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+						"0.02": [0, 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, "v.is_first_person ? 0.04*(v.is_aiming ? 0.75 : 1)*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0", "(!v.is_first_person) ? 0.04*(v.is_aiming ? 0.75 : 1)*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0"]
+						"0.02": [0, "v.is_first_person ? 1.9053*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 30))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4) : 0", "v.is_first_person ? 0 : 0.6*1.9053*(v.shot_aimed ? 0.75 : 1)*(1 + 0.012*math.max(0, v.recoil - 30))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				},
 				"firearm": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.01": ["(v.recoil < 70 ? 70 : v.recoil)/-30*(math.pow(((q.anim_time-0.8 > 0 ? 0 : q.anim_time-0.8)/-0.8),4))", 0, 0]
+						"0.02": ["-2.5981*(v.shot_aimed ? 0.75 : 1)*(1 + 0.008*math.max(0, v.recoil - 30))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)", 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.01": [0, "-0.003*(v.recoil < 70 ? 70 : v.recoil)*(math.pow(((q.anim_time-0.8 > 0 ? 0 : q.anim_time-0.8)/-0.8),8))", "0.0003*(v.recoil < 70 ? 70 : v.recoil)*(math.pow(((q.anim_time-0.8 > 0 ? 0 : q.anim_time-0.8)/-0.8),8))"]
+						"0.02": [0, "-0.09*2.5981*(v.shot_aimed ? 0.75 : 1)*(1 + 0.008*math.max(0, v.recoil - 30))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)", "0.045*2.5981*(v.shot_aimed ? 0.75 : 1)*(1 + 0.008*math.max(0, v.recoil - 30))*math.pow(math.max(0, 1 - q.anim_time/0.8), 4)"]
 					}
 				}
 			}
@@ -2407,11 +2464,11 @@
 				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.02": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+						"0.02": ["-0.8944*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 50))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))/(v.is_aiming ? 4 : 1) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))/(v.is_aiming ? 4 : 1) : 0"]
+						"0.02": [0, "v.is_first_person ? 3.3541*(v.shot_aimed ? 0.225 : 1)*(1 + 0.004*math.max(0, v.recoil - 50))*math.pow(math.max(0, 1 - q.anim_time/1), 4) : 0", "v.is_first_person ? 0 : 0.6*3.3541*(v.shot_aimed ? 0.225 : 1)*(1 + 0.004*math.max(0, v.recoil - 50))*math.pow(math.max(0, 1 - q.anim_time/1), 4)"]
 					}
 				},
 				"rightItem": {
@@ -2474,6 +2531,16 @@
 							"lerp_mode": "catmullrom"
 						},
 						"0.8": [0, 0, 0]
+					}
+				},
+				"firearm": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.02": [0, 0, 0]
+					},
+					"position": {
+						"0.0": [0, 0, 0],
+						"0.02": [0, 0, 0]
 					}
 				}
 			}
@@ -2824,11 +2891,11 @@
 				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.02": ["-v.recoil/90*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+						"0.02": ["-0.8*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 40))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))/(v.is_aiming ? 4 : 1) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))/(v.is_aiming ? 4 : 1) : 0"]
+						"0.02": [0, "v.is_first_person ? 3*(v.shot_aimed ? 0.225 : 1)*(1 + 0.004*math.max(0, v.recoil - 40))*math.pow(math.max(0, 1 - q.anim_time/1), 4) : 0", "v.is_first_person ? 0 : 0.6*3*(v.shot_aimed ? 0.225 : 1)*(1 + 0.004*math.max(0, v.recoil - 40))*math.pow(math.max(0, 1 - q.anim_time/1), 4)"]
 					}
 				},
 				"rightItem": {
@@ -2894,6 +2961,16 @@
 							"lerp_mode": "catmullrom"
 						},
 						"0.6": [0, 0, 0]
+					}
+				},
+				"firearm": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.02": [0, 0, 0]
+					},
+					"position": {
+						"0.0": [0, 0, 0],
+						"0.02": [0, 0, 0]
 					}
 				}
 			}
@@ -2982,11 +3059,21 @@
 				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.02": ["-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+						"0.02": ["-0.8944*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 50))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))/(v.is_aiming ? 4 : 1) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))/(v.is_aiming ? 4 : 1) : 0"]
+						"0.02": [0, "v.is_first_person ? 3.3541*(v.shot_aimed ? 0.225 : 1)*(1 + 0.004*math.max(0, v.recoil - 50))*math.pow(math.max(0, 1 - q.anim_time/1), 4) : 0", "v.is_first_person ? 0 : 0.6*3.3541*(v.shot_aimed ? 0.225 : 1)*(1 + 0.004*math.max(0, v.recoil - 50))*math.pow(math.max(0, 1 - q.anim_time/1), 4)"]
+					}
+				},
+				"firearm": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.02": [0, 0, 0]
+					},
+					"position": {
+						"0.0": [0, 0, 0],
+						"0.02": [0, 0, 0]
 					}
 				}
 			}
@@ -3081,11 +3168,21 @@
 				"recoil_pivot": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"0.02": ["-v.recoil/90*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))", 0, 0]
+						"0.02": ["-0.8*(v.shot_aimed ? 0.75 : 1)*(1 + 0.015*math.max(0, v.recoil - 40))*math.pow(math.max(0, 1 - q.anim_time/1.5), 4)", 0, 0]
 					},
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.02": [0, "v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))/(v.is_aiming ? 4 : 1) : 0", "(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))/(v.is_aiming ? 4 : 1) : 0"]
+						"0.02": [0, "v.is_first_person ? 3*(v.shot_aimed ? 0.225 : 1)*(1 + 0.004*math.max(0, v.recoil - 40))*math.pow(math.max(0, 1 - q.anim_time/1), 4) : 0", "v.is_first_person ? 0 : 0.6*3*(v.shot_aimed ? 0.225 : 1)*(1 + 0.004*math.max(0, v.recoil - 40))*math.pow(math.max(0, 1 - q.anim_time/1), 4)"]
+					}
+				},
+				"firearm": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.02": [0, 0, 0]
+					},
+					"position": {
+						"0.0": [0, 0, 0],
+						"0.02": [0, 0, 0]
 					}
 				}
 			}

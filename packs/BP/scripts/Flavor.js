@@ -7,6 +7,7 @@ import { FidgetNames, FlavorList, FlavorNames } from './3Lists/FlavorList.js';
 /**
  * Animations that are only for show: inspecting the gun, checking an empty one, and small movements while standing still.
  * They never hold the player up. Shooting, aiming, reloading, sprinting or switching the item ends them at once.
+ * Only the reactions to an empty gun go on while aiming: a flinch plays on top of the aim, and the look into the chamber takes the gun out of it until it is over.
  * The client leaves them by itself in that case (controller.animation.firearms), here only the sounds have to stop.
  *
  * Their lengths and sounds are in 3Lists/FlavorList.js, which tools/anchor_animations writes.
@@ -19,6 +20,7 @@ const idleTime = [110, 300];   //ticks of standing still before the next small m
 const idleInspectAfter = 3;    //this many small movements at least before a whole inspect
 const idleInspectChance = 0.4;
 const flinches = 2;              //so many times the player only flinches when an empty gun doesn't fire. After that they look into the chamber
+const whileAiming = ["flinch", "check"];
 const soundRange = 12;
 const soundVolume = 0.7;
 
@@ -31,15 +33,25 @@ const idle = new Map();
 
 /**
  * @param {Player} player
+ * @param {string} [name] - what is about to play or plays, one of FlavorNames
  * @returns {boolean} - true if the player does something more important than looking at the gun
  */
-function isBusy(player) {
+function isBusy(player, name = "") {
     const animation = Global.PlayerDynamicProperties.animation;
     return Boolean(player.isSprinting ||
         player.getDynamicProperty(animation.is_reloading) ||
         player.getDynamicProperty(Global.PlayerDynamicProperties.script.isEquipping) ||
         player.getDynamicProperty(animation.is_shooting) ||
-        player.getDynamicProperty(animation.is_aiming));
+        (player.getDynamicProperty(animation.is_aiming) && !whileAiming.includes(name)));
+}
+
+/**
+ * @param {Player} player
+ * @returns {boolean} - true while the player looks into an empty gun and can't aim
+ */
+function keepsFromAiming(player) {
+    const flavor = playing.get(player.id);
+    return flavor !== undefined && flavor.name === "check" && !flavor.done;
 }
 
 /**
@@ -48,7 +60,7 @@ function isBusy(player) {
  * @returns {boolean} - true if it was started
  */
 function playFlavor(player, name) {
-    if(playing.has(player.id) || isBusy(player) || !FirearmUtil.isHoldingFirearm(player)) { return false; }
+    if(playing.has(player.id) || isBusy(player, name) || !FirearmUtil.isHoldingFirearm(player)) { return false; }
     const flavor = FlavorList[ItemUtil.getSelectedItemTypeId(player) ?? ""]?.[name];
     if(flavor === undefined) { return false; }
     player.setProperty(flavorProperty, FlavorNames.indexOf(name) + 1);
@@ -96,7 +108,7 @@ function tryCheckEmpty(player) {
  * @param {Player} player
  */
 function reactToEmpty(player) {
-    if(isBusy(player)) { return; }
+    if(isBusy(player, "flinch")) { return; }
     const last = isSameGun(player) ? flinched.get(player.id) : undefined;
     const state = last ?? { slot: player.selectedSlotIndex, typeId: ItemUtil.getSelectedItemTypeId(player), pulls: 0, count: 0 };
     state.pulls++;
@@ -130,7 +142,7 @@ function isMagazineFull(player) {
     return ammoCount === magazine?.maxAmmo;
 }
 
-export { inspect, isMagazineFull, tryCheckEmpty };
+export { inspect, isMagazineFull, keepsFromAiming, tryCheckEmpty };
 
 
 //Ends what is being played. Only looks at players who play something.
@@ -145,7 +157,7 @@ system.runInterval(() => {
         }
         const player = world.getEntity(playerId);
         if(!(player instanceof Player)) { playing.delete(playerId); continue; }
-        const interrupted = isBusy(player) || player.selectedSlotIndex !== flavor.slot || !FirearmUtil.isHoldingFirearm(player);
+        const interrupted = isBusy(player, flavor.name) || player.selectedSlotIndex !== flavor.slot || !FirearmUtil.isHoldingFirearm(player);
         if(interrupted) { flavor.next = undefined; }
         if(!interrupted && (flavor.next === undefined || flavor.name === "flinch") && system.currentTick < flavor.end) { continue; }
         if(interrupted || flavor.next !== undefined) { flavor.soundIds.forEach(id => system.clearRun(id)); }

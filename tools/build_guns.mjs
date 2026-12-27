@@ -13,12 +13,14 @@ import { spawnSync } from 'node:child_process';
 import { ROOT, BP, RP, SCOPES, loadGuns, autoRpmOf, SPRAY_POOL_SIZE } from './guns/load.mjs';
 import { droppedScale, groundModel } from './guns/size.mjs';
 import { loreOf } from './guns/stats.mjs';
+import { recoilBones } from './guns/recoil.mjs';
+import { outline, savePicture } from './guns/pictures.mjs';
 import { openStage, settingsOf } from './anchor_animations/lib/settings.mjs';
 import { geometryFile } from './anchor_animations/lib/guns.mjs';
 import { clipsOf, shootArms } from './anchor_animations/lib/build.mjs';
 import { extraClips, FLAVORS, SHARED_FLAVORS } from './anchor_animations/lib/extras.mjs';
 import { reloadClips, NEEDS_SPARE } from './anchor_animations/lib/timelines.mjs';
-import { save, saveGun, hookUp, patchShoot, saveFlavors, saveReloads, shortName, SHOOT } from './anchor_animations/lib/write.mjs';
+import { save, saveGun, hookUp, patchShoot, saveFlavors, saveReloads, shortName, perGun, SHOOT } from './anchor_animations/lib/write.mjs';
 import { parseJson, formatJson } from './anchor_animations/lib/json.mjs';
 
 const args = process.argv.slice(2);
@@ -67,6 +69,8 @@ function syncItemsAndBlocks() {
 						replace_block_item: true,
 						use_on: ['yes:null_block'],
 					},
+					// A picture in every inventory. The game would also show it in the hand and on the ground, see syncDroppedFirearms().
+					'minecraft:icon': `firearm_${g.id}`,
 					'minecraft:hand_equipped': true,
 					'minecraft:max_stack_size': 1,
 					'minecraft:allow_off_hand': false,
@@ -679,28 +683,7 @@ function ensureShootAnimations() {
 				{ effect: 'muzzle_flash', locator: `${g.id}_muzzle`, pre_effect_script: "v.flash_size = q.property('yes:is_aiming') ? 0.35 : 1;" },
 			],
 		},
-		bones: {
-			recoil_pivot: {
-				rotation: {
-					'0.0': [0, 0, 0],
-					'0.02': ['-v.recoil/70*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),4))', 0, 0],
-				},
-				position: {
-					'0.0': [0, 0, 0],
-					'0.02': [
-						0,
-						'v.is_first_person ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0',
-						'(!v.is_first_person) ? 0.02*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8)) : 0',
-					],
-				},
-			},
-			firearm: {
-				position: {
-					'0.0': [0, 0, 0],
-					'0.02': [0, 0, '0.002*(v.recoil < 40 ? 40 : v.recoil)*(math.pow(((q.anim_time-1.5 > 0 ? 0 : q.anim_time-1.5)/-1.5),8))'],
-				},
-			},
-		},
+		bones: {},
 	});
 
 	// The shot clips carry no sounds and no particles: they play from the clips right after each, as long as the shot clip
@@ -713,6 +696,7 @@ function ensureShootAnimations() {
 			data.animations[key] ??= makeDefaultShoot(g, !name.endsWith('_out_of_ammo'));
 			const [sound, soundFp] = soundClips(name), withAmmo = name.endsWith('_with_ammo');
 			const { sound_effects, particle_effects = data.animations['animation.' + sound]?.particle_effects, ...rest } = data.animations[key];
+			rest.bones = { ...rest.bones, ...recoilBones(g) }; // the rest of the bones are the moving parts, made by hand
 			data.animations[key] = rest;
 			particles.set(key, particle_effects);
 			const timing = { animation_length: rest.animation_length ?? 1.5, ...(rest.anim_time_update ? { anim_time_update: rest.anim_time_update } : {}) };
@@ -801,12 +785,13 @@ function syncShootController() {
 }
 
 // ---------------- 10c. RP sounds/shoot/<id>_(spray_v<n>|end_<k>).ogg (tools/build_shoot_audio.py, only what is missing or stale) ----------------
-function runShootAudio(args) {
-	const argv = [path.join(ROOT, 'tools/build_shoot_audio.py'), ...args];
+const runShootAudio = args => runPython('tools/build_shoot_audio.py', args);
+function runPython(script, args) {
+	const argv = [path.join(ROOT, script), ...args];
 	const run = exe => spawnSync(exe, argv, { cwd: ROOT, encoding: 'utf8' });
 	let result = run('python');
 	if (result.error?.code === 'ENOENT') result = run('python3');
-	if (result.error) throw new Error(`Could not run tools/build_shoot_audio.py: ${result.error.message}`);
+	if (result.error) throw new Error(`Could not run ${script}: ${result.error.message}`);
 	return result;
 }
 
@@ -1034,6 +1019,104 @@ function syncDroppedSize() {
 	return count;
 }
 
+// ---------------- 14. The pictures of the guns: icon, outline beside the ammo count, and what shows the 3D model where the icon would be ----------------
+function syncItemTextures() {
+	const file = path.join(RP, 'textures/item_texture.json');
+	const data = parseJson(fs.readFileSync(file, 'utf8'));
+	for (const g of guns) data.texture_data[`firearm_${g.id}`] = { textures: g.textures.ui };
+	return writeChecked(file, JSON.stringify(data, null, 4) + '\n');
+}
+
+function syncOutlines() {
+	let count = 0;
+	for (const g of guns) {
+		const file = path.join(RP, `textures/ui/sa_gun_${g.id}.png`);
+		if (!savePicture(file, outline(g.id), { check })) continue;
+		if (check) outOfSync.push(path.relative(ROOT, file));
+		count++;
+	}
+	return count;
+}
+
+// The layout of the display beside the hotbar has one element for each gun.
+function syncAmmoHud() {
+	const result = runPython('tools/build_ammo_hud.py', check ? ['--check'] : []);
+	if (result.status !== 0 && !check) throw new Error(`tools/build_ammo_hud.py failed:\n${result.stderr || result.stdout}`);
+	if (result.status !== 0) outOfSync.push(`the ammo display (tools/build_ammo_hud.py): ${(result.stdout || result.stderr).trim().replace(/\s*\n\s*/g, ', ')}`);
+	return result.stdout.includes('updated');
+}
+
+// A dropped gun is an entity (packs/BP/scripts/DroppedFirearms.js) that turns and floats like any item, as big and as high as the block model used to.
+// Its number in yes:gun is its place in packs/data/guns/_order.json, from 0.
+function syncDroppedFirearms() {
+	let count = 0;
+	const sizes = guns.map(g => droppedScale(g.id));
+	const pivots = guns.map(g => readGround(g.id).bones.find(b => b.name === 'weapon_root').pivot);
+	const GROUND = 1, WAVE = 1.6;	// in pixels of the world: the lowest it floats above the ground, and half of how far up and down it goes
+	const sum = values => perGun(values.map(v => +v.toFixed(4)));
+	const entity = {
+		format_version: '1.10.0',
+		'minecraft:client_entity': {
+			description: {
+				identifier: 'yes:dropped_firearm',
+				materials: { default: 'entity_alphatest' },
+				textures: Object.fromEntries(guns.map(g => [g.id, g.textures.ground])),
+				geometry: Object.fromEntries(guns.map(g => [g.id, `geometry.weeweejuice.${g.id}_ground`])),
+				animations: { float: 'animation.dropped_firearm.float' },
+				scripts: {
+					initialize: ['v.start = math.random(0, 360);', 'v.firearm_size = 1;'],
+					pre_animation: [
+						`v.firearm_index = q.property('yes:gun') + 1;`,
+						`v.firearm_size = ${sum(sizes.map(s => s.scale))};`,
+						`v.pivot_x = ${sum(pivots.map(p => p[0]))};`,
+						`v.pivot_z = ${sum(pivots.map(p => p[2]))};`,
+						'v.turn = v.start + q.life_time * 57.3;',
+						`v.height = (${GROUND} + ${WAVE} * (1 + math.sin(v.start + q.life_time * 114.6))) / v.firearm_size - (${sum(sizes.map(s => s.bottom))});`,
+					],
+					scale: 'v.firearm_size',
+					animate: ['float'],
+				},
+				render_controllers: ['controller.render.dropped_firearm'],
+			},
+		},
+	};
+	if (writeChecked(path.join(RP, 'entity/dropped_firearm.json'), JSON.stringify(entity, null, '\t') + '\n')) count++;
+	const pick = (kind, name) => ({ [`Array.${name}`]: guns.map(g => `${kind}.${g.id}`) });
+	const controllers = {
+		format_version: '1.8.0',
+		render_controllers: {
+			'controller.render.dropped_firearm': {
+				arrays: { textures: pick('Texture', 'textures'), geometries: pick('Geometry', 'geometries') },
+				geometry: "Array.geometries[q.property('yes:gun')]",
+				textures: ["Array.textures[q.property('yes:gun')]"],
+				materials: [{ '*': 'Material.default' }],
+			},
+		},
+	};
+	if (writeChecked(path.join(RP, 'render_controllers/firearms/controller.render.dropped_firearm.json'), JSON.stringify(controllers, null, '\t') + '\n')) count++;
+	// The player's own model draws the held gun, so here is nothing to draw, but without an attachable the game would put the icon in the hand.
+	// An armor stand or a mob gets the dropped model, laid into the hand of a straight arm.
+	for (const g of guns) {
+		const attachable = {
+			format_version: '1.10.0',
+			'minecraft:attachable': {
+				description: {
+					identifier: g.itemTypeId,
+					materials: { default: 'entity_alphatest' },
+					textures: { default: g.textures.ground },
+					geometry: { default: `geometry.weeweejuice.${g.id}_ground` },
+					animations: { hold: 'animation.dropped_firearm.in_hand' },
+					scripts: { pre_animation: [`v.firearm_size = ${droppedScale(g.id).scale};`], animate: ['hold'] },
+					render_controllers: [{ 'controller.render.item_default': "q.owner_identifier != 'minecraft:player'" }],
+				},
+			},
+		};
+		if (writeChecked(path.join(RP, `attachables/firearms/${g.id}.json`), JSON.stringify(attachable, null, '\t') + '\n')) count++;
+	}
+	return count;
+}
+const readGround = gun => parseJson(fs.readFileSync(groundModel(gun), 'utf8'))['minecraft:geometry'][0];
+
 // ---------------- Run pipeline ----------------
 const itemBlockCount = syncItemsAndBlocks();
 const catalogChanged = syncItemCatalog();
@@ -1051,6 +1134,10 @@ const sprayEndsChanged = syncSprayEndList();
 const audioChanged = syncShootAudio();
 const testChanged = syncTestManifest();
 const droppedChanged = syncDroppedSize();
+const iconsChanged = syncItemTextures();
+const outlinesChanged = syncOutlines();
+const hudChanged = syncAmmoHud();
+const droppedFirearmsChanged = syncDroppedFirearms();
 const spareChanged = syncSpareMagazines();
 const animChanged = noAnim ? 0 : syncAnchorAnimations();
 
@@ -1080,6 +1167,10 @@ if (check) {
 		audioChanged && 'spray/end audio',
 		testChanged && 'generated_guns.js',
 		droppedChanged && `${droppedChanged} models of dropped guns`,
+		iconsChanged && 'item_texture.json',
+		outlinesChanged && `${outlinesChanged} outlines`,
+		hudChanged && 'hud_screen.json',
+		droppedFirearmsChanged && `${droppedFirearmsChanged} files of dropped guns`,
 		spareChanged && `spare magazine in ${spareChanged} models`,
 		animChanged && `${animChanged} gun animation pack(s)`,
 	].filter(Boolean);

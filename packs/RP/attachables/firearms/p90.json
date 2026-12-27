@@ -1,0 +1,33 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:attachable": {
+		"description": {
+			"identifier": "yes:p90",
+			"materials": {
+				"default": "entity_alphatest"
+			},
+			"textures": {
+				"default": "textures/entity/p90_texture"
+			},
+			"geometry": {
+				"default": "geometry.weeweejuice.p90_ground"
+			},
+			"animations": {
+				"hold": "animation.dropped_firearm.in_hand"
+			},
+			"scripts": {
+				"pre_animation": [
+					"v.firearm_size = 1.989;"
+				],
+				"animate": [
+					"hold"
+				]
+			},
+			"render_controllers": [
+				{
+					"controller.render.item_default": "q.owner_identifier != 'minecraft:player'"
+				}
+			]
+		}
+	}
+}

@@ -13,6 +13,7 @@ const excludedFamilies = [
  */
 const excludedTypes = [
     "minecraft:item", 
+    "yes:dropped_firearm", 
     "minecraft:snowball", 
     "minecraft:arrow", 
     "minecraft:tnt", 

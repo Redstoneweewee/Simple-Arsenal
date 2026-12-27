@@ -1,0 +1,41 @@
+{
+	"format_version": "1.21.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "yes:dropped_firearm",
+			"is_spawnable": false,
+			"is_summonable": true,
+			"properties": {
+				"yes:gun": { "type": "int", "range": [0, 63], "default": 0, "client_sync": true },
+				"yes:optic": { "type": "int", "range": [0, 52], "default": 0, "client_sync": true },
+				"yes:barrel": { "type": "int", "range": [0, 52], "default": 0, "client_sync": true },
+				"yes:under1": { "type": "int", "range": [0, 52], "default": 0, "client_sync": true },
+				"yes:under2": { "type": "int", "range": [0, 52], "default": 0, "client_sync": true },
+				"yes:side1": { "type": "int", "range": [0, 52], "default": 0, "client_sync": true },
+				"yes:side2": { "type": "int", "range": [0, 52], "default": 0, "client_sync": true },
+				"yes:stock": { "type": "int", "range": [0, 52], "default": 0, "client_sync": true }
+			}
+		},
+		"components": {
+			"minecraft:type_family": { "family": ["inanimate", "weeweejuice", "dropped_firearm"] },
+			"minecraft:collision_box": { "width": 0.25, "height": 0.25 },
+			"minecraft:custom_hit_test": { "hitboxes": [{ "width": 0, "height": 0, "pivot": [0, -100, 0] }] },
+			"minecraft:physics": {},
+			"minecraft:buoyant": { "apply_gravity": true, "base_buoyancy": 1, "big_wave_probability": 0, "big_wave_speed": 0, "drag_down_on_buoyancy_removed": 0, "liquid_blocks": ["minecraft:water", "minecraft:flowing_water"], "simulate_waves": false },
+			"minecraft:pushable": { "is_pushable": false, "is_pushable_by_piston": true },
+			"minecraft:knockback_resistance": { "value": 1 },
+			"minecraft:fire_immune": {},
+			"minecraft:breathable": { "breathes_air": true, "breathes_water": true, "breathes_lava": true, "breathes_solids": true },
+			"minecraft:health": { "value": 1, "max": 1 },
+			"minecraft:damage_sensor": {
+				"triggers": [
+					{ "cause": "void", "deals_damage": true },
+					{ "cause": "all", "deals_damage": false }
+				]
+			},
+			"minecraft:persistent": {},
+			"minecraft:conditional_bandwidth_optimization": {},
+			"minecraft:inventory": { "container_type": "inventory", "inventory_size": 1, "can_be_siphoned_from": true, "private": true }
+		}
+	}
+}

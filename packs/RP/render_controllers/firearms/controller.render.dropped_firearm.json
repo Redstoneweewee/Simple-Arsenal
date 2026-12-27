@@ -1,0 +1,48 @@
+{
+	"format_version": "1.8.0",
+	"render_controllers": {
+		"controller.render.dropped_firearm": {
+			"arrays": {
+				"textures": {
+					"Array.textures": [
+						"Texture.ak47",
+						"Texture.akm",
+						"Texture.m4a1",
+						"Texture.ar15",
+						"Texture.hk417",
+						"Texture.mk13",
+						"Texture.awm",
+						"Texture.p90",
+						"Texture.ump45",
+						"Texture.desert_eagle",
+						"Texture.remington870"
+					]
+				},
+				"geometries": {
+					"Array.geometries": [
+						"Geometry.ak47",
+						"Geometry.akm",
+						"Geometry.m4a1",
+						"Geometry.ar15",
+						"Geometry.hk417",
+						"Geometry.mk13",
+						"Geometry.awm",
+						"Geometry.p90",
+						"Geometry.ump45",
+						"Geometry.desert_eagle",
+						"Geometry.remington870"
+					]
+				}
+			},
+			"geometry": "Array.geometries[q.property('yes:gun')]",
+			"textures": [
+				"Array.textures[q.property('yes:gun')]"
+			],
+			"materials": [
+				{
+					"*": "Material.default"
+				}
+			]
+		}
+	}
+}

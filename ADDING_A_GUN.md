@@ -14,7 +14,7 @@ Starting from a finished gun model that wasn't made for this pack? [CONVERTING_A
    - `packs/RP/models/blocks/ground/firearm/geometry.weeweejuice.<gun>_ground.json` (with a `ground` display transform; its size is set for you)
 3. **Textures & sound**:
    - `packs/RP/textures/entity/<gun>_texture.png`
-   - `packs/RP/textures/scripting_ui/firearms/<gun>.png` (workbench icon)
+   - `packs/RP/textures/scripting_ui/firearms/<gun>.png` (the icon in inventories and at the workbench, square)
    - Add `"firearm.<gun>_shoot"` to `packs/RP/sounds/sound_definitions.json`.
 
 ## 2. Create one gun definition
@@ -68,9 +68,25 @@ Class defaults (`ar`, `ak`, `smg`, `bolt`, `p90`, `pistol`, `shotgun`) automatic
 
 `"reloadAnimation"` is the name of the animation that swaps the magazine: `normal`, `tactical`, `knock_away` or `fling` for a magazine from below, `normal`, `tactical` or `throw` for the P90, only `normal` for pistols and single shells. Left out, the class decides (`ar` fling, `ak` knock_away, `smg` knock_away, `bolt` tactical, `p90` normal). See [Reloads](tools/anchor_animations/README.md#reloads).
 
+### How it kicks
+
+`recoil.amountPerShot` decides how strongly the gun moves when it fires, the class decides how: a pistol turns up in the hand, a `bolt` rifle is pushed far back into the shoulder, the others do a bit of both. The class values are `recoilMotion` in `tools/guns/load.mjs`, what each one means is at the top of `tools/guns/recoil.mjs`. To change single values for one gun, add for example `"motion": { "back": 2 }` inside `"recoil"`. The recoil in `animation.shoot.json` (bones `recoil_pivot` and `firearm`) is written by `build_guns.mjs`; the bolts, hammers and hands in there are still made by hand.
+
 ### How big the gun is
 
 `"realLength"` is the length of the real gun in millimetres, with the stock out. It doesn't matter how big the model was drawn: the held gun and the dropped item are both scaled to `realLength` × `BODY_SCALE`. `BODY_SCALE` in `tools/guns/size.mjs` is one number for all guns (1.95, because the Minecraft player is 1.95 times as wide as a person). Change it there and run `node tools/build_guns.mjs` to make every gun bigger or smaller; hands, sights and reloads follow.
+
+### Icon, dropped gun, outline
+
+- The **icon** is a picture. An attachable (`packs/RP/attachables/firearms/<gun>.json`) keeps that picture out of the hand, and shows the dropped model for armor stands and mobs.
+- A **dropped gun** is an entity of our own, `yes:dropped_firearm`, that carries the item, because the game would show the flat picture on the ground. `packs/BP/scripts/DroppedFirearms.js` swaps it in and does the picking up.
+- The **outline** beside the ammo count is drawn from the dropped model by `tools/guns/pictures.mjs`.
+
+An **attachment** (there are none yet) shows on the last two when these are there:
+
+1. The gun item's dynamic property `attachments`, one character per slot (`packs/BP/scripts/Attachments.js`): `.a.....` is the first attachment of the barrel slot and nothing else.
+2. For the dropped gun: a render controller in `syncDroppedFirearms()` in `tools/build_guns.mjs`, shown while `q.property('yes:barrel') == 1`. Its model needs the gun's `weapon_root` bone, with the same pivot and rotation, to float and turn along.
+3. For the outline: a picture `packs/RP/textures/ui/sa_gun_<gun>_barrel_a.png`, made with `outline(gun, { model, texture })`. `build_ammo_hud.py` finds it by its name.
 
 ## 3. Generate everything
 
@@ -99,6 +115,7 @@ python -I tests/harness/bds.py test    # run headless BDS GameTests
 - `packs/RP/entity/player.entity.json` (gun textures, geometries, scope tags, `v.firearm_index`, `v.firearm_size`, `v.locks_slide_open`, gun animations & render controllers)
 - `packs/RP/animation_controllers/controller.animation.firearms.json` & `controller.animation.firearm_layers.json`
 - `packs/RP/animations/firearm/generated.<gun>.json` (and new gun entries / bolt-pump arms in `animation.shoot.json`)
+- `attachables/firearms/*`, `entity/dropped_firearm.json`, `controller.render.dropped_firearm.json`, `textures/ui/sa_gun_*.png`, the `firearm_*` lines in `item_texture.json` and `ui/hud_screen.json`
 - the `ground` display transform in `packs/RP/models/blocks/ground/firearm/*_ground.json` and `.bbmodel` (size and height of the dropped gun)
 - `tests/gametest_bp/scripts/generated_guns.js`
 

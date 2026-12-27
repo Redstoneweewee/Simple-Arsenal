@@ -1,0 +1,20 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.dropped_firearm.float": {
+			"loop": true,
+			"bones": {
+				"weapon_root": {
+					"rotation": [0, "v.turn", 0],
+					"position": ["v.pivot_x * (math.cos(v.turn) - 1) + v.pivot_z * math.sin(v.turn)", "v.height", "-v.pivot_x * math.sin(v.turn) + v.pivot_z * (math.cos(v.turn) - 1)"]
+				}
+			}
+		},
+		"animation.dropped_firearm.in_hand": {
+			"loop": true,
+			"bones": {
+				"weapon_root": { "rotation": [0, 0, 0], "position": [-6, 11, -2], "scale": "v.firearm_size" }
+			}
+		}
+	}
+}

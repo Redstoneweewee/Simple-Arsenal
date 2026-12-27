@@ -25,6 +25,39 @@
         },
         "titanium_ingot": {
             "textures": "textures/items/titanium_ingot"
+        },
+        "firearm_ak47": {
+            "textures": "textures/scripting_ui/firearms/ak47"
+        },
+        "firearm_akm": {
+            "textures": "textures/scripting_ui/firearms/akm"
+        },
+        "firearm_m4a1": {
+            "textures": "textures/scripting_ui/firearms/m4a1"
+        },
+        "firearm_ar15": {
+            "textures": "textures/scripting_ui/firearms/ar15"
+        },
+        "firearm_hk417": {
+            "textures": "textures/scripting_ui/firearms/hk417"
+        },
+        "firearm_mk13": {
+            "textures": "textures/scripting_ui/firearms/mk13"
+        },
+        "firearm_awm": {
+            "textures": "textures/scripting_ui/firearms/awm"
+        },
+        "firearm_p90": {
+            "textures": "textures/scripting_ui/firearms/p90"
+        },
+        "firearm_ump45": {
+            "textures": "textures/scripting_ui/firearms/ump45"
+        },
+        "firearm_desert_eagle": {
+            "textures": "textures/scripting_ui/firearms/desert_eagle"
+        },
+        "firearm_remington870": {
+            "textures": "textures/scripting_ui/firearms/remington870"
         }
     }
 }
