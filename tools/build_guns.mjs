@@ -507,15 +507,26 @@ const shootClips = (g, i) => g.shoot.splitOutOfAmmo
 // Guns that can fire full auto, with their firearm_index - 1. Auto fire loops <id>_shoot_auto, letting go plays <id>_shoot_recover.
 const autoGuns = () => guns.map((g, i) => [g, i]).filter(([g]) => autoRpmOf(g) > 0);
 const autoClips = g => [`${g.id}_shoot_auto`, `${g.id}_shoot_recover`, `${g.id}_shoot_auto_effects`, `${g.id}_shoot_auto_effects_fp`, ...flashClips(`${g.id}_shoot_auto`)];
-// The flash of your own gun has two clips of its own, from the hip and aiming. A flash bound to the player lands where the muzzle is in the last view drawn, which in
-// Vibrant Visuals is the third person one of the shadow, so this one is not bound. Then it cannot ask the player whether they aim either: the shoot controller does.
+// The flash of your own gun has two clips of its own, from the hip and aiming. A particle bound to the player lands where the muzzle is in the last view drawn, which in
+// Vibrant Visuals is the third person one of the shadow, so those of your own gun are not bound. Then the flash cannot ask the player whether they aim: the shoot controller does.
+// It cannot follow the muzzle either, and the gun comes up, kicks and turns while it burns. So it is a row of flashes, each at the muzzle of its moment and gone when the next
+// one starts (muzzle_flash_own.particle.json). They get smaller and fade like the one flash everybody else sees (muzzle_flash.particle.json).
 // Ray tracing draws it several times bigger than the other graphics modes do. A particle cannot tell whose view it is in, so all of this is only in the first person clips.
+const OWN_FLASHES = [0, 0.02, 0.04, 0.06, 0.08], FLASH_LENGTH = 0.1;
+// From rest the gun first has to come up (hipfire_fast_transition_state): no flash before it is there.
+const GUN_IS_UP = 'v.shot_up_time >= 0.015';
 const flashClips = name => [`${name}_flash_fp`, `${name}_flash_fp_aim`];
-const RAY_TRACED_FLASH = " v.flash_size = v.flash_size * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1);";
 const pickEffects = (particle_effects, change) => Object.fromEntries(Object.entries(structuredClone(particle_effects)).map(([time, list]) => [time, [list].flat().flatMap(change)]).filter(([, list]) => list.length));
 const withoutFlash = particle_effects => pickEffects(particle_effects, p => p.effect === 'muzzle_flash' ? [] : [p]);
-const ownFlash = (particle_effects, aiming) => pickEffects(particle_effects, p => p.effect !== 'muzzle_flash' ? [] : [{ ...p, bind_to_actor: false,
-	pre_effect_script: (p.pre_effect_script ?? 'v.flash_size = 1;').replace(/(v\.flash_size = )[^;]+ \? ([\d.]+) : ([\d.]+);/, (_, start, aimed, hip) => `${start}${aiming ? aimed : hip};`) + RAY_TRACED_FLASH }]);
+const ownFlash = (particle_effects, aiming, length) => {
+	const flash = Object.values(particle_effects).flat().find(p => p.effect === 'muzzle_flash');
+	if (!flash) return {};
+	const [, aimed, hip] = flash.pre_effect_script?.match(/v\.flash_size = [^;]+ \? ([\d.]+) : ([\d.]+);/) ?? [0, 1, 1], size = aiming ? aimed : hip;
+	return Object.fromEntries(OWN_FLASHES.filter(time => time < length).map(time => {
+		const age = time / FLASH_LENGTH, script = `v.flash_size = ${+(size * (1 - 0.45 * age ** 2)).toFixed(3)} * (q.graphics_mode_is_any('raytraced') ? 0.18 : 1); v.flash_alpha = ${+(1 - age ** 3).toFixed(3)};`;
+		return [time.toFixed(time ? 2 : 1), [{ effect: 'muzzle_flash_own', locator: flash.locator, bind_to_actor: false, pre_effect_script: script }]];
+	}));
+};
 // Vibrant Visuals and ray tracing draw a player twice per frame, the second time for the shadow (see v.frame_dt in player.entity.json). Both views play
 // the clips, so whatever may only happen once per shot is limited to one of them: the shooter's own view, or from outside the one that moves the clock.
 const OWN_VIEW = 'v.is_first_person', OUTSIDE_VIEW = '!v.in_first_person && v.frame_dt > 0';
@@ -535,6 +546,8 @@ const SHOT_INITIALIZE = [
 	'v.shot_gun = 0.0;',
 	'v.shot_had_ammo = 1.0;',
 	'v.shot_aimed = 0.0;',
+	'v.shot_up_time = 0.0;',
+	'v.shot_up_now = 0.0;',
 ];
 const SHOT_CLOCK = [
 	"v.shot_fire_rate = !v.equip_live ? v.shot_fire_rate : q.property('yes:firearm_fire_rate');",
@@ -553,6 +566,9 @@ const SHOT_CLOCK = [
 	'v.shot_had_ammo = (v.stride_dt > 0 && v.shot_semi_fired) ? v.firearm_has_ammo : v.shot_had_ammo;',
 	// Kept until the next shot: raising or lowering the gun after a shot must not start the flash clip of the other pose.
 	'v.shot_aimed = (v.stride_dt > 0 && (v.shot_is_auto || v.shot_semi_fired)) ? v.is_aiming : v.shot_aimed;',
+	// For how long the gun has been coming up or up (v.shot_up_now, -1 while it rests low), and how long it was in the last frame: a flash starts where the muzzle was drawn last.
+	'v.shot_up_time = v.stride_dt == 0 ? v.shot_up_time : v.shot_up_now;',
+	'v.shot_up_now = v.stride_dt == 0 ? v.shot_up_now : (!v.is_aiming && v.is_not_shooting_increment >= 1) ? -1 : v.shot_up_now < 0 ? 0 : math.min(1, v.shot_up_now + v.stride_dt);',
 ];
 // Animations name sounds by the short names in "sound_effects" of player.entity.json.
 const soundEffect = soundId => soundId.replace(/^firearm\./, '');
@@ -713,7 +729,7 @@ function ensureShootAnimations() {
 
 	// The shot clips carry no sounds and no particles: they play from the clips right after each, as long as the shot clip
 	// (the shot states leave on q.any_animation_finished) and on the same clock. Edit the particles in the _sound clip, _sound_fp and the _flash_fp clips follow it.
-	const flashes = (name, timing, particle_effects) => Object.fromEntries(flashClips(name).map((clip, aiming) => ['animation.' + clip, { ...timing, particle_effects: ownFlash(particle_effects ?? {}, aiming) }]));
+	const flashes = (name, timing, particle_effects) => Object.fromEntries(flashClips(name).map((clip, aiming) => ['animation.' + clip, { ...timing, particle_effects: ownFlash(particle_effects ?? {}, aiming, timing.animation_length) }]));
 	const sounding = new Map(), particles = new Map();
 	for (const [i, g] of guns.entries()) {
 		for (const [name] of shootClips(g, i)) {
@@ -780,7 +796,7 @@ function ensureShootAnimations() {
 function syncShootController() {
 	const file = path.join(RP, 'animation_controllers/controller.animation.firearm_shoot.json');
 	// Each shot clip with its sounds: 2D for the shooter in first person, 3D for everybody else (and the shooter's own third person view).
-	const flashes = (name, when) => flashClips(name).map((clip, aiming) => ({ [clip]: `${when} && ${OWN_VIEW} && ${aiming ? '' : '!'}v.shot_aimed` }));
+	const flashes = (name, when) => flashClips(name).map((clip, aiming) => ({ [clip]: `${when} && ${OWN_VIEW} && ${GUN_IS_UP} && ${aiming ? '' : '!'}v.shot_aimed` }));
 	const animations = guns.flatMap((g, i) => shootClips(g, i).flatMap(([name, when]) => {
 		const [sound, soundFp] = soundClips(name);
 		return [{ [name]: when }, { [sound]: `${when} && ${OUTSIDE_VIEW}` }, { [soundFp]: `${when} && ${OWN_VIEW}` }, ...flashes(name, when)];
