@@ -29,10 +29,10 @@
 							"ak47_shoot_auto_effects_fp": "v.shot_gun == 1 && v.is_first_person"
 						},
 						{
-							"ak47_shoot_auto_flash_fp": "v.shot_gun == 1 && v.is_first_person && !v.shot_aimed"
+							"ak47_shoot_auto_flash_fp": "v.shot_gun == 1 && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"ak47_shoot_auto_flash_fp_aim": "v.shot_gun == 1 && v.is_first_person && v.shot_aimed"
+							"ak47_shoot_auto_flash_fp_aim": "v.shot_gun == 1 && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"akm_shoot_auto": "v.shot_gun == 2"
@@ -44,10 +44,10 @@
 							"akm_shoot_auto_effects_fp": "v.shot_gun == 2 && v.is_first_person"
 						},
 						{
-							"akm_shoot_auto_flash_fp": "v.shot_gun == 2 && v.is_first_person && !v.shot_aimed"
+							"akm_shoot_auto_flash_fp": "v.shot_gun == 2 && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"akm_shoot_auto_flash_fp_aim": "v.shot_gun == 2 && v.is_first_person && v.shot_aimed"
+							"akm_shoot_auto_flash_fp_aim": "v.shot_gun == 2 && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"m4a1_shoot_auto": "v.shot_gun == 3"
@@ -59,10 +59,10 @@
 							"m4a1_shoot_auto_effects_fp": "v.shot_gun == 3 && v.is_first_person"
 						},
 						{
-							"m4a1_shoot_auto_flash_fp": "v.shot_gun == 3 && v.is_first_person && !v.shot_aimed"
+							"m4a1_shoot_auto_flash_fp": "v.shot_gun == 3 && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"m4a1_shoot_auto_flash_fp_aim": "v.shot_gun == 3 && v.is_first_person && v.shot_aimed"
+							"m4a1_shoot_auto_flash_fp_aim": "v.shot_gun == 3 && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"hk417_shoot_auto": "v.shot_gun == 5"
@@ -74,10 +74,10 @@
 							"hk417_shoot_auto_effects_fp": "v.shot_gun == 5 && v.is_first_person"
 						},
 						{
-							"hk417_shoot_auto_flash_fp": "v.shot_gun == 5 && v.is_first_person && !v.shot_aimed"
+							"hk417_shoot_auto_flash_fp": "v.shot_gun == 5 && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"hk417_shoot_auto_flash_fp_aim": "v.shot_gun == 5 && v.is_first_person && v.shot_aimed"
+							"hk417_shoot_auto_flash_fp_aim": "v.shot_gun == 5 && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"p90_shoot_auto": "v.shot_gun == 8"
@@ -89,10 +89,10 @@
 							"p90_shoot_auto_effects_fp": "v.shot_gun == 8 && v.is_first_person"
 						},
 						{
-							"p90_shoot_auto_flash_fp": "v.shot_gun == 8 && v.is_first_person && !v.shot_aimed"
+							"p90_shoot_auto_flash_fp": "v.shot_gun == 8 && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"p90_shoot_auto_flash_fp_aim": "v.shot_gun == 8 && v.is_first_person && v.shot_aimed"
+							"p90_shoot_auto_flash_fp_aim": "v.shot_gun == 8 && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"ump45_shoot_auto": "v.shot_gun == 9"
@@ -104,10 +104,10 @@
 							"ump45_shoot_auto_effects_fp": "v.shot_gun == 9 && v.is_first_person"
 						},
 						{
-							"ump45_shoot_auto_flash_fp": "v.shot_gun == 9 && v.is_first_person && !v.shot_aimed"
+							"ump45_shoot_auto_flash_fp": "v.shot_gun == 9 && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"ump45_shoot_auto_flash_fp_aim": "v.shot_gun == 9 && v.is_first_person && v.shot_aimed"
+							"ump45_shoot_auto_flash_fp_aim": "v.shot_gun == 9 && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						}
 					],
 					"transitions": [
@@ -170,10 +170,10 @@
 							"ak47_shoot_sound_fp": "v.shot_gun == 1 && v.is_first_person"
 						},
 						{
-							"ak47_shoot_flash_fp": "v.shot_gun == 1 && v.is_first_person && !v.shot_aimed"
+							"ak47_shoot_flash_fp": "v.shot_gun == 1 && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"ak47_shoot_flash_fp_aim": "v.shot_gun == 1 && v.is_first_person && v.shot_aimed"
+							"ak47_shoot_flash_fp_aim": "v.shot_gun == 1 && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"akm_shoot": "v.shot_gun == 2"
@@ -185,10 +185,10 @@
 							"akm_shoot_sound_fp": "v.shot_gun == 2 && v.is_first_person"
 						},
 						{
-							"akm_shoot_flash_fp": "v.shot_gun == 2 && v.is_first_person && !v.shot_aimed"
+							"akm_shoot_flash_fp": "v.shot_gun == 2 && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"akm_shoot_flash_fp_aim": "v.shot_gun == 2 && v.is_first_person && v.shot_aimed"
+							"akm_shoot_flash_fp_aim": "v.shot_gun == 2 && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"m4a1_shoot": "v.shot_gun == 3"
@@ -200,10 +200,10 @@
 							"m4a1_shoot_sound_fp": "v.shot_gun == 3 && v.is_first_person"
 						},
 						{
-							"m4a1_shoot_flash_fp": "v.shot_gun == 3 && v.is_first_person && !v.shot_aimed"
+							"m4a1_shoot_flash_fp": "v.shot_gun == 3 && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"m4a1_shoot_flash_fp_aim": "v.shot_gun == 3 && v.is_first_person && v.shot_aimed"
+							"m4a1_shoot_flash_fp_aim": "v.shot_gun == 3 && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"ar15_shoot": "v.shot_gun == 4"
@@ -215,10 +215,10 @@
 							"ar15_shoot_sound_fp": "v.shot_gun == 4 && v.is_first_person"
 						},
 						{
-							"ar15_shoot_flash_fp": "v.shot_gun == 4 && v.is_first_person && !v.shot_aimed"
+							"ar15_shoot_flash_fp": "v.shot_gun == 4 && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"ar15_shoot_flash_fp_aim": "v.shot_gun == 4 && v.is_first_person && v.shot_aimed"
+							"ar15_shoot_flash_fp_aim": "v.shot_gun == 4 && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"hk417_shoot": "v.shot_gun == 5"
@@ -230,10 +230,10 @@
 							"hk417_shoot_sound_fp": "v.shot_gun == 5 && v.is_first_person"
 						},
 						{
-							"hk417_shoot_flash_fp": "v.shot_gun == 5 && v.is_first_person && !v.shot_aimed"
+							"hk417_shoot_flash_fp": "v.shot_gun == 5 && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"hk417_shoot_flash_fp_aim": "v.shot_gun == 5 && v.is_first_person && v.shot_aimed"
+							"hk417_shoot_flash_fp_aim": "v.shot_gun == 5 && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"mk13_shoot_with_ammo": "v.shot_gun == 6 && v.shot_had_ammo"
@@ -245,10 +245,10 @@
 							"mk13_shoot_with_ammo_sound_fp": "v.shot_gun == 6 && v.shot_had_ammo && v.is_first_person"
 						},
 						{
-							"mk13_shoot_with_ammo_flash_fp": "v.shot_gun == 6 && v.shot_had_ammo && v.is_first_person && !v.shot_aimed"
+							"mk13_shoot_with_ammo_flash_fp": "v.shot_gun == 6 && v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"mk13_shoot_with_ammo_flash_fp_aim": "v.shot_gun == 6 && v.shot_had_ammo && v.is_first_person && v.shot_aimed"
+							"mk13_shoot_with_ammo_flash_fp_aim": "v.shot_gun == 6 && v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"mk13_shoot_out_of_ammo": "v.shot_gun == 6 && !v.shot_had_ammo"
@@ -260,10 +260,10 @@
 							"mk13_shoot_out_of_ammo_sound_fp": "v.shot_gun == 6 && !v.shot_had_ammo && v.is_first_person"
 						},
 						{
-							"mk13_shoot_out_of_ammo_flash_fp": "v.shot_gun == 6 && !v.shot_had_ammo && v.is_first_person && !v.shot_aimed"
+							"mk13_shoot_out_of_ammo_flash_fp": "v.shot_gun == 6 && !v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"mk13_shoot_out_of_ammo_flash_fp_aim": "v.shot_gun == 6 && !v.shot_had_ammo && v.is_first_person && v.shot_aimed"
+							"mk13_shoot_out_of_ammo_flash_fp_aim": "v.shot_gun == 6 && !v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"awm_shoot_with_ammo": "v.shot_gun == 7 && v.shot_had_ammo"
@@ -275,10 +275,10 @@
 							"awm_shoot_with_ammo_sound_fp": "v.shot_gun == 7 && v.shot_had_ammo && v.is_first_person"
 						},
 						{
-							"awm_shoot_with_ammo_flash_fp": "v.shot_gun == 7 && v.shot_had_ammo && v.is_first_person && !v.shot_aimed"
+							"awm_shoot_with_ammo_flash_fp": "v.shot_gun == 7 && v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"awm_shoot_with_ammo_flash_fp_aim": "v.shot_gun == 7 && v.shot_had_ammo && v.is_first_person && v.shot_aimed"
+							"awm_shoot_with_ammo_flash_fp_aim": "v.shot_gun == 7 && v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"awm_shoot_out_of_ammo": "v.shot_gun == 7 && !v.shot_had_ammo"
@@ -290,10 +290,10 @@
 							"awm_shoot_out_of_ammo_sound_fp": "v.shot_gun == 7 && !v.shot_had_ammo && v.is_first_person"
 						},
 						{
-							"awm_shoot_out_of_ammo_flash_fp": "v.shot_gun == 7 && !v.shot_had_ammo && v.is_first_person && !v.shot_aimed"
+							"awm_shoot_out_of_ammo_flash_fp": "v.shot_gun == 7 && !v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"awm_shoot_out_of_ammo_flash_fp_aim": "v.shot_gun == 7 && !v.shot_had_ammo && v.is_first_person && v.shot_aimed"
+							"awm_shoot_out_of_ammo_flash_fp_aim": "v.shot_gun == 7 && !v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"p90_shoot": "v.shot_gun == 8"
@@ -305,10 +305,10 @@
 							"p90_shoot_sound_fp": "v.shot_gun == 8 && v.is_first_person"
 						},
 						{
-							"p90_shoot_flash_fp": "v.shot_gun == 8 && v.is_first_person && !v.shot_aimed"
+							"p90_shoot_flash_fp": "v.shot_gun == 8 && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"p90_shoot_flash_fp_aim": "v.shot_gun == 8 && v.is_first_person && v.shot_aimed"
+							"p90_shoot_flash_fp_aim": "v.shot_gun == 8 && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"ump45_shoot": "v.shot_gun == 9"
@@ -320,10 +320,10 @@
 							"ump45_shoot_sound_fp": "v.shot_gun == 9 && v.is_first_person"
 						},
 						{
-							"ump45_shoot_flash_fp": "v.shot_gun == 9 && v.is_first_person && !v.shot_aimed"
+							"ump45_shoot_flash_fp": "v.shot_gun == 9 && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"ump45_shoot_flash_fp_aim": "v.shot_gun == 9 && v.is_first_person && v.shot_aimed"
+							"ump45_shoot_flash_fp_aim": "v.shot_gun == 9 && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"desert_eagle_shoot_with_ammo": "v.shot_gun == 10 && v.shot_had_ammo"
@@ -335,10 +335,10 @@
 							"desert_eagle_shoot_with_ammo_sound_fp": "v.shot_gun == 10 && v.shot_had_ammo && v.is_first_person"
 						},
 						{
-							"desert_eagle_shoot_with_ammo_flash_fp": "v.shot_gun == 10 && v.shot_had_ammo && v.is_first_person && !v.shot_aimed"
+							"desert_eagle_shoot_with_ammo_flash_fp": "v.shot_gun == 10 && v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"desert_eagle_shoot_with_ammo_flash_fp_aim": "v.shot_gun == 10 && v.shot_had_ammo && v.is_first_person && v.shot_aimed"
+							"desert_eagle_shoot_with_ammo_flash_fp_aim": "v.shot_gun == 10 && v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"desert_eagle_shoot_out_of_ammo": "v.shot_gun == 10 && !v.shot_had_ammo"
@@ -350,10 +350,10 @@
 							"desert_eagle_shoot_out_of_ammo_sound_fp": "v.shot_gun == 10 && !v.shot_had_ammo && v.is_first_person"
 						},
 						{
-							"desert_eagle_shoot_out_of_ammo_flash_fp": "v.shot_gun == 10 && !v.shot_had_ammo && v.is_first_person && !v.shot_aimed"
+							"desert_eagle_shoot_out_of_ammo_flash_fp": "v.shot_gun == 10 && !v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"desert_eagle_shoot_out_of_ammo_flash_fp_aim": "v.shot_gun == 10 && !v.shot_had_ammo && v.is_first_person && v.shot_aimed"
+							"desert_eagle_shoot_out_of_ammo_flash_fp_aim": "v.shot_gun == 10 && !v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"remington870_shoot_with_ammo": "v.shot_gun == 11 && v.shot_had_ammo"
@@ -365,10 +365,10 @@
 							"remington870_shoot_with_ammo_sound_fp": "v.shot_gun == 11 && v.shot_had_ammo && v.is_first_person"
 						},
 						{
-							"remington870_shoot_with_ammo_flash_fp": "v.shot_gun == 11 && v.shot_had_ammo && v.is_first_person && !v.shot_aimed"
+							"remington870_shoot_with_ammo_flash_fp": "v.shot_gun == 11 && v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"remington870_shoot_with_ammo_flash_fp_aim": "v.shot_gun == 11 && v.shot_had_ammo && v.is_first_person && v.shot_aimed"
+							"remington870_shoot_with_ammo_flash_fp_aim": "v.shot_gun == 11 && v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"remington870_shoot_out_of_ammo": "v.shot_gun == 11 && !v.shot_had_ammo"
@@ -380,10 +380,10 @@
 							"remington870_shoot_out_of_ammo_sound_fp": "v.shot_gun == 11 && !v.shot_had_ammo && v.is_first_person"
 						},
 						{
-							"remington870_shoot_out_of_ammo_flash_fp": "v.shot_gun == 11 && !v.shot_had_ammo && v.is_first_person && !v.shot_aimed"
+							"remington870_shoot_out_of_ammo_flash_fp": "v.shot_gun == 11 && !v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"remington870_shoot_out_of_ammo_flash_fp_aim": "v.shot_gun == 11 && !v.shot_had_ammo && v.is_first_person && v.shot_aimed"
+							"remington870_shoot_out_of_ammo_flash_fp_aim": "v.shot_gun == 11 && !v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						}
 					],
 					"transitions": [
@@ -413,10 +413,10 @@
 							"ak47_shoot_sound_fp": "v.shot_gun == 1 && v.is_first_person"
 						},
 						{
-							"ak47_shoot_flash_fp": "v.shot_gun == 1 && v.is_first_person && !v.shot_aimed"
+							"ak47_shoot_flash_fp": "v.shot_gun == 1 && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"ak47_shoot_flash_fp_aim": "v.shot_gun == 1 && v.is_first_person && v.shot_aimed"
+							"ak47_shoot_flash_fp_aim": "v.shot_gun == 1 && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"akm_shoot": "v.shot_gun == 2"
@@ -428,10 +428,10 @@
 							"akm_shoot_sound_fp": "v.shot_gun == 2 && v.is_first_person"
 						},
 						{
-							"akm_shoot_flash_fp": "v.shot_gun == 2 && v.is_first_person && !v.shot_aimed"
+							"akm_shoot_flash_fp": "v.shot_gun == 2 && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"akm_shoot_flash_fp_aim": "v.shot_gun == 2 && v.is_first_person && v.shot_aimed"
+							"akm_shoot_flash_fp_aim": "v.shot_gun == 2 && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"m4a1_shoot": "v.shot_gun == 3"
@@ -443,10 +443,10 @@
 							"m4a1_shoot_sound_fp": "v.shot_gun == 3 && v.is_first_person"
 						},
 						{
-							"m4a1_shoot_flash_fp": "v.shot_gun == 3 && v.is_first_person && !v.shot_aimed"
+							"m4a1_shoot_flash_fp": "v.shot_gun == 3 && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"m4a1_shoot_flash_fp_aim": "v.shot_gun == 3 && v.is_first_person && v.shot_aimed"
+							"m4a1_shoot_flash_fp_aim": "v.shot_gun == 3 && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"ar15_shoot": "v.shot_gun == 4"
@@ -458,10 +458,10 @@
 							"ar15_shoot_sound_fp": "v.shot_gun == 4 && v.is_first_person"
 						},
 						{
-							"ar15_shoot_flash_fp": "v.shot_gun == 4 && v.is_first_person && !v.shot_aimed"
+							"ar15_shoot_flash_fp": "v.shot_gun == 4 && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"ar15_shoot_flash_fp_aim": "v.shot_gun == 4 && v.is_first_person && v.shot_aimed"
+							"ar15_shoot_flash_fp_aim": "v.shot_gun == 4 && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"hk417_shoot": "v.shot_gun == 5"
@@ -473,10 +473,10 @@
 							"hk417_shoot_sound_fp": "v.shot_gun == 5 && v.is_first_person"
 						},
 						{
-							"hk417_shoot_flash_fp": "v.shot_gun == 5 && v.is_first_person && !v.shot_aimed"
+							"hk417_shoot_flash_fp": "v.shot_gun == 5 && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"hk417_shoot_flash_fp_aim": "v.shot_gun == 5 && v.is_first_person && v.shot_aimed"
+							"hk417_shoot_flash_fp_aim": "v.shot_gun == 5 && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"mk13_shoot_with_ammo": "v.shot_gun == 6 && v.shot_had_ammo"
@@ -488,10 +488,10 @@
 							"mk13_shoot_with_ammo_sound_fp": "v.shot_gun == 6 && v.shot_had_ammo && v.is_first_person"
 						},
 						{
-							"mk13_shoot_with_ammo_flash_fp": "v.shot_gun == 6 && v.shot_had_ammo && v.is_first_person && !v.shot_aimed"
+							"mk13_shoot_with_ammo_flash_fp": "v.shot_gun == 6 && v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"mk13_shoot_with_ammo_flash_fp_aim": "v.shot_gun == 6 && v.shot_had_ammo && v.is_first_person && v.shot_aimed"
+							"mk13_shoot_with_ammo_flash_fp_aim": "v.shot_gun == 6 && v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"mk13_shoot_out_of_ammo": "v.shot_gun == 6 && !v.shot_had_ammo"
@@ -503,10 +503,10 @@
 							"mk13_shoot_out_of_ammo_sound_fp": "v.shot_gun == 6 && !v.shot_had_ammo && v.is_first_person"
 						},
 						{
-							"mk13_shoot_out_of_ammo_flash_fp": "v.shot_gun == 6 && !v.shot_had_ammo && v.is_first_person && !v.shot_aimed"
+							"mk13_shoot_out_of_ammo_flash_fp": "v.shot_gun == 6 && !v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"mk13_shoot_out_of_ammo_flash_fp_aim": "v.shot_gun == 6 && !v.shot_had_ammo && v.is_first_person && v.shot_aimed"
+							"mk13_shoot_out_of_ammo_flash_fp_aim": "v.shot_gun == 6 && !v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"awm_shoot_with_ammo": "v.shot_gun == 7 && v.shot_had_ammo"
@@ -518,10 +518,10 @@
 							"awm_shoot_with_ammo_sound_fp": "v.shot_gun == 7 && v.shot_had_ammo && v.is_first_person"
 						},
 						{
-							"awm_shoot_with_ammo_flash_fp": "v.shot_gun == 7 && v.shot_had_ammo && v.is_first_person && !v.shot_aimed"
+							"awm_shoot_with_ammo_flash_fp": "v.shot_gun == 7 && v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"awm_shoot_with_ammo_flash_fp_aim": "v.shot_gun == 7 && v.shot_had_ammo && v.is_first_person && v.shot_aimed"
+							"awm_shoot_with_ammo_flash_fp_aim": "v.shot_gun == 7 && v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"awm_shoot_out_of_ammo": "v.shot_gun == 7 && !v.shot_had_ammo"
@@ -533,10 +533,10 @@
 							"awm_shoot_out_of_ammo_sound_fp": "v.shot_gun == 7 && !v.shot_had_ammo && v.is_first_person"
 						},
 						{
-							"awm_shoot_out_of_ammo_flash_fp": "v.shot_gun == 7 && !v.shot_had_ammo && v.is_first_person && !v.shot_aimed"
+							"awm_shoot_out_of_ammo_flash_fp": "v.shot_gun == 7 && !v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"awm_shoot_out_of_ammo_flash_fp_aim": "v.shot_gun == 7 && !v.shot_had_ammo && v.is_first_person && v.shot_aimed"
+							"awm_shoot_out_of_ammo_flash_fp_aim": "v.shot_gun == 7 && !v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"p90_shoot": "v.shot_gun == 8"
@@ -548,10 +548,10 @@
 							"p90_shoot_sound_fp": "v.shot_gun == 8 && v.is_first_person"
 						},
 						{
-							"p90_shoot_flash_fp": "v.shot_gun == 8 && v.is_first_person && !v.shot_aimed"
+							"p90_shoot_flash_fp": "v.shot_gun == 8 && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"p90_shoot_flash_fp_aim": "v.shot_gun == 8 && v.is_first_person && v.shot_aimed"
+							"p90_shoot_flash_fp_aim": "v.shot_gun == 8 && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"ump45_shoot": "v.shot_gun == 9"
@@ -563,10 +563,10 @@
 							"ump45_shoot_sound_fp": "v.shot_gun == 9 && v.is_first_person"
 						},
 						{
-							"ump45_shoot_flash_fp": "v.shot_gun == 9 && v.is_first_person && !v.shot_aimed"
+							"ump45_shoot_flash_fp": "v.shot_gun == 9 && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"ump45_shoot_flash_fp_aim": "v.shot_gun == 9 && v.is_first_person && v.shot_aimed"
+							"ump45_shoot_flash_fp_aim": "v.shot_gun == 9 && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"desert_eagle_shoot_with_ammo": "v.shot_gun == 10 && v.shot_had_ammo"
@@ -578,10 +578,10 @@
 							"desert_eagle_shoot_with_ammo_sound_fp": "v.shot_gun == 10 && v.shot_had_ammo && v.is_first_person"
 						},
 						{
-							"desert_eagle_shoot_with_ammo_flash_fp": "v.shot_gun == 10 && v.shot_had_ammo && v.is_first_person && !v.shot_aimed"
+							"desert_eagle_shoot_with_ammo_flash_fp": "v.shot_gun == 10 && v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"desert_eagle_shoot_with_ammo_flash_fp_aim": "v.shot_gun == 10 && v.shot_had_ammo && v.is_first_person && v.shot_aimed"
+							"desert_eagle_shoot_with_ammo_flash_fp_aim": "v.shot_gun == 10 && v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"desert_eagle_shoot_out_of_ammo": "v.shot_gun == 10 && !v.shot_had_ammo"
@@ -593,10 +593,10 @@
 							"desert_eagle_shoot_out_of_ammo_sound_fp": "v.shot_gun == 10 && !v.shot_had_ammo && v.is_first_person"
 						},
 						{
-							"desert_eagle_shoot_out_of_ammo_flash_fp": "v.shot_gun == 10 && !v.shot_had_ammo && v.is_first_person && !v.shot_aimed"
+							"desert_eagle_shoot_out_of_ammo_flash_fp": "v.shot_gun == 10 && !v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"desert_eagle_shoot_out_of_ammo_flash_fp_aim": "v.shot_gun == 10 && !v.shot_had_ammo && v.is_first_person && v.shot_aimed"
+							"desert_eagle_shoot_out_of_ammo_flash_fp_aim": "v.shot_gun == 10 && !v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"remington870_shoot_with_ammo": "v.shot_gun == 11 && v.shot_had_ammo"
@@ -608,10 +608,10 @@
 							"remington870_shoot_with_ammo_sound_fp": "v.shot_gun == 11 && v.shot_had_ammo && v.is_first_person"
 						},
 						{
-							"remington870_shoot_with_ammo_flash_fp": "v.shot_gun == 11 && v.shot_had_ammo && v.is_first_person && !v.shot_aimed"
+							"remington870_shoot_with_ammo_flash_fp": "v.shot_gun == 11 && v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"remington870_shoot_with_ammo_flash_fp_aim": "v.shot_gun == 11 && v.shot_had_ammo && v.is_first_person && v.shot_aimed"
+							"remington870_shoot_with_ammo_flash_fp_aim": "v.shot_gun == 11 && v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						},
 						{
 							"remington870_shoot_out_of_ammo": "v.shot_gun == 11 && !v.shot_had_ammo"
@@ -623,10 +623,10 @@
 							"remington870_shoot_out_of_ammo_sound_fp": "v.shot_gun == 11 && !v.shot_had_ammo && v.is_first_person"
 						},
 						{
-							"remington870_shoot_out_of_ammo_flash_fp": "v.shot_gun == 11 && !v.shot_had_ammo && v.is_first_person && !v.shot_aimed"
+							"remington870_shoot_out_of_ammo_flash_fp": "v.shot_gun == 11 && !v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && !v.shot_aimed"
 						},
 						{
-							"remington870_shoot_out_of_ammo_flash_fp_aim": "v.shot_gun == 11 && !v.shot_had_ammo && v.is_first_person && v.shot_aimed"
+							"remington870_shoot_out_of_ammo_flash_fp_aim": "v.shot_gun == 11 && !v.shot_had_ammo && v.is_first_person && v.shot_up_time >= 0.015 && v.shot_aimed"
 						}
 					],
 					"transitions": [

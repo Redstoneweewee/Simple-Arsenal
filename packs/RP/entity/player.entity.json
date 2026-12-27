@@ -199,7 +199,9 @@
           "v.shot_toggle = 0.0;",
           "v.shot_gun = 0.0;",
           "v.shot_had_ammo = 1.0;",
-          "v.shot_aimed = 0.0;"
+          "v.shot_aimed = 0.0;",
+          "v.shot_up_time = 0.0;",
+          "v.shot_up_now = 0.0;"
         ],
         "pre_animation": [
           "variable.helmet_layer_visible = 1.0;",
@@ -407,6 +409,8 @@
           "v.shot_gun = (v.stride_dt > 0 && (v.shot_is_auto || v.shot_semi_fired)) ? v.firearm_index : v.shot_gun;",
           "v.shot_had_ammo = (v.stride_dt > 0 && v.shot_semi_fired) ? v.firearm_has_ammo : v.shot_had_ammo;",
           "v.shot_aimed = (v.stride_dt > 0 && (v.shot_is_auto || v.shot_semi_fired)) ? v.is_aiming : v.shot_aimed;",
+          "v.shot_up_time = v.stride_dt == 0 ? v.shot_up_time : v.shot_up_now;",
+          "v.shot_up_now = v.stride_dt == 0 ? v.shot_up_now : (!v.is_aiming && v.is_not_shooting_increment >= 1) ? -1 : v.shot_up_now < 0 ? 0 : math.min(1, v.shot_up_now + v.stride_dt);",
 
           "v.flavor_rate = v.equip_live && v.flavor_time == 0 ? math.random(1.0, 1.35) : v.flavor_rate;",
           "v.nudge_busy = v.flavor < 4 || v.is_aiming || v.is_shooting || v.is_reloading || v.is_running;",
@@ -1010,6 +1014,7 @@
       ],
       "particle_effects": {
           "muzzle_flash": "yes:muzzle_flash",
+          "muzzle_flash_own": "yes:muzzle_flash_own",
           "muzzle_blast": "yes:muzzle_blast",
           "bullet_casing": "yes:bullet_casing",
           "sniper_bullet_casing": "yes:sniper_bullet_casing",

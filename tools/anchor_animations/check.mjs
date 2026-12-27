@@ -312,7 +312,7 @@ for (const fps of [60, 144, 240]) for (const flagged of [0, 1]) for (const offse
 			let heard = 0, flashes = 0, shotFlashes = 0, casings = 0;
 			for (const extra of shadow ? [1, 0] : [0]) {
 				Object.assign(v, { is_first_person: +(first && !extra), is_aiming: +(t > 0.3 && t < 1), is_reloading: reloading, should_start_cock: +(t > 2.5), is_holding_offhand_magazine: 1, firearm_has_ammo: 0, reload_new: 0, equip_replace: 0,
-					reload_normal_animation_multiplier: 1, reload_no_swap_animation_multiplier: 1, is_shooting: 0, movement_direction: 'right', shot_aimed: +(t > 0.3 && t < 1) });
+					reload_normal_animation_multiplier: 1, reload_no_swap_animation_multiplier: 1, is_shooting: 0, movement_direction: 'right', shot_aimed: +(t > 0.3 && t < 1), shot_up_time: 1 });
 				const q = { life_time: 5 + (i + extra) / fps, delta_time: 1 / fps, is_moving: 1, property: name => /cock_animation/.test(name) ? 1 : /movement_direction_value/.test(name) ? 0.01 : 0 };
 				for (const [, name, expr] of exprs) v[name] = molang(expr, { v, q });
 				heard += +!!molang(sound, { v, q }) + +!!molang(soundFp, { v, q });
@@ -336,14 +336,26 @@ for (const fps of [60, 144, 240]) for (const flagged of [0, 1]) for (const offse
 	}
 }
 
-// In Vibrant Visuals a flash bound to the player shows at the muzzle of the shadow's third person pose. Not bound, its script cannot see the player's properties.
-for (const [name, a] of Object.entries(all)) if (/_shoot(_|$)/.test(name) && /_fp(_aim)?$/.test(name))
-	for (const p of Object.values(a.particle_effects ?? {}).flat()) if (p.effect === 'muzzle_flash') {
-		if (!/_flash_fp(_aim)?$/.test(name)) report(`${name}: the shooter's own flash belongs in the _flash_fp clips`);
+// In Vibrant Visuals a flash bound to the player shows at the muzzle of the shadow's third person pose. Not bound, its script cannot see the player's properties, and it stays
+// where it started: so the shooter's own flash is a row of short ones without a gap, and starts when the gun is up.
+for (const [name, a] of Object.entries(all)) if (/_shoot(_|$)/.test(name) && /_fp(_aim)?$/.test(name)) {
+	const own = /_flash_fp(_aim)?$/.test(name);
+	for (const p of Object.values(a.particle_effects ?? {}).flat()) if (/^muzzle_flash/.test(p.effect)) {
+		if (!own || p.effect !== 'muzzle_flash_own') report(`${name}: the shooter's own flash belongs in the _flash_fp clips, as muzzle_flash_own`);
 		else if (p.bind_to_actor !== false || /q\.property/.test(p.pre_effect_script)) report(`${name}: the shooter's own flash may not be bound to the player or read their properties`);
 	}
+	if (!own) continue;
+	const life = readJson(path.join(RP, 'particles/muzzle_flash_own.particle.json')).particle_effect.components['minecraft:particle_lifetime_expression'].max_lifetime;
+	const times = Object.keys(a.particle_effects ?? {}).map(Number).sort((x, y) => x - y);
+	if (times[0] !== 0 || times.some((t, i) => i && t - times[i - 1] > life)) report(`${name}: the row of flashes has a gap (${times.join(', ')} s, each ${life} s long)`);
+}
 for (const def of loadGuns()) for (const clip of ['_flash_fp', '_flash_fp_aim'])
-	if (!Object.keys(all).some(n => n.startsWith(`animation.${def.id}_shoot`) && n.endsWith(clip) && JSON.stringify(all[n]).includes('muzzle_flash'))) report(`${def.id} has no own flash in a ${clip} clip`);
+	if (!Object.keys(all).some(n => n.startsWith(`animation.${def.id}_shoot`) && n.endsWith(clip) && JSON.stringify(all[n]).includes('muzzle_flash_own'))) report(`${def.id} has no own flash in a ${clip} clip`);
+{
+	const start = +shoot.states.shot_a.animations.map(a => Object.values(a)[0]).find(w => /shot_up_time/.test(w))?.match(/shot_up_time >= ([\d.]+)/)[1];
+	const up = blendOf(readJson(path.join(RP, 'animation_controllers/controller.animation.firearms.json')).animation_controllers['controller.animation.firearms'].states.hipfire_fast_transition_state).length;
+	if (!(start >= up)) report(`the shooter's own flash starts after ${start} s, but the gun needs ${up} s to come up`);
+}
 
 // Whatever ignores lighting is black in Vibrant Visuals unless its texture has a texture set that makes it glow. Additive particles without lighting get a pale blue core.
 {

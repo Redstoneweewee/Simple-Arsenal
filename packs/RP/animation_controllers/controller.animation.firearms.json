@@ -188,7 +188,7 @@
 						{ "remington870_hold_run_first_person": " v.is_first_person && v.firearm_index == 11 && v.is_running" },
 						{ "remington870_hold_run_third_person": "!v.is_first_person && v.firearm_index == 11 && v.is_running" }
 					],
-                    "blend_transition": 0.05,
+                    "blend_transition": 0.015,
                     "blend_via_shortest_path": true,
 					"transitions" : [
 						{ "hipfire_state" : "1" }
