@@ -102,7 +102,7 @@ const FlavorList = {
     "yes:desert_eagle": {
         inspect: {"ticks":104,"sounds":[[54,"firearm.draw"],[70,"firearm.draw"],[90,"firearm.magazine_tap"]]},
         flinch: {"ticks":12,"sounds":[]},
-        check: {"ticks":66,"sounds":[[22,"firearm.pistol_reload_cock_toward"],[39,"firearm.pistol_reload_cock_away"]]},
+        check: {"ticks":52,"sounds":[[3,"firearm.draw"]]},
         fidget_grip: {"ticks":34,"sounds":[]},
         fidget_tap: {"ticks":38,"sounds":[[13,"firearm.magazine_tap"],[19,"firearm.magazine_tap"]]},
         fidget_lift: {"ticks":36,"sounds":[]},

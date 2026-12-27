@@ -3,17 +3,20 @@ import { Global } from './Global.js';
 import { Firearm } from './2Definitions/FirearmDefinition.js';
 import { ItemUtil, FirearmUtil, FirearmStateUtil } from './Utilities.js';
 import { MagazineTypes } from "./1Enums/MagazineEnums.js";
+import { FirearmTypeIds } from "./1Enums/FirearmEnums.js";
+import { getAttachments } from "./Attachments.js";
 
 /*
  * The ammo display next to the hotbar. It is sent as a title that packs/RP/ui/hud_screen.json (made by tools/build_ammo_hud.py) hides and takes apart by position, so other packs can use the
  * action bar. A title from another pack still shows, and the display keeps its last text meanwhile.
  *
- * "sa:" + count (4 characters, a color letter first) + picture (3) + reload bar (3) + the line below. Spaces fill up a short count.
+ * "sa:" + count (4 characters, a color letter first) + picture (3) + reload bar (3) + the gun (3) + its attachments (7, one for each slot) + the line below. Spaces fill up a short count.
  * Every part has to start with a letter or a color code: the game turns text that starts with a digit into a number. It counts § as two characters.
  */
 const NO_PICTURE = "non";
 const HIDDEN = `sa:f   ${NO_PICTURE}${NO_PICTURE}`;
 const INFINITE = "\ue230"; // in packs/RP/font/glyph_E2.png
+const FIREARM_IDS = Object.values(FirearmTypeIds); // in the order of the outlines
 const SPARE_ROUNDS_REFRESH_TICKS = 10;
 
 /** @type {Map<string, string>} what every player's display shows, per player.id */
@@ -75,9 +78,12 @@ function showAmmo(player, firearm, ammoCount, line, reloadPicture = NO_PICTURE) 
     const loadedMagazine = FirearmUtil.getMagazineObjectFromItemStackBoth(ItemUtil.getPlayerOffhandContainerSlot(player)?.getItem()) ?? firearm.magazineAttribute.defaultMagazine;
     const maxAmmo = isStackBased ? firearm.magazineAttribute.maxMagazineItemStackAmount : loadedMagazine.maxAmmo;
     const fullness = Math.min(1, ammoCount / maxAmmo);
-    const picture = isStackBased ? `s${twoDigits(Math.ceil(fullness * 6))}` : `m${twoDigits(Math.ceil(fullness * 10))}`;
+    //a magazine for less than ten rounds has a picture of its own with one bullet per round
+    const picture = isStackBased ? `s${twoDigits(Math.ceil(fullness * 6))}` : maxAmmo < 10 ? `n${maxAmmo}${Math.min(ammoCount, maxAmmo)}` : `m${twoDigits(Math.ceil(fullness * 10))}`;
     const color = fullness <= 0.2 ? "c" : "f";
-    send(player, `sa:${(color + ammoCount).padEnd(4)}${picture}${reloadPicture}${line}`);
+    const outline = `g${twoDigits(FIREARM_IDS.indexOf(firearm.itemTypeId))}`;
+    const attachments = getAttachments(ItemUtil.getSelectedItemStack(player));
+    send(player, `sa:${(color + ammoCount).padEnd(4)}${picture}${reloadPicture}${outline}${attachments}${line}`);
 }
 
 /**

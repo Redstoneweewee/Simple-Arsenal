@@ -57,6 +57,7 @@ function next() {
     // old arenas and dropped items first.
     dim.runCommand("gametest clearall");
     dim.runCommand("kill @e[type=item]");
+    dim.runCommand("kill @e[type=yes:dropped_firearm]");
     dim.runCommand(`execute positioned 16 -60 16 run gametest run satest:${name}`);
 }
 

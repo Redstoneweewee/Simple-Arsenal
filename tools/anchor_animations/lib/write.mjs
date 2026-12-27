@@ -52,9 +52,13 @@ function replaceLines(text, owned, lines, what) {
 
 const or = a => a.join('|');
 
+// The extras that have a clip per gun and a state of their own. The shared ones play on top of whatever the gun does. The numbers change with the order of FLAVORS.
+const OWN_FLAVOR = '(' + FLAVORS.map((f, i) => SHARED_FLAVORS.includes(f) ? '' : `v.flavor == ${i + 1}`).filter(Boolean).join(' || ') + ')';
+const ANY_FLAVORS = /\(v\.flavor == \d+(?: \|\| v\.flavor == \d+)*\)/g;
+
 // Molang that gives each gun its own value, from the values in gun order. Guns with the same value share one term:
 // with a repeated number, as in 8*(index == 2) + 8*(index == 3), the game gets the sum wrong.
-function perGun(values) {
+export function perGun(values) {
 	const held = new Map();
 	values.forEach((value, i) => { if (value) held.set(value, [...held.get(value) ?? [], `v.firearm_index == ${i + 1}`]); });
 	return [...held].map(([value, guns]) => `${value}*(${guns.join(' || ')})`).join(' + ') || '0';
@@ -85,6 +89,7 @@ export function hookUp(clips, opts = {}) {
 	});
 	const showing = [...gone].map(([time, held]) => `(v.reload_clip_t < ${time} && (${held.join(' || ')}))`).join(' || ') || 0;
 	text = replaceLines(text, /"v\.spare_magazine_shown\s*=.*reload_time/, [`"v.spare_magazine_shown = v.equip_live && v.is_reloading && v.reload_swaps && v.reload_time >= ${SPARE_APPEARS} && (${showing});"`], 'v.spare_magazine_shown');
+	text = replaceLines(text, /"v\.reload_blend_out\s*=.*flavor_time/, [`"v.reload_blend_out = (v.is_paperdoll || q.is_in_ui) ? v.reload_blend_out : v.is_reloading ? 0.28 : (v.run_time >= 1.0 || (${OWN_FLAVOR} && v.flavor_time > 0.3)) ? 0.2 : math.max(0, v.reload_blend_out - v.frame_dt);"`], 'v.reload_blend_out');
 	const owned = new RegExp(`^\\s*"(?!firearm_)[a-z0-9_]+_(${or(Object.values(NAMES))}|reload_\\w+)_(first|third)_person"`);
 	text = replaceLines(text, owned, guns.flatMap(g => persons.flatMap(p => clips[g].map(c => { const n = shortName(g, c, p); return `"${n}": "animation.${n}"`; }))), 'the animation names');
 	let changed = save(ENTITY, text, true, opts);
@@ -122,6 +127,8 @@ export function hookUp(clips, opts = {}) {
 		if (start < 0 || open < start || close < open) throw new Error(`The controller has no list of animations in ${state}`);
 		text = text.slice(0, open + 1) + '\n' + list.map(l => '\t\t\t\t\t\t' + l).join(',\n') + text.slice(close);
 	}
+	if (text.match(ANY_FLAVORS)?.length !== 4) throw new Error('The controller has to ask for the extras in hold_state, hipfire_state, aim_state and flavor_state');
+	text = text.replace(ANY_FLAVORS, OWN_FLAVOR);
 	changed = save(CONTROLLER, text, true, opts) || changed;
 	// Added on top of the controller above, whatever it plays. The whole file is written here.
 	// The first three are the only ones that decide how big a gun is, whether its magazine is drawn and whether its slide is locked open.

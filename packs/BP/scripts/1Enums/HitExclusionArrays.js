@@ -14,6 +14,7 @@ const excludedFamilies = [
 const excludedTypes = [
     "yes:crosshair_entity",
     "minecraft:item", 
+    "yes:dropped_firearm", 
     "minecraft:snowball", 
     "minecraft:arrow", 
     "minecraft:tnt", 

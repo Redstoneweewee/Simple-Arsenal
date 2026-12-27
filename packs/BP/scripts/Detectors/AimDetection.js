@@ -5,6 +5,7 @@ import { AnimationLink } from "../AnimationLink.js";
 import { FirearmUtil, ItemUtil } from '../Utilities.js';
 import { Firearm, GunWithAbility } from '../2Definitions/FirearmDefinition.js';
 import { SwitchScopeZoomAttribute } from '../2Definitions/LeftClickAbilityDefinition.js';
+import * as Flavor from '../Flavor.js';
 const Vector = new Vector3();
 
 /**
@@ -21,6 +22,7 @@ function aimDetection(player) {
     }
 
     if(player.isSneaking && 
+       !Flavor.keepsFromAiming(player) && 
        !player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading) && 
        (!firearmObject.scopeAttribute.stopAimOnCooldown || player.getItemCooldown(firearmItemStack.typeId) === 0)) {
         //Aiming goes on while the guns are swapped: the new one comes up straight into the sights, with its own zoom

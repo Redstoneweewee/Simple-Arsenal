@@ -9,6 +9,7 @@ import "./ScriptEvent/SettingsCommand.js";
 import "./ScriptEvent/FirearmScriptEvents.js";
 import "./Settings.js";
 import "./Teams.js";
+import "./DroppedFirearms.js";
 
 
 

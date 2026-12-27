@@ -15,11 +15,12 @@ export function drawIcon(cubes, textures, { yaw, pitch, roll } = ICON_VIEW, heig
 	const k = Math.min(height / (hi[1] - lo[1]), width / (hi[0] - lo[0])) * SMOOTH, w = Math.max(1, Math.round((hi[0] - lo[0]) * k / SMOOTH)), h = Math.max(1, Math.round((hi[1] - lo[1]) * k / SMOOTH));
 	const big = new Canvas(w * SMOOTH, h * SMOOTH), target = [0, 1, 2].map(i => right[i] * (lo[0] + hi[0]) / 2 + up[i] * (lo[1] + hi[1]) / 2), FAR = 2000;
 	drawCubes(big, { eye: target.map((v, i) => v + dir[i] * FAR), target, up, fov: Math.atan(big.height / 2 / k / FAR) * 360 / Math.PI }, cubes, { textures });
-	const out = { width: w, height: h, data: new Uint8Array(w * h * 4) };
+	// Square, because the game stretches an icon to the size of the slot.
+	const side = Math.max(w, h), left = (side - w) >> 1, top = (side - h) >> 1, out = { width: side, height: side, data: new Uint8Array(side * side * 4) };
 	for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
 		const sum = [0, 0, 0]; let n = 0;
 		for (let j = 0; j < SMOOTH; j++) for (let i = 0; i < SMOOTH; i++) { const at = (y * SMOOTH + j) * big.width + x * SMOOTH + i; if (big.depth[at] < Infinity) { n++; for (let q = 0; q < 3; q++) sum[q] += big.data[at * 4 + q]; } }
-		if (n) out.data.set([...sum.map(v => Math.round(v / n)), Math.round(255 * n / SMOOTH ** 2)], (y * w + x) * 4);
+		if (n) out.data.set([...sum.map(v => Math.round(v / n)), Math.round(255 * n / SMOOTH ** 2)], ((y + top) * side + x + left) * 4);
 	}
 	return out;
 }

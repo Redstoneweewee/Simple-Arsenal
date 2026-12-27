@@ -1,0 +1,33 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:attachable": {
+		"description": {
+			"identifier": "yes:akm",
+			"materials": {
+				"default": "entity_alphatest"
+			},
+			"textures": {
+				"default": "textures/entity/akm_texture"
+			},
+			"geometry": {
+				"default": "geometry.weeweejuice.akm_ground"
+			},
+			"animations": {
+				"hold": "animation.dropped_firearm.in_hand"
+			},
+			"scripts": {
+				"pre_animation": [
+					"v.firearm_size = 2.058;"
+				],
+				"animate": [
+					"hold"
+				]
+			},
+			"render_controllers": [
+				{
+					"controller.render.item_default": "q.owner_identifier != 'minecraft:player'"
+				}
+			]
+		}
+	}
+}

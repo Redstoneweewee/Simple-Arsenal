@@ -89,11 +89,11 @@ Animations that are only for show. All but the first two are in `lib/extras.mjs`
 | Holster and draw | when the gun in hand changes: down out of the picture, the new one up from below. Other clips while running with the gun up; while aiming the new gun comes straight into the sights | `animation.firearm_equip.json`, one for all guns and written by hand, keys from 0 to 1. How long it takes: `equip` in `tools/guns/load.mjs` or in the gun's file. The earlier version, over the shoulder, is kept in `unused/` |
 | Inspect | left click with a full magazine (double left click with the HK417 and MK13), and by itself now and then | `inspect...` in `lib/extras.mjs` |
 | Flinch | the first 2 pulls of the trigger without ammunition (`flinches` in `Flavor.js`) | `flinch` in `animation.firearm_flavors.json` |
-| Check | every pull after that: the bolt is held open for a look into the empty chamber and closed before the gun goes back. A reload or another gun starts over. `charge.along` of a gun lists more bones that move with the handle, such as the bolt of the M4A1 | `check` in `lib/extras.mjs` |
+| Check | every pull after that: the bolt is held open for a look into the empty chamber and closed before the gun goes back. The slide of an empty pistol is open already, so there the gun is only turned over. While aiming the gun leaves the aim for it and comes back afterwards. A reload or another gun starts over. `charge.along` of a gun lists more bones that move with the handle, such as the bolt of the M4A1 | `check` in `lib/extras.mjs` |
 | `fidget_...` | standing still for 6 to 15 s | `lib/extras.mjs`; how often: `Flavor.js` |
 
 - The script (`packs/BP/scripts/Flavor.js`) says which one plays through the property `yes:flavor`. Shooting, aiming, reloading,
-  sprinting or another item ends it at once. `generate.mjs` writes their lengths and sounds to `3Lists/FlavorList.js`.
+  sprinting or another item ends it at once, only the flinch and the check go on while aiming. `write.mjs` puts the numbers of the ones with their own clip into the controller. `generate.mjs` writes their lengths and sounds to `3Lists/FlavorList.js`.
 - The small movements never look the same twice: the script picks them at random, each plays at a random speed (`v.flavor_rate`), and
   the gun drifts a little towards random points the whole time (`v.nudge_*`).
 - Draw, jump, settling, drift and the movement while aiming are added on top of every other pose, in `controller.animation.firearm_layers.json`.

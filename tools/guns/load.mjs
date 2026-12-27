@@ -40,8 +40,10 @@ export const SPRAY_POOL_SIZE = 20;
 
 const DEFAULT_RESIDUAL_SHAKE ={ min: 0.0001, max: 0.0006, minTime: 4, maxTime: 10 };
 
+// recoilMotion is how a type of gun moves when it fires, see tools/guns/recoil.mjs. How strongly comes from the recoil of the gun.
 const CLASS_DEFAULTS = {
 	ar: {
+		recoilMotion: { back: 1.1, rise: 0.4 },
 		usesGunUpRun: true,
 		locksSlideOpen: false,
 		splitOutOfAmmo: false,
@@ -58,6 +60,7 @@ const CLASS_DEFAULTS = {
 		},
 	},
 	ak: {
+		recoilMotion: { back: 1.15, rise: 0.5 },
 		usesGunUpRun: true,
 		locksSlideOpen: false,
 		splitOutOfAmmo: false,
@@ -74,6 +77,7 @@ const CLASS_DEFAULTS = {
 		},
 	},
 	smg: {
+		recoilMotion: { back: 1, rise: 0.4 },
 		usesGunUpRun: true,
 		locksSlideOpen: false,
 		splitOutOfAmmo: false,
@@ -89,6 +93,7 @@ const CLASS_DEFAULTS = {
 		},
 	},
 	bolt: {
+		recoilMotion: { back: 1.5, rise: 0.4, backAimed: 0.3, backClimb: 0.4, backTime: 1 },
 		usesGunUpRun: false,
 		locksSlideOpen: false,
 		splitOutOfAmmo: true,
@@ -105,6 +110,7 @@ const CLASS_DEFAULTS = {
 		},
 	},
 	p90: {
+		recoilMotion: { back: 1.1, rise: 0.3 },
 		usesGunUpRun: false,
 		locksSlideOpen: false,
 		splitOutOfAmmo: false,
@@ -118,6 +124,7 @@ const CLASS_DEFAULTS = {
 		animationSounds: {},
 	},
 	pistol: {
+		recoilMotion: { back: 0.8, rise: 7.2, riseClimb: 2.4, riseTime: 0.3, pivot: 'wrist' },
 		usesGunUpRun: false,
 		locksSlideOpen: true,
 		splitOutOfAmmo: true,
@@ -130,6 +137,7 @@ const CLASS_DEFAULTS = {
 		animationSounds: {},
 	},
 	shotgun: {
+		recoilMotion: { back: 1.1, rise: 1.5, riseClimb: 0.8, riseTime: 0.8, pivot: 'wrist' },
 		usesGunUpRun: false,
 		locksSlideOpen: false,
 		splitOutOfAmmo: true,
@@ -242,6 +250,7 @@ function normalizeGun(raw, file) {
 			amountPerShot: raw.recoil.amountPerShot,
 			mainCameraShake: raw.recoil.mainCameraShake,
 			residualCameraShake: { ...DEFAULT_RESIDUAL_SHAKE, ...(raw.recoil.residualCameraShake || {}) },
+			motion: { ...cls.recoilMotion, ...(raw.recoil.motion || {}) },
 		},
 		reload,
 		shoot,

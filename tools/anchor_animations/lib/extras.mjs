@@ -6,7 +6,7 @@
 // The order of FLAVORS is the number in the entity property yes:flavor, starting with 1. From FIRST_FIDGET on they are the small
 // movements: the script picks one at random, and while it plays the game adds a random drift (v.nudge_x and so on in
 // player.entity.json, animation.firearm_jump.json), so that none of them looks the same twice.
-import { boltTrack, near, SLIDE_OPEN } from './timelines.mjs';
+import { boltTrack, near } from './timelines.mjs';
 
 export const FLAVORS = ['inspect', 'flinch', 'check', 'fidget_grip', 'fidget_tap', 'fidget_lift', 'fidget_look', 'fidget_shake'];
 export const SHARED_FLAVORS = ['flinch', 'fidget_lift', 'fidget_look'];
@@ -132,8 +132,14 @@ function check(s) {
 			sounds: sounds(1.19, 2.25)
 		};
 	}
-	// The slide of an empty pistol is open already, animation.firearm_slide_open holds it there on top of this clip.
-	const open = s.reload === 'pistol' ? SLIDE_OPEN : 0, d = s.charge.travel - open;
+	// The slide of an empty pistol is open already (animation.firearm_slide_open), so nothing has to be pulled: a look into the open port from the side and from above.
+	if (s.reload === 'pistol') return {
+		length: 2.6, settle: 0.3,
+		gun: [{ t: 0, pose: 'hold' }, { t: 0.5, pose: 'inspect_right' }, { t: 0.95, pose: seen }, { t: 1.4, pose: near(s, 'inspect_right', [14, -16, -8, 0.6, 0.5, 2.8]) }, { t: 1.8, pose: near(s, 'inspect_right', [11, -13, -12, 0.5, 0.7, 2.6]) }, { t: 2.35, pose: 'hold' }],
+		kicks: [over, { t: 1.12, v: [6, -14, 10, 0, 3, 0] }],
+		sounds: [{ t: 0.15, sound: 'whirl' }]
+	};
+	const d = s.charge.travel;
 	const pulled = (from, to) => ({ position: [{ t: from, v: [0, 0, 0] }, { t: from + 0.14, v: [0, 0, d], ease: 'out' }, { t: to, v: [0, 0, d] }, { t: to + 0.08, v: [0, 0, 0], ease: 'in' }] });
 	if (s.reload === 'shotgun') return { // the left hand is on the pump already
 		length: 2.75, settle: 0.3, gun: gun(1.1, 1.95, 2.5),
@@ -143,12 +149,12 @@ function check(s) {
 	};
 	const right = s.charge.hand === 'right', side = right ? 'right' : 'left', grip = 'grip_' + side, shoulder = s.shoulders.inspect_charge ?? s.shoulders.charge;
 	// The right hand takes the handle from below and behind, or the arm would cover the port.
-	const handle = open ? { on: 'charge', offset: [0, 0, open] } : right ? { on: 'charge', offset: [0, -0.75, 0.5] } : 'charge', arc = right ? [1.5, -0.5, 0.5] : [-2.5, 0, 1.5];
+	const handle = right ? { on: 'charge', offset: [0, -0.75, 0.5] } : 'charge', arc = right ? [1.5, -0.5, 0.5] : [-2.5, 0, 1.5];
 	return {
 		length: 3.3, settle: 0.3, gun: gun(1.4, 2.2, 3.05),
 		kicks: [over, { t: 0.62, v: [0, -8, 0, 0, -12, 10] }, { t: 1.12, v: [0, 45, 0, 0, 2, 22] }, { t: 2.02, v: [0, -70, 0, 0, 4, -34] }],
 		parts: Object.fromEntries(['charging_handle', ...s.charge.along ?? []].map(bone => [bone, pulled(1.1, 1.96)])),
-		[side]: [{ on: grip, from: 0, to: 0.55 }, { on: handle, from: 1.03, to: 1.95, arc, shoulder }, { on: { on: 'charge', offset: [right ? 1.2 : -1.5, 0.1, open + d + 1] }, from: 2.07, to: 2.09, ease: 'out', shoulder }, { on: grip, from: 2.6, to: END, arc }],
+		[side]: [{ on: grip, from: 0, to: 0.55 }, { on: handle, from: 1.03, to: 1.95, arc, shoulder }, { on: { on: 'charge', offset: [right ? 1.2 : -1.5, 0.1, d + 1] }, from: 2.07, to: 2.09, ease: 'out', shoulder }, { on: grip, from: 2.6, to: END, arc }],
 		sounds: sounds(1.1, 1.94)
 	};
 }

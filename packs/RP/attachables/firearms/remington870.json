@@ -1,0 +1,33 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:attachable": {
+		"description": {
+			"identifier": "yes:remington870",
+			"materials": {
+				"default": "entity_alphatest"
+			},
+			"textures": {
+				"default": "textures/entity/remington870_texture"
+			},
+			"geometry": {
+				"default": "geometry.weeweejuice.remington870_ground"
+			},
+			"animations": {
+				"hold": "animation.dropped_firearm.in_hand"
+			},
+			"scripts": {
+				"pre_animation": [
+					"v.firearm_size = 1.982;"
+				],
+				"animate": [
+					"hold"
+				]
+			},
+			"render_controllers": [
+				{
+					"controller.render.item_default": "q.owner_identifier != 'minecraft:player'"
+				}
+			]
+		}
+	}
+}

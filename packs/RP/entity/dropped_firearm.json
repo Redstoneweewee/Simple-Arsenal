@@ -1,0 +1,61 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "yes:dropped_firearm",
+			"materials": {
+				"default": "entity_alphatest"
+			},
+			"textures": {
+				"ak47": "textures/entity/ak47_texture",
+				"akm": "textures/entity/akm_texture",
+				"m4a1": "textures/entity/m4a1_texture",
+				"ar15": "textures/entity/ar15_texture",
+				"hk417": "textures/entity/hk417_texture",
+				"mk13": "textures/entity/mk13_texture",
+				"awm": "textures/entity/awm_texture",
+				"p90": "textures/entity/p90_texture",
+				"ump45": "textures/entity/ump45_texture",
+				"desert_eagle": "textures/entity/desert_eagle_texture_lighter",
+				"remington870": "textures/entity/remington870_texture"
+			},
+			"geometry": {
+				"ak47": "geometry.weeweejuice.ak47_ground",
+				"akm": "geometry.weeweejuice.akm_ground",
+				"m4a1": "geometry.weeweejuice.m4a1_ground",
+				"ar15": "geometry.weeweejuice.ar15_ground",
+				"hk417": "geometry.weeweejuice.hk417_ground",
+				"mk13": "geometry.weeweejuice.mk13_ground",
+				"awm": "geometry.weeweejuice.awm_ground",
+				"p90": "geometry.weeweejuice.p90_ground",
+				"ump45": "geometry.weeweejuice.ump45_ground",
+				"desert_eagle": "geometry.weeweejuice.desert_eagle_ground",
+				"remington870": "geometry.weeweejuice.remington870_ground"
+			},
+			"animations": {
+				"float": "animation.dropped_firearm.float"
+			},
+			"scripts": {
+				"initialize": [
+					"v.start = math.random(0, 360);",
+					"v.firearm_size = 1;"
+				],
+				"pre_animation": [
+					"v.firearm_index = q.property('yes:gun') + 1;",
+					"v.firearm_size = 2.074*(v.firearm_index == 1) + 2.058*(v.firearm_index == 2) + 2.144*(v.firearm_index == 3) + 2.218*(v.firearm_index == 4) + 2.045*(v.firearm_index == 5) + 1.955*(v.firearm_index == 6) + 2.32*(v.firearm_index == 7) + 1.989*(v.firearm_index == 8) + 2.065*(v.firearm_index == 9) + 1.685*(v.firearm_index == 10) + 1.982*(v.firearm_index == 11);",
+					"v.pivot_x = 0.1555*(v.firearm_index == 1) + 0.2964*(v.firearm_index == 2) + 0.1563*(v.firearm_index == 3) + 0.1444*(v.firearm_index == 4) + 0.1341*(v.firearm_index == 5 || v.firearm_index == 9) + 0.3128*(v.firearm_index == 6) + 0.2047*(v.firearm_index == 7) + 0.1437*(v.firearm_index == 8) + 0.1624*(v.firearm_index == 10) + 0.1578*(v.firearm_index == 11);",
+					"v.pivot_z = 1.1326*(v.firearm_index == 1) + 2.4388*(v.firearm_index == 2) + 2.4683*(v.firearm_index == 3) + 1.1319*(v.firearm_index == 4) + 3.1067*(v.firearm_index == 5 || v.firearm_index == 9) + 3.541*(v.firearm_index == 6) + 3.147*(v.firearm_index == 7) + -0.4465*(v.firearm_index == 8) + 1.8746*(v.firearm_index == 10) + 0.9244*(v.firearm_index == 11);",
+					"v.turn = v.start + q.life_time * 57.3;",
+					"v.height = (1 + 1.6 * (1 + math.sin(v.start + q.life_time * 114.6))) / v.firearm_size - (0);"
+				],
+				"scale": "v.firearm_size",
+				"animate": [
+					"float"
+				]
+			},
+			"render_controllers": [
+				"controller.render.dropped_firearm"
+			]
+		}
+	}
+}

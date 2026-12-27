@@ -4,6 +4,7 @@ import { load, unload, stats } from "./load.js";
 import "./tests/firearms.test.js";
 import "./tests/magazines.test.js";
 import "./tests/crosshair.test.js";
+import "./tests/dropped.test.js";
 
 // Driven from the BDS console by tests/harness/bds.py:
 //   scriptevent satest:run [nameFilter]
