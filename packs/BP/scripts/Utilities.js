@@ -508,31 +508,42 @@ class ItemUtil {
     }
 
     /**
+     * Same type and rounds left, whatever the name and the amount
+     * @param {ItemStack} a
+     * @param {ItemStack} b
+     * @returns {boolean}
+     */
+    static isSameItem(a, b) {
+        return a.typeId === b.typeId && ItemUtil.tryGetDurability(a) === ItemUtil.tryGetDurability(b);
+    }
+
+    /**
      * @param {Player} player 
      * @param {ItemStack|undefined} itemStack 
+     * @returns {boolean} - false if there was not enough of it
      */
     static removeItemStackFromInventory(player, itemStack) {
-        if(itemStack === undefined) { return; }
+        if(itemStack === undefined) { return false; }
         ItemUtil.invalidateHeldItem(player);
         const inv = player.getComponent(EntityComponentTypes.Inventory);
-        if(!(inv instanceof EntityInventoryComponent)) { return; }
+        if(!(inv instanceof EntityInventoryComponent)) { return false; }
         const container = inv.container;
-        if(container === undefined) { return; }
+        if(container === undefined) { return false; }
         let amountLeft = itemStack.amount; //the item itself stays as it is, the caller still uses it
         
         //find stackable in inv before hotbar
         for(let i=9; i<container.size; i++) {
             const slotItemStack = container.getSlot(i).getItem();
             if(slotItemStack === undefined) { continue; }
-            if(slotItemStack.typeId === itemStack.typeId && ItemUtil.tryGetDurability(slotItemStack) === ItemUtil.tryGetDurability(itemStack)) {
+            if(ItemUtil.isSameItem(slotItemStack, itemStack)) {
                 if(slotItemStack.amount > amountLeft) {
                     slotItemStack.amount -= amountLeft;
                     container.getSlot(i).setItem(slotItemStack);
-                    return;
+                    return true;
                 }
                 else if(slotItemStack.amount === amountLeft) {
                     container.getSlot(i).setItem();
-                    return;
+                    return true;
                 }
                 else {
                     const removeAmount = slotItemStack.amount;
@@ -544,15 +555,15 @@ class ItemUtil {
         for(let i=0; i<9; i++) {
             const slotItemStack = container.getSlot(i).getItem();
             if(slotItemStack === undefined) { continue; }
-            if(slotItemStack.typeId === itemStack.typeId && ItemUtil.tryGetDurability(slotItemStack) === ItemUtil.tryGetDurability(itemStack)) {
+            if(ItemUtil.isSameItem(slotItemStack, itemStack)) {
                 if(slotItemStack.amount > amountLeft) {
                     slotItemStack.amount -= amountLeft;
                     container.getSlot(i).setItem(slotItemStack);
-                    return;
+                    return true;
                 }
                 else if(slotItemStack.amount === amountLeft) {
                     container.getSlot(i).setItem();
-                    return;
+                    return true;
                 }
                 else {
                     const removeAmount = slotItemStack.amount;
@@ -561,6 +572,7 @@ class ItemUtil {
                 }
             }
         }
+        return false;
     }
 }
 
@@ -957,6 +969,16 @@ class FirearmUtil {
     }
 
     
+
+    /**
+     * The magazine of a gun leaves the offhand together with the gun. Whatever is in the offhand of a gun without a magazine stays there.
+     * @param {Player} player 
+     * @returns {boolean}
+     */
+    static isOffhandClearedWhenPutAway(player) {
+        const firearmItemStack = Global.playerCurrentFirearmItemStack.get(player.id);
+        return firearmItemStack !== undefined && FirearmStateUtil.getMagazineTypeId(firearmItemStack) !== MagazineTypeIds.None;
+    }
 
     /**
      * @param {Player} player 

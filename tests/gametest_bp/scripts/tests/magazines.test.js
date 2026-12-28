@@ -365,7 +365,7 @@ satest("cancelled_reload_from_a_stack_keeps_every_magazine", async (test) => {
     await test.idle(25);
     const used = new ItemStack("yes:pistol_magazine_8", 1);
     used.getComponent(ItemComponentTypes.Durability).damage = 7;
-    sp.getComponent(EntityComponentTypes.Equippable).setEquipment(EquipmentSlot.Offhand, used); // gives the old magazine back: 5 full ones
+    sp.getComponent(EntityComponentTypes.Equippable).setEquipment(EquipmentSlot.Offhand, used);
     await test.idle(80);
     const full = countInInventory(sp, "yes:pistol_magazine_8");
     sp.useItemInSlot(0); // the last round, so it reloads by itself
@@ -378,3 +378,166 @@ satest("cancelled_reload_from_a_stack_keeps_every_magazine", async (test) => {
     await test.idle(30);
     eq(countInInventory(sp, "yes:pistol_magazine_8"), full, "full magazines after the cancelled reload");
 }, { maxTicks: 700 });
+
+// ---- No magazine or shell may be made or lost, whatever the player does with the offhand during a reload
+
+/** Every magazine and shell in the inventory and the offhand, e.g. "ar_magazine_30:12 x1, ar_magazine_50:30 x2" */
+function ammoOf(player) {
+    const c = player.getComponent(EntityComponentTypes.Inventory).container;
+    const items = [offhand(player)], found = {};
+    for (let i = 0; i < c.size; i++) { items.push(c.getItem(i)); }
+    for (const item of items) {
+        if (!item || !/_magazine_|shotgun_shell/.test(item.typeId)) { continue; }
+        const d = item.getComponent(ItemComponentTypes.Durability);
+        const key = item.typeId.slice(4) + (d ? `:${d.maxDurability - d.damage}` : "");
+        found[key] = (found[key] ?? 0) + item.amount;
+    }
+    return Object.keys(found).sort().map((key) => `${key} x${found[key]}`).join(", ");
+}
+
+function magazineWith(typeId, rounds) {
+    const item = new ItemStack(typeId, 1), d = item.getComponent(ItemComponentTypes.Durability);
+    d.damage = d.maxDurability - rounds;
+    return item;
+}
+
+const inventoryOf = (sp) => sp.getComponent(EntityComponentTypes.Inventory).container;
+const setOffhand = (sp, item) => sp.getComponent(EntityComponentTypes.Equippable).setEquipment(EquipmentSlot.Offhand, item);
+
+/** What the player does in the inventory: the magazine in the slot and the one in the offhand change places */
+function swapWithOffhand(sp, slot) {
+    const inOffhand = offhand(sp), c = inventoryOf(sp);
+    setOffhand(sp, c.getItem(slot));
+    c.setItem(slot, inOffhand);
+}
+
+async function untilReloading(test, sp, reloading = true) {
+    for (let i = 0; i < 200 && flag(sp, "is_reloading") !== reloading; i++) { await test.idle(1); }
+    eq(flag(sp, "is_reloading"), reloading, "is_reloading");
+}
+
+/** Until nothing happens any more, with the gun in hand, so that its magazine is in the offhand and counts */
+async function settle(test, sp) {
+    sp.selectedSlotIndex = 0;
+    await test.idle(20);
+    for (let i = 0, quiet = 0; i < 300 && quiet < 10; i++) { quiet = flag(sp, "is_reloading") ? 0 : quiet + 1; await test.idle(1); }
+}
+
+/** A gun with a used magazine and some more in the inventory, all of them different */
+async function gunWithMagazines(test, gun, inGun, inInventory) {
+    const sp = spawnHolding(test, gun);
+    await test.idle(25);
+    setOffhand(sp, inGun);
+    await settle(test, sp);
+    for (let i = 1; i < 36; i++) { inventoryOf(sp).setItem(i, undefined); }
+    inInventory.forEach((item, i) => inventoryOf(sp).setItem(i + 1, item));
+    return sp;
+}
+
+const AR30 = "yes:ar_magazine_30", AR50 = "yes:ar_magazine_50";
+
+satest("ammo_kept_swap_to_another_size_with_the_same_rounds", async (test) => {
+    const sp = await gunWithMagazines(test, "yes:ak47", magazineWith(AR30, 20), [magazineWith(AR50, 20)]);
+    const before = ammoOf(sp);
+    swapWithOffhand(sp, 1);
+    await untilReloading(test, sp);
+    await settle(test, sp);
+    eq(ammoOf(sp), before, "magazines after the swap");
+    eq(offhand(sp)?.typeId, AR50, "offhand after the swap");
+}, { maxTicks: 900 });
+
+satest("ammo_kept_swap_by_hand", async (test) => {
+    const sp = await gunWithMagazines(test, "yes:ak47", magazineWith(AR30, 20), [magazineWith(AR30, 25)]);
+    const before = ammoOf(sp);
+    swapWithOffhand(sp, 1);
+    await untilReloading(test, sp);
+    await settle(test, sp);
+    eq(ammoOf(sp), before, "magazines after the swap");
+}, { maxTicks: 900 });
+
+satest("ammo_kept_new_magazine_taken_out_during_reload", async (test) => {
+    const sp = await gunWithMagazines(test, "yes:ak47", magazineWith(AR30, 1), [magazineWith(AR30, 25)]);
+    sp.useItemInSlot(0); // the last round, so it reloads by itself
+    await test.idle(2);
+    sp.stopUsingItem();
+    await untilReloading(test, sp);
+    await test.idle(5);
+    inventoryOf(sp).setItem(5, offhand(sp));
+    setOffhand(sp, undefined);
+    await settle(test, sp);
+    eq(ammoOf(sp).split(", ").filter((s) => !s.includes("_empty")).join(), "ar_magazine_30:25 x1", "magazines with rounds");
+    eq(countInInventory(sp, `${AR30}_empty`), 1, "empty magazines");
+}, { maxTicks: 900 });
+
+satest("ammo_kept_another_magazine_put_in_during_reload", async (test) => {
+    const sp = await gunWithMagazines(test, "yes:ak47", magazineWith(AR30, 10), [magazineWith(AR30, 25), magazineWith(AR30, 15)]);
+    const before = ammoOf(sp);
+    swapWithOffhand(sp, 1);
+    await untilReloading(test, sp);
+    await test.idle(5);
+    swapWithOffhand(sp, 2);
+    await settle(test, sp);
+    eq(ammoOf(sp), before, "magazines at the end");
+    const inGun = offhand(sp); // a component is only valid as long as its item is kept
+    eq(inGun.getComponent(ItemComponentTypes.Durability).damage, 15, "damage of the magazine in the gun");
+}, { maxTicks: 900 });
+
+// Slot 5 is empty, slot 6 holds another gun
+for (const [name, slot] of [["the_hand", 5], ["another_gun", 6]]) {
+    for (const [gun, spare] of [["yes:ak47", () => magazineWith(AR30, 25)], ["yes:remington870", () => new ItemStack("yes:shotgun_shell", 4)]]) {
+        satest(`ammo_kept_gun_without_magazine_put_away_for_${name}_${gun.slice(4)}`, async (test) => {
+            const sp = spawnHolding(test, gun);
+            sp.setItem(new ItemStack("yes:desert_eagle", 1), 6, false);
+            await test.idle(25);
+            setOffhand(sp, undefined);
+            await test.idle(15);
+            const c = inventoryOf(sp);
+            for (let i = 7; i < c.size; i++) { c.setItem(i, undefined); }
+            const item = spare();
+            c.setItem(1, item);
+            const before = ammoOf(sp);
+            swapWithOffhand(sp, 1);
+            await untilReloading(test, sp);
+            await test.idle(3);
+            sp.selectedSlotIndex = slot;
+            await test.idle(20);
+            await settle(test, sp);
+            eq(ammoOf(sp), before, "ammo at the end");
+        }, { maxTicks: 900 });
+    }
+}
+
+satest("ammo_kept_shells_taken_out_during_reload", async (test) => {
+    const sp = await gunWithMagazines(test, "yes:remington870", new ItemStack("yes:shotgun_shell", 1), [new ItemStack("yes:shotgun_shell", 4)]);
+    const before = ammoOf(sp);
+    setOffhand(sp, new ItemStack("yes:shotgun_shell", 5)); // the 4 shells go to the one in the gun
+    inventoryOf(sp).setItem(1, undefined);
+    await untilReloading(test, sp);
+    await test.idle(4);
+    setOffhand(sp, new ItemStack("yes:shotgun_shell", 3));
+    inventoryOf(sp).setItem(1, new ItemStack("yes:shotgun_shell", 2));
+    await settle(test, sp);
+    eq(ammoOf(sp), before, "shells after taking 2 out");
+    eq(offhand(sp)?.amount, 3, "shells in the gun");
+    setOffhand(sp, new ItemStack("yes:shotgun_shell", 5));
+    inventoryOf(sp).setItem(1, undefined);
+    await untilReloading(test, sp);
+    await test.idle(4);
+    setOffhand(sp, undefined);
+    inventoryOf(sp).setItem(1, new ItemStack("yes:shotgun_shell", 5));
+    await settle(test, sp);
+    eq(ammoOf(sp), before, "shells after taking all of them out");
+}, { maxTicks: 1500 });
+
+// The new magazine drops with everything else, the old one is still in the gun
+satest("ammo_kept_dying_during_reload", async (test) => {
+    const sp = await gunWithMagazines(test, "yes:ak47", magazineWith(AR30, 20), [magazineWith(AR30, 25)]);
+    swapWithOffhand(sp, 1);
+    await untilReloading(test, sp);
+    await test.idle(5);
+    const { dimension } = sp;
+    sp.kill();
+    await test.idle(20);
+    eq(ammoOf(sp), "", "magazines the dead player still has");
+    eq(dimension.getEntities({ type: "minecraft:item" }).filter((e) => e.getComponent("minecraft:item").itemStack.typeId === AR30).length, 1, "dropped magazines");
+}, { maxTicks: 900 });
