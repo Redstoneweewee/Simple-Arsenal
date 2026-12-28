@@ -4,10 +4,12 @@
 		"description": {
 			"identifier": "yes:mk13",
 			"materials": {
-				"default": "entity_alphatest"
+				"default": "entity_alphatest",
+				"enchanted": "entity_alphatest_glint"
 			},
 			"textures": {
-				"default": "textures/entity/mk13_texture"
+				"default": "textures/entity/mk13_texture",
+				"enchanted": "textures/misc/enchanted_item_glint"
 			},
 			"geometry": {
 				"default": "geometry.weeweejuice.mk13_ground"

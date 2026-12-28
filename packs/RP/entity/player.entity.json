@@ -218,7 +218,7 @@
           "variable.leg_layer_visible = 1.0;",
           "variable.boot_layer_visible = 1.0;",
           "variable.chest_layer_visible = 1.0;",
-          "variable.attack_body_rot_y = Math.sin(360*Math.sqrt(variable.attack_time)) * 5.0;",
+          "variable.attack_body_rot_y = Math.sin(360*Math.sqrt(variable.attack_time)) * 10.0;",
           "variable.tcos0  = (math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed / variable.gliding_speed_value) * 57.3;",
           "variable.tcos02 = (math.cos(query.modified_distance_moved * 38.17/2) * query.modified_move_speed / variable.gliding_speed_value) * 57.3;",
           "variable.tcos0_fast = (math.cos(query.modified_distance_moved * 38.17*1.5) * query.modified_move_speed / variable.gliding_speed_value) * 57.3;",
@@ -994,8 +994,6 @@
 
       },
       "render_controllers": [
-        // Ray tracing would draw the mask as a solid disc.
-        { "controller.render.scope_mask": "!q.graphics_mode_is_any('raytraced') && v.is_first_person && v.equip_live && !q.is_spectator && (v.scope_blend > 0 || (v.is_aiming && !v.is_reloading && (v.is_holding_red_dot_scope_variant_1_firearm || v.is_holding_red_dot_scope_variant_2_firearm)))" },
         {
           "controller.render.player.first_person_spectator": "variable.is_first_person && query.is_spectator"
         },
@@ -1011,6 +1009,9 @@
         {
           "controller.render.player.map": "variable.map_face_icon"
         },
+        // Never first in this list: the game takes the arms of the first model for the poses of shield, bow, crossbow, trident and spear, and the mask has none.
+        // Ray tracing would draw the mask as a solid disc.
+        { "controller.render.scope_mask": "!q.graphics_mode_is_any('raytraced') && v.is_first_person && v.equip_live && !q.is_spectator && (v.scope_blend > 0 || (v.is_aiming && !v.is_reloading && (v.is_holding_red_dot_scope_variant_1_firearm || v.is_holding_red_dot_scope_variant_2_firearm)))" },
         {
           "controller.render.gold_outline": "!v.is_first_person && v.team == 'gold' && v.outlines_active && q.distance_from_camera > 4.5 && !q.is_spectator"
         },
