@@ -11,7 +11,8 @@
 				"scope": "entity_emissive_alpha",
         "outline": "outline",
         "screen_display": "screen_display",
-        "scope_mask": "scope_mask"
+        "scope_mask": "scope_mask",
+        "spectator": "player_spectator"
 
       },
       "textures": {
@@ -70,11 +71,20 @@
       "scripts": {
         "scale": "0.9375",
         "should_update_bones_and_effects_offscreen": true,
+        "variables": {
+          "variable.fp_melee_spear_use_attachable_rotation_z": "public",
+          "variable.tp_melee_spear_use_attachable_rotation_z": "public",
+          "variable.fp_melee_spear_attack_attachable_rotation_z": "public",
+          "variable.tp_melee_spear_attack_attachable_position_z": "public",
+          "variable.attack_time": "public",
+          "variable.item_use_normalized": "public"
+        },
         "initialize": [
           "variable.is_holding_right = 0.0;",
           "variable.is_blinking = 0.0;",
           "variable.last_blink_time = 0.0;",
           "variable.hand_bob = 0.0;",
+          "v.melee_spear_java_to_bedrock_scale = 40.0;",
           "variable.is_not_shooting_increment = 1.0;",
           "v.max_outline_width = 0.25;",
           // v.set_* are copied from packs/data/shared_settings/settings.yaml, change them there
@@ -217,13 +227,19 @@
           "variable.leg_layer_visible = 1.0;",
           "variable.boot_layer_visible = 1.0;",
           "variable.chest_layer_visible = 1.0;",
-          "variable.attack_body_rot_y = Math.sin(360*Math.sqrt(variable.attack_time)) * 5.0;",
+          "variable.attack_body_rot_y = Math.sin(360*Math.sqrt(variable.attack_time)) * 10.0;",
           "variable.tcos0  = (math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed / variable.gliding_speed_value) * 57.3;",
           "variable.tcos02 = (math.cos(query.modified_distance_moved * 38.17/2) * query.modified_move_speed / variable.gliding_speed_value) * 57.3;",
-          "variable.first_person_rotation_factor = math.sin((1 - variable.attack_time) * 180.0);",
+          "variable.first_person_item_rotation_factor = math.sin((1 - variable.attack_time) * 180.0);",
           "variable.hand_bob = query.life_time <0.01 ? 0.0 : variable.hand_bob + ((query.is_on_ground && query.is_alive ? math.clamp(math.sqrt(math.pow(query.position_delta(0), 2.0) + math.pow(query.position_delta(2), 2.0)), 0.0, 0.1) : 0.0) - variable.hand_bob) * 0.02;",
           "variable.map_angle = math.clamp(1 - variable.player_x_rotation / 45.1, 0.0, 1.0);",
           "variable.item_use_normalized = query.main_hand_item_use_duration / query.main_hand_item_max_duration;",
+          // From the vanilla player file of 1.26.70: maps, photos and spears in the hand. The lines that need newer game functions are in controller.animation.vanilla_values.json,
+          // because an unknown function anywhere in this list switches off the whole file, guns included
+          "v.mainhand_map_or_photo = q.get_equipped_item_name('main_hand') == 'filled_map' || q.get_equipped_item_name('main_hand') == 'photo_item';",
+          "v.offhand_map_or_photo = q.get_equipped_item_name('off_hand') == 'filled_map' || q.get_equipped_item_name('off_hand') == 'photo_item';",
+          "v.two_handed_map = v.mainhand_map_or_photo && q.get_equipped_item_name('off_hand') == '';",
+          "v.melee_spear_equipped = query.equipped_item_any_tag('slot.weapon.mainhand', 'minecraft:is_spear');",
 
           // yes:flags holds all true/false properties, one bit each: BP/scripts/1Enums/PlayerFlagEnums.js. tools/build_guns.mjs writes the numbers here.
           "v.team                        = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:team');",
@@ -453,6 +469,7 @@
           "v.transform_offset_z = (v.is_paperdoll || q.is_in_ui) ? 0 : q.property('yes:transform_offset_z')/1000;"
         ],
         "animate": [
+          "vanilla_values",
           {
             "root": "!v.is_first_person || !v.is_holding_firearm"
           },
@@ -539,6 +556,18 @@
         "crawling": "animation.player.crawl",
         "crawling.legs": "animation.player.crawl.legs",
         "holding_heavy_core": "animation.player.holding_heavy_core",
+        "swimming.no_right_arm": "animation.player.swim.no_right_arm",
+        "crawling.no_right_arm": "animation.player.crawl.no_right_arm",
+        "vanilla_values": "controller.animation.vanilla_values",
+        "riding.root": "animation.player.riding.root",
+        "first_person_melee_spear_use": "animation.player.first_person.melee_spear_use",
+        "first_person_melee_spear_hold": "animation.player.first_person.melee_spear_hold",
+        "first_person_melee_spear_attack": "animation.player.first_person.melee_spear_attack",
+        "first_person_melee_spear_controller": "controller.animation.player.first_person_melee_spear",
+        "third_person_melee_spear_use": "animation.humanoid.melee_spear_use",
+        "third_person_melee_spear_hold": "animation.humanoid.melee_spear_hold",
+        "third_person_melee_spear_attack": "animation.player.melee_spear_attack",
+        "third_person_melee_spear_controller": "controller.animation.player.melee_spear",
         
         "hit_marker": "animation.weeweejuice.hit_marker",
         "player_outline_size": "animation.weeweejuice.player_outline_size",
@@ -977,8 +1006,6 @@
 
       },
       "render_controllers": [
-        // Ray tracing would draw the mask as a solid disc.
-        { "controller.render.scope_mask": "!q.graphics_mode_is_any('raytraced') && v.is_first_person && v.equip_live && !q.is_spectator && (v.scope_blend > 0 || (v.is_aiming && !v.is_reloading && (v.is_holding_red_dot_scope_variant_1_firearm || v.is_holding_red_dot_scope_variant_2_firearm)))" },
         {
           "controller.render.player.first_person_spectator": "variable.is_first_person && query.is_spectator"
         },
@@ -994,6 +1021,9 @@
         {
           "controller.render.player.map": "variable.map_face_icon"
         },
+        // Never first in this list: the game takes the arms of the first model for the poses of shield, bow, crossbow, trident and spear, and the mask has none.
+        // Ray tracing would draw the mask as a solid disc.
+        { "controller.render.scope_mask": "!q.graphics_mode_is_any('raytraced') && v.is_first_person && v.equip_live && !q.is_spectator && (v.scope_blend > 0 || (v.is_aiming && !v.is_reloading && (v.is_holding_red_dot_scope_variant_1_firearm || v.is_holding_red_dot_scope_variant_2_firearm)))" },
         {
           "controller.render.gold_outline": "!v.is_first_person && v.team == 'gold' && v.outlines_active && q.distance_from_camera > 4.5 && !q.is_spectator"
         },

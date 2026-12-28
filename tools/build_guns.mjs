@@ -1187,8 +1187,8 @@ function syncDroppedFirearms() {
 			'minecraft:attachable': {
 				description: {
 					identifier: g.itemTypeId,
-					materials: { default: 'entity_alphatest' },
-					textures: { default: g.textures.ground },
+					materials: { default: 'entity_alphatest', enchanted: 'entity_alphatest_glint' },
+					textures: { default: g.textures.ground, enchanted: 'textures/misc/enchanted_item_glint' },
 					geometry: { default: `geometry.weeweejuice.${g.id}_ground` },
 					animations: { hold: 'animation.dropped_firearm.in_hand' },
 					scripts: { pre_animation: [`v.firearm_size = ${droppedScale(g.id).scale};`], animate: ['hold'] },

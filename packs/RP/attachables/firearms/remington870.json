@@ -4,10 +4,12 @@
 		"description": {
 			"identifier": "yes:remington870",
 			"materials": {
-				"default": "entity_alphatest"
+				"default": "entity_alphatest",
+				"enchanted": "entity_alphatest_glint"
 			},
 			"textures": {
-				"default": "textures/entity/remington870_texture"
+				"default": "textures/entity/remington870_texture",
+				"enchanted": "textures/misc/enchanted_item_glint"
 			},
 			"geometry": {
 				"default": "geometry.weeweejuice.remington870_ground"
