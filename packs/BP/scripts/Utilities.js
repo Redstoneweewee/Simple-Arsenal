@@ -494,6 +494,31 @@ class ItemUtil {
     }
 
     /**
+     * The old magazine is nowhere while the new one is loaded. It is remembered here in case the player leaves before the reload is over
+     * @param {Player} player
+     * @param {ItemStack|undefined} magazineItemStack - nothing when the reload is over
+     */
+    static rememberTakenMagazine(player, magazineItemStack) {
+        const value = magazineItemStack && `${magazineItemStack.typeId} ${ItemUtil.tryGetDurability(magazineItemStack) ?? 0}`;
+        player.setDynamicProperty(Global.PlayerDynamicProperties.script.takenMagazine, value);
+    }
+
+    /**
+     * For players who left (or a server that stopped) during a reload
+     * @param {Player} player
+     */
+    static giveBackTakenMagazine(player) {
+        const value = player.getDynamicProperty(Global.PlayerDynamicProperties.script.takenMagazine);
+        if(typeof value !== "string") { return; }
+        ItemUtil.rememberTakenMagazine(player, undefined);
+        const [typeId, rounds] = value.split(" ");
+        const magazineItemStack = new ItemStack(typeId, 1);
+        ItemUtil.trySetDurability(magazineItemStack, Number(rounds));
+        FirearmNameUtil.renewMagazineName(magazineItemStack, Number(rounds));
+        ItemUtil.addItemStackIntoInventory(player, magazineItemStack);
+    }
+
+    /**
      * @param {Player} player
      * @param {number} firearmId
      * @returns {ContainerSlot|undefined}
