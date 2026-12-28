@@ -265,12 +265,8 @@ function tryResetOffhandItem(player, switchingToGun = false) {
         drawDuration
     });
 
-    if(firearmItemStack === undefined) { return; }
-    const magazineTypeId = FirearmStateUtil.getMagazineTypeId(firearmItemStack);
-    //console.log(FirearmUtil.getWorldAmmoUsingId(FirearmIdUtil.getFirearmId(firearmItemStack)));
     //if no magazine then don't delete offhand item
-    if(magazineTypeId === MagazineTypeIds.None) { return; }
-    offhandSlot?.setItem();
+    if(FirearmUtil.isOffhandClearedWhenPutAway(player)) { offhandSlot?.setItem(); }
 }
 
 /**

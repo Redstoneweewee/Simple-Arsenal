@@ -234,6 +234,22 @@ function tryAutomaticReload(player, reloadType) {
 
 
 /**
+ * Takes a magazine from the cursor (dragged out of the offhand) or from the inventory (put there directly).
+ * @param {Player} player 
+ * @param {ItemStack|undefined} magazineItemStack 
+ * @returns {boolean} - false if the player has no such magazine
+ */
+function tryTakeMagazine(player, magazineItemStack) {
+    if(magazineItemStack === undefined) { return false; }
+    const cursorInv = player.getComponent(EntityComponentTypes.CursorInventory);
+    if(cursorInv instanceof PlayerCursorInventoryComponent && cursorInv.item?.amount === 1 && ItemUtil.isSameItem(cursorInv.item, magazineItemStack)) {
+        cursorInv.clear();
+        return true;
+    }
+    return ItemUtil.removeItemStackFromInventory(player, magazineItemStack);
+}
+
+/**
  * 
  * @param {Player} player 
  * @param {typeof ReloadTypes[keyof typeof ReloadTypes]} reloadType 
@@ -282,18 +298,8 @@ function handleBeforeReload(player, reloadType, oldMagazineItemStack, newMagazin
             console.log(`cleared  ${newMagazineItemStack.typeId} ${newAmmoCount}`);
             ItemUtil.getPlayerOffhandContainerSlot(player)?.setItem(newMagazineItemStack);
         }
-        //run loop to make sure magazine is always removed on manual reload
-        if(reloadType === ReloadTypes.ManualSwap) {
-            if(oldMagazineItemStack !== undefined) {
-                const cursorInv = player.getComponent(EntityComponentTypes.CursorInventory);
-                if(cursorInv instanceof PlayerCursorInventoryComponent) {
-                    cursorInv.clear();
-                }
-                else {
-                    if(player.getGameMode() !== GameMode.creative) { ItemUtil.removeItemStackFromInventory(player, newMagazineItemStack); }
-                }
-            }
-        }
+        //On a manual swap the player holds the old magazine. It is taken away until the reload is over, or stays where it is if it can't be found
+        if(reloadType === ReloadTypes.ManualSwap && !tryTakeMagazine(player, oldMagazineItemStack)) { oldMagazineItemStack = undefined; }
         handleReloadAnimation(player, newMagazineTypeId, oldAmmoCount, newAmmoCount, reloadType, oldMagazineItemStack, newMagazineItemStack);
 
     }
@@ -516,7 +522,7 @@ function reloading(mainLoopId, player, firearm, reloadTimeInTicks, magazineReloa
         if(mainLoopId !== null) { LoopUtil.stopMainLoop(mainLoopId); }
         return;
     }
-    if(tryCancelReload(mainLoopId, player, firearm, oldMagazineItemStack, newMagazineItemStack, oldAmmoCount, soundTimeoutIdObjects, reloadType, finalMagazineItemStack)) { return; }
+    if(tryCancelReload(mainLoopId, player, firearm, oldMagazineItemStack, newMagazineItemStack, soundTimeoutIdObjects, reloadType, finalMagazineItemStack)) { return; }
     
     const currentReloadTime = system.currentTick - startingTick;
     const remainingReloadTime = reloadTimeInTicks - currentReloadTime;
@@ -575,7 +581,7 @@ function finishedReloading(mainLoopId, player, firearm, oldMagazineItemStack, ne
     }
     //FirearmUtil.printFirearmDynamicProperties(firearmContainerSlot.getItem());
     const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(firearmItemStack);
-    if(firearmObject === undefined) { tryCancelReload(mainLoopId, player, firearm, oldMagazineItemStack, newMagazineItemStack, oldAmmoCount, soundTimeoutIdObjects, reloadType, finalMagazineItemStack); return; }
+    if(firearmObject === undefined) { tryCancelReload(mainLoopId, player, firearm, oldMagazineItemStack, newMagazineItemStack, soundTimeoutIdObjects, reloadType, finalMagazineItemStack); return; }
 
     stopReloading(mainLoopId, player, firearm, soundTimeoutIdObjects);
     const isLastRound = newMagazineObject.magazineType === MagazineTypes.DurabilityBased || newAmmoCount === finalMagazineItemStack?.amount;
@@ -615,46 +621,47 @@ function stopReloading(mainLoopId, player, firearm, soundTimeoutIdObjects) {
  * @param {Firearm} firearm
  * @param {ItemStack|undefined} oldMagazineItemStack
  * @param {ItemStack} newMagazineItemStack
- * @param {Number} oldAmmoCount
  * @param {SoundTimeoutIdObject[]} soundTimeoutIdObjects 
  * @param {typeof ReloadTypes[keyof typeof ReloadTypes]} reloadType 
  * @param {ItemStack} [finalMagazineItemStack]
  * @returns {boolean}
  */
-function tryCancelReload(mainLoopId, player, firearm, oldMagazineItemStack, newMagazineItemStack, oldAmmoCount, soundTimeoutIdObjects, reloadType, finalMagazineItemStack) {
-    const currentOffhandAmmoCount = FirearmUtil.getAmmoCountFromOffhand(player);
-    const newMagazineObject = FirearmUtil.getMagazineObjectFromItemStackBoth(newMagazineItemStack);
-    const magazineType = newMagazineObject?.magazineType;
+function tryCancelReload(mainLoopId, player, firearm, oldMagazineItemStack, newMagazineItemStack, soundTimeoutIdObjects, reloadType, finalMagazineItemStack) {
+    const isPutAway = !FirearmUtil.isHoldingFirearm(player) || FirearmUtil.isSwitchingFirearm(player);
+    const offhandItemStack = ItemUtil.getPlayerOffhandContainerSlot(player)?.getItem();
+    const loadedItemStack = finalMagazineItemStack ?? newMagazineItemStack; //what the reload put into the offhand
+    if(!isPutAway && FirearmUtil.isOffhandMagazineCorrect(player) && offhandItemStack?.amount === loadedItemStack.amount && ItemUtil.isSameItem(offhandItemStack, loadedItemStack)) { return false; }
 
-    if(!FirearmUtil.isHoldingFirearm(player) || 
-        FirearmUtil.isSwitchingFirearm(player) || 
-       !FirearmUtil.isOffhandMagazineCorrect(player) ||
-        currentOffhandAmmoCount === undefined ||
-        magazineType === undefined ||
-        (magazineType === MagazineTypes.DurabilityBased && currentOffhandAmmoCount === oldAmmoCount) ||
-        (magazineType === MagazineTypes.StackBased && currentOffhandAmmoCount < oldAmmoCount)) {
-        console.log(`cancelled: ${currentOffhandAmmoCount}, ${oldAmmoCount}`);
-        stopReloading(mainLoopId, player, firearm, soundTimeoutIdObjects);
-        
-        //if(newMagazineItemStack !== undefined) { FirearmNameUtil.renewMagazineName(newMagazineItemStack, newAmmoCount); }
-        //should be different for stack based vvv
-        if(player.getGameMode() !== GameMode.creative) {
-            if(magazineType === MagazineTypes.DurabilityBased) {
-                ItemUtil.addItemStackIntoInventory(player, newMagazineItemStack);
-            }
-            else if(magazineType === MagazineTypes.StackBased && finalMagazineItemStack) {
-                const giveBackItemStack = new ItemStack(newMagazineItemStack.typeId, finalMagazineItemStack.amount - (oldMagazineItemStack ? oldMagazineItemStack.amount : 0));
-                ItemUtil.addItemStackIntoInventory(player, giveBackItemStack);
-            }
-        }
+    console.log(`cancelled: ${offhandItemStack?.typeId}, ${loadedItemStack.typeId}`);
+    stopReloading(mainLoopId, player, firearm, soundTimeoutIdObjects);
 
-        if(!FirearmUtil.isSwitchingFirearm(player)) {
-            FirearmUtil.setMagazineAnimationState(player, false, false);
+    //Give back only what the player does not have any more, everything else would be a copy
+    if(player.getGameMode() !== GameMode.creative || reloadType === ReloadTypes.ManualSwap) {
+        const magazineType = FirearmUtil.getMagazineObjectFromItemStackBoth(newMagazineItemStack)?.magazineType;
+        const isDead = (player.getComponent(EntityComponentTypes.Health)?.currentValue ?? 0) <= 0;
+        if(!isPutAway || !FirearmUtil.isOffhandClearedWhenPutAway(player)) {
+            //The new magazine is still in the offhand or the player took it, only the old one is missing. Shells were never taken away
+            if(magazineType === MagazineTypes.DurabilityBased) { ItemUtil.addItemStackIntoInventory(player, oldMagazineItemStack); }
         }
-        
-        return true;
+        //The gun was put away with the old magazine, and the new one was cleared from the offhand. If the player died it was dropped with everything else
+        else if(!isDead && magazineType === MagazineTypes.DurabilityBased) {
+            ItemUtil.addItemStackIntoInventory(player, newMagazineItemStack);
+        }
+        else if(!isDead && magazineType === MagazineTypes.StackBased) {
+            const amount = loadedItemStack.amount - (oldMagazineItemStack?.amount ?? 0); //the old shells stay in the gun
+            if(amount > 0) { ItemUtil.addItemStackIntoInventory(player, new ItemStack(loadedItemStack.typeId, amount)); }
+        }
     }
-    return false;
+
+    if(!isPutAway) {
+        const hasMagazine = FirearmUtil.isOffhandMagazineCorrect(player);
+        const firearmId = Number(ItemUtil.getSelectedItemStack(player)?.getDynamicProperty(Global.FirearmDynamicProperties.id));
+        FirearmUtil.setMagazineAnimationState(player, hasMagazine, hasMagazine && (FirearmUtil.getWorldAmmoUsingId(firearmId) ?? 0) > 0);
+    }
+    else if(!FirearmUtil.isSwitchingFirearm(player)) {
+        FirearmUtil.setMagazineAnimationState(player, false, false);
+    }
+    return true;
 }
 
 export { tryManualReload, tryAutomaticReload };
