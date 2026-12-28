@@ -35,12 +35,7 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
         const ammoItemStack = container.getItem(i);
         if(ammoItemStack === undefined || !FirearmUtil.isFillableAmmoType(ammoItemStack, magazineObject)) { continue; }
         
-        let addBulletCount = ammoItemStack.amount;
-        let removeBulletCount = ammoItemStack.amount;
-        if(ammoItemStack.amount >= 5) {
-            addBulletCount = 5;
-            removeBulletCount = 5;
-        }
+        const addBulletCount = Math.min(ammoItemStack.amount, 5, magazineObject.maxAmmo - magazineDurability);
 
 
         //add up to 5 bullets to magazine
@@ -57,17 +52,15 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
         }
         else {
             container.setItem(player.selectedSlotIndex, magazineObject.itemStack);
-            removeBulletCount = magazineObject.maxAmmo - magazineDurability;
         }
 
         //move empty stack off & keep only 1 in mainhand
         if(moveEmptyOff) {
-            container.addItem(new ItemStack(magazineObject.itemTypeId+"_empty", magazineItemStack.amount-1));
+            ItemUtil.addItemStackIntoInventory(player, new ItemStack(magazineObject.itemTypeId+"_empty", magazineItemStack.amount-1));
         }
 
-        //remove 1 bullet
-        if(ammoItemStack.amount >= removeBulletCount+1) {
-            ammoItemStack.amount -= removeBulletCount;
+        if(ammoItemStack.amount > addBulletCount) {
+            ammoItemStack.amount -= addBulletCount;
             container.setItem(i, ammoItemStack);
         }
         else {

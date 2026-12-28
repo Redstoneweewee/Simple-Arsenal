@@ -1,6 +1,6 @@
 import { system, world } from "@minecraft/server";
 import { Global } from './Global.js';
-import { MapUtil, FirearmIdUtil, SoundsUtil } from './Utilities.js';
+import { MapUtil, FirearmIdUtil, ItemUtil, SoundsUtil } from './Utilities.js';
 import { AnimationLink } from "./AnimationLink.js";
 
 
@@ -19,6 +19,7 @@ world.afterEvents.playerSpawn.subscribe(eventData => {
     }
     player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading, false);
     player.setDynamicProperty(Global.PlayerDynamicProperties.script.isEquipping, false);
+    ItemUtil.giveBackTakenMagazine(player);
 });
 
 world.beforeEvents.playerLeave.subscribe(eventData => {
@@ -45,6 +46,7 @@ world.getAllPlayers().forEach(player => {
     }
     player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading, false);
     player.setDynamicProperty(Global.PlayerDynamicProperties.script.isEquipping, false);
+    ItemUtil.giveBackTakenMagazine(player);
 
     player.dimension.getEntities({type: "yes:left_click_ability_entity"}).forEach(entity => {
         entity.remove();

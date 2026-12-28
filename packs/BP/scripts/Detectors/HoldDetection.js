@@ -266,7 +266,41 @@ function tryResetOffhandItem(player, switchingToGun = false) {
     });
 
     //if no magazine then don't delete offhand item
-    if(FirearmUtil.isOffhandClearedWhenPutAway(player)) { offhandSlot?.setItem(); }
+    if(!FirearmUtil.isOffhandClearedWhenPutAway(player)) { return; }
+    const isDead = (player.getComponent(EntityComponentTypes.Health)?.currentValue ?? 0) <= 0;
+    if(isDead && offhandSlot?.getItem() === undefined) { removeDroppedMagazine(player, firearmItemStack); }
+    offhandSlot?.setItem();
+}
+
+/**
+ * A player who dies drops what is in the offhand too. But the magazine of the gun is also in the dropped gun, so the one on the ground is a copy.
+ * @param {Player} player
+ * @param {ItemStack} firearmItemStack
+ */
+function removeDroppedMagazine(player, firearmItemStack) {
+    const isEmpty = FirearmStateUtil.isMagazineEmpty(firearmItemStack);
+    const typeId = FirearmStateUtil.getMagazineTypeId(firearmItemStack) + (isEmpty ? "_empty" : "");
+    const rounds = FirearmUtil.getWorldAmmoUsingId(FirearmIdUtil.getFirearmId(firearmItemStack)) ?? 0;
+    const isStackBased = FirearmUtil.getFirearmObjectFromItemStack(firearmItemStack)?.magazineAttribute.defaultMagazine.magazineType === MagazineTypes.StackBased;
+    //During a reload the new magazine was in the offhand, and only the old one is in the gun. New shells lie on top of the old ones
+    if(!isStackBased && player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading)) { return; }
+
+    let amountLeft = isStackBased ? rounds : 1;
+    for(const entity of player.dimension.getEntities({ type: "minecraft:item", location: player.location, maxDistance: 4 })) {
+        if(amountLeft <= 0) { return; }
+        const itemStack = entity.getComponent(EntityComponentTypes.Item)?.itemStack;
+        if(itemStack?.typeId !== typeId || (!isStackBased && !isEmpty && ItemUtil.tryGetDurability(itemStack) !== rounds)) { continue; }
+        const amount = Math.min(amountLeft, itemStack.amount);
+        amountLeft -= amount;
+        if(itemStack.amount > amount) {
+            itemStack.amount -= amount;
+            const velocity = entity.getVelocity();
+            const rest = player.dimension.spawnItem(itemStack, entity.location);
+            rest.clearVelocity();
+            rest.applyImpulse(velocity);
+        }
+        entity.remove();
+    }
 }
 
 /**

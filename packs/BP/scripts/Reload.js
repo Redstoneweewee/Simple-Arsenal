@@ -160,13 +160,14 @@ function tryAutomaticReload(player, reloadType) {
     //console.log("automatic reload");
 
     const magazineType = firearmObject.magazineAttribute.defaultMagazine.magazineType;
+    const isOldMagazineCorrect = FirearmUtil.isOffhandMagazineCorrect(player); //or it is something else, like a shield
 
     if(magazineType === MagazineTypes.DurabilityBased) {
         let newMagazineItemStack = FirearmUtil.tryGetBestDurabilityMagazineItemStackForReload(player, ammoCount);
     
         //If the player is in creative, use the full counterpart of the empty one as a replacement
         if(player.getGameMode() === GameMode.creative) {
-            if(oldMagazineItemStack !== undefined) {
+            if(oldMagazineItemStack !== undefined && isOldMagazineCorrect) {
                 newMagazineItemStack = FirearmUtil.getMagazineObjectFromItemStackBoth(oldMagazineItemStack)?.itemStack;
             }
             if(newMagazineItemStack !== undefined) {
@@ -186,7 +187,7 @@ function tryAutomaticReload(player, reloadType) {
     }
 
     else if(magazineType === MagazineTypes.StackBased) {
-        if(oldMagazineItemStack !== undefined && oldMagazineObject !== undefined) {
+        if(oldMagazineItemStack !== undefined && isOldMagazineCorrect) {
             if(player.getGameMode() === GameMode.creative) {
                 const newMagazineItemStack = new ItemStack(oldMagazineItemStack.typeId, oldMagazineItemStack.amount);
                 newMagazineItemStack.amount = firearmObject.magazineAttribute.maxMagazineItemStackAmount;
@@ -205,7 +206,7 @@ function tryAutomaticReload(player, reloadType) {
         }
         else {
             //need to change this to test for all usable magazines for the firearm and use the first one
-            let bestMagazineTypeIdAndAmount = FirearmUtil.tryGetBestStackMagazineForReload(player, oldMagazineItemStack);
+            let bestMagazineTypeIdAndAmount = FirearmUtil.tryGetBestStackMagazineForReload(player, undefined);
             if(player.getGameMode() === GameMode.creative) {
                 /**@type {ItemStack} */
                 let newMagazineItemStack;
@@ -232,6 +233,16 @@ function tryAutomaticReload(player, reloadType) {
 }
 
 
+
+/**
+ * In creative a reload makes the new magazine from nothing and the old one is gone, except for the player's own ones.
+ * @param {Player} player 
+ * @param {typeof ReloadTypes[keyof typeof ReloadTypes]} reloadType 
+ * @returns {boolean}
+ */
+function isOldMagazineGivenBack(player, reloadType) {
+    return player.getGameMode() !== GameMode.creative || reloadType === ReloadTypes.ManualSwap;
+}
 
 /**
  * Takes a magazine from the cursor (dragged out of the offhand) or from the inventory (put there directly).
@@ -261,6 +272,11 @@ function handleBeforeReload(player, reloadType, oldMagazineItemStack, newMagazin
     const newIsEmpty = FirearmUtil.isMagazineItemStackEmpty(newMagazineItemStack);
     const newMagazineTypeId = FirearmUtil.getMagazineObjectFromItemStackBoth(newMagazineItemStack)?.itemTypeId;
     if(newMagazineTypeId === undefined) { return; }
+    //Something else in the offhand makes room for the magazine
+    if(reloadType !== ReloadTypes.ManualSwap && oldMagazineItemStack !== undefined && !FirearmUtil.isOffhandMagazineCorrect(player)) {
+        ItemUtil.moveOldOffhandItemOff(player);
+        oldMagazineItemStack = undefined;
+    }
     let oldAmmoCount = 0;
     let newAmmoCount = 0;
     //Count bullets
@@ -300,6 +316,7 @@ function handleBeforeReload(player, reloadType, oldMagazineItemStack, newMagazin
         }
         //On a manual swap the player holds the old magazine. It is taken away until the reload is over, or stays where it is if it can't be found
         if(reloadType === ReloadTypes.ManualSwap && !tryTakeMagazine(player, oldMagazineItemStack)) { oldMagazineItemStack = undefined; }
+        if(isOldMagazineGivenBack(player, reloadType)) { ItemUtil.rememberTakenMagazine(player, oldMagazineItemStack); }
         handleReloadAnimation(player, newMagazineTypeId, oldAmmoCount, newAmmoCount, reloadType, oldMagazineItemStack, newMagazineItemStack);
 
     }
@@ -571,7 +588,7 @@ function finishedReloading(mainLoopId, player, firearm, oldMagazineItemStack, ne
     const magazineType = newMagazineObject.magazineType;
 
     if(oldMagazineItemStack !== undefined) { FirearmNameUtil.renewMagazineName(oldMagazineItemStack, oldAmmoCount); }
-    if(magazineType === MagazineTypes.DurabilityBased && (player.getGameMode() !== GameMode.creative || reloadType === ReloadTypes.ManualSwap)) {
+    if(magazineType === MagazineTypes.DurabilityBased && isOldMagazineGivenBack(player, reloadType)) {
         ItemUtil.addItemStackIntoInventory(player, oldMagazineItemStack);
     }
 
@@ -601,6 +618,7 @@ function finishedReloading(mainLoopId, player, firearm, oldMagazineItemStack, ne
  * @param {SoundTimeoutIdObject[]} soundTimeoutIdObjects 
  */
 function stopReloading(mainLoopId, player, firearm, soundTimeoutIdObjects) {
+    ItemUtil.rememberTakenMagazine(player, undefined);
     player.startItemCooldown(firearm.itemTypeId, 0);
     player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, false);
     AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
@@ -636,7 +654,7 @@ function tryCancelReload(mainLoopId, player, firearm, oldMagazineItemStack, newM
     stopReloading(mainLoopId, player, firearm, soundTimeoutIdObjects);
 
     //Give back only what the player does not have any more, everything else would be a copy
-    if(player.getGameMode() !== GameMode.creative || reloadType === ReloadTypes.ManualSwap) {
+    if(isOldMagazineGivenBack(player, reloadType)) {
         const magazineType = FirearmUtil.getMagazineObjectFromItemStackBoth(newMagazineItemStack)?.magazineType;
         const isDead = (player.getComponent(EntityComponentTypes.Health)?.currentValue ?? 0) <= 0;
         if(!isPutAway || !FirearmUtil.isOffhandClearedWhenPutAway(player)) {

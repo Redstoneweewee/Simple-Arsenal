@@ -98,6 +98,7 @@ class Global {
             isHoldingAbilityFirearm:      "isHoldingAbilityFirearm",      //boolean reset across reload
             isEquipping:                  "isEquipping",                  //boolean reset across reload
             lastShootTick:                "lastShootTick",         //number reset across reload
+            takenMagazine:                "takenMagazine",                //"typeId rounds" of the old magazine during a reload, keep across reload
         },  
 
         "animation": {
@@ -135,6 +136,8 @@ class Global {
          * because the game will think the magazine in their hand was not a part of the firearm.
          */
         loadedOffhandMagazine: "loadedOffhandMagazine",
+        /** Or the old magazine is gone if the player leaves during a reload */
+        takenMagazine: "takenMagazine",
         /** These are tied to loadedOffhandMagazine from HoldDetection() */
         outlines_active:       "outlines_active",
         has_offhand_magazine:  "has_offhand_magazine",

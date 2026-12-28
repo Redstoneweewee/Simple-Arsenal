@@ -381,10 +381,10 @@ satest("cancelled_reload_from_a_stack_keeps_every_magazine", async (test) => {
 
 // ---- No magazine or shell may be made or lost, whatever the player does with the offhand during a reload
 
-/** Every magazine and shell in the inventory and the offhand, e.g. "ar_magazine_30:12 x1, ar_magazine_50:30 x2" */
-function ammoOf(player) {
+/** Every magazine and shell in the inventory and the offhand (and the others), e.g. "ar_magazine_30:12 x1, ar_magazine_50:30 x2" */
+function ammoOf(player, others = []) {
     const c = player.getComponent(EntityComponentTypes.Inventory).container;
-    const items = [offhand(player)], found = {};
+    const items = [offhand(player), ...others], found = {};
     for (let i = 0; i < c.size; i++) { items.push(c.getItem(i)); }
     for (const item of items) {
         if (!item || !/_magazine_|shotgun_shell/.test(item.typeId)) { continue; }
@@ -541,3 +541,92 @@ satest("ammo_kept_dying_during_reload", async (test) => {
     eq(ammoOf(sp), "", "magazines the dead player still has");
     eq(dimension.getEntities({ type: "minecraft:item" }).filter((e) => e.getComponent("minecraft:item").itemStack.typeId === AR30).length, 1, "dropped magazines");
 }, { maxTicks: 900 });
+
+// What a dead player drops: the magazine in the gun is not also lying next to it. Someone else picks up the gun and counts.
+const AR30_EMPTY = `${AR30}_empty`, SHELL = "yes:shotgun_shell";
+for (const [name, gun, inGun, inInventory, startReload] of [
+    ["with_a_used_magazine", "yes:ak47", () => magazineWith(AR30, 20), () => [magazineWith(AR30, 25)]],
+    ["with_a_full_magazine_and_a_stack", "yes:ak47", () => magazineWith(AR30, 30), () => [new ItemStack(AR30, 3)]],
+    ["with_an_empty_magazine", "yes:ak47", () => new ItemStack(AR30_EMPTY, 1), () => []],
+    ["with_shells", "yes:remington870", () => new ItemStack(SHELL, 3), () => [new ItemStack(SHELL, 10)]],
+    ["without_a_magazine", "yes:ak47", () => undefined, () => [magazineWith(AR30, 25)]],
+    // The one that is taken out of the gun is the same as the one that stays in the inventory
+    ["while_reloading", "yes:ak47", () => magazineWith(AR30, 20), () => [magazineWith(AR30, 25), magazineWith(AR30, 20)], (sp) => swapWithOffhand(sp, 1)],
+    ["while_reloading_shells", "yes:remington870", () => new ItemStack(SHELL, 1), () => [], (sp) => setOffhand(sp, new ItemStack(SHELL, 5))]
+]) {
+    satest(`ammo_kept_dying_${name}`, async (test) => {
+        const sp = await gunWithMagazines(test, gun, inGun(), inInventory());
+        let before = ammoOf(sp);
+        if (startReload) {
+            startReload(sp);
+            if (gun !== "yes:ak47") { before = ammoOf(sp); }
+            await untilReloading(test, sp);
+            await test.idle(5);
+        }
+        const { location } = sp;
+        sp.kill();
+        await test.idle(15);
+        eq(ammoOf(sp), "", "what the dead player still has");
+        const finder = spawnHolding(test, undefined, { x: 8, y: FLOOR_Y + 1, z: 8 }, "finder"), c = inventoryOf(finder);
+        await test.idle(10);
+        finder.teleport(finder.dimension.getEntities({ type: "yes:dropped_firearm", location, closest: 1 })[0].location);
+        await test.idle(12);
+        let slot = 0;
+        while (slot < c.size && c.getItem(slot)?.typeId !== gun) { slot++; }
+        eq(slot < c.size, true, "the gun was found");
+        if (slot > 0) { c.swapItems(slot, 0, c); }
+        await settle(test, finder);
+        const onGround = finder.dimension.getEntities({ type: "minecraft:item" }).map((e) => e.getComponent("minecraft:item").itemStack);
+        eq(ammoOf(finder, onGround), before, "what was found");
+    }, { maxTicks: 900 });
+}
+
+satest("ammo_kept_dying_with_keep_inventory", async (test) => {
+    const sp = await gunWithMagazines(test, "yes:ak47", magazineWith(AR30, 20), [magazineWith(AR30, 25)]), before = ammoOf(sp), { dimension } = sp;
+    dimension.runCommand("gamerule keepinventory true");
+    try {
+        sp.kill();
+        await test.idle(30);
+        sp.respawn();
+        await test.idle(20);
+    }
+    finally { dimension.runCommand("gamerule keepinventory false"); }
+    await settle(test, sp);
+    eq(ammoOf(sp), before, "magazines after coming back");
+}, { maxTicks: 900 });
+
+// Something else in the offhand goes to the inventory when the gun is reloaded, and is not taken for the gun's own ammo
+for (const [name, gun, ammo, other] of [
+    ["shotgun_with_magazines_in_the_offhand", "yes:remington870", () => new ItemStack(SHELL, 4), () => magazineWith(AR30, 7)],
+    ["shotgun_with_a_shield", "yes:remington870", () => new ItemStack(SHELL, 4), () => new ItemStack("minecraft:shield", 1)],
+    ["rifle_with_shells_in_the_offhand", "yes:ak47", () => magazineWith(AR30, 25), () => new ItemStack(SHELL, 9)],
+    ["rifle_with_a_shield", "yes:ak47", () => magazineWith(AR30, 25), () => new ItemStack("minecraft:shield", 1)]
+]) {
+    satest(`ammo_kept_${name}`, async (test) => {
+        const sp = await gunWithMagazines(test, gun, undefined, [ammo(), new ItemStack(AR30, 3)].slice(0, gun === "yes:ak47" ? 1 : 2));
+        setOffhand(sp, other());
+        await test.idle(5);
+        const all = () => `${ammoOf(sp)}, shield x${countInInventory(sp, "minecraft:shield") + (offhand(sp)?.typeId === "minecraft:shield" ? 1 : 0)}`, before = all();
+        await clickFire(test, sp, 1, 5);
+        await untilReloading(test, sp);
+        await settle(test, sp);
+        eq(all(), before, "items after the reload");
+        eq(offhand(sp)?.typeId, ammo().typeId, "offhand after the reload");
+    }, { maxTicks: 900 });
+}
+
+satest("magazine_takes_only_the_bullets_that_fit", async (test) => {
+    const sp = spawnHolding(test, "yes:sniper_magazine_3_empty"), c = inventoryOf(sp);
+    sp.setItem(new ItemStack("yes:bullet", 20), 1, false);
+    await test.idle(10);
+    await clickFire(test, sp, 1, 5);
+    eq(ammoOf(sp), "sniper_magazine_3:3 x1", "magazine after loading");
+    eq(countInInventory(sp, "yes:bullet"), 17, "bullets left");
+    // the other empty ones of the stack land on the ground when there is no room
+    for (let i = 2; i < c.size; i++) { c.setItem(i, new ItemStack("minecraft:stick", 64)); }
+    c.setItem(0, new ItemStack("yes:sniper_magazine_3_empty", 4));
+    await test.idle(10);
+    await clickFire(test, sp, 1, 5);
+    const onGround = sp.dimension.getEntities({ type: "minecraft:item" }).map((e) => e.getComponent("minecraft:item").itemStack).filter((s) => s.typeId === "yes:sniper_magazine_3_empty").reduce((n, s) => n + s.amount, 0);
+    eq(countInInventory(sp, "yes:sniper_magazine_3_empty") + onGround, 3, "empty magazines left");
+}, { maxTicks: 300 });
