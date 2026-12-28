@@ -68,7 +68,7 @@ function showSettings(player, initialMessage) {
             }
             else {
                 player.sendMessage(`Use '${functionName}' to change settings!`);
-                player.sendMessage(`\nThe base version only has a limited number of features. To download the rest of the features, go to ${linkName}!!\n\n`);
+                player.sendMessage(`\nThe premium version has the most advanced features possible! To download DLCs and Feature Packs, go to ${linkName}!!\n\n`);
             }
             system.clearRun(intervalID);
         }
