@@ -5,7 +5,7 @@ import { SettingsList } from "../3Lists/SettingsList";
 import { SettingsUtil } from "../UtilitiesInit";
 import { FormMarks, FormTitles, showWhenFree } from "./FormStyle.js";
 
-const functionName = `§a/function SAR_settings§r`;
+const commandName = `§a/sa:settings§r`;
 
 /**
  * Every click is saved at once, and the form comes back until the player closes it. The layout reads what a name ends with (": On", ": Off") and draws a switch for it.
@@ -24,7 +24,7 @@ function showSettingsForm(player, changed = false) {
 
     showWhenFree(player, form).then(response => {
         if(response.canceled || response.selection === undefined) {
-            if(changed) { player.sendMessage(`§aSettings saved.§r Use ${functionName} to change them again.`); }
+            if(changed) { player.sendMessage(`§aSettings saved.§r Use ${commandName} to change them again.`); }
             return;
         }
         const setting = settings[response.selection];

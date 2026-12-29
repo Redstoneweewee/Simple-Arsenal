@@ -122,7 +122,7 @@ export { onLeftClick };
  */
 /*
 function tpLeftClickAbilityEntity(player, entity) {
-    if(!entity.isValid()) { return; }
+    if(!entity.isValid) { return; }
     const velocity = new Vector3(player.getVelocity().x, player.getVelocity().y, player.getVelocity().z);
     const speed = velocity.length();
     const viewDirection = new Vector3(player.getViewDirection().x, player.getViewDirection().y, player.getViewDirection().z);

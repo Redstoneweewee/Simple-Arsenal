@@ -14,7 +14,7 @@ import { TypeUtil } from "../UtilitiesInit";
  * @param {Player} player
  */
 export function miningRaycast(player) {
-    if(player.getGameMode() !== GameMode.survival) { return; }
+    if(player.getGameMode() !== GameMode.Survival) { return; }
     const itemStack = ItemUtil.getSelectedItemStack(player);
     const blockRayCast = player.getBlockFromViewDirection({maxDistance: 12});
     if(blockRayCast !== undefined) {
@@ -165,7 +165,7 @@ function mining(block, itemStack) {
 
 world.beforeEvents.playerBreakBlock.subscribe(eventData => {
     const player = eventData.player;
-    if(player.getGameMode() === GameMode.creative || player.getGameMode() === GameMode.spectator) { return; }
+    if(player.getGameMode() === GameMode.Creative || player.getGameMode() === GameMode.Spectator) { return; }
     const block = eventData.block;
 
     const customBlockObject = TypeUtil.getValueFromMap(CustomBlocksMap, CustomBlockTypes, block.typeId);

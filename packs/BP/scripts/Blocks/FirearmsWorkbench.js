@@ -128,7 +128,7 @@ world.afterEvents.playerPlaceBlock.subscribe(eventData => {
 world.beforeEvents.playerBreakBlock.subscribe(eventData => {
     if(eventData.block.typeId !== "yes:firearms_workbench" && eventData.block.typeId !== "yes:firearms_workbench_side") { return; }
     system.run(() => {
-        onBreakFirearmsWorkbench(eventData.dimension, eventData.block, eventData.player.getGameMode() === GameMode.creative ? false : true);
+        onBreakFirearmsWorkbench(eventData.dimension, eventData.block, eventData.player.getGameMode() === GameMode.Creative ? false : true);
     });
 });
 

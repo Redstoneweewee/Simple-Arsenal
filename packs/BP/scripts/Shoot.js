@@ -156,7 +156,7 @@ function scheduleAutoReloadOnEmpty(player) {
     const expectedFirearmId = FirearmIdUtil.getFirearmId(heldItem);
     const timeoutId = system.runTimeout(() => {
         Global.playerAutoReloadTimeoutIds.delete(player.id);
-        if(!player.isValid()) { return; }
+        if(!player.isValid) { return; }
         if(!FirearmUtil.isHoldingFirearm(player)) { return; }
         if(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading)) { return; }
         if(player.getDynamicProperty(Global.PlayerDynamicProperties.script.isEquipping)) { return; }

@@ -1,8 +1,6 @@
 import { BlockComponentPlayerInteractEvent } from "@minecraft/server";
 import { showPremiumForm } from "./PremiumMessage.js";
 
-//exported to Customcomponents/Components.js
-
 /**
  * @param {BlockComponentPlayerInteractEvent} eventData 
  */

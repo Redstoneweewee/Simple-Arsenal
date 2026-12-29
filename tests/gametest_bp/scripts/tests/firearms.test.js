@@ -1,4 +1,4 @@
-import { ItemStack, ItemComponentTypes } from "@minecraft/server";
+import { GameMode, ItemStack, ItemComponentTypes } from "@minecraft/server";
 import { satest, spawnHolding, offhand, health, eq, FLOOR_Y } from "../lib.js";
 import { GUNS, GUN_UP_RUN } from "../generated_guns.js";
 
@@ -61,6 +61,25 @@ for (const gun of ["yes:awm", "yes:ak47", "yes:desert_eagle", "yes:remington870"
         await test.idle(4);
         test.assert(health(target) < before, `husk health ${health(target)} should be below ${before}`);
     }, { maxTicks: 120 });
+}
+
+// More damage than the target has health left: it dies, whether mob or player, also with several pellets at once.
+for (const [gun, victim] of [["yes:awm", "mob"], ["yes:awm", "player"], ["yes:remington870", "mob"], ["yes:remington870", "player"], ["yes:ak47", "mob"]]) {
+    satest(`shoot_${gun.split(":")[1]}_kills_${victim}`, async (test) => {
+        const pos = { x: 7, y: FLOOR_Y + 1, z: 8 };
+        const target = victim === "mob" ? test.spawnWithoutBehaviors("minecraft:husk", pos) : test.spawnSimulatedPlayer(pos, "victim", GameMode.Survival);
+        const sp = spawnHolding(test, gun, { x: 4, y: FLOOR_Y + 1, z: 8 });
+        await test.idle(70); // new players can't be hurt at first
+        target.getComponent("minecraft:health").setCurrentValue(1);
+        const t = test.relativeLocation(target.location);
+        sp.lookAtLocation({ x: t.x, y: t.y + 1, z: t.z });
+        await test.idle(5);
+        sp.useItemInSlot(0);
+        await test.idle(6);
+        sp.stopUsingItem();
+        await test.idle(4);
+        eq(health(target), 0, "health after the shot");
+    }, { maxTicks: 160 });
 }
 
 // Sneaking with a scoped gun sets yes:is_aiming, standing up clears it.

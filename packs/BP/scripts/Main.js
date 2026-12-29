@@ -1,11 +1,9 @@
-import "./CustomComponents/Initialization.js";
 import "./WorldInitialization.js";
 
 import "./3Lists/FirearmsList.js";
 import "./3Lists/MagazinesList.js";
 
 import "./ScriptEvent/Functions.js";
-import "./ScriptEvent/SettingsCommand.js";
 import "./ScriptEvent/FirearmScriptEvents.js";
 import "./Settings.js";
 import "./Teams.js";

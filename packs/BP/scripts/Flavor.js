@@ -68,7 +68,7 @@ function playFlavor(player, name) {
     if(last !== undefined) { last.count++; }
     const next = last !== undefined && last.count >= flinches && last.pulls > flinches ? "check" : undefined; //the trigger was pulled faster than the player flinches
     const soundIds = flavor.sounds.map(([tick, soundId]) => system.runTimeout(() => {
-        if(player.isValid()) {
+        if(player.isValid) {
             const [minPitch, maxPitch] = soundId === "firearm.magazine_tap" ? [0.7, 1.1] : [0.95, 1.05];
             SoundsUtil.playSound(player, soundId, player.getHeadLocation(), soundRange, soundVolume, minPitch, maxPitch);
         }
@@ -96,7 +96,7 @@ function inspect(player) {
 function tryCheckEmpty(player) {
     if(!FirearmUtil.isHoldingFirearm(player) || (FirearmUtil.getAmmoCountFromOffhand(player) ?? 0) > 0) { return; }
     system.runTimeout(() => {
-        if(!player.isValid() || player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading)) { return; }
+        if(!player.isValid || player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading)) { return; }
         if(!FirearmUtil.isHoldingFirearm(player)) { return; }
         SoundsUtil.playSound(player, "firearm.dry_fire", player.getHeadLocation(), soundRange, soundVolume, 0.95, 1.05);
         reactToEmpty(player);

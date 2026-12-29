@@ -22,7 +22,7 @@ function greet(player) {
     const start = player.getViewDirection();
     //Waits until the player moves or looks around: before that, the world is still loading on their side
     const intervalID = system.runInterval(() => {
-        if(!player.isValid()) { system.clearRun(intervalID); return; }
+        if(!player.isValid) { system.clearRun(intervalID); return; }
         const speed = player.getVelocity(), view = player.getViewDirection();
         if(!speed.x && !speed.y && !speed.z && start.x === view.x && start.y === view.y && start.z === view.z) { return; }
         system.clearRun(intervalID);
@@ -42,7 +42,7 @@ function greet(player) {
 async function showPremiumForm(player) {
     const response = await showWhenFree(player, new ui.ModalFormData()
         .title(FormTitles.Premium)
-        .textField("Craft every gun in survival!\nThe full version is free:", address, address)
+        .textField("Craft every gun in survival!\nThe full version is free:", address, { defaultValue: address })
         .submitButton("Settings"));
     if(response.cancelationReason === ui.FormCancelationReason.UserBusy) { return false; }
     if(!response.canceled) { showSettingsForm(player); }
