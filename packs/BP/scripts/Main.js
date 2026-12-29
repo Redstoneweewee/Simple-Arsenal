@@ -6,6 +6,7 @@ import "./3Lists/MagazinesList.js";
 
 import "./ScriptEvent/Functions.js";
 import "./ScriptEvent/SettingsCommand.js";
+import "./ScriptEvent/GuideCommand.js";
 import "./ScriptEvent/FirearmScriptEvents.js";
 import "./Settings.js";
 import "./Teams.js";

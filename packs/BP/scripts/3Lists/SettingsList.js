@@ -50,8 +50,6 @@ const SettingsList = {
         active:                 false,
         onChangeValue:          null,
         onlyActive:             true,
-        restrictedDropdownText: "§mDownload the §bSAR Premium Pack §mto activate! §r[§gXLiteMC.com§r]",
-        restrictedMessageText:  "§cDownload the §gSAR Premium Pack §cto activate Crafting Recipes!",
         availabilityTest:       craftingRecipesAvailabilityTest
     }),
     GunBreakBlocks: new Def.Settings({

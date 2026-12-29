@@ -1,6 +1,5 @@
-import { Player, world } from "@minecraft/server";
+import { world } from "@minecraft/server";
 import { SettingsTypes } from "./1Enums/SettingsEnums";
-import { linkName } from './UI/SettingsMessage.js';
 import { Settings } from "./2Definitions/SettingsDefinition";
 
 
@@ -26,14 +25,6 @@ class SettingsUtil {
         if(setting.onChangeValue != null) {
             setting.onChangeValue();
         }
-    }
-
-    /**
-     * 
-     * @param {Player} player 
-     */
-    static sendDownloadMessage(player) {
-        player.sendMessage(`Link to full downloads: ${linkName}`);
     }
 }
 
