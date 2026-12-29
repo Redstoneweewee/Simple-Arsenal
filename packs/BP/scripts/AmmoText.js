@@ -92,7 +92,7 @@ function showAmmo(player, firearm, ammoCount, line, reloadPicture = NO_PICTURE) 
  * @returns {string}
  */
 function getSpareText(player, firearm) {
-    if(player.getGameMode() === GameMode.creative) { return `§7${INFINITE}`; }
+    if(player.getGameMode() === GameMode.Creative) { return `§7${INFINITE}`; }
     let spare = spareRounds.get(player.id);
     if(spare === undefined || spare.itemTypeId !== firearm.itemTypeId || system.currentTick - spare.tick >= SPARE_ROUNDS_REFRESH_TICKS) {
         spare = { count: FirearmUtil.getSpareRounds(player, firearm), itemTypeId: firearm.itemTypeId, tick: system.currentTick };

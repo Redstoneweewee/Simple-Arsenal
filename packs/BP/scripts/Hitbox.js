@@ -8,7 +8,7 @@ import { Vector3 } from './Math/Vector3';
 function teleportHitboxEntity(entity) {
     const headHitBoxEntity = entity.dimension.getEntities({type: "yes:head_hitbox_entity", closest: 1})[0];
     const intervalId = system.runInterval(() => {
-        if(!entity.isValid()) { 
+        if(!entity.isValid) { 
             system.clearRun(intervalId); 
             headHitBoxEntity.remove(); 
             return; 
@@ -16,7 +16,7 @@ function teleportHitboxEntity(entity) {
         const location = entity.getHeadLocation();
         const facingLocation = new Vector3(entity.getHeadLocation().x, entity.getHeadLocation().y, entity.getHeadLocation().z).add(entity.getViewDirection());
         system.runTimeout(() => {
-            if(headHitBoxEntity.isValid()) { headHitBoxEntity.teleport(location, { facingLocation: facingLocation}); }
+            if(headHitBoxEntity.isValid) { headHitBoxEntity.teleport(location, { facingLocation: facingLocation}); }
         }, 3);
     });
 }

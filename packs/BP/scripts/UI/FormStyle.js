@@ -36,7 +36,7 @@ async function showWhenFree(player, form) {
     let response = await form.show(player);
     for(let i=0; i<40 && response.cancelationReason === ui.FormCancelationReason.UserBusy; i++) {
         await new Promise(resolve => system.runTimeout(() => resolve(undefined), 5));
-        if(!player.isValid()) { break; }
+        if(!player.isValid) { break; }
         response = await form.show(player);
     }
     return response;

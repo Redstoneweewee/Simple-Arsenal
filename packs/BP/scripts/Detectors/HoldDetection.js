@@ -185,7 +185,7 @@ function startEquip(player, firearmObject) {
     player.setDynamicProperty(script.isEquipping, true);
 
     const playDrawSound = () => {
-        if(!player.isValid() || ItemUtil.getSelectedItemTypeId(player) !== firearmObject.itemTypeId) { return; }
+        if(!player.isValid || ItemUtil.getSelectedItemTypeId(player) !== firearmObject.itemTypeId) { return; }
         SoundsUtil.playSound(player, "firearm.draw", player.getHeadLocation(), 12, 0.6, 0.95, 1.05);
     };
     let drawSoundTimeoutId;

@@ -166,7 +166,7 @@ function tryAutomaticReload(player, reloadType) {
         let newMagazineItemStack = FirearmUtil.tryGetBestDurabilityMagazineItemStackForReload(player, ammoCount);
     
         //If the player is in creative, use the full counterpart of the empty one as a replacement
-        if(player.getGameMode() === GameMode.creative) {
+        if(player.getGameMode() === GameMode.Creative) {
             if(oldMagazineItemStack !== undefined && isOldMagazineCorrect) {
                 newMagazineItemStack = FirearmUtil.getMagazineObjectFromItemStackBoth(oldMagazineItemStack)?.itemStack;
             }
@@ -188,7 +188,7 @@ function tryAutomaticReload(player, reloadType) {
 
     else if(magazineType === MagazineTypes.StackBased) {
         if(oldMagazineItemStack !== undefined && isOldMagazineCorrect) {
-            if(player.getGameMode() === GameMode.creative) {
+            if(player.getGameMode() === GameMode.Creative) {
                 const newMagazineItemStack = new ItemStack(oldMagazineItemStack.typeId, oldMagazineItemStack.amount);
                 newMagazineItemStack.amount = firearmObject.magazineAttribute.maxMagazineItemStackAmount;
                 handleBeforeReload(player, reloadType, oldMagazineItemStack, newMagazineItemStack);
@@ -207,7 +207,7 @@ function tryAutomaticReload(player, reloadType) {
         else {
             //need to change this to test for all usable magazines for the firearm and use the first one
             let bestMagazineTypeIdAndAmount = FirearmUtil.tryGetBestStackMagazineForReload(player, undefined);
-            if(player.getGameMode() === GameMode.creative) {
+            if(player.getGameMode() === GameMode.Creative) {
                 /**@type {ItemStack} */
                 let newMagazineItemStack;
                 if(bestMagazineTypeIdAndAmount === undefined) {
@@ -241,7 +241,7 @@ function tryAutomaticReload(player, reloadType) {
  * @returns {boolean}
  */
 function isOldMagazineGivenBack(player, reloadType) {
-    return player.getGameMode() !== GameMode.creative || reloadType === ReloadTypes.ManualSwap;
+    return player.getGameMode() !== GameMode.Creative || reloadType === ReloadTypes.ManualSwap;
 }
 
 /**
@@ -310,7 +310,7 @@ function handleBeforeReload(player, reloadType, oldMagazineItemStack, newMagazin
     if(magazineType === MagazineTypes.DurabilityBased) {
         //remove old magazine if normal or tactical swap
         if(reloadType === ReloadTypes.Normal || reloadType === ReloadTypes.Tactical) {
-            if(player.getGameMode() !== GameMode.creative) { ItemUtil.removeItemStackFromInventory(player, newMagazineItemStack); }
+            if(player.getGameMode() !== GameMode.Creative) { ItemUtil.removeItemStackFromInventory(player, newMagazineItemStack); }
             console.log(`cleared  ${newMagazineItemStack.typeId} ${newAmmoCount}`);
             ItemUtil.getPlayerOffhandContainerSlot(player)?.setItem(newMagazineItemStack);
         }
@@ -534,7 +534,7 @@ function handleReloadAnimation(player, newMagazineTypeId, oldAmmoCount, newAmmoC
  * @param {ItemStack} [finalMagazineItemStack]
  */
 function reloading(mainLoopId, player, firearm, reloadTimeInTicks, magazineReloadTime, oldMagazineItemStack, newMagazineItemStack, newMagazineTypeId, oldAmmoCount, newAmmoCount, startingTick, soundTimeoutIdObjects, reloadType, finalMagazineItemStack) {
-    if(!player.isValid()) {
+    if(!player.isValid) {
         SoundsUtil.stopSounds(soundTimeoutIdObjects);
         if(mainLoopId !== null) { LoopUtil.stopMainLoop(mainLoopId); }
         return;

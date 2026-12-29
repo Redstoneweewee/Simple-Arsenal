@@ -273,7 +273,7 @@ class ItemUtil {
      */
     static getSelectedContainerSlot(player) {
         let container = ItemUtil.#getContainer(player);
-        if(container !== undefined && !container.isValid()) { container = ItemUtil.#getContainer(player, true); }
+        if(container !== undefined && !container.isValid) { container = ItemUtil.#getContainer(player, true); }
         if(container === undefined) { return null; }
         return container.getSlot(player.selectedSlotIndex)??null;
     }
@@ -388,7 +388,7 @@ class ItemUtil {
      */
     static getPlayerOffhandContainerSlot(player) {
         const cached = ItemUtil.#offhandSlots.get(player.id);
-        if(cached !== undefined && cached.isValid()) { return cached; }
+        if(cached !== undefined && cached.isValid) { return cached; }
         ItemUtil.#offhandSlots.delete(player.id);
         const equippable = player.getComponent(EntityComponentTypes.Equippable);
         if(equippable === undefined) { return null; }
@@ -1259,8 +1259,10 @@ class FirearmUtil {
 
         const mainCamerashakeTime     = NumberUtil.getRandomFloat(mainMinT, mainMaxT);
         const residualCamerashakeTime = NumberUtil.getRandomFloat(residualMinT, residualMaxT);
-        player.runCommandAsync(`camerashake add @s ${mainCamerashakeAmount} ${mainCamerashakeTime} rotational`);
-        player.runCommandAsync(`camerashake add @s ${residualCamerashakeAmount} ${residualCamerashakeTime} rotational`);
+        for(const [amount, time] of [[mainCamerashakeAmount, mainCamerashakeTime], [residualCamerashakeAmount, residualCamerashakeTime]]) {
+            //toFixed: commands can't read very small numbers such as 1e-7
+            try { player.runCommand(`camerashake add @s ${amount.toFixed(4)} ${time.toFixed(4)} rotational`); } catch {}
+        }
     }
 
     /**
@@ -1592,11 +1594,11 @@ class DamageUtil {
         if(!(healthComponent instanceof EntityHealthComponent)) { return; }
 
         if(target instanceof Player) {
-            if(target.getGameMode() !== GameMode.survival && target.getGameMode() !== GameMode.adventure) { return; }
-            healthComponent.setCurrentValue(healthComponent.currentValue-damage);
+            if(target.getGameMode() !== GameMode.Survival && target.getGameMode() !== GameMode.Adventure) { return; }
+            healthComponent.setCurrentValue(Math.max(0, healthComponent.currentValue-damage)); //the game refuses values below 0
         }
         else {
-            healthComponent.setCurrentValue(healthComponent.currentValue-damage*1.5/**mobs get dealt 1.5x dmg from all sources*/);
+            healthComponent.setCurrentValue(Math.max(0, healthComponent.currentValue-damage*1.5/**mobs get dealt 1.5x dmg from all sources*/));
         }
         target.applyDamage(0.001, {cause: EntityDamageCause.override});
     }
@@ -1610,14 +1612,15 @@ class DamageUtil {
     static dealKnockbackUsingGun(source, target, gun, doNotMakeFly) {
         const knockbackVectorUnscaled = Vector.subVectors(target.location, source.location);
         knockbackVectorUnscaled.y = 0;
-        const knockbackVectorXZ = knockbackVectorUnscaled.divideScalar(knockbackVectorUnscaled.length());
+        const distance = knockbackVectorUnscaled.length();
+        const strength = distance > 0 ? gun.knockbackAmount.x/distance : 0; //0: both stand in the same place
+        const force = {x: knockbackVectorUnscaled.x*strength, z: knockbackVectorUnscaled.z*strength};
         if(doNotMakeFly && !target.isOnGround) {
-            target.applyKnockback(knockbackVectorXZ.x, knockbackVectorXZ.z, gun.knockbackAmount.x, 0);
+            target.applyKnockback(force, 0);
         }
         else {
-            target.applyKnockback(knockbackVectorXZ.x, knockbackVectorXZ.z, gun.knockbackAmount.x, gun.knockbackAmount.y);
+            target.applyKnockback(force, gun.knockbackAmount.y);
         }
-        //console.log(`applied knockback: ${knockbackVectorXZ.x*gun.knockbackAmount.x}, ${gun.knockbackAmount.y}, ${knockbackVectorXZ.z*gun.knockbackAmount.x}`);
     }
 }
 
@@ -1952,14 +1955,14 @@ class SoundsUtil {
         const PER_TICK = 4;
         let next = 0;
         const runId = system.runInterval(() => {
-            if(!player.isValid()) { system.clearRun(runId); return; }
+            if(!player.isValid) { system.clearRun(runId); return; }
             const batch = SprayWarmUpSoundIds.slice(next, next + PER_TICK);
             next += PER_TICK;
             for(const soundId of batch) {
                 try { player.playSound(soundId, { volume: 0.0001 }); } catch {}
             }
             system.runTimeout(() => {
-                if(!player.isValid()) { return; }
+                if(!player.isValid) { return; }
                 for(const soundId of batch) {
                     try { player.runCommand(`stopsound @s ${soundId}`); } catch {}
                 }
@@ -2070,7 +2073,7 @@ class SoundsUtil {
         let tpEndId = state.singleShotSoundId;
         let endOptions = { volume: 1 };
         const cancelled = system.currentTick === state.startTick && state.shots === 1;
-        if(cancelled && playTail && fromPlayer?.isValid() && SoundsUtil.onSprayCancelled?.(fromPlayer, state.singleShotSoundId, state.soundRange)) {
+        if(cancelled && playTail && fromPlayer?.isValid && SoundsUtil.onSprayCancelled?.(fromPlayer, state.singleShotSoundId, state.soundRange)) {
             playTail = false; //the RP plays the whole shot, sound included, for everybody
         }
         else if(!cancelled) {
@@ -2080,7 +2083,7 @@ class SoundsUtil {
             endOptions = { volume: 1, pitch: 1 };
         }
 
-        const shooterValid = fromPlayer?.isValid() ?? false;
+        const shooterValid = fromPlayer?.isValid ?? false;
         const origin = shooterValid ? fromPlayer.getHeadLocation() : undefined;
         if(shooterValid) {
             try { fromPlayer.runCommand(`stopsound @s ${state.fpSoundId}`); } catch {}
@@ -2091,7 +2094,7 @@ class SoundsUtil {
 
         for(const listenerId of state.listenerIds) {
             const listener = world.getEntity(listenerId);
-            if(!listener || !(listener instanceof Player) || !listener.isValid()) { continue; }
+            if(!listener || !(listener instanceof Player) || !listener.isValid) { continue; }
             try { listener.runCommand(`stopsound @s ${state.tpSoundId}`); } catch {}
             if(playTail && origin !== undefined) {
                 const distanceVector = Vector.subVectors(origin, listener.getHeadLocation());
@@ -2203,7 +2206,7 @@ class AnimationUtil {
             if(startDelay <= 0 && attributes.staticAnimation.animationId != undefined) { player.playAnimation(attributes.staticAnimation.animationId); }
             else {
                 const delayId = system.runTimeout(() => {
-                    if(!player.isValid()) { return; } // player left before the delay ran
+                    if(!player.isValid) { return; } // player left before the delay ran
                     if(attributes.staticAnimation.animationId != undefined) {
                         player.playAnimation(attributes.staticAnimation.animationId);
                     }
@@ -2217,7 +2220,7 @@ class AnimationUtil {
             attributes.staticAnimation.animationSounds.forEach((sound, i) => {
                 const timeoutTime = Math.floor((soundTicks?.[i] ?? sound.timeout)/timeMultiplier);
                 const timeoutId = system.runTimeout(() => {
-                    if(!player.isValid()) { return; } // player left before the sound was due
+                    if(!player.isValid) { return; } // player left before the sound was due
                     SoundsUtil.playSound(player, sound.soundId, player.getHeadLocation(), sound.soundRange, 1, 0.9, 1.1);
                 }, timeoutTime+startDelay);
                 timeoutObjects.push(new SoundTimeoutIdObject({
@@ -2240,7 +2243,7 @@ class AnimationUtil {
         for(let attributes of firearm.animationAttributes) {
             if(attributes.staticAnimation.type !== animationType) { continue; }
             attributes.staticAnimation.animationSounds.forEach(sound => {
-                player.runCommandAsync(`stopsound @s ${sound.soundId}`);
+                try { player.runCommand(`stopsound @s ${sound.soundId}`); } catch {}
             });
             return;
         }

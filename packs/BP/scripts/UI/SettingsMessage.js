@@ -9,7 +9,7 @@ import { FormMarks, FormTitles, showWhenFree } from "./FormStyle.js";
 import { showCraftingGuide } from "./FirearmsWorkbenchMessages.js";
 
 const linkName = `§bwardenmods.com§r`;
-const functionName = `§a/function SAR_settings§r`;
+const commandName = `§a/sa:settings§r`;
 
 let initialMessage = false;
 world.afterEvents.playerSpawn.subscribe(evetData => {
@@ -28,7 +28,7 @@ function showSettings(player, initialMessage) {
     const iVD = player.getViewDirection();
     const intervalID = system.runInterval(() => {
         // Player left before moving: stop, or this interval throws every tick forever.
-        if(!player.isValid()) { system.clearRun(intervalID); return; }
+        if(!player.isValid) { system.clearRun(intervalID); return; }
         const speed = new Vector3(player.getVelocity().x, player.getVelocity().y, player.getVelocity().z).length();
         const vD = player.getViewDirection();
         if(speed > 0 || iVD.x !== vD.x || iVD.y !== vD.y || iVD.z !== vD.z) {
@@ -36,7 +36,7 @@ function showSettings(player, initialMessage) {
                 showSettingsForm(player);
             }
             else {
-                player.sendMessage(`Use '${functionName}' to change settings!`);
+                player.sendMessage(`Use '${commandName}' to change settings!`);
                 player.sendMessage(`More free add-ons: ${linkName}`);
             }
             system.clearRun(intervalID);
@@ -62,7 +62,7 @@ function showSettingsForm(player, changed = false) {
 
     showWhenFree(player, form).then(response => {
         if(response.canceled || response.selection === undefined) {
-            if(changed) { player.sendMessage(`§aSettings saved.§r Use ${functionName} to change them again.`); }
+            if(changed) { player.sendMessage(`§aSettings saved.§r Use ${commandName} to change them again.`); }
             return;
         }
         if(response.selection === 0) { showCraftingGuide(player); return; }
