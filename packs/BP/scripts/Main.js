@@ -113,4 +113,4 @@ system.runInterval(() => {
 /**
  * Settings and UI stuff run after all other scripts
  */
-import "./UI/SettingsMessage.js";
+import "./UI/PremiumMessage.js";

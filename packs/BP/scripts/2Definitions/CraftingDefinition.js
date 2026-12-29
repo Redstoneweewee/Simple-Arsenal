@@ -1,27 +1,4 @@
 
-import { Player } from "@minecraft/server";
-import { FormResponse } from "@minecraft/server-ui";
-import * as Enums from "../1Enums/CraftingStateEnums"
-
-class CraftingState {
-
-    /**
-     * @param {{
-     * messageType: typeof Enums.CraftingMessageTypes[keyof typeof Enums.CraftingMessageTypes]
-     * showForm:    (player: Player, craftingObject?: Crafting) => Promise<FormResponse>
-     * onEnter?:    null | ((player: Player) => void)
-     * onExit?:     null | ((player: Player) => void)
-     * }} def
-     */
-    constructor(def) {
-        this.messageType = def.messageType;
-        this.showForm    = def.showForm;
-        this.onEnter     = def.onEnter;
-        this.onExit      = def.onExit;
-    }
-}
-
-
 /**
  * @typedef {{
 * itemTypeId: string,
@@ -91,4 +68,4 @@ class Crafting {
     }
 }
 
-export { CraftingState, CustomMaterial, CraftingItem, Crafting };
+export { CustomMaterial, CraftingItem, Crafting };
