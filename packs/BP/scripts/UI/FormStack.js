@@ -16,7 +16,8 @@ const GoBack = Symbol("GoBack");
  *
  * @typedef {{
  * build:  (hasPrevious: boolean) => Form, //runs every time the page shows, so it is always up to date. What the player had selected has to be kept outside of it
- * answer: (response: any) => (typeof GoBack | void) //not called when the player closes the page. Opens other pages with openPage(). If it opens none, the page shows again
+ * answer: (response: any) => (typeof GoBack | void), //not called when the player closes the page. Opens other pages with openPage(). If it opens none, the page shows again
+ * onClose?: (hasPrevious: boolean) => void //called once when the page finishes (closed or returned GoBack)
  * }} Page
  */
 
@@ -46,7 +47,10 @@ async function openPage(player, page) {
             try { isFinished = current.answer(response) === GoBack; }
             finally { answering.delete(player.id); }
         }
-        if(isFinished) { pages.splice(pages.indexOf(current), 1); }
+        if(isFinished) {
+            pages.splice(pages.indexOf(current), 1);
+            current.onClose?.(pages.length > 0);
+        }
     }
 }
 

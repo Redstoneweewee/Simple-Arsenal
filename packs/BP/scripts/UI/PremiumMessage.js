@@ -52,6 +52,11 @@ function showPremiumForm(player) {
             else if(selection === 1) { player.sendMessage("Only operators can change the settings of this world."); return GoBack; }
             else if(selection === 3) { return GoBack; }
             //Where our look is missing, because another add-on has its own, the address is a plain button that does nothing
+        },
+        onClose: hasPrevious => {
+            if(!hasPrevious && player.isValid) {
+                player.sendMessage("§e[Simple Arsenal]§r Custom commands use §a/sa:§r — use §a/sa:guide§r for the crafting guide and §a/sa:menu§r to see the menu again!");
+            }
         }
     });
 }
