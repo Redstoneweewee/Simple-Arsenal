@@ -1,8 +1,5 @@
-import { Player, system } from "@minecraft/server";
+import { Player } from "@minecraft/server";
 import { Global } from "./Global";
-import { TypeUtil } from "./UtilitiesInit";
-
-
 
 class AnimationLink {
     /**
@@ -12,28 +9,33 @@ class AnimationLink {
         for(const property in Global.PlayerDynamicProperties.animation) {
             const dynamicValue = player.getDynamicProperty(property);
             if(dynamicValue === undefined) { continue; }
-            const clientProperty = "yes:"+property;
             // @ts-ignore
-            player.setProperty(clientProperty, dynamicValue);
-            console.log(`player ${player.name}'s property ${property} has been set to ${dynamicValue}`);
+            player.setProperty("yes:" + property, dynamicValue);
         }
     }
 
     /**
-     * 
-     * @param {Player} player 
-     * @param {string} propertyEnum 
+     * @param {Player} player
+     * @param {string} propertyEnum
+     * @param {boolean|number|string} [value]
      */
-    static renewClientAnimationVariable(player, propertyEnum) {
-        const dynamicValue = player.getDynamicProperty(propertyEnum);
-        const clientProperty = "yes:"+propertyEnum;
+    static renewClientAnimationVariable(player, propertyEnum, value) {
+        const dynamicValue = value !== undefined ? value : player.getDynamicProperty(propertyEnum);
         if(dynamicValue === undefined) { return; }
         // @ts-ignore
-        player.setProperty(clientProperty, dynamicValue);
-        //if(propertyEnum == Global.PlayerDynamicProperties.animation.should_cock_on_reload) {
-        //    console.log(`player ${player.name}'s property ${propertyEnum} has been set to ${dynamicValue}`);
-        //    TypeUtil.logStack();
-        //}
+        player.setProperty("yes:" + propertyEnum, dynamicValue);
+    }
+
+    /**
+     * Sets both the player dynamic property and its synced client entity property without an extra native read.
+     * @param {Player} player
+     * @param {string} propertyEnum
+     * @param {boolean|number|string} value
+     */
+    static setAndRenew(player, propertyEnum, value) {
+        player.setDynamicProperty(propertyEnum, value);
+        // @ts-ignore
+        player.setProperty("yes:" + propertyEnum, value);
     }
 }
 

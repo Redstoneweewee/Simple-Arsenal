@@ -274,8 +274,7 @@ function clearStaleTriggerHold(player) {
  * @param {boolean} value
  */
 function setIsShooting(player, value) {
-    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, value);
-    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
+    AnimationLink.setAndRenew(player, Global.PlayerDynamicProperties.animation.is_shooting, value);
 }
 
 //---------------------- Ran in Main.js ----------------------
@@ -319,8 +318,7 @@ function stopShooting(player, itemStack, forceClearHold = false) {
     stopAutoFireState(player);
     //LoopUtil.stopAsyncLoop(player, Global.playerShootingLoopIds);
     SoundsUtil.stopAutoSpray(player, true);
-    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, false);
-    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
+    setIsShooting(player, false);
     if(!FirearmUtil.isHoldingFirearm(player)) { return; }
     if(itemStack === undefined) { return; }
     FirearmStateUtil.saveAmmoLater(player);

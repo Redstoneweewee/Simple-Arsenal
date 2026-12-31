@@ -1,28 +1,27 @@
 import { system, world } from "@minecraft/server";
 import { Global } from './Global.js';
-import { MapUtil, FirearmIdUtil, ItemUtil, SoundsUtil } from './Utilities.js';
+import { FirearmIdUtil, FirearmUtil, ItemUtil, SoundsUtil } from './Utilities.js';
 import { AnimationLink } from "./AnimationLink.js";
 
-
-world.afterEvents.playerSpawn.subscribe(eventData => {
-    const player = eventData.player;
-    const initialSpawn = eventData.initialSpawn;
-    if(!initialSpawn) { return; }
-    let persistentPropertyValues = new Map();
+/** @param {import("@minecraft/server").Player} player */
+function resetTransientProperties(player) {
+    const persistentValues = new Map();
     for(const property in Global.PersistentPlayerDynamicProperties) {
-        persistentPropertyValues.set(property, player.getDynamicProperty(property));
+        persistentValues.set(property, player.getDynamicProperty(property));
     }
     player.clearDynamicProperties();
-    for(const [key, value] of persistentPropertyValues) {
+    for(const [key, value] of persistentValues) {
         player.setDynamicProperty(key, value);
-        console.log(`Kept property value for ${key}: ${value}`);
     }
     player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading, false);
     //the client's value is saved with the player: whoever left while firing would come back firing
-    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, false);
-    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
+    AnimationLink.setAndRenew(player, Global.PlayerDynamicProperties.animation.is_shooting, false);
     player.setDynamicProperty(Global.PlayerDynamicProperties.script.isEquipping, false);
     ItemUtil.giveBackTakenMagazine(player);
+}
+
+world.afterEvents.playerSpawn.subscribe(eventData => {
+    if(eventData.initialSpawn) { resetTransientProperties(eventData.player); }
 });
 
 world.beforeEvents.playerLeave.subscribe(eventData => {
@@ -37,52 +36,23 @@ world.beforeEvents.playerLeave.subscribe(eventData => {
     system.run(() => SoundsUtil.stopAutoSprayById(id, undefined, false));
 });
 
-world.getAllPlayers().forEach(player => {
-    let persistentPropertyValues = new Map();
-    for(const property in Global.PersistentPlayerDynamicProperties) {
-        persistentPropertyValues.set(property, player.getDynamicProperty(property));
-    }
-    player.clearDynamicProperties();
-    for(const [key, value] of persistentPropertyValues) {
-        player.setDynamicProperty(key, value);
-        console.log(`Kept property value for ${key}: ${value}`);
-    }
-    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading, false);
-    //the client's value is saved with the player: whoever left while firing would come back firing
-    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, false);
-    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
-    player.setDynamicProperty(Global.PlayerDynamicProperties.script.isEquipping, false);
-    ItemUtil.giveBackTakenMagazine(player);
-
-    player.dimension.getEntities({type: "yes:left_click_ability_entity"}).forEach(entity => {
+for(const player of world.getAllPlayers()) {
+    resetTransientProperties(player);
+    for(const entity of player.dimension.getEntities({ type: "yes:left_click_ability_entity" })) {
         entity.remove();
-    });
+    }
     system.runTimeout(() => { if(player.isValid) { SoundsUtil.warmUpSprays(player); } }, 20);
-});
-//const allDynamicPropertyKeys = world.getDynamicPropertyIds();
-//allDynamicPropertyKeys.forEach(key => {
-//    if(FirearmIdUtil.isFirearmId(key)) {
-//        const id = FirearmIdUtil.firearmIdStringToNumber(key);
-//        if(id === null) { return; }
-//        const ammoCount = Number(world.getDynamicProperty(key));
-//        if(ammoCount === null) { return; }
-//        FirearmIdUtil.addIdAndAmmoToGlobalList(id, ammoCount);
-//    }
-//});
-
+}
 
 /**
- * clears firearm id + ammoCount dynamic properties because it assumes that those are
- * already saved on the firearm.
- * May result in inaccurate representation of ammoCount if the player throws a firearm 
- * on the floor before they stop shooting and reloading the game without picking it back up.
+ * Clears firearm id + ammoCount dynamic properties because those are already saved on the firearm item.
  */
-const worldProperties = world.getDynamicPropertyIds();
-worldProperties.forEach(property => {
+FirearmUtil.clearWorldAmmoCache();
+for(const property of world.getDynamicPropertyIds()) {
     if(property.includes("firearmId:")) {
         world.setDynamicProperty(property, undefined);
     }
-});
+}
 
 console.log("world Init");
 FirearmIdUtil.printFirearmIds();

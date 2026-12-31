@@ -40,18 +40,22 @@ function convertMagazine(itemStack) {
  * Also adds the stats to guns that don't have the current ones yet.
  * @param {Player} player
  * @param {number} slotIndex
+ * @param {import("@minecraft/server").Container} [container]
+ * @param {ItemStack} [itemStack]
  */
-function tryConvertFirearm(player, slotIndex) {
-    const slot = getContainer(player)?.getSlot(slotIndex);
-    const itemStack = slot?.getItem();
+function tryConvertFirearm(player, slotIndex, container = ItemUtil.getInventoryContainer(player), itemStack = container?.getItem(slotIndex)) {
     const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(itemStack);
-    if(slot === undefined || itemStack === undefined || firearmObject === undefined) { return; }
+    if(container === undefined || itemStack === undefined || firearmObject === undefined) { return; }
     const deprecated = DeprecatedMagazines[FirearmStateUtil.getMagazineTypeId(itemStack)];
     if(deprecated === undefined) {
-        if(slotIndex !== player.selectedSlotIndex) { FirearmNameUtil.tryRenewStats(slot, itemStack, firearmObject); }
+        if(slotIndex !== player.selectedSlotIndex) {
+            const slot = container.getSlot(slotIndex);
+            FirearmNameUtil.tryRenewStats(slot, itemStack, firearmObject);
+        }
         return;
     }
 
+    const slot = container.getSlot(slotIndex);
     const firearmId = FirearmIdUtil.getFirearmId(itemStack);
     const ammoCount = FirearmUtil.getWorldAmmoUsingId(firearmId) ?? FirearmUtil.getItemAmmoUsingItemStack(itemStack) ?? 0;
     const isEmpty = ammoCount <= 0 || FirearmStateUtil.isMagazineEmpty(itemStack);
@@ -62,14 +66,6 @@ function tryConvertFirearm(player, slotIndex) {
     slot.setDynamicProperty(Global.FirearmDynamicProperties.magazineTypeId, isEmpty ? MagazineTypeIds.None : deprecated.into);
     slot.setDynamicProperty(Global.FirearmDynamicProperties.isMagazineEmpty, false);
     FirearmNameUtil.renewFirearmName(slot, firearmObject);
-}
-
-/**
- * @param {Player} player
- */
-function getContainer(player) {
-    const inventory = player.getComponent(EntityComponentTypes.Inventory);
-    return inventory instanceof EntityInventoryComponent ? inventory.container : undefined;
 }
 
 /**
@@ -85,9 +81,9 @@ function convertHeldFirearm(player) {
  * picked up or taken out of a chest, an ender chest or a shulker box.
  * @param {Player} player
  */
-function convertDeprecatedItems(player) {
-    if(searchedPlayers.has(player.id) && system.currentTick % SCAN_INTERVAL !== 0) { return; }
-    const container = getContainer(player);
+function convertDeprecatedItems(player, tick = system.currentTick) {
+    if(searchedPlayers.has(player.id) && tick % SCAN_INTERVAL !== 0) { return; }
+    const container = ItemUtil.getInventoryContainer(player);
     if(container === undefined) { return; }
     searchedPlayers.add(player.id);
 
@@ -98,12 +94,12 @@ function convertDeprecatedItems(player) {
             container.setItem(i, convertMagazine(itemStack));
             ItemUtil.invalidateHeldItem(player);
         }
-        else { tryConvertFirearm(player, i); }
+        else { tryConvertFirearm(player, i, container, itemStack); }
     }
-    const offhandSlot = ItemUtil.getPlayerOffhandContainerSlot(player);
-    const offhandItemStack = offhandSlot?.getItem();
+    const offhandItemStack = ItemUtil.getOffhandItemStack(player);
     if(offhandItemStack !== undefined && offhandItemStack.typeId in DeprecatedMagazines) {
-        offhandSlot?.setItem(convertMagazine(offhandItemStack));
+        ItemUtil.getPlayerOffhandContainerSlot(player)?.setItem(convertMagazine(offhandItemStack));
+        ItemUtil.invalidateOffhandItem(player);
     }
 }
 
