@@ -61,21 +61,21 @@ function canReach(player, entity) {
     if(player.dimension.id !== entity.dimension.id) { return false; }
     const from = player.location, to = entity.location;
     return Math.abs(to.x - from.x) <= REACH && Math.abs(to.z - from.z) <= REACH && to.y >= from.y - REACH_DOWN && to.y <= from.y + REACH_UP
-        && player.getGameMode() !== GameMode.spectator && player.getComponent(EntityComponentTypes.Health)?.currentValue > 0;
+        && player.getGameMode() !== GameMode.Spectator && player.getComponent(EntityComponentTypes.Health)?.currentValue > 0;
 }
 
 function tickDroppedFirearms() {
     if(dropped.size === 0) { return; }
     const players = world.getAllPlayers();
     for(const [id, { entity, readyTick }] of dropped) {
-        if(!entity.isValid()) { dropped.delete(id); continue; }
+        if(!entity.isValid) { dropped.delete(id); continue; }
         if(entity.getComponent(EntityComponentTypes.Health)?.currentValue <= 0) { continue; } // removed by /kill or the void, but still falling over
         const container = entity.getComponent(EntityComponentTypes.Inventory).container;
         const itemStack = container.getItem(0);
         if(itemStack === undefined) { entity.remove(); dropped.delete(id); continue; } // a hopper took it
         if(system.currentTick < readyTick) { continue; }
         for(const player of players) {
-            if(!player.isValid() || !canReach(player, entity)) { continue; }
+            if(!player.isValid || !canReach(player, entity)) { continue; }
             const leftOver = player.getComponent(EntityComponentTypes.Inventory).container.addItem(itemStack);
             if(leftOver !== undefined) { continue; } // a full inventory
             container.setItem(0, undefined);
@@ -88,10 +88,10 @@ function tickDroppedFirearms() {
 }
 
 world.afterEvents.entitySpawn.subscribe(({ entity }) => {
-    if(entity.isValid() && entity.typeId === "minecraft:item") { replaceItemEntity(entity); }
+    if(entity.isValid && entity.typeId === "minecraft:item") { replaceItemEntity(entity); }
 });
 world.afterEvents.entityLoad.subscribe(({ entity }) => {
-    if(!entity.isValid()) { return; }
+    if(!entity.isValid) { return; }
     if(entity.typeId === "minecraft:item") { replaceItemEntity(entity); } // dropped before guns had an entity of their own
     else if(entity.typeId === DROPPED_FIREARM) { remember(entity); }
 });

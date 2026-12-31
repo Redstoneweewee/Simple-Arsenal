@@ -35,7 +35,7 @@ world.afterEvents.playerSpawn.subscribe((eventData) => {
     if(eventData.initialSpawn) {
         Global.playerShootingLoopIds.set(player.id, []);
         //once the client has settled in: load the spray and end sounds now, not on their first (late) play
-        system.runTimeout(() => { if(player.isValid()) { SoundsUtil.warmUpSprays(player); } }, 60);
+        system.runTimeout(() => { if(player.isValid) { SoundsUtil.warmUpSprays(player); } }, 60);
         //MapUtil.printMap(Global.playerShootingLoopIds);
     }
 });
@@ -148,7 +148,7 @@ function shootDetection(player, itemStack) {
 function tryResumeHeldTrigger(player) {
     const hold = playerTriggerHold.get(player.id);
     if(!hold) { return; }
-    if(!player.isValid()) { playerTriggerHold.delete(player.id); return; }
+    if(!player.isValid) { playerTriggerHold.delete(player.id); return; }
 
     const itemStack = ItemUtil.getSelectedItemStack(player);
     if(itemStack === undefined || itemStack.typeId !== hold.firearmTypeId || player.selectedSlotIndex !== hold.slot) {
@@ -188,7 +188,7 @@ function tickAutoFire(player) {
     const state = playerAutoFire.get(player.id);
     if(!state || !state.firing) { return; }
 
-    const itemStack = player.isValid() ? ItemUtil.getSelectedItemStack(player) : undefined;
+    const itemStack = player.isValid ? ItemUtil.getSelectedItemStack(player) : undefined;
     const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(itemStack);
     const firingMode = firearmObject === undefined ? undefined : player.getDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_firing_mode) ?? firearmObject.firingMode;
     if(itemStack === undefined || firearmObject === undefined ||
@@ -199,7 +199,7 @@ function tickAutoFire(player) {
        (FirearmUtil.getAmmoCountFromOffhand(player)??0) <= 0 ||
        firingMode !== FiringModes.Auto) {
         state.firing = false;
-        if(player.isValid()) {
+        if(player.isValid) {
             if(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting)) { setIsShooting(player, false); }
             SoundsUtil.stopAutoSpray(player, true);
         }
@@ -263,7 +263,7 @@ function clearTriggerHold(player) {
 function clearStaleTriggerHold(player) {
     const hold = playerTriggerHold.get(player.id);
     if(!hold) { return; }
-    const itemStack = player.isValid() ? ItemUtil.getSelectedItemStack(player) : undefined;
+    const itemStack = player.isValid ? ItemUtil.getSelectedItemStack(player) : undefined;
     if(itemStack === undefined || itemStack.typeId !== hold.firearmTypeId || player.selectedSlotIndex !== hold.slot) {
         playerTriggerHold.delete(player.id);
     }
@@ -274,8 +274,7 @@ function clearStaleTriggerHold(player) {
  * @param {boolean} value
  */
 function setIsShooting(player, value) {
-    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, value);
-    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
+    AnimationLink.setAndRenew(player, Global.PlayerDynamicProperties.animation.is_shooting, value);
 }
 
 //---------------------- Ran in Main.js ----------------------
@@ -306,7 +305,7 @@ world.afterEvents.itemStopUse.subscribe((eventData) => {
  * @param {boolean} [forceClearHold]
  */
 function stopShooting(player, itemStack, forceClearHold = false) {
-    if(!player?.isValid()) { return; }
+    if(!player?.isValid) { return; }
     if(forceClearHold) {
         playerTriggerHold.delete(player.id);
     }
@@ -319,8 +318,7 @@ function stopShooting(player, itemStack, forceClearHold = false) {
     stopAutoFireState(player);
     //LoopUtil.stopAsyncLoop(player, Global.playerShootingLoopIds);
     SoundsUtil.stopAutoSpray(player, true);
-    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, false);
-    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
+    setIsShooting(player, false);
     if(!FirearmUtil.isHoldingFirearm(player)) { return; }
     if(itemStack === undefined) { return; }
     FirearmStateUtil.saveAmmoLater(player);

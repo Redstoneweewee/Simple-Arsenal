@@ -70,7 +70,7 @@ Class defaults (`ar`, `ak`, `smg`, `bolt`, `p90`, `pistol`, `shotgun`) automatic
 
 ### How it kicks
 
-`recoil.amountPerShot` decides how strongly the gun moves when it fires, the class decides how: a pistol turns up in the hand, a `bolt` rifle is pushed far back into the shoulder, the others do a bit of both. The class values are `recoilMotion` in `tools/guns/load.mjs`, what each one means is at the top of `tools/guns/recoil.mjs`. To change single values for one gun, add for example `"motion": { "back": 2 }` inside `"recoil"`. The recoil in `animation.shoot.json` (bones `recoil_pivot` and `firearm`) is written by `build_guns.mjs`; the bolts, hammers and hands in there are still made by hand.
+`recoil.amountPerShot` decides how strongly the gun moves when it fires, the class decides how: a pistol turns up in the hand, a `bolt` rifle is pushed far back into the shoulder, the others do a bit of both. The class values are `recoilMotion` in `tools/guns/load.mjs`, what each one means is at the top of `tools/guns/recoil.mjs`. To change single values for one gun, add for example `"motion": { "back": 2 }` inside `"recoil"`. While the player looks through a scope the gun gets all of the push, but the reticle and the invisible panel in the ring stop at `SCOPE_ROOM` in the same file, in front of the eye; `check.mjs` measures it. The recoil in `animation.shoot.json` (bones `recoil_pivot` and `firearm`) is written by `build_guns.mjs`; the bolts, hammers and hands in there are still made by hand.
 
 ### How big the gun is
 
@@ -95,6 +95,8 @@ node tools/build_guns.mjs              # sync all BP/RP files + generate anchor 
 node tools/build_guns.mjs --no-anim    # fast sync of definitions/scripts/items only
 node tools/build_guns.mjs scar_h       # sync definitions + regenerate animations for one gun
 ```
+
+The workbench and the gun guide have exactly as many places as there are guns, magazines and ammo. After adding one, change `ROWS` in `packs/BP/scripts/UI/FirearmsWorkbenchMessages.js` (the content log says to what) and run `python tools/build_form_ui.py`. More about forms: [FORMS.md](FORMS.md).
 
 ## 4. Verify & preview
 

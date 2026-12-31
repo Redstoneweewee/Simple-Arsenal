@@ -1,0 +1,7203 @@
+{
+ "namespace": "how_to_play",
+ "simple_arsenal_start_button@how_to_play_common.section_toggle_button": {
+  "$section_topic": "simpleArsenalStart"
+ },
+ "simple_arsenal_start_section@how_to_play_common.main_sections": {
+  "bindings": [
+   {
+    "binding_type": "view",
+    "source_control_name": "simpleArsenalStart_button_toggle",
+    "source_property_name": "#toggle_state",
+    "target_property_name": "#visible"
+   }
+  ],
+  "controls": [
+   {
+    "part_1@how_to_play_common.header": {
+     "$text": "1. Build a Firearms Workbench"
+    }
+   },
+   {
+    "part_2": {
+     "type": "panel",
+     "size": [
+      "100%",
+      60
+     ],
+     "controls": [
+      {
+       "cells": {
+        "type": "panel",
+        "size": [
+         54,
+         54
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "controls": [
+         {
+          "cell_0": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/blocks/log_oak",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_1": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/blocks/log_oak",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_2": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/blocks/log_oak",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_3": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/iron_ingot",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_4": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/blocks/iron_block",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_5": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/iron_ingot",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_6": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            36
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/iron_ingot",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_7": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            36
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_8": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            36
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/iron_ingot",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "arrow": {
+        "type": "image",
+        "texture": "textures/ui/arrow_large",
+        "size": [
+         22,
+         15
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         64,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "result": {
+        "type": "image",
+        "texture": "textures/ui/sa_form/workbench",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         94,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "x1  (Crafting table)",
+        "color": "$body_text_color",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         122,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_3@how_to_play_common.paragraph": {
+     "$text": "3 Wood, 4 Iron Ingots, 1 Iron Block. Wood is the block with bark on every side: 4 logs make 3."
+    }
+   },
+   {
+    "part_4@how_to_play_common.padding": {}
+   },
+   {
+    "part_5@how_to_play_common.header": {
+     "$text": "2. Collect the materials"
+    }
+   },
+   {
+    "part_6@how_to_play_common.paragraph": {
+     "$text": "Use the workbench and choose a gun. What you still need is red. Select it to see how to make it or where to find it."
+    }
+   },
+   {
+    "part_7@how_to_play_common.padding": {}
+   },
+   {
+    "part_8@how_to_play_common.header": {
+     "$text": "3. Craft"
+    }
+   },
+   {
+    "part_9@how_to_play_common.paragraph": {
+     "$text": "You need the gun, a magazine that fits it, and ammo. The shotgun needs only shells."
+    }
+   },
+   {
+    "part_10@how_to_play_common.padding": {}
+   },
+   {
+    "part_11@how_to_play_common.header": {
+     "$text": "Look it up anywhere"
+    }
+   },
+   {
+    "part_12@how_to_play_common.paragraph": {
+     "$text": "The crafting guide also opens without a workbench: in the settings of Simple Arsenal, choose How to make guns. With cheats turned on, you can also type /function SAR_guide in the chat."
+    }
+   },
+   {
+    "part_13@how_to_play_common.padding": {}
+   }
+  ]
+ },
+ "simple_arsenal_items_button@how_to_play_common.section_toggle_button": {
+  "$section_topic": "simpleArsenalItems"
+ },
+ "simple_arsenal_items_section@how_to_play_common.main_sections": {
+  "bindings": [
+   {
+    "binding_type": "view",
+    "source_control_name": "simpleArsenalItems_button_toggle",
+    "source_property_name": "#toggle_state",
+    "target_property_name": "#visible"
+   }
+  ],
+  "controls": [
+   {
+    "part_14": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%cm + 8px"
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/scripting_ui/firearms/ak47",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "AK-47\n3 Polished Wood Plates, 2 Aluminum Ingots, 3 Steel Ingots",
+        "color": "$body_text_color",
+        "size": [
+         "100% - 34px",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         32,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_15": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%cm + 8px"
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/scripting_ui/firearms/akm",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "AKM\n2 Plastic Sheets, 6 Steel Ingots",
+        "color": "$body_text_color",
+        "size": [
+         "100% - 34px",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         32,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_16": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%cm + 8px"
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/scripting_ui/firearms/m4a1",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "M4A1\n4 Plastic Sheets, 4 Aluminum Ingots",
+        "color": "$body_text_color",
+        "size": [
+         "100% - 34px",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         32,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_17": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%cm + 8px"
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/scripting_ui/firearms/ar15",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "AR-15\n2 Polished Wood Plates, 3 Aluminum Ingots, 4 Steel Ingots",
+        "color": "$body_text_color",
+        "size": [
+         "100% - 34px",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         32,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_18": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%cm + 8px"
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/scripting_ui/firearms/hk417",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "HK417\n3 Plastic Sheets, 3 Steel Ingots, 3 Titanium Ingots",
+        "color": "$body_text_color",
+        "size": [
+         "100% - 34px",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         32,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_19": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%cm + 8px"
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/scripting_ui/firearms/mk13",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "MK13\n3 Polished Wood Plates, 2 Steel Ingots, 5 Titanium Ingots",
+        "color": "$body_text_color",
+        "size": [
+         "100% - 34px",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         32,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_20": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%cm + 8px"
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/scripting_ui/firearms/awm",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "AWM\n1 Polished Wood Plate, 12 Aluminum Ingots, 2 Titanium Ingots",
+        "color": "$body_text_color",
+        "size": [
+         "100% - 34px",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         32,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_21": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%cm + 8px"
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/scripting_ui/firearms/p90",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "P90\n2 Plastic Sheets, 6 Aluminum Ingots",
+        "color": "$body_text_color",
+        "size": [
+         "100% - 34px",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         32,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_22": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%cm + 8px"
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/scripting_ui/firearms/ump45",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "UMP-45\n2 Plastic Sheets, 2 Aluminum Ingots, 4 Steel Ingots",
+        "color": "$body_text_color",
+        "size": [
+         "100% - 34px",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         32,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_23": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%cm + 8px"
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/scripting_ui/firearms/desert_eagle",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "Desert Eagle\n1 Polished Wood Plate, 3 Steel Ingots, 1 Titanium Ingot",
+        "color": "$body_text_color",
+        "size": [
+         "100% - 34px",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         32,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_24": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%cm + 8px"
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/scripting_ui/firearms/remington870",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "Remington 870\n4 Polished Wood Plates, 4 Steel Ingots",
+        "color": "$body_text_color",
+        "size": [
+         "100% - 34px",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         32,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_25": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%cm + 8px"
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/scripting_ui/magazines/rifle_30",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "AR Magazine (30 Rounds)\n1 Plastic Sheet, 1 Aluminum Ingot, 30 Bullets",
+        "color": "$body_text_color",
+        "size": [
+         "100% - 34px",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         32,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_26": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%cm + 8px"
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/scripting_ui/magazines/rifle_50",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "AR Magazine (50 Rounds)\n2 Plastic Sheets, 2 Aluminum Ingots, 50 Bullets",
+        "color": "$body_text_color",
+        "size": [
+         "100% - 34px",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         32,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_27": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%cm + 8px"
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/scripting_ui/magazines/dmr_15",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "DMR Magazine (15 Rounds)\n1 Plastic Sheet, 1 Aluminum Ingot, 15 Bullets",
+        "color": "$body_text_color",
+        "size": [
+         "100% - 34px",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         32,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_28": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%cm + 8px"
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/scripting_ui/magazines/smg_24",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "SMG Magazine (24 Rounds)\n1 Plastic Sheet, 1 Aluminum Ingot, 24 Bullets",
+        "color": "$body_text_color",
+        "size": [
+         "100% - 34px",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         32,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_29": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%cm + 8px"
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/scripting_ui/magazines/p90_50",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "P90 Magazine (50 Rounds)\n1 Plastic Sheet, 2 Aluminum Ingots, 50 Bullets",
+        "color": "$body_text_color",
+        "size": [
+         "100% - 34px",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         32,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_30": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%cm + 8px"
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/scripting_ui/magazines/sniper_3",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "Sniper Magazine (3 Rounds)\n1 Plastic Sheet, 1 Aluminum Ingot, 3 Bullets",
+        "color": "$body_text_color",
+        "size": [
+         "100% - 34px",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         32,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_31": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%cm + 8px"
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/scripting_ui/magazines/sniper_6",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "Sniper Magazine (6 Rounds)\n2 Plastic Sheets, 2 Aluminum Ingots, 6 Bullets",
+        "color": "$body_text_color",
+        "size": [
+         "100% - 34px",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         32,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_32": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%cm + 8px"
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/scripting_ui/magazines/pistol_8",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "Pistol Magazine (8 Rounds)\n1 Plastic Sheet, 1 Aluminum Ingot, 8 Bullets",
+        "color": "$body_text_color",
+        "size": [
+         "100% - 34px",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         32,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_33": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%cm + 8px"
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/scripting_ui/ammunition/bullet",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "Bullet (x64)\n1 Iron Ingot, 3 Copper Ingots, 1 Gunpowder",
+        "color": "$body_text_color",
+        "size": [
+         "100% - 34px",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         32,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_34": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "100%cm + 8px"
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/scripting_ui/ammunition/shotgun_shell",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "Shotgun Shell (x32)\n1 Iron Ingot, 1 Plastic Sheet, 1 Gunpowder",
+        "color": "$body_text_color",
+        "size": [
+         "100% - 34px",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         32,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "simple_arsenal_materials_button@how_to_play_common.section_toggle_button": {
+  "$section_topic": "simpleArsenalMaterials"
+ },
+ "simple_arsenal_materials_section@how_to_play_common.main_sections": {
+  "bindings": [
+   {
+    "binding_type": "view",
+    "source_control_name": "simpleArsenalMaterials_button_toggle",
+    "source_property_name": "#toggle_state",
+    "target_property_name": "#visible"
+   }
+  ],
+  "controls": [
+   {
+    "part_35@how_to_play_common.header": {
+     "$text": "Polished Wood Plate"
+    }
+   },
+   {
+    "part_36": {
+     "type": "panel",
+     "size": [
+      "100%",
+      60
+     ],
+     "controls": [
+      {
+       "cells": {
+        "type": "panel",
+        "size": [
+         54,
+         54
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "controls": [
+         {
+          "cell_0": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_1": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/honeycomb",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_2": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            0
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_3": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/honeycomb",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_4": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/blocks/log_oak",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_5": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/honeycomb",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_6": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            36
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_7": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            36
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/brush",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_8": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            36
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         }
+        ]
+       }
+      },
+      {
+       "arrow": {
+        "type": "image",
+        "texture": "textures/ui/arrow_large",
+        "size": [
+         22,
+         15
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         64,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "result": {
+        "type": "image",
+        "texture": "textures/items/polished_wood_plate",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         94,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "x1  (Crafting table)",
+        "color": "$body_text_color",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         122,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_37@how_to_play_common.paragraph": {
+     "$text": "3 Honeycombs, 1 Wood, 1 Brush"
+    }
+   },
+   {
+    "part_38@how_to_play_common.padding": {}
+   },
+   {
+    "part_39@how_to_play_common.paragraph": {
+     "$text": "Brushes do not stack, so put them in one after the other."
+    }
+   },
+   {
+    "part_40@how_to_play_common.padding": {}
+   },
+   {
+    "part_41@how_to_play_common.header": {
+     "$text": "Plastic Sheet"
+    }
+   },
+   {
+    "part_42": {
+     "type": "panel",
+     "size": [
+      "100%",
+      60
+     ],
+     "controls": [
+      {
+       "cells": {
+        "type": "panel",
+        "size": [
+         54,
+         54
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "controls": [
+         {
+          "cell_0": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/resin_brick",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_1": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/resin_brick",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_2": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/resin_brick",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_3": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/string",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_4": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/slimeball",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_5": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/string",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_6": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            36
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/resin_brick",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_7": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            36
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/charcoal",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_8": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            36
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/resin_brick",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "arrow": {
+        "type": "image",
+        "texture": "textures/ui/arrow_large",
+        "size": [
+         22,
+         15
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         64,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "result": {
+        "type": "image",
+        "texture": "textures/items/plastic_sheet",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         94,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "x1  (Crafting table)",
+        "color": "$body_text_color",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         122,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_43@how_to_play_common.paragraph": {
+     "$text": "5 Resin Bricks, 2 String, 1 Slimeball, 1 Charcoal"
+    }
+   },
+   {
+    "part_44@how_to_play_common.padding": {}
+   },
+   {
+    "part_45@how_to_play_common.header": {
+     "$text": "Kevlar Sheet"
+    }
+   },
+   {
+    "part_46": {
+     "type": "panel",
+     "size": [
+      "100%",
+      60
+     ],
+     "controls": [
+      {
+       "cells": {
+        "type": "panel",
+        "size": [
+         54,
+         54
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "controls": [
+         {
+          "cell_0": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/string",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_1": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/leather",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_2": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/string",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_3": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/phantom_membrane",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_4": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/leather",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_5": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/phantom_membrane",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_6": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            36
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/honeycomb",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_7": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            36
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/leather",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_8": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            36
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/honeycomb",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "arrow": {
+        "type": "image",
+        "texture": "textures/ui/arrow_large",
+        "size": [
+         22,
+         15
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         64,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "result": {
+        "type": "image",
+        "texture": "textures/items/kevlar_sheet",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         94,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "x1  (Crafting table)",
+        "color": "$body_text_color",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         122,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_47@how_to_play_common.paragraph": {
+     "$text": "2 String, 3 Leather, 2 Phantom Membranes, 2 Honeycombs"
+    }
+   },
+   {
+    "part_48@how_to_play_common.padding": {}
+   },
+   {
+    "part_49@how_to_play_common.header": {
+     "$text": "Aluminum Ingot"
+    }
+   },
+   {
+    "part_50": {
+     "type": "panel",
+     "size": [
+      "100%",
+      60
+     ],
+     "controls": [
+      {
+       "cells": {
+        "type": "panel",
+        "size": [
+         54,
+         54
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "controls": [
+         {
+          "cell_0": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/iron_ingot",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_1": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            0
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_2": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            0
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_3": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/raw_aluminum",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_4": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            18
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_5": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            18
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_6": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            36
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/blaze_powder",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_7": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            36
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_8": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            36
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         }
+        ]
+       }
+      },
+      {
+       "arrow": {
+        "type": "image",
+        "texture": "textures/ui/arrow_large",
+        "size": [
+         22,
+         15
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         64,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "result": {
+        "type": "image",
+        "texture": "textures/items/aluminum_ingot",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         94,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "x1  (Crafting table)",
+        "color": "$body_text_color",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         122,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_51@how_to_play_common.paragraph": {
+     "$text": "1 Iron Ingot, 1 Raw Aluminum, 1 Blaze Powder"
+    }
+   },
+   {
+    "part_52@how_to_play_common.padding": {}
+   },
+   {
+    "part_53@how_to_play_common.header": {
+     "$text": "Steel Ingot"
+    }
+   },
+   {
+    "part_54": {
+     "type": "panel",
+     "size": [
+      "100%",
+      60
+     ],
+     "controls": [
+      {
+       "cells": {
+        "type": "panel",
+        "size": [
+         54,
+         54
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "controls": [
+         {
+          "cell_0": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/iron_ingot",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_1": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/amethyst_shard",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_2": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/iron_ingot",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_3": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/quartz",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_4": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/coal",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_5": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/quartz",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_6": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            36
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/iron_ingot",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_7": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            36
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/amethyst_shard",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_8": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            36
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/iron_ingot",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "arrow": {
+        "type": "image",
+        "texture": "textures/ui/arrow_large",
+        "size": [
+         22,
+         15
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         64,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "result": {
+        "type": "image",
+        "texture": "textures/items/steel_ingot",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         94,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "x1  (Crafting table)",
+        "color": "$body_text_color",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         122,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_55@how_to_play_common.paragraph": {
+     "$text": "4 Iron Ingots, 2 Amethyst Shards, 2 Nether Quartz, 1 Coal"
+    }
+   },
+   {
+    "part_56@how_to_play_common.padding": {}
+   },
+   {
+    "part_57@how_to_play_common.header": {
+     "$text": "Titanium Ingot"
+    }
+   },
+   {
+    "part_58": {
+     "type": "panel",
+     "size": [
+      "100%",
+      60
+     ],
+     "controls": [
+      {
+       "cells": {
+        "type": "panel",
+        "size": [
+         54,
+         54
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "controls": [
+         {
+          "cell_0": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/iron_ingot",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_1": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/iron_ingot",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_2": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/iron_ingot",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_3": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/prismarine_shard",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_4": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/raw_titanium",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_5": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/prismarine_shard",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_6": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            36
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/netherite_scrap",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_7": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            36
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/raw_titanium",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_8": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            36
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/netherite_scrap",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "arrow": {
+        "type": "image",
+        "texture": "textures/ui/arrow_large",
+        "size": [
+         22,
+         15
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         64,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "result": {
+        "type": "image",
+        "texture": "textures/items/titanium_ingot",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         94,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "x2  (Crafting table)",
+        "color": "$body_text_color",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         122,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_59@how_to_play_common.paragraph": {
+     "$text": "3 Iron Ingots, 2 Prismarine Shards, 2 Raw Titanium, 2 Netherite Scrap"
+    }
+   },
+   {
+    "part_60@how_to_play_common.padding": {}
+   },
+   {
+    "part_61@how_to_play_common.header": {
+     "$text": "Raw Aluminum"
+    }
+   },
+   {
+    "part_62": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/items/raw_aluminum",
+        "size": [
+         20,
+         20
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_63@how_to_play_common.paragraph": {
+     "$text": "Mine aluminum ore with an iron pickaxe or better.\n\nIt is underground from Y -64 to Y 62, with about twice as much below Y 0.\n\nJungles, savannas, badlands, mangrove swamps and lush caves have the most."
+    }
+   },
+   {
+    "part_64@how_to_play_common.padding": {}
+   },
+   {
+    "part_65@how_to_play_common.header": {
+     "$text": "Raw Titanium"
+    }
+   },
+   {
+    "part_66": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/items/raw_titanium",
+        "size": [
+         20,
+         20
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_67@how_to_play_common.paragraph": {
+     "$text": "Mine deepslate titanium ore with a diamond or netherite pickaxe.\n\nIt is deep underground, from Y -64 to Y -1.\n\nWindswept hills, deserts, beaches and badlands have the most."
+    }
+   },
+   {
+    "part_68@how_to_play_common.padding": {}
+   },
+   {
+    "part_69@how_to_play_common.header": {
+     "$text": "Bullet"
+    }
+   },
+   {
+    "part_70@how_to_play_common.paragraph": {
+     "$text": "Made at the Firearms Workbench, see Guns and Ammo."
+    }
+   },
+   {
+    "part_71@how_to_play_common.padding": {}
+   },
+   {
+    "part_72@how_to_play_common.header": {
+     "$text": "Shotgun Shell"
+    }
+   },
+   {
+    "part_73@how_to_play_common.paragraph": {
+     "$text": "Made at the Firearms Workbench, see Guns and Ammo."
+    }
+   },
+   {
+    "part_74@how_to_play_common.padding": {}
+   },
+   {
+    "part_75@how_to_play_common.header": {
+     "$text": "Iron Ingot"
+    }
+   },
+   {
+    "part_76": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "cells": {
+        "type": "panel",
+        "size": [
+         18,
+         18
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "controls": [
+         {
+          "cell_0": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/raw_iron",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "arrow": {
+        "type": "image",
+        "texture": "textures/ui/arrow_large",
+        "size": [
+         22,
+         15
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         28,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "result": {
+        "type": "image",
+        "texture": "textures/items/iron_ingot",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         58,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "x1  (Furnace)",
+        "color": "$body_text_color",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         86,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_77@how_to_play_common.paragraph": {
+     "$text": "1 Raw Iron"
+    }
+   },
+   {
+    "part_78@how_to_play_common.padding": {}
+   },
+   {
+    "part_79@how_to_play_common.paragraph": {
+     "$text": "Many chests have some too, for example in villages, mineshafts and shipwrecks."
+    }
+   },
+   {
+    "part_80@how_to_play_common.padding": {}
+   },
+   {
+    "part_81@how_to_play_common.header": {
+     "$text": "Iron Block"
+    }
+   },
+   {
+    "part_82": {
+     "type": "panel",
+     "size": [
+      "100%",
+      60
+     ],
+     "controls": [
+      {
+       "cells": {
+        "type": "panel",
+        "size": [
+         54,
+         54
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "controls": [
+         {
+          "cell_0": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/iron_ingot",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_1": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/iron_ingot",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_2": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/iron_ingot",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_3": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/iron_ingot",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_4": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/iron_ingot",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_5": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/iron_ingot",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_6": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            36
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/iron_ingot",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_7": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            36
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/iron_ingot",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_8": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            36
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/iron_ingot",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "arrow": {
+        "type": "image",
+        "texture": "textures/ui/arrow_large",
+        "size": [
+         22,
+         15
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         64,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "result": {
+        "type": "image",
+        "texture": "textures/blocks/iron_block",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         94,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "x1  (Crafting table)",
+        "color": "$body_text_color",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         122,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_83@how_to_play_common.paragraph": {
+     "$text": "9 Iron Ingots"
+    }
+   },
+   {
+    "part_84@how_to_play_common.padding": {}
+   },
+   {
+    "part_85@how_to_play_common.header": {
+     "$text": "Copper Ingot"
+    }
+   },
+   {
+    "part_86": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "cells": {
+        "type": "panel",
+        "size": [
+         18,
+         18
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "controls": [
+         {
+          "cell_0": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/raw_copper",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "arrow": {
+        "type": "image",
+        "texture": "textures/ui/arrow_large",
+        "size": [
+         22,
+         15
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         28,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "result": {
+        "type": "image",
+        "texture": "textures/items/copper_ingot",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         58,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "x1  (Furnace)",
+        "color": "$body_text_color",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         86,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_87@how_to_play_common.paragraph": {
+     "$text": "1 Raw Copper"
+    }
+   },
+   {
+    "part_88@how_to_play_common.padding": {}
+   },
+   {
+    "part_89@how_to_play_common.paragraph": {
+     "$text": "Drowned, the zombies under water, sometimes drop one too."
+    }
+   },
+   {
+    "part_90@how_to_play_common.padding": {}
+   },
+   {
+    "part_91@how_to_play_common.header": {
+     "$text": "Netherite Scrap"
+    }
+   },
+   {
+    "part_92": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "cells": {
+        "type": "panel",
+        "size": [
+         18,
+         18
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "controls": [
+         {
+          "cell_0": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/blocks/ancient_debris_side",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "arrow": {
+        "type": "image",
+        "texture": "textures/ui/arrow_large",
+        "size": [
+         22,
+         15
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         28,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "result": {
+        "type": "image",
+        "texture": "textures/items/netherite_scrap",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         58,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "x1  (Furnace)",
+        "color": "$body_text_color",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         86,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_93@how_to_play_common.paragraph": {
+     "$text": "1 Ancient Debris"
+    }
+   },
+   {
+    "part_94@how_to_play_common.padding": {}
+   },
+   {
+    "part_95@how_to_play_common.paragraph": {
+     "$text": "Chests in bastions can have some too."
+    }
+   },
+   {
+    "part_96@how_to_play_common.padding": {}
+   },
+   {
+    "part_97@how_to_play_common.header": {
+     "$text": "Resin Brick"
+    }
+   },
+   {
+    "part_98": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "cells": {
+        "type": "panel",
+        "size": [
+         18,
+         18
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "controls": [
+         {
+          "cell_0": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/resin_clump",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "arrow": {
+        "type": "image",
+        "texture": "textures/ui/arrow_large",
+        "size": [
+         22,
+         15
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         28,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "result": {
+        "type": "image",
+        "texture": "textures/items/resin_brick",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         58,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "x1  (Furnace)",
+        "color": "$body_text_color",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         86,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_99@how_to_play_common.paragraph": {
+     "$text": "1 Resin Clump"
+    }
+   },
+   {
+    "part_100@how_to_play_common.padding": {}
+   },
+   {
+    "part_101@how_to_play_common.header": {
+     "$text": "Charcoal"
+    }
+   },
+   {
+    "part_102": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "cells": {
+        "type": "panel",
+        "size": [
+         18,
+         18
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "controls": [
+         {
+          "cell_0": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/blocks/log_oak",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "arrow": {
+        "type": "image",
+        "texture": "textures/ui/arrow_large",
+        "size": [
+         22,
+         15
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         28,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "result": {
+        "type": "image",
+        "texture": "textures/items/charcoal",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         58,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "x1  (Furnace)",
+        "color": "$body_text_color",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         86,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_103@how_to_play_common.paragraph": {
+     "$text": "1 Log"
+    }
+   },
+   {
+    "part_104@how_to_play_common.padding": {}
+   },
+   {
+    "part_105@how_to_play_common.header": {
+     "$text": "Blaze Powder"
+    }
+   },
+   {
+    "part_106": {
+     "type": "panel",
+     "size": [
+      "100%",
+      60
+     ],
+     "controls": [
+      {
+       "cells": {
+        "type": "panel",
+        "size": [
+         54,
+         54
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "controls": [
+         {
+          "cell_0": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/blaze_rod",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_1": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            0
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_2": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            0
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_3": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            18
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_4": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            18
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_5": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            18
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_6": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            36
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_7": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            36
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_8": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            36
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         }
+        ]
+       }
+      },
+      {
+       "arrow": {
+        "type": "image",
+        "texture": "textures/ui/arrow_large",
+        "size": [
+         22,
+         15
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         64,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "result": {
+        "type": "image",
+        "texture": "textures/items/blaze_powder",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         94,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "x2  (Crafting table)",
+        "color": "$body_text_color",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         122,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_107@how_to_play_common.paragraph": {
+     "$text": "1 Blaze Rod"
+    }
+   },
+   {
+    "part_108@how_to_play_common.padding": {}
+   },
+   {
+    "part_109@how_to_play_common.header": {
+     "$text": "Brush"
+    }
+   },
+   {
+    "part_110": {
+     "type": "panel",
+     "size": [
+      "100%",
+      60
+     ],
+     "controls": [
+      {
+       "cells": {
+        "type": "panel",
+        "size": [
+         54,
+         54
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "controls": [
+         {
+          "cell_0": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/feather",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_1": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            0
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_2": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            0
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_3": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/copper_ingot",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_4": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            18
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_5": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            18
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_6": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            36
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/items/stick",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_7": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            36
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_8": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            36
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         }
+        ]
+       }
+      },
+      {
+       "arrow": {
+        "type": "image",
+        "texture": "textures/ui/arrow_large",
+        "size": [
+         22,
+         15
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         64,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "result": {
+        "type": "image",
+        "texture": "textures/items/brush",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         94,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "x1  (Crafting table)",
+        "color": "$body_text_color",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         122,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_111@how_to_play_common.paragraph": {
+     "$text": "1 Feather, 1 Copper Ingot, 1 Stick"
+    }
+   },
+   {
+    "part_112@how_to_play_common.padding": {}
+   },
+   {
+    "part_113@how_to_play_common.header": {
+     "$text": "Stick"
+    }
+   },
+   {
+    "part_114": {
+     "type": "panel",
+     "size": [
+      "100%",
+      60
+     ],
+     "controls": [
+      {
+       "cells": {
+        "type": "panel",
+        "size": [
+         54,
+         54
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "controls": [
+         {
+          "cell_0": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/blocks/planks_oak",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_1": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            0
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_2": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            0
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_3": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/blocks/planks_oak",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_4": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            18
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_5": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            18
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_6": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            36
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_7": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            36
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_8": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            36
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         }
+        ]
+       }
+      },
+      {
+       "arrow": {
+        "type": "image",
+        "texture": "textures/ui/arrow_large",
+        "size": [
+         22,
+         15
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         64,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "result": {
+        "type": "image",
+        "texture": "textures/items/stick",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         94,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "x4  (Crafting table)",
+        "color": "$body_text_color",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         122,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_115@how_to_play_common.paragraph": {
+     "$text": "2 Planks"
+    }
+   },
+   {
+    "part_116@how_to_play_common.padding": {}
+   },
+   {
+    "part_117@how_to_play_common.header": {
+     "$text": "Planks"
+    }
+   },
+   {
+    "part_118": {
+     "type": "panel",
+     "size": [
+      "100%",
+      60
+     ],
+     "controls": [
+      {
+       "cells": {
+        "type": "panel",
+        "size": [
+         54,
+         54
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "controls": [
+         {
+          "cell_0": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/blocks/log_oak",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_1": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            0
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_2": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            0
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_3": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            18
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_4": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            18
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_5": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            18
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_6": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            36
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_7": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            36
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_8": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            36
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         }
+        ]
+       }
+      },
+      {
+       "arrow": {
+        "type": "image",
+        "texture": "textures/ui/arrow_large",
+        "size": [
+         22,
+         15
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         64,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "result": {
+        "type": "image",
+        "texture": "textures/blocks/planks_oak",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         94,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "x4  (Crafting table)",
+        "color": "$body_text_color",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         122,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_119@how_to_play_common.paragraph": {
+     "$text": "1 Log"
+    }
+   },
+   {
+    "part_120@how_to_play_common.padding": {}
+   },
+   {
+    "part_121@how_to_play_common.header": {
+     "$text": "Wood"
+    }
+   },
+   {
+    "part_122": {
+     "type": "panel",
+     "size": [
+      "100%",
+      60
+     ],
+     "controls": [
+      {
+       "cells": {
+        "type": "panel",
+        "size": [
+         54,
+         54
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "controls": [
+         {
+          "cell_0": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/blocks/log_oak",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_1": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            0
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/blocks/log_oak",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_2": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            0
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_3": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/blocks/log_oak",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_4": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            18
+           ],
+           "layer": 2,
+           "controls": [
+            {
+             "item": {
+              "type": "image",
+              "texture": "textures/blocks/log_oak",
+              "size": [
+               16,
+               16
+              ],
+              "anchor_from": "left_middle",
+              "anchor_to": "left_middle",
+              "offset": [
+               1,
+               0
+              ],
+              "layer": 1
+             }
+            }
+           ]
+          }
+         },
+         {
+          "cell_5": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            18
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_6": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            36
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_7": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            18,
+            36
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         },
+         {
+          "cell_8": {
+           "type": "image",
+           "texture": "textures/ui/cell_image",
+           "size": [
+            18,
+            18
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            36,
+            36
+           ],
+           "layer": 2,
+           "controls": []
+          }
+         }
+        ]
+       }
+      },
+      {
+       "arrow": {
+        "type": "image",
+        "texture": "textures/ui/arrow_large",
+        "size": [
+         22,
+         15
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         64,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "result": {
+        "type": "image",
+        "texture": "textures/blocks/log_oak",
+        "size": [
+         24,
+         24
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         94,
+         0
+        ],
+        "layer": 3
+       }
+      },
+      {
+       "text": {
+        "type": "label",
+        "text": "x3  (Crafting table)",
+        "color": "$body_text_color",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         122,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_123@how_to_play_common.paragraph": {
+     "$text": "4 Logs"
+    }
+   },
+   {
+    "part_124@how_to_play_common.padding": {}
+   },
+   {
+    "part_125@how_to_play_common.paragraph": {
+     "$text": "This is the block with bark on every side. Any kind of tree works."
+    }
+   },
+   {
+    "part_126@how_to_play_common.padding": {}
+   },
+   {
+    "part_127@how_to_play_common.header": {
+     "$text": "Log"
+    }
+   },
+   {
+    "part_128": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/blocks/log_oak",
+        "size": [
+         20,
+         20
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_129@how_to_play_common.paragraph": {
+     "$text": "Chop down trees. Any kind works."
+    }
+   },
+   {
+    "part_130@how_to_play_common.padding": {}
+   },
+   {
+    "part_131@how_to_play_common.header": {
+     "$text": "Raw Iron"
+    }
+   },
+   {
+    "part_132": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/items/raw_iron",
+        "size": [
+         20,
+         20
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_133@how_to_play_common.paragraph": {
+     "$text": "Mine iron ore with a stone pickaxe or better.\n\nMost of it is around Y 16, and high up in mountains, best around Y 232."
+    }
+   },
+   {
+    "part_134@how_to_play_common.padding": {}
+   },
+   {
+    "part_135@how_to_play_common.header": {
+     "$text": "Raw Copper"
+    }
+   },
+   {
+    "part_136": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/items/raw_copper",
+        "size": [
+         20,
+         20
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_137@how_to_play_common.paragraph": {
+     "$text": "Mine copper ore with a stone pickaxe or better.\n\nIt is from Y -16 to Y 112, most of it around Y 48. Dripstone caves have the biggest veins."
+    }
+   },
+   {
+    "part_138@how_to_play_common.padding": {}
+   },
+   {
+    "part_139@how_to_play_common.header": {
+     "$text": "Coal"
+    }
+   },
+   {
+    "part_140": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/items/coal",
+        "size": [
+         20,
+         20
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_141@how_to_play_common.paragraph": {
+     "$text": "Mine coal ore with any pickaxe.\n\nMost of it is around Y 96, and in mountains above Y 136."
+    }
+   },
+   {
+    "part_142@how_to_play_common.padding": {}
+   },
+   {
+    "part_143@how_to_play_common.header": {
+     "$text": "Nether Quartz"
+    }
+   },
+   {
+    "part_144": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/items/quartz",
+        "size": [
+         20,
+         20
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_145@how_to_play_common.paragraph": {
+     "$text": "Mine nether quartz ore with any pickaxe. It is almost everywhere in the Nether.\n\nPiglins sometimes trade it for gold ingots."
+    }
+   },
+   {
+    "part_146@how_to_play_common.padding": {}
+   },
+   {
+    "part_147@how_to_play_common.header": {
+     "$text": "Ancient Debris"
+    }
+   },
+   {
+    "part_148": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/blocks/ancient_debris_side",
+        "size": [
+         20,
+         20
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_149@how_to_play_common.paragraph": {
+     "$text": "Mine it in the Nether with a diamond or netherite pickaxe.\n\nIt is rare and hidden inside the rock, most of it around Y 15.\n\nChests in bastions can have some too."
+    }
+   },
+   {
+    "part_150@how_to_play_common.padding": {}
+   },
+   {
+    "part_151@how_to_play_common.header": {
+     "$text": "Amethyst Shard"
+    }
+   },
+   {
+    "part_152": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/items/amethyst_shard",
+        "size": [
+         20,
+         20
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_153@how_to_play_common.paragraph": {
+     "$text": "Break large amethyst clusters with a pickaxe. Each one drops 4.\n\nThey grow in amethyst geodes, from Y -58 to Y 30. Look for a round shell of smooth basalt.\n\nLeave the budding amethyst blocks standing: new clusters grow on them."
+    }
+   },
+   {
+    "part_154@how_to_play_common.padding": {}
+   },
+   {
+    "part_155@how_to_play_common.header": {
+     "$text": "Gunpowder"
+    }
+   },
+   {
+    "part_156": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/items/gunpowder",
+        "size": [
+         20,
+         20
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_157@how_to_play_common.paragraph": {
+     "$text": "Kill creepers. Each one drops 0 to 2.\n\nGhasts and witches drop it too, and chests in shipwrecks and desert pyramids can have some."
+    }
+   },
+   {
+    "part_158@how_to_play_common.padding": {}
+   },
+   {
+    "part_159@how_to_play_common.header": {
+     "$text": "Honeycomb"
+    }
+   },
+   {
+    "part_160": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/items/honeycomb",
+        "size": [
+         20,
+         20
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_161@how_to_play_common.paragraph": {
+     "$text": "Use shears on a bee nest or beehive that drips with honey. You get 3 each time.\n\nBee nests hang on trees, for example in meadows, plains and flower forests.\n\nPut a lit campfire below it first, so the bees stay calm."
+    }
+   },
+   {
+    "part_162@how_to_play_common.padding": {}
+   },
+   {
+    "part_163@how_to_play_common.header": {
+     "$text": "Feather"
+    }
+   },
+   {
+    "part_164": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/items/feather",
+        "size": [
+         20,
+         20
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_165@how_to_play_common.paragraph": {
+     "$text": "Kill chickens. Each one drops 0 to 2.\n\nChests in shipwrecks and villages can have some too."
+    }
+   },
+   {
+    "part_166@how_to_play_common.padding": {}
+   },
+   {
+    "part_167@how_to_play_common.header": {
+     "$text": "String"
+    }
+   },
+   {
+    "part_168": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/items/string",
+        "size": [
+         20,
+         20
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_169@how_to_play_common.paragraph": {
+     "$text": "Kill spiders. Each one drops 0 to 2.\n\nOr cut cobwebs with a sword, for example in mineshafts."
+    }
+   },
+   {
+    "part_170@how_to_play_common.padding": {}
+   },
+   {
+    "part_171@how_to_play_common.header": {
+     "$text": "Slimeball"
+    }
+   },
+   {
+    "part_172": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/items/slimeball",
+        "size": [
+         20,
+         20
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_173@how_to_play_common.paragraph": {
+     "$text": "Kill the smallest slimes. Each one drops 0 to 2.\n\nSlimes come out at night in swamps, and below Y 40 in some places of the world."
+    }
+   },
+   {
+    "part_174@how_to_play_common.padding": {}
+   },
+   {
+    "part_175@how_to_play_common.header": {
+     "$text": "Resin Clump"
+    }
+   },
+   {
+    "part_176": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/items/resin_clump",
+        "size": [
+         20,
+         20
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_177@how_to_play_common.paragraph": {
+     "$text": "Find a pale garden and wait for the night. Hit a creaking: resin clumps then grow on the tree with its creaking heart.\n\nBreaking the creaking heart drops some too, and so do chests in woodland mansions."
+    }
+   },
+   {
+    "part_178@how_to_play_common.padding": {}
+   },
+   {
+    "part_179@how_to_play_common.header": {
+     "$text": "Leather"
+    }
+   },
+   {
+    "part_180": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/items/leather",
+        "size": [
+         20,
+         20
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_181@how_to_play_common.paragraph": {
+     "$text": "Kill cows. Each one drops 0 to 2.\n\nHorses, llamas, mooshrooms and hoglins drop it too. You can also craft it from 4 rabbit hides."
+    }
+   },
+   {
+    "part_182@how_to_play_common.padding": {}
+   },
+   {
+    "part_183@how_to_play_common.header": {
+     "$text": "Phantom Membrane"
+    }
+   },
+   {
+    "part_184": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/items/phantom_membrane",
+        "size": [
+         20,
+         20
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_185@how_to_play_common.paragraph": {
+     "$text": "Kill phantoms. Each one drops 0 or 1.\n\nThey attack at night under the open sky if you have not slept for 3 days."
+    }
+   },
+   {
+    "part_186@how_to_play_common.padding": {}
+   },
+   {
+    "part_187@how_to_play_common.header": {
+     "$text": "Blaze Rod"
+    }
+   },
+   {
+    "part_188": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/items/blaze_rod",
+        "size": [
+         20,
+         20
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_189@how_to_play_common.paragraph": {
+     "$text": "Kill blazes. Each one drops 0 or 1.\n\nThey live in fortresses in the Nether."
+    }
+   },
+   {
+    "part_190@how_to_play_common.padding": {}
+   },
+   {
+    "part_191@how_to_play_common.header": {
+     "$text": "Prismarine Shard"
+    }
+   },
+   {
+    "part_192": {
+     "type": "panel",
+     "size": [
+      "100%",
+      24
+     ],
+     "controls": [
+      {
+       "icon": {
+        "type": "image",
+        "texture": "textures/items/prismarine_shard",
+        "size": [
+         20,
+         20
+        ],
+        "anchor_from": "left_middle",
+        "anchor_to": "left_middle",
+        "offset": [
+         2,
+         0
+        ],
+        "layer": 3
+       }
+      }
+     ]
+    }
+   },
+   {
+    "part_193@how_to_play_common.paragraph": {
+     "$text": "Kill guardians. Each one drops 0 to 2.\n\nThey swim around ocean monuments, in deep oceans."
+    }
+   },
+   {
+    "part_194@how_to_play_common.padding": {}
+   }
+  ]
+ },
+ "how_to_play_selector_stack_panel/how_to_play_selector_pane": {
+  "modifications": [
+   {
+    "array_name": "controls",
+    "operation": "insert_front",
+    "value": [
+     {
+      "simple_arsenal_category@how_to_play_common.topic_category": {
+       "$category": "simpleArsenal"
+      }
+     },
+     {
+      "simple_arsenal_start_button@how_to_play.simple_arsenal_start_button": {
+       "$toggle_group_forced_index": 700
+      }
+     },
+     {
+      "simple_arsenal_items_button@how_to_play.simple_arsenal_items_button": {
+       "$toggle_group_forced_index": 701
+      }
+     },
+     {
+      "simple_arsenal_materials_button@how_to_play.simple_arsenal_materials_button": {
+       "$toggle_group_forced_index": 702
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "how_to_play_section_content_panels/general_tips_sections": {
+  "modifications": [
+   {
+    "array_name": "controls",
+    "operation": "insert_front",
+    "value": [
+     {
+      "simple_arsenal_start_section@how_to_play.simple_arsenal_start_section": {}
+     },
+     {
+      "simple_arsenal_items_section@how_to_play.simple_arsenal_items_section": {}
+     },
+     {
+      "simple_arsenal_materials_section@how_to_play.simple_arsenal_materials_section": {}
+     }
+    ]
+   }
+  ]
+ }
+}

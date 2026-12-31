@@ -14,19 +14,24 @@ import { TypeUtil } from "../UtilitiesInit";
  * @param {Player} player
  */
 export function miningRaycast(player) {
-    if(player.getGameMode() !== GameMode.survival) { return; }
+    if(player.getGameMode() !== GameMode.Survival) { return; }
     const itemStack = ItemUtil.getSelectedItemStack(player);
+    if(itemStack === undefined) { return; }
     const blockRayCast = player.getBlockFromViewDirection({maxDistance: 12});
-    if(blockRayCast !== undefined) {
-        const blocks = [blockRayCast.block, blockRayCast.block.above(1)];
-        blocks.forEach(block => {
-            if(block === undefined) { return; }
-            if(itemStack === undefined) { return; }
-            mining(block, itemStack);
-        });
-    }
+    if(blockRayCast === undefined) { return; }
+    mining(blockRayCast.block, itemStack);
+    const above = blockRayCast.block.above(1);
+    if(above !== undefined) { mining(above, itemStack); }
 }
 
+const PICKAXE_TIERS = {
+    "minecraft:wooden_tier":    { speed: 2,  speedTag: "wooden_pick_diggable" },
+    "minecraft:stone_tier":     { speed: 4,  speedTag: "stone_pick_diggable" },
+    "minecraft:iron_tier":      { speed: 6,  speedTag: "golden_pick_diggable" },
+    "minecraft:golden_tier":    { speed: 8,  speedTag: "iron_pick_diggable" },
+    "minecraft:diamond_tier":   { speed: 9,  speedTag: "diamond_pick_diggable" },
+    "minecraft:netherite_tier": { speed: 12, speedTag: "netherite_pick_diggable" }
+};
 
 /**
  * 
@@ -34,53 +39,15 @@ export function miningRaycast(player) {
  * @returns {boolean}
  */
 function tryAddPickaxeIntoList(itemStack) {
-    if(!itemStack.getTags().includes("minecraft:is_pickaxe")) { return false; }
-    itemStack.getTags().forEach(tag => {
-        switch(tag) {
-            case "minecraft:wooden_tier":
-                Pickaxe.addPickaxeToList({
-                    typeId: itemStack.typeId,
-                    speed: 2,
-                    speedTag: "wooden_pick_diggable"
-                });
-                return true;
-            case "minecraft:stone_tier":
-                Pickaxe.addPickaxeToList({
-                    typeId: itemStack.typeId,
-                    speed: 4,
-                    speedTag: "stone_pick_diggable"
-                });
-                return true;
-            case "minecraft:iron_tier":
-                Pickaxe.addPickaxeToList({
-                    typeId: itemStack.typeId,
-                    speed: 6,
-                    speedTag: "golden_pick_diggable"
-                });
-                return true;
-            case "minecraft:golden_tier":
-                Pickaxe.addPickaxeToList({
-                    typeId: itemStack.typeId,
-                    speed: 8,
-                    speedTag: "iron_pick_diggable"
-                });
-                return true;
-            case "minecraft:diamond_tier":
-                Pickaxe.addPickaxeToList({
-                    typeId: itemStack.typeId,
-                    speed: 9,
-                    speedTag: "diamond_pick_diggable"
-                });
-                return true;
-            case "minecraft:netherite_tier":
-                Pickaxe.addPickaxeToList({
-                    typeId: itemStack.typeId,
-                    speed: 12,
-                    speedTag: "netherite_pick_diggable"
-                });
-                return true;
+    const tags = itemStack.getTags();
+    if(!tags.includes("minecraft:is_pickaxe")) { return false; }
+    for(const tag of tags) {
+        const tier = PICKAXE_TIERS[tag];
+        if(tier !== undefined) {
+            Pickaxe.addPickaxeToList({ typeId: itemStack.typeId, speed: tier.speed, speedTag: tier.speedTag });
+            return true;
         }
-    });
+    }
     return false;
 }
 
@@ -91,81 +58,69 @@ function tryAddPickaxeIntoList(itemStack) {
  * @returns 
  */
 function mining(block, itemStack) {
-    const customBlockObject = TypeUtil.getValueFromMap(CustomBlocksMap, CustomBlockTypes, block.typeId);
+    const customBlockObject = CustomBlocksMap.get(/** @type {any} */(block.typeId));
     if(customBlockObject === undefined) { return; }
 
     let pickaxeObject = PickaxeObjects.get(itemStack.typeId);
     if(pickaxeObject === undefined) {
         if(tryAddPickaxeIntoList(itemStack)) {
             pickaxeObject = PickaxeObjects.get(itemStack.typeId);
-            if(pickaxeObject === undefined) { console.error(`function tryAddPickaxeIntoList() failed`); return;}
+            if(pickaxeObject === undefined) { console.error(`function tryAddPickaxeIntoList() failed`); return; }
         }
         else {
-            //fall back to simple tag checking
             pickaxeObject = noPickaxe;
             let highestLevelTag = noPickaxeTag;
-            itemStack.getTags().forEach(tag => {
-                if((PickaxeTagObjects.get(tag)?.harvestLevel??-1) > (highestLevelTag?.harvestLevel??-1)) {
-                    highestLevelTag = PickaxeTagObjects.get(tag)??noPickaxeTag;
+            for(const tag of itemStack.getTags()) {
+                const candidate = PickaxeTagObjects.get(tag);
+                if((candidate?.harvestLevel ?? -1) > (highestLevelTag?.harvestLevel ?? -1)) {
+                    highestLevelTag = candidate ?? noPickaxeTag;
                 }
-            })
-            pickaxeObject.speedTag = highestLevelTag.tag;
-            if(pickaxeObject.speedTag === "none") {
-                //console.warn(`${itemStack.typeId} is not a pickaxe`);
             }
-            else {
+            pickaxeObject.speedTag = highestLevelTag.tag;
+            if(pickaxeObject.speedTag !== "none") {
                 console.warn(`Pickaxe ${itemStack.typeId} is not defined but has speed tag of ${pickaxeObject.speedTag}`);
             }
         }
     }
 
     const enchantable = itemStack.getComponent(ItemComponentTypes.Enchantable);
-    let efficiencyLevel = 0;
-    if(enchantable instanceof ItemEnchantableComponent) {
-        const efficiencyEnchant = enchantable.getEnchantment("efficiency");
-        if(efficiencyEnchant) { efficiencyLevel = efficiencyEnchant.level; }
-    }
-
-    let efficiencyAdd = EfficiencyObjects.get(efficiencyLevel)?.speedAdd;
-    if(efficiencyAdd === undefined) { efficiencyAdd = 0; }
+    const efficiencyLevel = enchantable instanceof ItemEnchantableComponent ? (enchantable.getEnchantment("efficiency")?.level ?? 0) : 0;
+    const efficiencyAdd = EfficiencyObjects.get(efficiencyLevel)?.speedAdd ?? 0;
 
     let speed = pickaxeObject.speed + efficiencyAdd;
-
     let harvestable = false;
     const blockTag = PickaxeTagObjects.get(customBlockObject.speedTag);
     const pickaxeTag = PickaxeTagObjects.get(pickaxeObject.speedTag);
-    if((pickaxeTag?.harvestLevel??-1) >= (blockTag?.harvestLevel??0)) {
+    if((pickaxeTag?.harvestLevel ?? -1) >= (blockTag?.harvestLevel ?? 0)) {
         harvestable = true;
     }
-    //assumes that undefined custom pickaxes with this tag are strong enough to break this custom block
     else if(pickaxeTag === undefined && itemStack.hasTag("minecraft:is_pickaxe")) {
-        
         speed = 8 + efficiencyAdd;
         harvestable = true;
     }
 
-    //console.log(`Pickaxe: ${pickaxeObject.typeId}, block: ${customBlockObject.typeId}, speed: ${speed}, harvestable: ${harvestable}}}`);
-    
+    let s1 = 0, s2 = 0, s3 = 0, harv = harvestable;
     if(!(itemStack.typeId.startsWith('minecraft') || itemStack.typeId.startsWith('yes'))) {
-        block.setPermutation(BlockPermutation.resolve(block.typeId, { 'yes:harvestable': true, 'yes:speed1': 8+efficiencyAdd, 'yes:speed2': 0, 'yes:speed3': 0 })); //assume that all pickaxes from other addons have a base speed of 8
+        harv = true; s1 = 8 + efficiencyAdd;
     }
     else if(!harvestable) {
-        block.setPermutation(BlockPermutation.resolve(block.typeId, { 'yes:harvestable': harvestable, 'yes:speed1': 0, 'yes:speed2': 0, 'yes:speed3': 0 }));
+        harv = false;
     }
-    else if(harvestable && speed <= 15) {
-        block.setPermutation(BlockPermutation.resolve(block.typeId, { 'yes:harvestable': harvestable, 'yes:speed1': speed, 'yes:speed2': 0, 'yes:speed3': 0 }));
+    else if(speed <= 15) { s1 = speed; }
+    else if(speed <= 30) { s2 = speed; }
+    else if(speed <= 41) { s3 = speed; }
+    else { return; }
+
+    const cur = block.permutation;
+    if(cur.getState('yes:harvestable') === harv && cur.getState('yes:speed1') === s1 && cur.getState('yes:speed2') === s2 && cur.getState('yes:speed3') === s3) {
+        return;
     }
-    else if(harvestable && speed >= 16 && speed <= 30) {
-        block.setPermutation(BlockPermutation.resolve(block.typeId, { 'yes:harvestable': harvestable, 'yes:speed1': 0, 'yes:speed2': speed, 'yes:speed3': 0 }));
-    }
-    else if(harvestable && speed >= 31 && speed <= 41) {
-        block.setPermutation(BlockPermutation.resolve(block.typeId, { 'yes:harvestable': harvestable, 'yes:speed1': 0, 'yes:speed2': 0, 'yes:speed3': speed }));
-    }
+    block.setPermutation(BlockPermutation.resolve(block.typeId, { 'yes:harvestable': harv, 'yes:speed1': s1, 'yes:speed2': s2, 'yes:speed3': s3 }));
 }
 
 world.beforeEvents.playerBreakBlock.subscribe(eventData => {
     const player = eventData.player;
-    if(player.getGameMode() === GameMode.creative || player.getGameMode() === GameMode.spectator) { return; }
+    if(player.getGameMode() === GameMode.Creative || player.getGameMode() === GameMode.Spectator) { return; }
     const block = eventData.block;
 
     const customBlockObject = TypeUtil.getValueFromMap(CustomBlocksMap, CustomBlockTypes, block.typeId);

@@ -47,7 +47,7 @@ const entities = new Map();
  * @param {Entity} entity
  */
 function tryRemove(entity) {
-    try { if(entity.isValid()) { entity.remove(); } }
+    try { if(entity.isValid) { entity.remove(); } }
     catch { }
 }
 
@@ -91,7 +91,7 @@ function followPlayer(player) {
     const location = { x: head.x, y: head.y + heightAboveHead, z: head.z };
     let data = entities.get(player.id);
 
-    if(data !== undefined && [data.visible, data.hidden].some(entity => !entity.isValid() || entity.dimension.id !== player.dimension.id)) {
+    if(data !== undefined && [data.visible, data.hidden].some(entity => !entity.isValid || entity.dimension.id !== player.dimension.id)) {
         removeCrosshairEntities(player.id);
         data = undefined;
     }
@@ -119,8 +119,8 @@ function followPlayer(player) {
 
     data.putAwayTick = undefined;
     if(tick - data.ownerTick >= (tick - data.spawnTick < newTicks ? ownerRenewTicksNew : ownerRenewTicks)) {
-        data.visible.playAnimation(ownerAnimation, { players: [player.name] });
-        data.hidden.playAnimation(ownerAnimation, { players: [player.name] });
+        data.visible.playAnimation(ownerAnimation, { players: [player] });
+        data.hidden.playAnimation(ownerAnimation, { players: [player] });
         data.ownerTick = tick;
     }
     return data;
@@ -135,7 +135,7 @@ function hideCrosshairEntities(playerId) {
     if(data === undefined) { return; }
     if(data.putAwayTick === undefined) {
         data.putAwayTick = system.currentTick;
-        if(data.visible.isValid()) { data.visible.setProperty(CrosshairProperties.visible, false); }
+        if(data.visible.isValid) { data.visible.setProperty(CrosshairProperties.visible, false); }
     }
     else if(system.currentTick - data.putAwayTick > removeAfterTicks) { removeCrosshairEntities(playerId); }
 }
@@ -151,7 +151,7 @@ function removeIfNotOwned(entity) {
     tryRemove(entity);
 }
 world.afterEvents.entityLoad.subscribe(eventData => {
-    if(eventData.entity.isValid() && eventData.entity.typeId === crosshairEntityId) { removeIfNotOwned(eventData.entity); }
+    if(eventData.entity.isValid && eventData.entity.typeId === crosshairEntityId) { removeIfNotOwned(eventData.entity); }
 });
 system.run(() => {
     for(const dimension of ["overworld", "nether", "the_end"]) {

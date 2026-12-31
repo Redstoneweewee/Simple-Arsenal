@@ -57,8 +57,8 @@ world.afterEvents.playerLeave.subscribe(eventData => {
  * @param {Player} player
  */
 function crosshairDetection(player) {
-    const isHolding = FirearmUtil.isHoldingFirearm(player);
-    const firearm = isHolding ? TypeUtil.getValueFromMap(Global.firearms, FirearmTypeIds, ItemUtil.getSelectedItemTypeId(player) ?? "") : undefined;
+    const firearm = FirearmUtil.getSelectedFirearm(player);
+    const isHolding = firearm !== undefined;
     const crosshair = firearm !== undefined ? renewCrosshair(player, firearm) : undefined;
     if(crosshair === undefined) {
         crosshairs.delete(player.id);
@@ -134,7 +134,7 @@ function sendToClient(player, crosshair, isVisible) {
         crosshair.sent.clear();
         crosshair.sentSway = undefined;
     }
-    const visible = isVisible && player.getGameMode() !== GameMode.spectator;
+    const visible = isVisible && player.getGameMode() !== GameMode.Spectator;
     for(const entity of both) {
         const show = visible && entity === entities.visible;
         if(entity.getProperty(CrosshairProperties.visible) !== show) { entity.setProperty(CrosshairProperties.visible, show); }

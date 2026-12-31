@@ -10,6 +10,7 @@ const NONE = ".";
 
 /** Also the names of the properties of yes:dropped_firearm ("yes:optic") and part of the names of the HUD pictures. */
 const AttachmentSlots = ["optic", "barrel", "under1", "under2", "side1", "side2", "stock"];
+const EMPTY_ATTACHMENTS = NONE.repeat(AttachmentSlots.length);
 
 /**
  * @param {ItemStack} itemStack a gun
@@ -17,7 +18,8 @@ const AttachmentSlots = ["optic", "barrel", "under1", "under2", "side1", "side2"
  */
 function getAttachments(itemStack) {
     const text = itemStack.getDynamicProperty(PROPERTY);
-    return (typeof text === "string" ? text : "").replace(/[^a-zA-Z]/g, NONE).padEnd(AttachmentSlots.length, NONE).slice(0, AttachmentSlots.length);
+    if(typeof text !== "string" || text.length === 0) { return EMPTY_ATTACHMENTS; }
+    return text.replace(/[^a-zA-Z]/g, NONE).padEnd(AttachmentSlots.length, NONE).slice(0, AttachmentSlots.length);
 }
 
 /**

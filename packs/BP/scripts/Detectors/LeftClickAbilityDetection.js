@@ -40,19 +40,27 @@ function onLeftClick(player) {
             else { lastAbilityTicks.set(player.id, system.currentTick); }
         }
         else {
-            console.log("tactical reload");
-            Reload.tryAutomaticReload(player, ReloadTypes.Tactical);
-            //automaticMagazineSwap(player, firearmItemStack, true);
+            reloadOrInspect(player);
         }
     }
     else if(Flavor.isMagazineFull(player)) {
         Flavor.inspect(player); //nothing to reload
     }
     else {
-        console.log("tactical reload");
-        Reload.tryAutomaticReload(player, ReloadTypes.Tactical);
-        //automaticMagazineSwap(player, firearmItemStack, true);
+        reloadOrInspect(player);
     }
+}
+
+/**
+ * Reloads. An empty gun with nothing left to load is inspected instead.
+ * @param {Player} player 
+ */
+function reloadOrInspect(player) {
+    console.log("tactical reload");
+    Reload.tryAutomaticReload(player, ReloadTypes.Tactical);
+    //automaticMagazineSwap(player, firearmItemStack, true);
+    const isReloading = player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading);
+    if(!isReloading && !FirearmUtil.getAmmoCountFromOffhand(player)) { Flavor.inspect(player); }
 }
 
 /**
@@ -122,7 +130,7 @@ export { onLeftClick };
  */
 /*
 function tpLeftClickAbilityEntity(player, entity) {
-    if(!entity.isValid()) { return; }
+    if(!entity.isValid) { return; }
     const velocity = new Vector3(player.getVelocity().x, player.getVelocity().y, player.getVelocity().z);
     const speed = velocity.length();
     const viewDirection = new Vector3(player.getViewDirection().x, player.getViewDirection().y, player.getViewDirection().z);

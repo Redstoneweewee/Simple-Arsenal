@@ -1,4 +1,4 @@
-import { Player, system, world } from "@minecraft/server";
+import { Player } from "@minecraft/server";
 import { FirearmUtil, ItemUtil } from '../Utilities.js';
 
 /**
@@ -6,12 +6,11 @@ import { FirearmUtil, ItemUtil } from '../Utilities.js';
  * @param {Player} player 
  */
 function offhandStackCheck(player) {
-    if(!FirearmUtil.isHoldingFirearm(player)) { return; }
-    const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(ItemUtil.getSelectedItemStack(player));
+    const firearmObject = FirearmUtil.getSelectedFirearm(player);
     if(firearmObject === undefined) { return; }
-    const offhandItemStack = ItemUtil.getPlayerOffhandContainerSlot(player)?.getItem();
+    const offhandItemStack = ItemUtil.getOffhandItemStack(player);
     if(offhandItemStack === undefined) { return; }
-    if(offhandItemStack.amount > firearmObject.magazineAttribute.maxMagazineItemStackAmount && !FirearmUtil.isSwitchingFirearm(player)) { 
+    if(offhandItemStack.amount > firearmObject.magazineAttribute.maxMagazineItemStackAmount && !FirearmUtil.isSwitchingFirearm(player)) {
         ItemUtil.moveOldOffhandItemOff(player, firearmObject.magazineAttribute.maxMagazineItemStackAmount);
     }
 }

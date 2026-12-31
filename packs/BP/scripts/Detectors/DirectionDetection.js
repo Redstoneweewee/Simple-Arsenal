@@ -1,59 +1,45 @@
 import { Player, system } from '@minecraft/server';
-import { Vector3 } from '../Math/Vector3.js';
 import { Global } from '../Global.js';
 import { SharedSettings } from '../SharedSettings.js';
 import { AnimationLink } from "../AnimationLink.js";
-const Vector = new Vector3();
 
 const hipfireStayTime = SharedSettings.hipfire.stay_seconds*20; //in ticks
 
 const threshold = 0.1; //A higher threshold = more of it will be center
 const maxSpeed = 0.3;
+const thresholdSpeed = threshold * maxSpeed;
 
 const Directions = {
     left: "left",
     center: "center",
     right: "right"
-}
+};
 
 /**
  * 
  * @param {Player} player 
  */
-function directionDetection(player) {
+function directionDetection(player, tick = system.currentTick) {
     if(!player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_aiming) && 
-       system.currentTick - Number(player.getDynamicProperty(Global.PlayerDynamicProperties.script.lastShootTick)) > hipfireStayTime) { return; }
+       tick - Number(player.getDynamicProperty(Global.PlayerDynamicProperties.script.lastShootTick)) > hipfireStayTime) { return; }
     const view = player.getViewDirection();
     const vel = player.getVelocity();
-    let viewDirection = new Vector3(view.x, 0, view.z).normalize();
-    const speed = new Vector3(vel.x, 0, vel.z).length();
-    let velocity = new Vector3(vel.x, 0, vel.z).normalize();
-    //velocity.multiplyScalar(speed);
-    //let dotLength = Math.round(velocity.dot(viewDirection) * speed * 100)/100;
-    let crossLength = Math.round(velocity.cross(viewDirection).y * speed * 100)/100;
-    //console.log(`view:[${viewDirection.x}, ${viewDirection.y}, ${viewDirection.z}], velo:[${velocity.x}, ${velocity.y}, ${velocity.z}], speed:${speed}, cross:${crossLength}`);
-    if(crossLength > 1)  { crossLength = 1;  }
+    const viewLen = Math.hypot(view.x, view.z);
+    // (vel_norm x view_norm).y * speed == (vel.z * view.x - vel.x * view.z) / viewLen
+    let crossLength = viewLen > 0 ? Math.round(((vel.z * view.x - vel.x * view.z) / viewLen) * 100) / 100 : 0;
+    if(crossLength > 1) { crossLength = 1; }
     else if(crossLength < -1) { crossLength = -1; }
-    
-    let direction;
-    if(crossLength < -threshold*maxSpeed) { 
-        direction = Directions.left;
+
+    const direction = crossLength < -thresholdSpeed ? Directions.left
+        : crossLength > thresholdSpeed ? Directions.right
+        : Directions.center;
+
+    const anim = Global.PlayerDynamicProperties.animation;
+    if(player.getDynamicProperty(anim.movement_direction) !== direction) {
+        AnimationLink.setAndRenew(player, anim.movement_direction, direction);
     }
-    else if(crossLength > threshold*maxSpeed) {
-        direction = Directions.right;
-    }
-    else {
-        direction = Directions.center;
-    }
-    const oldDirection = player.getDynamicProperty(Global.PlayerDynamicProperties.animation.movement_direction);
-    if(oldDirection !== direction) {
-        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.movement_direction, direction);
-        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.movement_direction);
-    }
-    const oldLength = Number(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.movement_direction_value));
-    if(oldLength !== crossLength) {
-        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.movement_direction_value, crossLength);
-        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.movement_direction_value);
+    if(Number(player.getDynamicProperty(anim.movement_direction_value)) !== crossLength) {
+        AnimationLink.setAndRenew(player, anim.movement_direction_value, crossLength);
     }
 }
 

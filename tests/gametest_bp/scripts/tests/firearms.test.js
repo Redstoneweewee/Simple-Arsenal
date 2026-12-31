@@ -1,4 +1,4 @@
-import { ItemStack, ItemComponentTypes } from "@minecraft/server";
+import { GameMode, ItemStack, ItemComponentTypes } from "@minecraft/server";
 import { satest, spawnHolding, offhand, flag, health, eq, FLOOR_Y } from "../lib.js";
 import { GUNS, GUN_UP_RUN } from "../generated_guns.js";
 
@@ -21,6 +21,27 @@ for (const gun of Object.keys(GUNS)) {
         eq(flag(sp, "uses_gun_up_run"), GUN_UP_RUN[gun], "uses_gun_up_run");
     });
 }
+
+// The client cannot see the view turn in first person, so the script sends how fast it does (TurnDetection.js). Also across the jump from 180 to -180.
+satest("turn_speed_follows_the_view", async (test) => {
+    const sp = spawnHolding(test, "yes:ak47");
+    await test.idle(20);
+    const turn = async (step) => {
+        let most = 0;
+        for (let i = 0; i < 30; i++) {
+            sp.setRotation({ x: 0, y: ((sp.getRotation().y + step + 540) % 360 + 360) % 360 - 180 });
+            await test.idle(1);
+            const speed = sp.getProperty("yes:turn_speed");
+            if (i > 3 && speed * step < 0) throw new Error(`turning by ${step} gave ${speed}`);
+            if (Math.abs(speed) > Math.abs(most)) most = speed;
+        }
+        await test.idle(5);
+        eq(sp.getProperty("yes:turn_speed"), 0, "turn_speed when the view is still");
+        return most;
+    };
+    eq(await turn(9) > 0.3, true, "looking right");
+    eq(await turn(-9) < -0.3, true, "looking left");
+});
 
 // Keep the server-side inputs to the raised run active past its 20-tick threshold.
 // The resource pack's visual cadence is tested separately by anchor_animations/check.mjs.
@@ -61,6 +82,25 @@ for (const gun of ["yes:awm", "yes:ak47", "yes:desert_eagle", "yes:remington870"
         await test.idle(4);
         test.assert(health(target) < before, `husk health ${health(target)} should be below ${before}`);
     }, { maxTicks: 120 });
+}
+
+// More damage than the target has health left: it dies, whether mob or player, also with several pellets at once.
+for (const [gun, victim] of [["yes:awm", "mob"], ["yes:awm", "player"], ["yes:remington870", "mob"], ["yes:remington870", "player"], ["yes:ak47", "mob"]]) {
+    satest(`shoot_${gun.split(":")[1]}_kills_${victim}`, async (test) => {
+        const pos = { x: 7, y: FLOOR_Y + 1, z: 8 };
+        const target = victim === "mob" ? test.spawnWithoutBehaviors("minecraft:husk", pos) : test.spawnSimulatedPlayer(pos, "victim", GameMode.Survival);
+        const sp = spawnHolding(test, gun, { x: 4, y: FLOOR_Y + 1, z: 8 });
+        await test.idle(70); // new players can't be hurt at first
+        target.getComponent("minecraft:health").setCurrentValue(1);
+        const t = test.relativeLocation(target.location);
+        sp.lookAtLocation({ x: t.x, y: t.y + 1, z: t.z });
+        await test.idle(5);
+        sp.useItemInSlot(0);
+        await test.idle(6);
+        sp.stopUsingItem();
+        await test.idle(4);
+        eq(health(target), 0, "health after the shot");
+    }, { maxTicks: 160 });
 }
 
 // Sneaking with a scoped gun sets is_aiming, standing up clears it.
@@ -209,6 +249,15 @@ satest("shoot_auto_quick_tap_fires_bullet", async (test) => {
     eq(mag.getComponent(ItemComponentTypes.Durability).damage, 1, "rounds fired by a quick tap");
     eq(flag(sp, "is_shooting"), false, "is_shooting after the tap");
     eq(sp.getProperty("yes:shot_seq"), (seq0 + 1) % 64, "yes:shot_seq after the tap");
+
+    // Joining clears the dynamic properties, but the client still has the old value: the next shot has to count on from it.
+    sp.setProperty("yes:shot_seq", 37);
+    sp.setDynamicProperty("shot_seq", undefined);
+    await test.idle(10);
+    sp.useItemInSlot(0);
+    sp.stopUsingItem();
+    await test.idle(2);
+    eq(sp.getProperty("yes:shot_seq"), 38, "yes:shot_seq after joining and one tap");
 });
 
 // Holding right-click during a gun swap automatically starts full-auto fire once the swap finishes.

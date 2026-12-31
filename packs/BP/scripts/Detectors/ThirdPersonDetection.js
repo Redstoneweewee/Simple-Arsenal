@@ -45,10 +45,9 @@ world.beforeEvents.playerLeave.subscribe((eventData) => {
  */
 function trySetThirdPersonCamera(player, immediate) {
     if(immediate) {
-        player.runCommandAsync(`execute anchored eyes run camera @s set minecraft:free pos ^-0.3^^-3.75 rot ~~`);
+        player.runCommand(`execute anchored eyes run camera @s set minecraft:free pos ^-0.3^^-3.75 rot ~~`);
     }
     else {
-        //player.runCommandAsync(`execute anchored eyes run camera @s set minecraft:free ease 0.1 linear pos ^-0.3^^-3.75 rot ~~`);
         const headLocation = new Vector3(player.getHeadLocation().x, player.getHeadLocation().y, player.getHeadLocation().z);
         const newViewDirection = new Vector3(player.getViewDirection().x, player.getViewDirection().y, player.getViewDirection().z).multiplyScalar(-3.75);
         const newLocation = new Vector3().addVectors(headLocation, newViewDirection);

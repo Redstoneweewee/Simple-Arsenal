@@ -34,8 +34,8 @@ const excludedTypes = [
  * @type {GameMode[]}
  */
 const excludedGameModes = [
-    GameMode.creative,
-    GameMode.spectator
+    GameMode.Creative,
+    GameMode.Spectator
 ]
 
 

@@ -50,6 +50,11 @@
       "blendSrc": "OneMinusDestColor",
       "blendDst": "OneMinusSrcColor",
       "depthFunc": "Always"
+    },
+    // The dot of a red dot sight, far in front of the gun: only where something nearer is drawn already, and that is the glass (scope_mask). It must not leave its depth there.
+    "red_dot:entity_emissive_alpha": {
+      "+states": [ "DisableDepthWrite" ],
+      "depthFunc": "Greater"
     }
   }
 }

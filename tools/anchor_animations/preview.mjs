@@ -50,7 +50,7 @@ const PLAYER = [
 const CAMERAS = { third: [60, 26, -22], 'third-right': [-60, 26, -22], 'third-front': [8, 26, -68] };
 function draw(model, pose, fov, done, from, gun, aim, returning = 0) {
 	const { scope } = getGun(gun);
-	const v = { is_first_person: +!from, equip_live: 1, firearm_index: GUN_LIST.indexOf(gun) + 1,
+	const v = { is_first_person: +!from, in_first_person: +!from, equip_live: 1, firearm_index: GUN_LIST.indexOf(gun) + 1,
 		scope_progress: aim, is_holding_acog_firearm: +(scope === 'acog'), is_holding_sniper_scope_firearm: +(scope === 'sniper_scope'), reload_return: returning };
 	for (const [, name, expr] of expressions) v[name] = molang(expr, { v });
 	Object.assign(pose, samplePose([shared['animation.firearm_scope_ads']], 0, { v }));

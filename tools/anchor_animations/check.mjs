@@ -10,8 +10,8 @@ import { reloadClips, MAGAZINE_APPEARS, SLIDE_HELD, reloadNames, SPARE_APPEARS, 
 import { loadGuns, autoRpmOf, SPRAY_POOL_SIZE } from '../guns/load.mjs';
 import { extraClips, FLAVORS, FIRST_FIDGET, SHARED_FLAVORS } from './lib/extras.mjs';
 import { handsOf, clipLength } from './lib/clip.mjs';
-import { ARMS, FIRST_PERSON_BASE, WORLD_TO_VIEW } from './lib/stage.mjs';
-import { samplePose, mixPoses, blendOf, strideAt, molang, SPRINT_HZ, WALK_HZ } from './lib/rig.mjs';
+import { ARMS, FIRST_PERSON_BASE, WORLD_TO_VIEW, VIEW_TO_WORLD } from './lib/stage.mjs';
+import { Model, samplePose, mixPoses, blendOf, strideAt, molang, SPRINT_HZ, WALK_HZ } from './lib/rig.mjs';
 import { shortName, USUAL_SPEED } from './lib/write.mjs';
 import { apply, applyDir, chain, dist, dot, fileRotation, flip, invertRigid, mul, norm, sub, translation } from './lib/math.mjs';
 
@@ -55,21 +55,68 @@ for (const [name, rc] of Object.entries(scopeRenderers)) if (name !== 'controlle
 	if (!rc.ignore_lighting) report(name + ' reticle depends on world lighting');
 	// The reticle has to glow in every graphics mode: its middle is full red or green in the texture itself, not through a tint, nearly see-through (that is what glows in Fancy), and opaque in ray tracing.
 	if (rc.overlay_color) report(name + ' tints its reticle: put the color into the texture');
-	const [normal, rayTraced, fancy] = (Object.values(rc.arrays?.textures ?? {})[0] ?? []).map(t => entity.textures[t.split('.')[1].toLowerCase()]);
-	if (!rayTraced || !/graphics_mode_is_any\('raytraced'\)/.test(rc.textures[0])) { report(name + ' has no texture of its own for ray tracing'); continue; }
-	for (const [file, good] of [[normal, a => a <= 64], [rayTraced, a => a === 255], ...fancy ? [[fancy, a => a <= 64]] : []]) {
+	const files = (Object.values(rc.arrays?.textures ?? {})[0] ?? []).map(t => entity.textures[t.split('.')[1].toLowerCase()]);
+	const rayTraced = files.at(-1), normal = files.slice(0, -1);
+	if (normal.length < 1 || !/graphics_mode_is_any\('raytraced'\)/.test(rc.textures[0])) { report(name + ' has no texture of its own for ray tracing'); continue; }
+	for (const [file, good] of [...normal.map(f => [f, a => a <= 64]), [rayTraced, a => a === 255]]) {
 		const { data } = readPng(path.join(RP, file + '.png')), seen = []; for (let i = 0; i < data.length; i += 4) if (data[i + 3]) seen.push([Math.max(data[i], data[i + 1], data[i + 2]), data[i + 3]]);
 		if (!seen.some(([light]) => light >= 240)) report(`${file}: no part of the reticle is bright enough to glow`);
 		if (!seen.every(([, alpha]) => good(alpha))) report(`${file}: a reticle pixel has the wrong alpha to glow`);
 	}
+	if (/iron_sight/.test(name)) continue;
+	// By day pure red, at night a little lighter, without a visible step in between. In Vibrant Visuals the picture stays red, the game makes it lighter by itself.
+	const steps = normal.length - 1, white = files.map(file => { const { data } = readPng(path.join(RP, file + '.png')); let most = 0; for (let i = 0; i < data.length; i += 4) if (data[i + 3]) most = Math.max(most, data[i + 1], data[i + 2]); return most; });
+	if (white[0] || white.at(-2) || white.at(-1) || !(white[steps - 1] >= 40 && white[steps - 1] <= 130)) report(`${name}: the reticle has to be pure red by day and in Vibrant Visuals, and slightly lighter at night`);
+	for (let i = 1; i < steps; i++) if (!(white[i] > white[i - 1] && white[i] - white[i - 1] <= 20)) report(`${name}: the change to the color of the night jumps at step ${i}`);
+	const night = entity.scripts.pre_animation.find(l => l.startsWith('v.reticle_night = ')).slice(18, -1);
+	for (const [time, mode, want] of [[0.5, 'fancy', 0], [0, 'fancy', steps - 1], [0, 'simple', steps - 1], [0.5, 'vibrant_visuals', steps], [0, 'vibrant_visuals', steps], [0, 'raytraced', steps + 1]]) {
+		const q = { time_of_day: time, graphics_mode_is_any: (...m) => +m.includes(mode) }, got = molang(rc.textures[0].match(/\[(.*)\]$/)[1], { q, v: { reticle_night: molang(night, { q, v: {} }) } });
+		if (got !== want) report(`${name}: picture ${got} instead of ${want} in ${mode} at time ${time}`);
+	}
 }
-// Ray tracing: nothing drawn on the player glows there, so each reticle has a particle on top (tools/reticle_glow.mjs). It has to exist, hang on a locator of the reticle's model, and stop by itself.
+// The dot of a red dot sight stays in the middle of the screen whatever the gun does. It hangs on the body, which is the camera in first person, so an animation could only move it through one of these bones, and none may.
+// Only the glass may show it: the glass (scope_mask) has to be drawn right before it, and the material draws only behind something nearer.
+{
+	const order = entity.render_controllers.map(r => Object.keys(r)[0]), file = path.join(RP, 'models/entity/scopes/geometry.weeweejuice.red_dot_scope.json'), model = new Model([file]), dot = model.bones.get('red_dot');
+	if (order.indexOf('controller.render.red_dot_scope') !== order.indexOf('controller.render.scope_mask') + 1) report('controller.render.red_dot_scope has to come right after controller.render.scope_mask, or the dot shows outside the glass');
+	if (JSON.stringify(scopeRenderers['controller.render.red_dot_scope'].materials) !== '[{"*":"Material.red_dot"}]' || !/"red_dot:[^{]*\{[^}]*"depthFunc": "Greater"/.test(fs.readFileSync(path.join(RP, 'materials/entity.material'), 'utf8'))) report('the red dot needs the material red_dot with depthFunc Greater, or it shows outside the glass');
+	if (model.parts[0].bones.filter(b => b.cubes?.length).map(b => b.name).join() !== 'red_dot') report('geometry.weeweejuice.red_dot_scope.json may only draw the bone red_dot: run node tools/reticles.mjs');
+	const still = []; for (let b = dot; b; b = model.bones.get(b.parent)) still.push(b.name);
+	if (still.join() !== 'red_dot,body,waist,root') report(`the red dot hangs on ${still.slice(1).join(' < ')}: it has to hang on the body, or an animation of the gun moves it`);
+	const [x, y, z] = apply(chain(WORLD_TO_VIEW, model.matrix('red_dot', FIRST_PERSON_BASE)), flip(dot.locators.reticle_glow_red_dot.offset));
+	if (Math.hypot(x, y) > 0.01 || !(z < -40)) report(`the red dot is not in the middle of the screen or not far enough away: ${[x, y, z].map(v => v.toFixed(3))}`);
+	const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(f => f.isDirectory() ? walk(path.join(dir, f.name)) : f.name.endsWith('.json') ? [path.join(dir, f.name)] : []);
+	const files = walk(path.join(RP, 'animations'));
+	for (const f of files) for (const [id, clip] of Object.entries(readJson(f).animations)) if ((/[\\/]firearm[\\/]/.test(f) || /first_person/.test(id)) && !/third_person/.test(id) && id !== 'animation.first_person_base')
+		for (const bone of Object.keys(clip.bones ?? {})) if (still.includes(bone)) report(`${id} moves the bone ${bone}, and with it the red dot: use bob_pivot or another bone of the gun`);
+	const base = files.map(f => readJson(f).animations['animation.first_person_base']).find(Boolean);
+	if (JSON.stringify(base.bones) !== JSON.stringify(FIRST_PERSON_BASE)) report('animation.first_person_base is not FIRST_PERSON_BASE in tools/anchor_animations/lib/stage.mjs any more: change both and run node tools/reticles.mjs');
+}
+// Looking around: the gun lags behind, a little, settles again, and looks the same at every frame rate.
+{
+	const steps = entity.scripts.pre_animation.map(l => l.match(/^v\.(turn\w*)\s*=\s*(.+);$/)).filter(Boolean);
+	const swing = (fps, aiming, speed) => {
+		const v = { turn: 0, turn_rate: 0, turn_aim: aiming, is_aiming: aiming, jump_dt: 1 / fps }; let most = 0;
+		for (let i = 0; i < 3 * fps; i++) { const q = { property: () => i < 0.4 * fps ? speed : 0 }; for (const [, name, expr] of steps) v[name] = molang(expr, { v, q }); most = Math.max(most, Math.abs(v.turn_sway)); }
+		if (!(Math.abs(v.turn_sway) < 0.01)) report(`the sway from turning does not settle at ${fps} fps`);
+		return most;
+	};
+	for (const [aiming, low, high] of [[0, 1.5, 3.3], [1, 0.3, 0.8]]) for (const speed of [-1, 1]) for (const fps of [20, 30, 60, 144]) {
+		const most = swing(fps, aiming, speed);
+		if (!(most >= low && most <= high)) report(`turning sways the gun by ${most.toFixed(2)} degrees at ${fps} fps${aiming ? ' while aiming' : ''}, instead of ${low} to ${high}`);
+	}
+	// To the other side: a point ahead of the gun moves left on the screen when the player turns right.
+	const { model } = openStage('ak47'), at = turn_sway => apply(chain(WORLD_TO_VIEW, model.matrix('bob_pivot', samplePose([{ bones: FIRST_PERSON_BASE }, all['animation.firearm_turn_first_person']], 0, { v: { turn_sway }, q: {} }))), apply(invertRigid(model.matrix('bob_pivot', FIRST_PERSON_BASE)), apply(VIEW_TO_WORLD, [0, 0, -20])))[0];
+	if (!(at(1) < -0.1 && at(-1) > 0.1)) report(`the gun has to lag behind when the player turns: turning right moves it by ${at(1).toFixed(2)}`);
+}
+// Ray tracing: nothing drawn on the player glows there, so each reticle has a particle on top (tools/reticles.mjs). It has to exist, hang on a locator of the reticle's model, and stop by itself.
 {
 	const states = readJson(path.join(RP, 'animation_controllers/controller.animation.reticle_glow.json')).animation_controllers['controller.animation.reticle_glow'].states, models = { red_dot_scope: 'red_dot', sniper_scope: 'awm_scope' };
 	const size = entity.scripts.pre_animation.find(l => l.startsWith('v.firearm_size = '));
-	for (const [name, gun, units] of [['acog', 5, 0.62], ['mk13', 6, 1.1135], ['awm', 7, 1.1135]]) {
+	for (const [name, gun, model, bone] of [['acog', 5, 'acog', 'dot2'], ['mk13', 6, 'sniper_scope', 'glass3'], ['awm', 7, 'sniper_scope', 'glass3']]) {
+		const units = readJson(path.join(RP, `models/entity/scopes/geometry.weeweejuice.${model}.json`))['minecraft:geometry'][0].bones.find(b => b.name === bone).cubes[0].size[0]; // the picture
 		const own = units * 1.8 / 32 * 0.185 * molang(size.slice(17, -1), { v: { firearm_index: gun }, q: {} }), used = readJson(path.join(RP, `particles/reticle_glow_${name}.particle.json`)).particle_effect.components['minecraft:particle_appearance_billboard'].size[0];
-		if (!(Math.abs(own - used) < 1e-5)) report(`the glow of the ${name} reticle does not have the size of its gun: run node tools/reticle_glow.mjs`);
+		if (!(Math.abs(own - used) < 1e-5)) report(`the glow of the ${name} reticle does not have the size of its gun: run node tools/reticles.mjs`);
 	}
 	for (const [name, rc] of Object.entries(scopeRenderers)) if (name !== 'controller.render.scope_mask') {
 		const reticle = name.replace('controller.render.', ''), state = states[reticle] ?? states[models[reticle]], glow = state?.particle_effects?.[0];
@@ -110,6 +157,41 @@ for (const acog of [0, 1]) for (const rayTraced of [0, 1]) {
 	if (v.scope_only !== rayTraced) report('the gun behind the scope has to disappear in ray tracing, and only there');
 	v.is_first_person = v.in_first_person = 0;
 	if (advance(1, 0.01) !== 1 || v.scope_only) report('third person lost its scope housing');
+}
+
+// While aiming, neither the reticle nor the invisible panel in the ring may come up to the eye or behind it: not in a long burst, and not when the shot came from the hip. The ring itself may, the gun kicks as hard as any other.
+// And the panel has to fill the ring all the time, or the gun behind it shows.
+const NEAREST = 1; // pixels of the model in front of the eye
+for (const gun of loadGuns().filter(g => ['sniper_scope', 'acog'].includes(g.scope))) {
+	const { model, sizeLayer } = openStage(gun.id), acog = +(gun.scope === 'acog'), clips = readJson(path.join(RP, 'animations/firearm/animation.shoot.json')).animations;
+	const panel = new Model([path.join(RP, 'models/entity/scopes/geometry.weeweejuice.scope_mask.json')]);
+	const aim = readJson(path.join(RP, `animations/firearm/generated.${gun.id}.json`)).animations[`animation.${shortName(gun.id, 'aim', 'first')}`];
+	const reticle = readJson(path.join(RP, `models/entity/scopes/geometry.weeweejuice.${gun.scope}.json`))['minecraft:geometry'][0].bones.filter(b => b.cubes?.length);
+	const lens = new Model([path.join(RP, `models/entity/scopes/geometry.weeweejuice.${gun.scope}.json`)]); // the gun has bones of the same name
+	if (reticle.length !== 1) report(`${gun.id}: no reticle found`);
+	// The chevron points up: the far ends of its two bars are below the tip and on both sides of it.
+	if (acog) {
+		const ends = reticle[0].cubes.filter(c => c.rotation).map(c => {
+			const tip = flip(c.pivot), far = flip([c.origin[0] + (c.origin[0] < c.pivot[0] - 1e-4 ? 0 : c.size[0]), c.pivot[1], c.pivot[2]]);
+			return applyDir(fileRotation(c.rotation), sub(far, tip));
+		});
+		if (ends.length !== 2 || !ends.every(e => e[1] < -0.01) || !(ends[0][0] * ends[1][0] < 0)) report('the chevron of the ACOG is upside down (CENTER in tools/reticles.mjs)');
+	}
+	let nearest = Infinity, fill = Infinity, ring = Infinity;
+	for (const name of Object.keys(clips).filter(k => new RegExp(`^animation\\.${gun.id}_shoot(_with_ammo|_out_of_ammo|_auto|_recover)?$`).test(k)))
+		for (const shot_aimed of [0, 1]) for (const recoil of [gun.recoil.amountPerShot, 130]) for (const step_cos of [-1, 1]) for (let time = 0.02; time < 0.5; time += 0.03) {
+			const v = { is_first_person: 1, scope_progress: 1, scope_blend: 1, scope_lens: 1, is_holding_acog_firearm: acog, scope_z: 0, shot_aimed, recoil, step_cos, stride_cos: 0, stride_sin: 0, step_sin: 0, movement_direction_value: 0 };
+			const pose = samplePose([{ override_previous_animation: true, bones: FIRST_PERSON_BASE }, aim, sizeLayer, all['animation.firearm_scope_ads'], clips[name]], time, { v, q: { anim_time: time, life_time: 1 } });
+			const seen = (m, bone, p) => apply(chain(WORLD_TO_VIEW, m.matrix(bone, pose)), flip(p));
+			for (const bone of reticle) for (const { origin, size } of bone.cubes) for (let corner = 0; corner < 4; corner++) nearest = Math.min(nearest, -seen(lens, bone.name, origin.map((o, i) => o + (corner >> i & 1) * size[i]))[2]);
+			const [middle, edge] = [[-6, 21.12, 0.07], [-5.4, 21.12, 0.07]].map(p => seen(panel, 'scope_mask_ring', p)), [hole, side] = [[-6, 21.12, 0.07], [-5.4, 21.12, 0.07]].map(p => seen(model, 'scope_ads_ring', p));
+			nearest = Math.min(nearest, -middle[2]); ring = Math.min(ring, -hole[2]);
+			const wide = dist(middle, edge) / -middle[2], needed = -hole[2] > 0 ? Math.min(2.1, dist(hole, side) / -hole[2]) : 2.1; // 2.1: to the corner of a 16:9 screen, with some room
+			fill = Math.min(fill, wide / needed);
+		}
+	console.log(`  ${gun.id}: the ring of the scope comes up to ${ring.toFixed(2)} in front of the eye, the reticle and the panel stay at least ${nearest.toFixed(2)}; the panel fills at least ${(100 * fill).toFixed(0)}% of the ring`);
+	if (!(nearest >= NEAREST)) report(`${gun.id}: the recoil brings the reticle or the panel in the scope to ${nearest.toFixed(2)} from the eye, ${NEAREST} is the limit (SCOPE_ROOM in tools/guns/recoil.mjs)`);
+	if (!(fill >= 0.97)) report(`${gun.id}: the panel in the scope fills only ${(100 * fill).toFixed(0)}% of the ring while firing, so the gun behind it shows (scope_panel_stay in tools/guns/recoil.mjs)`);
 }
 
 // What the script plays
@@ -361,8 +443,8 @@ for (const def of loadGuns()) for (const clip of ['_flash_fp', '_flash_fp_aim'])
 // Whatever ignores lighting is black in Vibrant Visuals unless its texture has a texture set that makes it glow. Additive particles without lighting get a pale blue core.
 {
 	const glow = texture => { const set = path.join(RP, texture + '.texture_set.json'); return fs.existsSync(set) ? readJson(set)['minecraft:texture_set'].metalness_emissive_roughness?.[1] ?? 0 : 0; }, glows = texture => glow(texture) === 255;
-	// The reticles need much less: at night Vibrant Visuals brightens everything, and with 255 they burn out to white and the fade to black is lost. Measured in game: 24 for the dots (alpha 10), 76 for the ACOG and 70 for the snipers (alpha 38) give the same light red at night, and full red by day.
-	const RETICLE = /\/(iron_sight|red_dot_scope|acog|acog_fancy|sniper_scope|sniper_scope_fancy)$/;
+	// The reticles need much less: at night Vibrant Visuals brightens everything, and with 255 they burn out to white and the fade to black is lost. Measured in game: 20 gives pure red by day and a light red (255, 125, 125) at night.
+	const RETICLE = /\/(iron_sight|red_dot_scope|acog|sniper_scope)(_night_\d+)?$/;
 	for (const file of fs.readdirSync(path.join(RP, 'particles')).filter(f => f.endsWith('.json'))) {
 		const { description: { basic_render_parameters: look }, components } = readJson(path.join(RP, 'particles', file)).particle_effect;
 		if (look.material === 'particles_add' && !components['minecraft:particle_appearance_lighting'] && !glows(look.texture)) report(`${file}: ${look.texture} needs a .texture_set.json that glows, or it looks pale blue in Vibrant Visuals`);
@@ -372,7 +454,7 @@ for (const def of loadGuns()) for (const clip of ['_flash_fp', '_flash_fp_aim'])
 		for (const [name, rc] of Object.entries(readJson(path.join(RP, `render_controllers/${file}.json`)).render_controllers)) if (rc.ignore_lighting)
 			for (const [, id] of JSON.stringify([rc.textures, rc.arrays ?? 0]).matchAll(/texture\.(\w+)/gi)) {
 				const texture = short[id.toLowerCase()];
-				if (RETICLE.test(texture)) { if (glow(texture) < 12 || glow(texture) > 100) report(`${name}: ${texture} glows with ${glow(texture)} instead of 24 (dots), 76 (ACOG) or 70 (snipers), so in Vibrant Visuals it is too dark or burns out to white`); }
+				if (RETICLE.test(texture)) { if (glow(texture) < 12 || glow(texture) > 30) report(`${name}: ${texture} glows with ${glow(texture)} instead of about 20, so in Vibrant Visuals it is too dark or burns out to white`); }
 				else if (!glows(texture)) report(`${name}: ${short[id.toLowerCase()]} needs a .texture_set.json that glows, or it is black in Vibrant Visuals`);
 			}
 }
@@ -516,10 +598,10 @@ for (const def of loadGuns()) for (const clip of ['_flash_fp', '_flash_fp_aim'])
 		const play = (index, phases, what) => {
 			const v = { ...start }, frames = [];
 			let frame = 0;
-			for (const [count, { fire = 0, auto = 0, rate = 0, seq = 0, ammo = 1 }] of phases) for (let i = 0; i < count; i++, frame++) for (const pass of ['real', 'duplicate', 'ui']) {
+			for (const [count, { fire = 0, auto = 0, rate = 0, seq = 0, ammo = 1, phase = 0, drawn = 1 }] of phases) for (let i = 0; i < count; i++, frame++) for (const pass of ['real', 'duplicate', 'ui']) {
 				const live = pass !== 'ui', props = { 'yes:firearm_fire_rate': rate, 'yes:firearm_firing_mode': auto ? 'auto' : 'semi', 'yes:shot_seq': seq };
 				const state = () => [v.shot_is_auto, v.shot_toggle, v.shot_gun, v.shot_had_ammo].map(Number).join(), before = state(), toggle = +v.shot_toggle;
-				Object.assign(v, { equip_live: +live, stride_dt: pass === 'real' ? dt : 0, firearm_index: index, is_holding_firearm: 1, is_reloading: 0, equip_phase: 0,
+				Object.assign(v, { equip_live: +live, stride_dt: pass === 'real' ? dt : 0, firearm_index: index, is_holding_firearm: 1, is_reloading: 0, equip_phase: phase, draw_time: drawn, equip_changed: +(phase === 1),
 					is_shooting: live ? fire : 0, firearm_has_ammo: live ? ammo : 0 });
 				for (const [, name, expr] of exprs) v[name] = molang(expr, { v, q: { property: id => live ? props[id] : id === 'yes:firearm_firing_mode' ? 'semi' : 0 } });
 				if (pass === 'real' && (+v.shot_toggle !== toggle) !== !!v.shot_semi_fired) report(`${what} at ${fps} fps: v.shot_toggle did not follow v.shot_semi_fired at frame ${frame}`);
@@ -553,6 +635,15 @@ for (const def of loadGuns()) for (const clip of ['_flash_fp', '_flash_fp_aim'])
 				const gap = shots[4].t - shots[3].t;
 				if (gap < 0.045 - eps || gap > 0.045 + dt + eps) report(`${what} at ${fps} fps: the two shots of a burst are ${gap.toFixed(4)} s apart`);
 			}
+			// The trigger is held through a swap: the shot may come a little before the gun is all the way up, and has to play as soon as it nearly is. While the old gun is put away nothing plays.
+			for (const auto of [0, 1]) {
+				const on = { auto, rate: auto ? 600 : 0, fire: auto };
+				const swap = play(index, [[wait, { seq: 5 }], [2, { ...on, seq: 6, phase: 1 }], [wait, { ...on, fire: 0, seq: 6, phase: 2, drawn: 0.3 }], [2, { ...on, seq: 7 - auto, phase: 2, drawn: 0.6 }], [2, { ...on, seq: 7 - auto, phase: 2, drawn: 0.9 }], [wait, { ...on, seq: 7 - auto }]], 'a shot after a swap');
+				const first = swap.findIndex(f => f.auto || f.semi);
+				if (first !== 2 * wait + 4 || (!auto && swap.filter(f => f.semi).length !== 1)) report(`the ${auto ? 'auto' : 'semi-auto'} shot after a swap at ${fps} fps plays on frame ${first} instead of ${2 * wait + 4}, or more than once`);
+			}
+			// A counter that starts over is no shot.
+			if (play(index, [[wait, { seq: 37 }], [wait, { seq: 1 }]], 'a new counter').some(f => f.semi)) report(`at ${fps} fps shots play when yes:shot_seq starts over`);
 		}
 	}
 }
@@ -660,7 +751,8 @@ for (const gun of GUN_LIST) for (const person of ['first', 'third']) {
 	// Both palms must follow additive layers, including the separate shoulder in third person.
 	// Reject a cube only if all eight corners lie outside the same frustum plane.
 	const boxes = person === 'first' ? model.parts.flatMap(p => p.bones.flatMap(b =>
-		(b.cubes || []).map(c => ({ bone: b.name, points: corners(c) })))) : [];
+		// The dot of a red dot sight only shows through the glass, so it cannot be seen without it.
+		(b.name === 'red_dot' ? [] : b.cubes || []).map(c => ({ bone: b.name, points: corners(c) })))) : [];
 	// A locator can be correct while the blocky forearm still passes through the stock.
 	// Check the rendered arm box after the hand has left the front grip.
 	if (person === 'first' && settings.reload === 'p90') {

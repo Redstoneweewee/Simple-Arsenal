@@ -219,7 +219,7 @@ const MagazineCraftingObjects = [
     new Def.Crafting({
         itemTypeId: "yes:ar_magazine_30",
         name: `AR Magazine\n[§q${SharedSettings.magazines.ar_magazine_30} Rounds§r]`,
-        imagePath: "textures/scripting_ui/magazines/ar_30",
+        imagePath: "textures/scripting_ui/magazines/rifle_30",
         amount: 1,
         craftingItems: [
             new Def.CraftingItem({
@@ -239,7 +239,7 @@ const MagazineCraftingObjects = [
     new Def.Crafting({
         itemTypeId: "yes:ar_magazine_50",
         name: `AR Magazine\n[§q${SharedSettings.magazines.ar_magazine_50} Rounds§r]`,
-        imagePath: "textures/scripting_ui/magazines/ar_50",
+        imagePath: "textures/scripting_ui/magazines/rifle_50",
         amount: 1,
         craftingItems: [
             new Def.CraftingItem({

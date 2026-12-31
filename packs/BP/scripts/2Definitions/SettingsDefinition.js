@@ -26,16 +26,12 @@ class Settings {
 class RestrictedSettings extends Settings {
     /**
      * @param {Settings & {
-     * restrictedDropdownText: string,
-     * restrictedMessageText:  string,
-     * availabilityTest:       function,
+     * availabilityTest: function,
      * }} def
      */
     constructor(def) {
         super(def);
-        this.restrictedDropdownText = def.restrictedDropdownText;
-        this.restrictedMessageText  = def.restrictedMessageText;
-        this.availabilityTest       = def.availabilityTest;
+        this.availabilityTest = def.availabilityTest;
     }
 }
 
