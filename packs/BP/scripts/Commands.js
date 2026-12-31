@@ -18,6 +18,18 @@ import { CommandPermissionLevel, CustomCommandStatus, Player, system, world } fr
 /** @type {Command[]} */
 const commands = [
     {
+        name: "sa:menu",
+        description: "Simple Arsenal: download link of the free full version, gun guide and settings",
+        permissionLevel: CommandPermissionLevel.Any,
+        forPlayer: player => { import("./UI/PremiumMessage.js").then(ui => ui.showPremiumForm(player)); }
+    },
+    {
+        name: "sa:guide",
+        description: "Simple Arsenal: how to make every gun, magazine and ammo",
+        permissionLevel: CommandPermissionLevel.Any,
+        forPlayer: player => { import("./UI/FirearmsWorkbenchMessages.js").then(ui => ui.showCraftingGuide(player)); }
+    },
+    {
         //The settings count for the whole world, so guests can't change them
         name: "sa:settings",
         description: "Simple Arsenal: change the settings of this world",

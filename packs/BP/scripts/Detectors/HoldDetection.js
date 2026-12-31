@@ -187,6 +187,7 @@ function startEquip(player, firearmObject) {
     const playDrawSound = () => {
         if(!player.isValid || ItemUtil.getSelectedItemTypeId(player) !== firearmObject.itemTypeId) { return; }
         SoundsUtil.playSound(player, "firearm.draw", player.getHeadLocation(), 12, 0.6, 0.95, 1.05);
+        SoundsUtil.warmUpGunSpray(player, firearmObject.itemTypeId.split(":")[1]);
     };
     let drawSoundTimeoutId;
     if(remainingHolsterTicks > 0) {

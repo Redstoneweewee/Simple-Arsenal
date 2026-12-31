@@ -38,6 +38,7 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
 import * as HoldDetection from "./Detectors/HoldDetection.js";
 import * as Deprecation from "./Deprecation.js";
 import * as DirectionDetection from "./Detectors/DirectionDetection.js";
+import * as TurnDetection from "./Detectors/TurnDetection.js";
 import * as OffhandStackCheck from "./Detectors/OffhandStackDetection.js";
 import * as AimDetection from "./Detectors/AimDetection.js";
 import "./Detectors/LoadMagazineDetection.js"; // subscribes on import: using an empty magazine loads bullets into it
@@ -56,6 +57,7 @@ system.runInterval(() => {
     world.getAllPlayers().forEach(player => {
         Deprecation.convertDeprecatedItems(player);
         DirectionDetection.directionDetection(player);
+        TurnDetection.turnDetection(player);
         OffhandStackCheck.offhandStackCheck(player);
         HoldDetection.holdingFirearmDetectionPart1(player);
         //test(player);

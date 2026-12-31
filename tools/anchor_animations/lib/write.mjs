@@ -140,9 +140,11 @@ export function hookUp(clips, opts = {}) {
 			...pair(action, 'v.equip_arc == ' + (i + 1) + ' && !v.equip_was_run_high'),
 			...pair(action + '_run_high', 'v.equip_arc == ' + (i + 1) + ' && v.equip_was_run_high')
 		]),
-		...SHARED_FLAVORS.flatMap(f => pair(f, 'v.is_holding_firearm && v.flavor == ' + (FLAVORS.indexOf(f) + 1))),
+		// The look into an empty chamber starts with the flinch on top, so that the gun moves as soon as the trigger is pulled
+		...SHARED_FLAVORS.flatMap(f => pair(f, 'v.is_holding_firearm && ' + (f === 'flinch' ? `(v.flavor == ${FLAVORS.indexOf(f) + 1} || v.flavor == ${FLAVORS.indexOf('check') + 1})` : 'v.flavor == ' + (FLAVORS.indexOf(f) + 1)))),
 		...pair('reload_jitter', 'v.is_reloading'),
 		'{ "firearm_jump_first_person": " v.is_first_person && v.is_holding_firearm" }', '{ "firearm_jump_third_person": "!v.is_first_person && v.is_holding_firearm" }',
+		'{ "firearm_turn_first_person": " v.is_first_person && v.is_holding_firearm" }',
 		'{ "firearm_nudge_first_person": " v.is_first_person && v.is_holding_firearm" }', '{ "firearm_nudge_third_person": "!v.is_first_person && v.is_holding_firearm" }',
 		'{ "firearm_ads_third_person": "!v.is_first_person && !v.is_paperdoll && !q.is_in_ui && v.is_holding_firearm && !v.is_reloading" }'];
 	return save(LAYERS, `{\n\t"format_version" : "1.10.0",\n\t"animation_controllers" : {\n\t\t"controller.animation.firearm_layers" : {\n\t\t\t"states" : {\n\t\t\t\t"default" : {\n\t\t\t\t\t"animations" : [\n${layers.map(l => '\t\t\t\t\t\t' + l).join(',\n')}\n\t\t\t\t\t]\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n`, true, opts) || changed;

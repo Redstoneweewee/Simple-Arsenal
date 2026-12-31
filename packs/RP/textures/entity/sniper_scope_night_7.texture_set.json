@@ -1,0 +1,11 @@
+{
+	"format_version": "1.16.100",
+	"minecraft:texture_set": {
+		"color": "sniper_scope_night_7",
+		"metalness_emissive_roughness": [
+			0,
+			20,
+			255
+		]
+	}
+}

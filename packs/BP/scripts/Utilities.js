@@ -1863,6 +1863,8 @@ class SoundsUtil {
     static SPRAY_POOL_SIZE = 20;
     /** @type {Map<string, {gunKey: string, fpSoundId: string, tpSoundId: string, singleShotSoundId: string, slot: number, soundRange: number, startTick: number, periodMs: number, shots: number, listenerIds: Set<string>}>} */
     static #activeSprays = new Map();
+    /** @type {Map<string, {gunKey: string, fpSoundId: string, singleShotSoundId: string, soundRange: number, startTick: number, listenerIds: Set<string>}>} tracks Shot #1 of an auto burst so single taps never start/cut a spray */
+    static #pendingSprays = new Map();
     /** @type {Map<string, Set<number>>} */
     static #usedSlots = new Map();
     /** @type {Map<string, number>} */
@@ -1946,29 +1948,81 @@ class SoundsUtil {
     }
 
     /**
-     * Plays every spray and end sound file once, inaudibly, for this player's client. Minecraft loads a sound file the first time
-     * it plays and starts it 20-45 ms late (measured), so the first end sound of each age after joining left a silent gap after the cut spray.
-     * A few per tick, each stopped again two ticks later (their own sound ids, so nothing real is stopped).
      * @param {Player} player
+     * @returns {boolean}
      */
-    static warmUpSprays(player) {
-        const PER_TICK = 4;
+    static hasPendingAutoSpray(player) {
+        return SoundsUtil.#pendingSprays.has(player.id);
+    }
+
+    /**
+     * Plays Shot #1 of an auto trigger pull as an uncut single-shot sound (never cut by stopsound).
+     * If the trigger stays held until Shot #2, startAutoSpray() begins the sample-accurate spray from Shot #2 onward.
+     * @param {Player} fromPlayer
+     * @param {string} gunKey
+     * @param {string} singleShotSoundId
+     * @param {Number} soundRange
+     */
+    static playAutoFirstShot(fromPlayer, gunKey, singleShotSoundId, soundRange) {
+        const fpSoundId = `firearm.${gunKey}_shoot_fp`;
+        try { fromPlayer.playSound(fpSoundId, { volume: 1 }); } catch {}
+
+        const location = fromPlayer.getHeadLocation();
+        /** @type {Set<string>} */
+        const listenerIds = new Set();
+        const players = fromPlayer.dimension.getPlayers({ location, maxDistance: soundRange });
+        for(const player of players) {
+            if(player.id === fromPlayer.id) { continue; }
+            const distanceVector = Vector.subVectors(location, player.getHeadLocation());
+            const distance = distanceVector.length();
+            if(distance >= soundRange) { continue; }
+            const volume = (soundRange - distance) / soundRange;
+            const playLocation = distance <= 15 ? location : distanceVector.divideScalar(distance).multiplyScalar(15).add(player.getHeadLocation());
+            try { player.playSound(singleShotSoundId, { location: playLocation, volume }); } catch {}
+            listenerIds.add(player.id);
+        }
+
+        SoundsUtil.#pendingSprays.set(fromPlayer.id, { gunKey, fpSoundId, singleShotSoundId, soundRange, startTick: system.currentTick, listenerIds });
+    }
+
+    /**
+     * Plays every spray and end sound file once, quietly, for this player's client so FMOD decodes and caches each .ogg.
+     * Volume must stay above FMOD's vol0virtualvol (~0.001) or the voice is virtualized without decoding the file; 0.002 (-54 dB)
+     * forces a real decode while staying inaudible, and 4 ticks (200 ms) gives the async decoder time to finish before stopsound.
+     * @param {Player} player
+     * @param {string[]} [soundIds] - subset to warm up (defaults to all SprayWarmUpSoundIds)
+     */
+    static warmUpSprays(player, soundIds = SprayWarmUpSoundIds) {
+        if(!soundIds || soundIds.length === 0) { return; }
+        const PER_TICK = 2;
         let next = 0;
         const runId = system.runInterval(() => {
             if(!player.isValid) { system.clearRun(runId); return; }
-            const batch = SprayWarmUpSoundIds.slice(next, next + PER_TICK);
+            const batch = soundIds.slice(next, next + PER_TICK);
             next += PER_TICK;
             for(const soundId of batch) {
-                try { player.playSound(soundId, { volume: 0.0001 }); } catch {}
+                try { player.playSound(soundId, { volume: 0.002 }); } catch {}
             }
             system.runTimeout(() => {
                 if(!player.isValid) { return; }
                 for(const soundId of batch) {
                     try { player.runCommand(`stopsound @s ${soundId}`); } catch {}
                 }
-            }, 2);
-            if(next >= SprayWarmUpSoundIds.length) { system.clearRun(runId); }
+            }, 4);
+            if(next >= soundIds.length) { system.clearRun(runId); }
         }, 1);
+    }
+
+    /**
+     * Re-warms just one auto gun's spray and end sounds when equipped (masked by the draw sound),
+     * in case FMOD evicted them from cache since join.
+     * @param {Player} player
+     * @param {string} gunKey
+     */
+    static warmUpGunSpray(player, gunKey) {
+        const prefix = `firearm.${gunKey}_`;
+        const ids = SprayWarmUpSoundIds.filter(id => id.startsWith(prefix));
+        if(ids.length > 0) { SoundsUtil.warmUpSprays(player, ids); }
     }
 
     /**
@@ -1989,6 +2043,7 @@ class SoundsUtil {
      * @param {Number} periodMs - time between shots, 60000 / rpm
      */
     static startAutoSpray(fromPlayer, gunKey, soundRange, periodMs) {
+        SoundsUtil.#pendingSprays.delete(fromPlayer.id);
         const existing = SoundsUtil.#activeSprays.get(fromPlayer.id);
         if(existing !== undefined) {
             if(existing.gunKey === gunKey) { return; }
@@ -2054,6 +2109,20 @@ class SoundsUtil {
      * @param {boolean} playTail
      */
     static stopAutoSprayById(playerId, fromPlayer = undefined, playTail = false) {
+        const pending = SoundsUtil.#pendingSprays.get(playerId);
+        if(pending) {
+            SoundsUtil.#pendingSprays.delete(playerId);
+            //Same-tick tap: client never saw is_shooting, so cancel the script sound and let the RP play the single-shot clip (animation + sound) via shot_seq.
+            //If released on a later tick (1-2 ticks), do NOT stopsound — let the uncut single-shot sound ring out naturally!
+            if(system.currentTick === pending.startTick && playTail && fromPlayer?.isValid && SoundsUtil.onSprayCancelled?.(fromPlayer, pending.singleShotSoundId, pending.soundRange)) {
+                try { fromPlayer.runCommand(`stopsound @s ${pending.fpSoundId}`); } catch {}
+                for(const listenerId of pending.listenerIds) {
+                    const listener = world.getEntity(listenerId);
+                    if(!listener || !(listener instanceof Player) || !listener.isValid) { continue; }
+                    try { listener.runCommand(`stopsound @s ${pending.singleShotSoundId}`); } catch {}
+                }
+            }
+        }
         const state = SoundsUtil.#activeSprays.get(playerId);
         if(!state) { return; }
         SoundsUtil.#activeSprays.delete(playerId);
@@ -2086,16 +2155,16 @@ class SoundsUtil {
         const shooterValid = fromPlayer?.isValid ?? false;
         const origin = shooterValid ? fromPlayer.getHeadLocation() : undefined;
         if(shooterValid) {
-            try { fromPlayer.runCommand(`stopsound @s ${state.fpSoundId}`); } catch {}
+            //Start the end tail before stopping the spray so Bedrock doesn't leave a silent gap between stopsound and playSound
             if(playTail) {
                 try { fromPlayer.playSound(fpEndId, endOptions); } catch {}
             }
+            try { fromPlayer.runCommand(`stopsound @s ${state.fpSoundId}`); } catch {}
         }
 
         for(const listenerId of state.listenerIds) {
             const listener = world.getEntity(listenerId);
             if(!listener || !(listener instanceof Player) || !listener.isValid) { continue; }
-            try { listener.runCommand(`stopsound @s ${state.tpSoundId}`); } catch {}
             if(playTail && origin !== undefined) {
                 const distanceVector = Vector.subVectors(origin, listener.getHeadLocation());
                 const distance = distanceVector.length();
@@ -2105,6 +2174,7 @@ class SoundsUtil {
                     try { listener.playSound(tpEndId, { ...endOptions, location: playLocation, volume }); } catch {}
                 }
             }
+            try { listener.runCommand(`stopsound @s ${state.tpSoundId}`); } catch {}
         }
     }
 

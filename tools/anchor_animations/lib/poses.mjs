@@ -112,7 +112,7 @@ function aimBones(stage) {
 	const move = applyDir(invertRigid(rotationOnly(model.matrix('aim_lean_pivot', pose))), sub(goal, current));
 	return {
 		first_person_pivot: { rotation: [0, 0, 0], position: AIM_PIVOT },
-		bob_pivot: sniper ? { rotation: [0, 0, 0], position: [0, 0, 0] } : { rotation: [0, 0, '0.32*v.stride_cos'], position: [0, '-0.2*v.step_cos', 0] },
+		bob_pivot: { rotation: [0, 0, '0.32*v.stride_cos'], position: [0, '-0.2*v.step_cos', 0] },
 		hipfire_lean_pivot: { rotation: [0, 0, 0], position: [0, 0, 0] },
 		...STILL,
 		aim_lean_pivot: { rotation: [0, `${sniper ? 8 : 30}*v.movement_direction_value`, 0] },

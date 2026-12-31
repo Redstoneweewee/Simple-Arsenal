@@ -206,8 +206,8 @@
 					"position": [-4, 7.385, -5.91]
 				},
 				"bob_pivot": {
-					"rotation": [0, 0, 0],
-					"position": [0, 0, 0]
+					"rotation": [0, 0, "0.32*v.stride_cos"],
+					"position": [0, "-0.2*v.step_cos", 0]
 				},
 				"hipfire_lean_pivot": {
 					"rotation": [0, 0, 0],

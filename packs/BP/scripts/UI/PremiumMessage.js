@@ -1,24 +1,27 @@
-import { Player, system, world } from "@minecraft/server";
+import { CommandPermissionLevel, Player, PlayerPermissionLevel, system, world } from "@minecraft/server";
 import * as ui from "@minecraft/server-ui";
-import { FormTitles, showWhenFree } from "./FormStyle.js";
+import { FormTitles } from "./FormStyle.js";
+import { GoBack, openPage } from "./FormStack.js";
 import { showSettingsForm } from "./SettingsMessage.js";
+import { showCraftingGuide } from "./FirearmsWorkbenchMessages.js";
 
 const address = "wardenmods.com/guns";
-const SHOWN = "yes:premium_form_shown"; //on the world
 
-let greeted = false;
+/** @type {Set<string>} ids of the players who are in the world and were greeted: a player can be in the list below and spawn after it */
+const greeted = new Set();
 world.afterEvents.playerSpawn.subscribe(eventData => {
     if(eventData.initialSpawn) { greet(eventData.player); }
 });
+world.afterEvents.playerLeave.subscribe(eventData => { greeted.delete(eventData.playerId); });
 world.getAllPlayers().forEach(greet);
 
 /**
- * For the first player who joins: the premium form once per world, after that only a line in the chat.
+ * The premium form, every time a player joins. It stops when the full version replaces this pack, which doesn't have this file.
  * @param {Player} player 
  */
 function greet(player) {
-    if(greeted) { return; }
-    greeted = true;
+    if(greeted.has(player.id)) { return; }
+    greeted.add(player.id);
     const start = player.getViewDirection();
     //Waits until the player moves or looks around: before that, the world is still loading on their side
     const intervalID = system.runInterval(() => {
@@ -26,27 +29,39 @@ function greet(player) {
         const speed = player.getVelocity(), view = player.getViewDirection();
         if(!speed.x && !speed.y && !speed.z && start.x === view.x && start.y === view.y && start.z === view.z) { return; }
         system.clearRun(intervalID);
-        if(world.getDynamicProperty(SHOWN)) {
-            player.sendMessage(`Craft every gun in survival with the full version. It's free: §6${address}`);
-            return;
-        }
-        showPremiumForm(player).then(shown => { if(shown) { world.setDynamicProperty(SHOWN, true); } });
+        showPremiumForm(player);
     });
 }
 
 /**
- * The look is in packs/RP/ui/server_form.json. The text field is the address: on a PC it can be copied from there.
+ * The look is in packs/RP/ui/server_form.json. It shows the third button as a text box: on a PC the address can be copied from there.
  * @param {Player} player 
- * @returns {Promise<boolean>} whether the player got to see it
  */
-async function showPremiumForm(player) {
-    const response = await showWhenFree(player, new ui.ModalFormData()
-        .title(FormTitles.Premium)
-        .textField("Craft every gun in survival!\nThe full version is free:", address, { defaultValue: address })
-        .submitButton("Settings"));
-    if(response.cancelationReason === ui.FormCancelationReason.UserBusy) { return false; }
-    if(!response.canceled) { showSettingsForm(player); }
-    return true;
+function showPremiumForm(player) {
+    openPage(player, {
+        build: () => new ui.ActionFormData()
+            .title(FormTitles.Premium)
+            .body("Download the FREE upgrade to craft every gun in survival!")
+            .button("Gun guide!")
+            .button("Settings!")
+            .button(address)
+            .button("Got it!"),
+        answer: ({ selection }) => {
+            if(selection === 0) { showCraftingGuide(player); }
+            else if(selection === 1 && canChangeSettings(player)) { showSettingsForm(player); }
+            else if(selection === 1) { player.sendMessage("Only operators can change the settings of this world."); return GoBack; }
+            else if(selection === 3) { return GoBack; }
+            //Where our look is missing, because another add-on has its own, the address is a plain button that does nothing
+        }
+    });
+}
+
+/**
+ * The same players who can use /sa:settings
+ * @param {Player} player 
+ */
+function canChangeSettings(player) {
+    return player.commandPermissionLevel >= CommandPermissionLevel.GameDirectors || player.playerPermissionLevel === PlayerPermissionLevel.Operator;
 }
 
 export { showPremiumForm };

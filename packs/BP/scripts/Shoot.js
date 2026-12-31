@@ -89,13 +89,19 @@ function shootGun(player, gun) {
     //Semi-auto shots are signalled to it through `shot_seq`
     const firingMode = player.getDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_firing_mode) ?? gun.firingMode;
     if(firingMode === FiringModes.Auto) {
-        //Automatic fire is one looping spray sound per burst, stopped (with a tail) on every stop path
+        //Shot #1 plays the uncut single-shot sound so single taps never get cut by stopsound.
+        //If the trigger stays held, Shot #2 starts the sample-accurate spray sound (stopped with a tail on release).
         const gunKey = gun.itemTypeId.split(":")[1];
         const soundRange = primarySound?.soundRange ?? 150;
+        const singleShotSoundId = primarySound?.soundId ?? `firearm.${gunKey}_shoot`;
         if(!SoundsUtil.isAutoSpraying(player)) {
             if(newAmmoCount === 0) {
-                //only one round was left: a single shot like a semi-auto one (sound, recoil, flash and casing), not a spray started and stopped on the same tick
+                //Only one round left (or final round on Shot #2): uncut single shot, no spray started
+                SoundsUtil.stopAutoSpray(player, false);
                 signalSingleShot(player, primarySound, soundRange);
+            }
+            else if(!SoundsUtil.hasPendingAutoSpray(player)) {
+                SoundsUtil.playAutoFirstShot(player, gunKey, singleShotSoundId, soundRange);
             }
             else {
                 const fireRate = Number(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_fire_rate)) || gun.firingRate || 0;
@@ -133,7 +139,8 @@ SoundsUtil.onSprayCancelled = (player, soundId, soundRange) => {
  * @param {number} soundRange
  */
 function signalSingleShot(player, primarySound, soundRange) {
-    const nextSeq = ((Number(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.shot_seq)) || 0) + 1) % 64;
+    //Count on from what the client sees. That value is saved with the player, the dynamic one is cleared on joining: a counter starting over looked like many shots at once
+    const nextSeq = ((Number(player.getProperty("yes:" + Global.PlayerDynamicProperties.animation.shot_seq)) || 0) + 1) % 64;
     player.setDynamicProperty(Global.PlayerDynamicProperties.animation.shot_seq, nextSeq);
     AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.shot_seq);
 
@@ -215,9 +222,10 @@ function doShootRayCasts(player, gun) {
     if(lastBlockRayCast !== undefined) {
         hitBlock = true;
         blockDirection = lastBlockRayCast.face;
-        hitPosition = new Vector3(lastBlockRayCast.block.location.x, lastBlockRayCast.block.location.y, lastBlockRayCast.block.location.z).add(lastBlockRayCast.faceLocation).sub(new Vector3(shootDirection.x, shootDirection.y, shootDirection.z).multiplyScalar(0.0001));
-        hitPosition.sub(new Vector3(shootDirection.x, shootDirection.y, shootDirection.z).multiplyScalar(0.02));
-        hitPosition.y += 0.1;
+        //the middle of the screen is a little above the head location that bullets start from: show the hit where the player aimed, if that is the same kind of face
+        const eye = { x: headLocation.x, y: headLocation.y + 0.1, z: headLocation.z };
+        const seenRayCast = player.dimension.getBlockFromRay(eye, shootDirection, { maxDistance: gun.range, includeLiquidBlocks: false, includePassableBlocks: false });
+        hitPosition = getSurfacePosition(seenRayCast?.face === blockDirection ? seenRayCast : lastBlockRayCast);
     }
 
     const entityRayCast = player.dimension.getEntitiesFromRay(headLocation, shootDirection, { 
@@ -340,6 +348,25 @@ function drawSparkParticle(player, direction, position) {
     }
     catch {}
 }
+/** Which way each face of a block looks. */
+const faceNormals = {
+    [Direction.North]: { x: 0, y: 0, z: -1 }, [Direction.South]: { x: 0, y: 0, z: 1 },
+    [Direction.Down]: { x: 0, y: -1, z: 0 }, [Direction.Up]: { x: 0, y: 1, z: 0 },
+    [Direction.East]: { x: 1, y: 0, z: 0 }, [Direction.West]: { x: -1, y: 0, z: 0 }
+};
+
+/**
+ * Where a ray hit a block, a little in front of the surface.
+ * The game gives 0 instead of 1 for a hit on the far edge of a block (its east, south and top face), which is the opposite face.
+ * @param {import("@minecraft/server").BlockRaycastHit} hit 
+ * @returns {Vector3}
+ */
+function getSurfacePosition(hit) {
+    const { block, faceLocation } = hit, normal = faceNormals[hit.face];
+    const along = (/** @type {"x" | "y" | "z"} */ axis) => block.location[axis] + (normal[axis] > 0 && faceLocation[axis] < 0.0001 ? 1 : faceLocation[axis]) + normal[axis]*0.02;
+    return new Vector3(along("x"), along("y"), along("z"));
+}
+
 /**
  * 
  * @param {Player}  player 
@@ -348,36 +375,8 @@ function drawSparkParticle(player, direction, position) {
  */
 function drawShootHoleParticle(player, blockDirection, position) {
     if(blockDirection === null) { return; }
-    let faceDirection;
-    switch(blockDirection) {
-        case Direction.North:
-            faceDirection = new Vector3(0, 0, -1);
-            break;
-        case Direction.South:
-            faceDirection = new Vector3(0, 0, 1);
-            break;
-
-        case Direction.Down:
-            faceDirection = new Vector3(0, 1, 0);
-            position.y -= 0.1;
-            break;
-        case Direction.Up:
-            faceDirection = new Vector3(0, -1, 0);
-            break;
-        
-    
-        case Direction.East:
-            faceDirection = new Vector3(1, 0, 0);
-            break;
-        case Direction.West:
-            faceDirection = new Vector3(-1, 0, 0);
-            break;
-        default:
-            faceDirection = new Vector3(0, 0, 0);
-            break;
-    }
     const vars = new MolangVariableMap();
-    vars.setVector3("direction", faceDirection);
+    vars.setVector3("direction", faceNormals[blockDirection]);
     try {
         player.dimension.spawnParticle("yes:bullet_hole", position, vars);
     }

@@ -112,7 +112,7 @@
 					],
 					"transitions": [
 						{
-							"idle": "!v.is_holding_firearm || v.is_reloading || v.equip_phase != 0 || v.firearm_index != v.shot_gun"
+							"idle": "!v.shot_ready || v.firearm_index != v.shot_gun"
 						},
 						{
 							"auto_recover": "!v.shot_is_auto"
@@ -142,7 +142,7 @@
 					],
 					"transitions": [
 						{
-							"idle": "!v.is_holding_firearm || v.is_reloading || v.equip_phase != 0 || v.firearm_index != v.shot_gun"
+							"idle": "!v.shot_ready || v.firearm_index != v.shot_gun"
 						},
 						{
 							"auto_shooting": "v.equip_live && v.shot_is_auto"
@@ -388,7 +388,7 @@
 					],
 					"transitions": [
 						{
-							"idle": "!v.is_holding_firearm || v.is_reloading || v.equip_phase != 0 || v.firearm_index != v.shot_gun"
+							"idle": "!v.shot_ready || v.firearm_index != v.shot_gun"
 						},
 						{
 							"auto_shooting": "v.equip_live && v.shot_is_auto"
@@ -631,7 +631,7 @@
 					],
 					"transitions": [
 						{
-							"idle": "!v.is_holding_firearm || v.is_reloading || v.equip_phase != 0 || v.firearm_index != v.shot_gun"
+							"idle": "!v.shot_ready || v.firearm_index != v.shot_gun"
 						},
 						{
 							"auto_shooting": "v.equip_live && v.shot_is_auto"

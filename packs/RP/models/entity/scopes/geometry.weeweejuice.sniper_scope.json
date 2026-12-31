@@ -4,101 +4,245 @@
 		{
 			"description": {
 				"identifier": "geometry.weeweejuice.sniper_scope",
-				"texture_width": 256,
-				"texture_height": 256,
+				"texture_width": 277,
+				"texture_height": 373,
 				"visible_bounds_width": 153,
 				"visible_bounds_height": 46,
-				"visible_bounds_offset": [0, -3, 0]
+				"visible_bounds_offset": [
+					0,
+					-3,
+					0
+				]
 			},
 			"bones": [
 				{
 					"name": "root",
-					"pivot": [0, 0, 0]
+					"pivot": [
+						0,
+						0,
+						0
+					]
 				},
 				{
 					"name": "waist",
 					"parent": "root",
-					"pivot": [0, 12, 0]
+					"pivot": [
+						0,
+						12,
+						0
+					]
 				},
 				{
 					"name": "body",
 					"parent": "waist",
-					"pivot": [0, 24, 0]
+					"pivot": [
+						0,
+						24,
+						0
+					]
 				},
 				{
 					"name": "first_person_pivot",
 					"parent": "body",
-					"pivot": [0, 22, 0]
+					"pivot": [
+						0,
+						22,
+						0
+					]
 				},
 				{
 					"name": "bob_pivot",
 					"parent": "first_person_pivot",
-					"pivot": [0, 22, 0]
+					"pivot": [
+						0,
+						22,
+						0
+					]
 				},
 				{
 					"name": "hipfire_lean_pivot",
 					"parent": "bob_pivot",
-					"pivot": [-3, 21.5, 0]
+					"pivot": [
+						-3,
+						21.5,
+						0
+					]
 				},
 				{
 					"name": "aim_lean_pivot",
 					"parent": "hipfire_lean_pivot",
-					"pivot": [-6, 9.245, -5.115]
+					"pivot": [
+						-6,
+						9.245,
+						-5.115
+					]
 				},
 				{
 					"name": "aim_offset",
 					"parent": "aim_lean_pivot",
-					"pivot": [-6, 9.245, -5.115]
+					"pivot": [
+						-6,
+						9.245,
+						-5.115
+					]
 				},
 				{
 					"name": "recoil_pivot",
 					"parent": "aim_offset",
-					"pivot": [-6.025, 21.5, -2.875]
+					"pivot": [
+						-6.025,
+						21.5,
+						-2.875
+					]
 				},
 				{
 					"name": "rightArm_and_firearm",
 					"parent": "recoil_pivot",
-					"pivot": [-5, 22, 0]
+					"pivot": [
+						-5,
+						22,
+						0
+					]
 				},
 				{
 					"name": "rightItem",
 					"parent": "rightArm_and_firearm",
-					"pivot": [-6, 15, 1]
+					"pivot": [
+						-6,
+						15,
+						1
+					]
 				},
 				{
 					"name": "firearm",
 					"parent": "rightItem",
-					"pivot": [-6, 15, 1],
-					"rotation": [90, 0, 0]
+					"pivot": [
+						-6,
+						15,
+						1
+					],
+					"rotation": [
+						90,
+						0,
+						0
+					]
 				},
 				{
 					"name": "other_firearm_parts",
 					"parent": "firearm",
-					"pivot": [-6, 21.1155, -4.7557]
+					"pivot": [
+						-6,
+						21.1155,
+						-4.7557
+					]
 				},
 				{
 					"name": "sniper_scope",
 					"parent": "other_firearm_parts",
-					"pivot": [-5.99531, 20.48396, -5.67344]
+					"pivot": [
+						-5.99531,
+						20.48396,
+						-5.67344
+					]
+				},
+				{
+					"name": "scope_reticle_stay",
+					"parent": "sniper_scope",
+					"pivot": [
+						-6,
+						21.12,
+						0
+					]
 				},
 				{
 					"name": "glass3",
-					"parent": "sniper_scope",
-					"pivot": [-6.05352, 21.12383, -9.3],
+					"parent": "scope_reticle_stay",
+					"pivot": [
+						-6.05352,
+						21.12383,
+						-9.3
+					],
 					"locators": {
-						"reticle_glow_sniper_scope": { "offset": [-6.0005, 21.1195, -10.67], "rotation": [90, 0, 0] }
+						"reticle_glow_sniper_scope": {
+							"offset": [
+								-6.0005,
+								21.1195,
+								-10.67
+							],
+							"rotation": [
+								90,
+								0,
+								0
+							]
+						}
 					},
 					"cubes": [
 						{
-							"origin": [-6.55726, 20.57125, -9.06784],
-							"size": [1.11354, 1.09653, 0],
+							"origin": [
+								-6.6105,
+								20.5095,
+								-9.06784
+							],
+							"size": [
+								1.22,
+								1.22,
+								0
+							],
 							"uv": {
-								"north": {"uv": [256, 256], "uv_size": [0, 0]},
-								"east": {"uv": [256, 256], "uv_size": [0, 0]},
-								"south": {"uv": [0, 0], "uv_size": [256, 256]},
-								"west": {"uv": [256, 256], "uv_size": [0, 0]},
-								"up": {"uv": [256, 256], "uv_size": [0, 0]},
-								"down": {"uv": [256, 256], "uv_size": [0, 0]}
+								"north": {
+									"uv": [
+										277,
+										0
+									],
+									"uv_size": [
+										-277,
+										277
+									]
+								},
+								"south": {
+									"uv": [
+										0,
+										0
+									],
+									"uv_size": [
+										277,
+										277
+									]
+								}
+							}
+						},
+						{
+							"origin": [
+								-6.02693,
+								21.09307,
+								-9.06784
+							],
+							"size": [
+								0.05285,
+								0.05285,
+								0
+							],
+							"uv": {
+								"north": {
+									"uv": [
+										0,
+										277
+									],
+									"uv_size": [
+										96,
+										96
+									]
+								},
+								"south": {
+									"uv": [
+										0,
+										277
+									],
+									"uv_size": [
+										96,
+										96
+									]
+								}
 							}
 						}
 					]

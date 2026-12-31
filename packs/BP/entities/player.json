@@ -112,7 +112,7 @@
         },
         "yes:flavor": {
           "type": "int",
-          "range": [0, 8],
+          "range": [0, 9],
           "default": 0,
           "client_sync": true
         },
@@ -134,6 +134,15 @@
           "type": "enum",
           "values": ["left", "center", "right"],
           "default": "center",
+          "client_sync": true
+        },
+        "yes:turn_speed": {
+          "type": "float",
+          "range": [
+            -1.0,
+            1.0
+          ],
+          "default": 0.0,
           "client_sync": true
         },
         "yes:movement_direction_value": {

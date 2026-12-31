@@ -19,6 +19,14 @@
 				}
 			}
 		},
+		"animation.firearm_turn_first_person": {
+			"loop": true,
+			"bones": {
+				"bob_pivot": {
+					"rotation": [0, 0, "-v.turn_sway"]
+				}
+			}
+		},
 		"animation.firearm_nudge_first_person": {
 			"loop": true,
 			"bones": {

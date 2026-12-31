@@ -18,6 +18,9 @@ world.afterEvents.playerSpawn.subscribe(eventData => {
         console.log(`Kept property value for ${key}: ${value}`);
     }
     player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading, false);
+    //the client's value is saved with the player: whoever left while firing would come back firing
+    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, false);
+    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
     player.setDynamicProperty(Global.PlayerDynamicProperties.script.isEquipping, false);
     ItemUtil.giveBackTakenMagazine(player);
 });
@@ -45,12 +48,16 @@ world.getAllPlayers().forEach(player => {
         console.log(`Kept property value for ${key}: ${value}`);
     }
     player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading, false);
+    //the client's value is saved with the player: whoever left while firing would come back firing
+    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, false);
+    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
     player.setDynamicProperty(Global.PlayerDynamicProperties.script.isEquipping, false);
     ItemUtil.giveBackTakenMagazine(player);
 
     player.dimension.getEntities({type: "yes:left_click_ability_entity"}).forEach(entity => {
         entity.remove();
     });
+    system.runTimeout(() => { if(player.isValid) { SoundsUtil.warmUpSprays(player); } }, 20);
 });
 //const allDynamicPropertyKeys = world.getDynamicPropertyIds();
 //allDynamicPropertyKeys.forEach(key => {
