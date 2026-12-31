@@ -647,7 +647,7 @@ def build_release_manifests(bp_dir: Path, rp_dir: Path, version_tag: str, versio
         f"and Survival Friendly Guns!\nYT: §b§lWeeweeJuice"
     )
 
-    bp_manifest["header"]["name"] = f"§e§lSimple Arsenal Remastered {version_tag} [{edition_label}] [BHV] §r§a[{mc_ver_label}]"
+    bp_manifest["header"]["name"] = f"!!§e§lSimple Arsenal Remastered {version_tag} [{edition_label}] [BHV] §r§a[{mc_ver_label}]"
     bp_manifest["header"]["description"] = desc
     bp_manifest["header"]["uuid"] = bp_uuid
     bp_manifest["header"]["version"] = version_vec
@@ -662,7 +662,7 @@ def build_release_manifests(bp_dir: Path, rp_dir: Path, version_tag: str, versio
     bp_manifest["dependencies"] = [{"uuid": rp_uuid, "version": version_vec}, *script_deps]
     bp_manifest["metadata"] = {**bp_manifest.get("metadata", {}), "product_type": "addon", "authors": ["Warden Creations"]}
 
-    rp_manifest["header"]["name"] = f"§e§lSimple Arsenal Remastered {version_tag} [{edition_label}] [RES] §r§a[{mc_ver_label}]"
+    rp_manifest["header"]["name"] = f"!!§e§lSimple Arsenal Remastered {version_tag} [{edition_label}] [RES] §r§a[{mc_ver_label}]"
     rp_manifest["header"]["description"] = desc
     rp_manifest["header"]["uuid"] = rp_uuid
     rp_manifest["header"]["version"] = version_vec
