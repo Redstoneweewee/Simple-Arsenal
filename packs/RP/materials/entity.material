@@ -43,6 +43,11 @@
     // Only written into the depth buffer: whatever is drawn later and lies behind it stays away, so the world that is already there shows.
     "scope_mask:entity_nocull": {
       "+states": [ "DisableColorWrite" ]
+    },
+    // The dot of a red dot sight, far in front of the gun: only where something nearer is drawn already, and that is the glass (scope_mask). It must not leave its depth there.
+    "red_dot:entity_emissive_alpha": {
+      "+states": [ "DisableDepthWrite" ],
+      "depthFunc": "Greater"
     }
   }
 }

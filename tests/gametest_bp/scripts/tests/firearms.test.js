@@ -22,6 +22,27 @@ for (const gun of Object.keys(GUNS)) {
     });
 }
 
+// The client cannot see the view turn in first person, so the script sends how fast it does (TurnDetection.js). Also across the jump from 180 to -180.
+satest("turn_speed_follows_the_view", async (test) => {
+    const sp = spawnHolding(test, "yes:ak47");
+    await test.idle(20);
+    const turn = async (step) => {
+        let most = 0;
+        for (let i = 0; i < 30; i++) {
+            sp.setRotation({ x: 0, y: ((sp.getRotation().y + step + 540) % 360 + 360) % 360 - 180 });
+            await test.idle(1);
+            const speed = sp.getProperty("yes:turn_speed");
+            if (i > 3 && speed * step < 0) throw new Error(`turning by ${step} gave ${speed}`);
+            if (Math.abs(speed) > Math.abs(most)) most = speed;
+        }
+        await test.idle(5);
+        eq(sp.getProperty("yes:turn_speed"), 0, "turn_speed when the view is still");
+        return most;
+    };
+    eq(await turn(9) > 0.3, true, "looking right");
+    eq(await turn(-9) < -0.3, true, "looking left");
+});
+
 // Keep the server-side inputs to the raised run active past its 20-tick threshold.
 // The resource pack's visual cadence is tested separately by anchor_animations/check.mjs.
 satest("sprint_raised_run_and_stop", async (test) => {
@@ -228,6 +249,15 @@ satest("shoot_auto_quick_tap_fires_bullet", async (test) => {
     eq(mag.getComponent(ItemComponentTypes.Durability).damage, 1, "rounds fired by a quick tap");
     eq(sp.getProperty("yes:is_shooting"), false, "yes:is_shooting after the tap");
     eq(sp.getProperty("yes:shot_seq"), (seq0 + 1) % 64, "yes:shot_seq after the tap");
+
+    // Joining clears the dynamic properties, but the client still has the old value: the next shot has to count on from it.
+    sp.setProperty("yes:shot_seq", 37);
+    sp.setDynamicProperty("shot_seq", undefined);
+    await test.idle(10);
+    sp.useItemInSlot(0);
+    sp.stopUsingItem();
+    await test.idle(2);
+    eq(sp.getProperty("yes:shot_seq"), 38, "yes:shot_seq after joining and one tap");
 });
 
 // Holding right-click during a gun swap automatically starts full-auto fire once the swap finishes.

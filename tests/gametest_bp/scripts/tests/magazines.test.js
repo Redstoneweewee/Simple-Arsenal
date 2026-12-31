@@ -94,6 +94,70 @@ satest("empty_gun_reacts_while_aiming", async (test) => {
     eq(aiming(), true, "is_aiming when the look into the chamber is over");
 }, { maxTicks: 500 });
 
+// Every pull shows in the same tick, also during the flinch before it, and aiming again ends the look into the chamber.
+satest("empty_gun_reacts_at_once_and_aiming_again_ends_the_look", async (test) => {
+    const sp = spawnHolding(test, "yes:desert_eagle"), flavor = () => sp.getProperty("yes:flavor"), aiming = () => sp.getProperty("yes:is_aiming");
+    await test.idle(20);
+    sp.lookAtBlock({ x: 3, y: FLOOR_Y + 1, z: 15 });
+    await fireUntilEmpty(test, sp, 12);
+    sp.isSneaking = true;
+    await test.idle(30);
+    for (const value of [2, 9, 3]) { // flinch, the same flinch again, look into the chamber
+        sp.useItemInSlot(0);
+        await test.idle(1);
+        eq(flavor(), value, "yes:flavor one tick after the pull");
+        await test.idle(1);
+        sp.stopUsingItem();
+        await test.idle(8); // still during the flinch, which takes 12 ticks; the game ignores faster clicks
+    }
+    await test.idle(10);
+    eq(aiming(), false, "is_aiming while still sneaking since before the look into the chamber");
+    sp.isSneaking = false;
+    await test.idle(5);
+    eq(flavor(), 3, "yes:flavor after letting go of the aim");
+    sp.isSneaking = true;
+    await test.idle(3);
+    eq(flavor(), 0, "yes:flavor after aiming again");
+    eq(aiming(), true, "is_aiming after aiming again");
+}, { maxTicks: 400 });
+
+// A left click with an empty gun: inspects it if there is nothing to load, and reloads if there is.
+for (const gun of ["desert_eagle", "hk417", "remington870"]) { // a magazine, an ability on the left click, loose shells
+    satest(`left_click_inspects_empty_gun_${gun}`, async (test) => {
+        const INSPECT = 1, sp = spawnHolding(test, `yes:${gun}`), flavor = () => sp.getProperty("yes:flavor"), click = () => sp.runCommand("scriptevent yes:firearm_left_click");
+        await test.idle(30);
+        const loaded = offhand(sp).typeId;
+        if (gun === "remington870") { sp.getComponent(EntityComponentTypes.Equippable).setEquipment(EquipmentSlot.Offhand); }
+        else { sp.getComponent(EntityComponentTypes.Equippable).setEquipment(EquipmentSlot.Offhand, new ItemStack(`${loaded}_empty`)); }
+        await test.idle(20);
+        click();
+        await test.idle(2);
+        eq(flavor(), INSPECT, "yes:flavor after a left click without ammo");
+        eq(sp.getProperty("yes:is_reloading"), false, "is_reloading without ammo");
+        sp.setItem(new ItemStack(loaded, 1), 1, false);
+        await test.idle(2);
+        click();
+        await test.idle(4);
+        eq(sp.getProperty("yes:is_reloading"), true, "is_reloading with a spare magazine");
+        eq(flavor(), 0, "yes:flavor while reloading");
+    }, { maxTicks: 200 });
+}
+
+// With a spare magazine the pull reloads: no flinch before it.
+satest("empty_gun_with_spare_reloads_without_flinch", async (test) => {
+    const sp = spawnHolding(test, "yes:desert_eagle");
+    await test.idle(20);
+    sp.lookAtBlock({ x: 3, y: FLOOR_Y + 1, z: 15 });
+    await fireUntilEmpty(test, sp, 12);
+    await test.idle(20);
+    sp.setItem(new ItemStack("yes:pistol_magazine_8", 1), 1, false);
+    await test.idle(2);
+    sp.useItemInSlot(0);
+    for (let i = 0; i < 6; i++) { await test.idle(1); eq(sp.getProperty("yes:flavor"), 0, `yes:flavor ${i + 1} ticks after the pull`); }
+    sp.stopUsingItem();
+    eq(sp.getProperty("yes:is_reloading"), true, "is_reloading");
+}, { maxTicks: 400 });
+
 // Emptying a full-auto gun (holding or tapping trigger) auto-reloads and must not keep firing once reload finishes.
 satest("short_tap_reload_does_not_autofire_after_reload", async (test) => {
     const sp = spawnHolding(test, "yes:ak47");

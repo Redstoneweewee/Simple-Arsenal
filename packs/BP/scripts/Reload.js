@@ -1,9 +1,8 @@
-import { EntityComponentTypes, EntityInventoryComponent, GameMode, ItemLockMode, ItemStack, Player, PlayerCursorInventoryComponent, system } from '@minecraft/server';
+import { EntityComponentTypes, GameMode, ItemStack, Player, PlayerCursorInventoryComponent, system } from '@minecraft/server';
 import { Explosive, Firearm, Gun } from './2Definitions/FirearmDefinition.js';
-import { LoopUtil, ItemUtil, FirearmUtil, FirearmStateUtil, FirearmNameUtil, IdUtil, SoundsUtil, AnimationUtil, FirearmIdUtil, StringUtil, CraftingUtil } from './Utilities.js';
+import { LoopUtil, ItemUtil, FirearmUtil, FirearmStateUtil, FirearmNameUtil, IdUtil, SoundsUtil, AnimationUtil, FirearmIdUtil } from './Utilities.js';
 import { Global } from './Global.js';
 import { AnimationLink } from './AnimationLink.js';
-import { Vector3 } from './Math/Vector3.js';
 import { ScaledAnimation, SoundTimeoutIdObject } from './2Definitions/AnimationDefinition.js';
 import { AnimationTypes } from './1Enums/AnimationEnums.js';
 import { MagazineTypeIds, MagazineTypes } from './1Enums/MagazineEnums.js';
@@ -12,7 +11,6 @@ import { TypeUtil } from './UtilitiesInit.js';
 import { ReloadAnimationList } from './3Lists/ReloadAnimationList.js';
 import * as ShootDetection from './Detectors/ShootDetection.js';
 import { showReload } from './AmmoText.js';
-const Vector = new Vector3();
 
 // const ReloadTypes = {
 //     /**
@@ -59,51 +57,62 @@ const Vector = new Vector3();
  * Done
  * @param {Player} player 
  */
-function tryManualReload(player) {
-    if(!FirearmUtil.isHoldingFirearm(player)) { return; }
-    const firearmContainerSlot = ItemUtil.getSelectedContainerSlot(player);
-    if(firearmContainerSlot === null) { return; }
-    const firearmItemStack = firearmContainerSlot.getItem();
-    if(firearmItemStack === undefined) { return; }
-    //cannot manually reload if just shot (prevent mobile accidental reloads) not tested yet
-    if(Number(player.getDynamicProperty(Global.PlayerDynamicProperties.script.lastShootTick)) >= system.currentTick) { 
-        return; 
-    }
-    const firearmId = FirearmIdUtil.getFirearmId(firearmItemStack);
-    const currentMagazineTypeId = TypeUtil.getValueFromList(MagazineTypeIds, FirearmStateUtil.getMagazineTypeId(firearmItemStack));
-    FirearmUtil.tryCopyFirearmAmmoToWorld(player);
-    const oldAmmoCount = FirearmUtil.getWorldAmmoUsingId(firearmId)??0; //Must use world ammo because dynamic prop doesn't change until you stop shooting
-    const isOldMagazineEmpty = FirearmStateUtil.isMagazineEmpty(firearmContainerSlot);
-    const newMagazineItemStack = ItemUtil.getPlayerOffhandContainerSlot(player)?.getItem();
-    const oldMagazineTypeId = FirearmStateUtil.getMagazineTypeId(firearmContainerSlot);
-    const newMagazineTypeId = newMagazineItemStack ? FirearmUtil.getMagazineObjectFromItemStackBoth(newMagazineItemStack)?.itemTypeId??undefined : undefined;
-    if(FirearmUtil.isOffhandMagazineEmptyButCorrect(player) && newMagazineTypeId && (!isOldMagazineEmpty || oldMagazineTypeId !== newMagazineTypeId)) {
-        //Only used when OldMagazine == any && newMagazine == empty
-        //console.log(`${FirearmUtil.isOffhandMagazineEmptyButCorrect(player)}, ${isOldMagazineEmpty}, ${oldMagazineTypeId}, ${newMagazineTypeId}`);
-        FirearmUtil.setFirearmMagazineToEmpty(player, newMagazineTypeId, firearmContainerSlot, firearmId);
+function tryManualReload(player, tick = system.currentTick) {
+    const firearmObject = FirearmUtil.getSelectedFirearm(player);
+    if(firearmObject === undefined) { return; }
+    //cannot manually reload if just shot (prevent mobile accidental reloads)
+    if(Number(player.getDynamicProperty(Global.PlayerDynamicProperties.script.lastShootTick)) >= tick) {
         return;
     }
-    else if(!FirearmUtil.isOffhandMagazineCorrect(player)) {
-        if((oldAmmoCount !== 0 || currentMagazineTypeId !== MagazineTypeIds.None) && !FirearmUtil.isOffhandMagazineEmptyButCorrect(player)) {
-            //Only used when OldMagazine == any && newMagazine == none
-            FirearmUtil.setFirearmMagazineToNone(player, firearmContainerSlot, firearmId, false);
+    const firearmItemStack = ItemUtil.getSelectedItemStack(player);
+    if(firearmItemStack === undefined) { return; }
+    const firearmId = ItemUtil.getSelectedFirearmId(player);
+    FirearmUtil.tryCopyFirearmAmmoToWorld(player);
+    const oldAmmoCount = FirearmUtil.getWorldAmmoUsingId(firearmId) ?? 0; //Must use world ammo because dynamic prop doesn't change until you stop shooting
+    const oldMagazineTypeId = FirearmStateUtil.getMagazineTypeId(firearmItemStack);
+    const currentMagazineTypeId = TypeUtil.getValueFromList(MagazineTypeIds, oldMagazineTypeId);
+    const isOldMagazineEmpty = FirearmStateUtil.isMagazineEmpty(firearmItemStack);
+
+    const newMagazineItemStack = ItemUtil.getOffhandItemStack(player);
+    const offhandTypeId = ItemUtil.getOffhandItemTypeId(player);
+    const offhandMag = FirearmUtil.getMagazineObjectFromTypeIdBoth(offhandTypeId);
+    const newMagazineTypeId = offhandMag?.itemTypeId;
+    const isOffhandCorrect = offhandMag !== undefined && firearmObject.magazineAttribute.magazineClass === offhandMag.magazineClass;
+    const isOffhandEmptyAndCorrect = isOffhandCorrect && offhandTypeId !== undefined && offhandTypeId.endsWith("_empty");
+
+    if(isOffhandEmptyAndCorrect && newMagazineTypeId && (!isOldMagazineEmpty || oldMagazineTypeId !== newMagazineTypeId)) {
+        const firearmContainerSlot = ItemUtil.getSelectedContainerSlot(player);
+        if(firearmContainerSlot !== null) {
+            FirearmUtil.setFirearmMagazineToEmpty(player, newMagazineTypeId, firearmContainerSlot, firearmId);
+        }
+        return;
+    }
+    if(!isOffhandCorrect) {
+        if((oldAmmoCount !== 0 || currentMagazineTypeId !== MagazineTypeIds.None) && !isOffhandEmptyAndCorrect) {
+            const firearmContainerSlot = ItemUtil.getSelectedContainerSlot(player);
+            if(firearmContainerSlot !== null) {
+                FirearmUtil.setFirearmMagazineToNone(player, firearmContainerSlot, firearmId, false);
+            }
         }
         return;
     }
     if(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading)) { return; }
     if(player.getDynamicProperty(Global.PlayerDynamicProperties.script.isEquipping)) { return; }
-    if(newMagazineItemStack === undefined) { return; }
+    if(newMagazineItemStack === undefined || offhandTypeId === undefined) { return; }
 
-
-    const newMagazineAmmoCount = FirearmUtil.getAmmoCountFromOffhand(player);
-    if(newMagazineAmmoCount === undefined || currentMagazineTypeId === undefined || newMagazineTypeId === undefined) { return; }
+    const newMagazineObject = FirearmUtil.getMagazineObjectFromTypeId(offhandTypeId);
+    if(newMagazineObject === undefined || currentMagazineTypeId === undefined || newMagazineTypeId === undefined) { return; }
+    const newMagazineAmmoCount = newMagazineObject.magazineType === MagazineTypes.DurabilityBased
+        ? ItemUtil.tryGetDurability(newMagazineItemStack)
+        : newMagazineObject.magazineType === MagazineTypes.StackBased ? newMagazineItemStack.amount : undefined;
+    if(newMagazineAmmoCount === undefined) { return; }
     if(newMagazineAmmoCount === oldAmmoCount && currentMagazineTypeId === newMagazineTypeId) { return; }
 
-    const newMagazineObject = FirearmUtil.getMagazineObjectFromItemStack(newMagazineItemStack);
-    if(newMagazineObject === undefined) { return; }
-
     if(newMagazineObject.magazineType === MagazineTypes.StackBased && newMagazineAmmoCount < oldAmmoCount) {
-        FirearmUtil.setFirearmMagazineToAmmoCount(player, newMagazineTypeId, firearmContainerSlot, firearmId, newMagazineAmmoCount);
+        const firearmContainerSlot = ItemUtil.getSelectedContainerSlot(player);
+        if(firearmContainerSlot !== null) {
+            FirearmUtil.setFirearmMagazineToAmmoCount(player, newMagazineTypeId, firearmContainerSlot, firearmId, newMagazineAmmoCount);
+        }
         return;
     }
 
@@ -120,12 +129,10 @@ function tryManualReload(player) {
             oldMagazineItemStack.amount = oldAmmoCount;
         }
         else {
-            console.error(`undefined magazineType in tryManualReload(): ${oldMagazineObject.magazineType} on magazine ${isOldMagazineEmpty ? oldMagazineTypeId+"_empty" : oldMagazineTypeId}`);
+            console.error(`undefined magazineType in tryManualReload(): ${oldMagazineObject.magazineType} on magazine ${oldMagazineName}`);
             return;
         }
     }
-    //the only time it goes through to manual reload
-    //console.log("maual reload");
     handleBeforeReload(player, ReloadTypes.ManualSwap, oldMagazineItemStack, newMagazineItemStack);
 }
 
@@ -311,8 +318,8 @@ function handleBeforeReload(player, reloadType, oldMagazineItemStack, newMagazin
         //remove old magazine if normal or tactical swap
         if(reloadType === ReloadTypes.Normal || reloadType === ReloadTypes.Tactical) {
             if(player.getGameMode() !== GameMode.Creative) { ItemUtil.removeItemStackFromInventory(player, newMagazineItemStack); }
-            console.log(`cleared  ${newMagazineItemStack.typeId} ${newAmmoCount}`);
             ItemUtil.getPlayerOffhandContainerSlot(player)?.setItem(newMagazineItemStack);
+            ItemUtil.invalidateOffhandItem(player);
         }
         //On a manual swap the player holds the old magazine. It is taken away until the reload is over, or stays where it is if it can't be found
         if(reloadType === ReloadTypes.ManualSwap && !tryTakeMagazine(player, oldMagazineItemStack)) { oldMagazineItemStack = undefined; }
@@ -342,6 +349,7 @@ function handleBeforeReload(player, reloadType, oldMagazineItemStack, newMagazin
 
         //removeItemStackFromInventory() is placed in automatic reload because this function is recursively called
         ItemUtil.getPlayerOffhandContainerSlot(player)?.setItem(newMagazineItemStack);
+        ItemUtil.invalidateOffhandItem(player);
         if(oldMagazineItemStack === undefined) {
             const actualNewMagazineItemStack = new ItemStack(newMagazineItemStack.typeId);
             actualNewMagazineItemStack.amount = 1;
@@ -493,15 +501,11 @@ function handleReloadAnimation(player, newMagazineTypeId, oldAmmoCount, newAmmoC
     SoundsUtil.stopAutoSpray(player, true);
     // Clear any leftover per-shot bolt/pump cooldown without applying a reload cooldown, so holding right-click during reload buffers cleanly.
     player.startItemCooldown(firearmObject.itemTypeId, 0);
-    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, false);
-    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
-    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading, true);
-    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_reloading);
-    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.should_start_cock, false);
-    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.should_start_cock);
+    AnimationLink.setAndRenew(player, Global.PlayerDynamicProperties.animation.is_shooting, false);
+    AnimationLink.setAndRenew(player, Global.PlayerDynamicProperties.animation.is_reloading, true);
+    AnimationLink.setAndRenew(player, Global.PlayerDynamicProperties.animation.should_start_cock, false);
     //A shotgun comes through here once per shell. The client restarts the animation on every change of this value
-    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.reload_restart, player.getDynamicProperty(Global.PlayerDynamicProperties.animation.reload_restart) !== true);
-    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.reload_restart);
+    AnimationLink.setAndRenew(player, Global.PlayerDynamicProperties.animation.reload_restart, player.getDynamicProperty(Global.PlayerDynamicProperties.animation.reload_restart) !== true);
 
     //
 
@@ -548,9 +552,8 @@ function reloading(mainLoopId, player, firearm, reloadTimeInTicks, magazineReloa
     if(remainingReloadTime <= 0) {
         finishedReloading(mainLoopId, player, firearm, oldMagazineItemStack, newMagazineItemStack, newMagazineTypeId, oldAmmoCount, newAmmoCount, soundTimeoutIdObjects, reloadType, finalMagazineItemStack);
     }
-    else if((magazineReloadTime - currentReloadTime) <= 0) {
-        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.should_start_cock, true);
-        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.should_start_cock);
+    else if((magazineReloadTime - currentReloadTime) <= 0 && !player.getDynamicProperty(Global.PlayerDynamicProperties.animation.should_start_cock)) {
+        AnimationLink.setAndRenew(player, Global.PlayerDynamicProperties.animation.should_start_cock, true);
     }
     if(Math.floor(magazineReloadTime - currentReloadTime) == 0) {
         SoundsUtil.stopSounds(soundTimeoutIdObjects, [AnimationTypes.ReloadBoth, AnimationTypes.ReloadSwap, AnimationTypes.ReloadNoSwap]);
@@ -620,12 +623,9 @@ function finishedReloading(mainLoopId, player, firearm, oldMagazineItemStack, ne
 function stopReloading(mainLoopId, player, firearm, soundTimeoutIdObjects) {
     ItemUtil.rememberTakenMagazine(player, undefined);
     player.startItemCooldown(firearm.itemTypeId, 0);
-    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, false);
-    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
-    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_reloading, false);
-    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_reloading);
-    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.should_start_cock, false);
-    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.should_start_cock);
+    AnimationLink.setAndRenew(player, Global.PlayerDynamicProperties.animation.is_shooting, false);
+    AnimationLink.setAndRenew(player, Global.PlayerDynamicProperties.animation.is_reloading, false);
+    AnimationLink.setAndRenew(player, Global.PlayerDynamicProperties.animation.should_start_cock, false);
     SoundsUtil.stopSounds(soundTimeoutIdObjects);
     if(mainLoopId !== null) { LoopUtil.stopMainLoop(mainLoopId); }
 }
@@ -646,7 +646,7 @@ function stopReloading(mainLoopId, player, firearm, soundTimeoutIdObjects) {
  */
 function tryCancelReload(mainLoopId, player, firearm, oldMagazineItemStack, newMagazineItemStack, soundTimeoutIdObjects, reloadType, finalMagazineItemStack) {
     const isPutAway = !FirearmUtil.isHoldingFirearm(player) || FirearmUtil.isSwitchingFirearm(player);
-    const offhandItemStack = ItemUtil.getPlayerOffhandContainerSlot(player)?.getItem();
+    const offhandItemStack = ItemUtil.getOffhandItemStack(player);
     const loadedItemStack = finalMagazineItemStack ?? newMagazineItemStack; //what the reload put into the offhand
     if(!isPutAway && FirearmUtil.isOffhandMagazineCorrect(player) && offhandItemStack?.amount === loadedItemStack.amount && ItemUtil.isSameItem(offhandItemStack, loadedItemStack)) { return false; }
 

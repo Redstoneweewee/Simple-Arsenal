@@ -5,7 +5,7 @@
 			"identifier": "yes:reticle_glow_mk13",
 			"basic_render_parameters": {
 				"material": "particles_alpha",
-				"texture": "textures/entity/sniper_scope_ray_traced"
+				"texture": "textures/particle/reticle_glow_sniper"
 			}
 		},
 		"components": {
@@ -28,28 +28,28 @@
 			"minecraft:particle_initial_speed": 0,
 			"minecraft:particle_appearance_billboard": {
 				"size": [
-					0.012148,
-					0.011963
+					0.01331,
+					0.01331
 				],
 				"facing_camera_mode": "emitter_transform_xz",
 				"uv": {
-					"texture_width": 256,
-					"texture_height": 256,
+					"texture_width": 1108,
+					"texture_height": 1108,
 					"uv": [
 						0,
-						256
+						1108
 					],
 					"uv_size": [
-						256,
-						-256
+						1108,
+						-1108
 					]
 				}
 			},
 			"minecraft:particle_appearance_tinting": {
 				"color": [
 					1,
-					1,
-					1,
+					"math.clamp(math.cos(q.time_of_day * 360) / 0.42, 0, 1)",
+					"math.clamp(math.cos(q.time_of_day * 360) / 0.42, 0, 1)",
 					1
 				]
 			}

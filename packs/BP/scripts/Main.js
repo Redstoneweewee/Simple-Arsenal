@@ -12,9 +12,7 @@ import "./DroppedFirearms.js";
 
 
 import { world, system } from '@minecraft/server';
-import { Vector3 } from './Math/Vector3.js';
 import { Global } from "./Global.js";
-const Vector = new Vector3();
 
 
 import * as ShootDetection from "./Detectors/ShootDetection.js";
@@ -27,8 +25,6 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
     const player = eventData.source;
     const itemStack = eventData.itemStack;
     if(ShootDetection.shootDetection(player, itemStack)) { return; }
-    //FirearmUtil.tryRenewFirearmAmmoOnMagazineChange(player);
-    //AutoReloadDetection.automaticMagazineSwap(player, itemStack, false);
     Reload.tryManualReload(player);
     Reload.tryAutomaticReload(player, ReloadTypes.Normal);
     Flavor.tryCheckEmpty(player);
@@ -38,51 +34,48 @@ world.afterEvents.itemStartUse.subscribe((eventData) => {
 import * as HoldDetection from "./Detectors/HoldDetection.js";
 import * as Deprecation from "./Deprecation.js";
 import * as DirectionDetection from "./Detectors/DirectionDetection.js";
+import * as TurnDetection from "./Detectors/TurnDetection.js";
 import * as OffhandStackCheck from "./Detectors/OffhandStackDetection.js";
 import * as AimDetection from "./Detectors/AimDetection.js";
 import "./Detectors/LoadMagazineDetection.js"; // subscribes on import: using an empty magazine loads bullets into it
-import { renewAmmoCount } from "./AmmoText.js";
-import { FirearmUtil, FirearmStateUtil } from "./Utilities.js";
+import { FirearmUtil, FirearmStateUtil, ItemUtil } from "./Utilities.js";
 import * as Mining from "./Blocks/Mining.js";
 
-//import { teleportHitboxEntity } from "./Hitbox.js";
-
-
-//world.getAllPlayers().forEach(player => {
-//    teleportHitboxEntity(player);
-//});
-
 system.runInterval(() => {
-    world.getAllPlayers().forEach(player => {
-        Deprecation.convertDeprecatedItems(player);
-        DirectionDetection.directionDetection(player);
-        OffhandStackCheck.offhandStackCheck(player);
-        HoldDetection.holdingFirearmDetectionPart1(player);
-        //test(player);
-    });
-    for(const func of Global.mainLoops.values()) {
-        func(); //runs all main loop functions here
-    }
-    world.getAllPlayers().forEach(player => {
-        player.inputInfo
-        HoldDetection.holdingFirearmDetectionPart2(player);
-        ShootDetection.tickAutoFire(player); //after part 2 so equip completion and firing mode are up to date
-        if(system.currentTick % 15 === 0) { renewAmmoCount(player); }
-
-        if(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting) === false) {
-            FirearmUtil.tryDecreaseRecoil(player);
+    ItemUtil.beginTick();
+    try {
+        const tick = system.currentTick;
+        const players = world.getAllPlayers();
+        for(const player of players) {
+            Deprecation.convertDeprecatedItems(player, tick);
+            DirectionDetection.directionDetection(player, tick);
+            TurnDetection.turnDetection(player);
+            OffhandStackCheck.offhandStackCheck(player);
+            HoldDetection.holdingFirearmDetectionPart1(player);
         }
-        AimDetection.aimDetection(player);
-        //FirearmUtil.tryRenewFirearmAmmoOnMagazineChange(player);
-        Reload.tryManualReload(player);
-        FirearmStateUtil.trySave(player);
-        //LeftClickAbilityDetection.leftClickAbilityDetection(player);
+        for(const func of Global.mainLoops.values()) {
+            func(); //runs all main loop functions here
+        }
+        const runMining = (tick & 1) === 0;
+        for(const player of players) {
+            HoldDetection.holdingFirearmDetectionPart2(player);
+            ShootDetection.tickAutoFire(player); //after part 2 so equip completion and firing mode are up to date
 
-        
-        //---------- block & pickaxe destroy time ----------
-        Mining.miningRaycast(player);
-        //--------------------------------------------------
-    });
+            if(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting) === false) {
+                FirearmUtil.tryDecreaseRecoil(player);
+            }
+            AimDetection.aimDetection(player);
+            Reload.tryManualReload(player, tick);
+            FirearmStateUtil.trySave(player);
+
+            //---------- block & pickaxe destroy time ----------
+            if(runMining) { Mining.miningRaycast(player); }
+            //--------------------------------------------------
+        }
+    }
+    finally {
+        ItemUtil.endTick();
+    }
 });
 
 

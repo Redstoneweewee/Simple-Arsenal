@@ -42,7 +42,10 @@ const commands = [
         description: "Simple Arsenal, for testing: delete everything the pack has saved in this world",
         permissionLevel: CommandPermissionLevel.GameDirectors,
         cheatsRequired: true,
-        forWorld: () => { world.clearDynamicProperties(); }
+        forWorld: () => {
+            world.clearDynamicProperties();
+            import("./Utilities.js").then(({ FirearmUtil }) => FirearmUtil.clearWorldAmmoCache());
+        }
     }
 ];
 

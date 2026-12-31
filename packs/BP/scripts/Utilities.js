@@ -51,18 +51,8 @@ class StringUtil {
      */
     static forceTextColor(text, color) {
         if(text === undefined) { return ""; }
-        let newText = "";
-        let split = text.split('§');
-        for(let i=0; i<split.length; i++) {
-            if(i != 0) {
-                split[i] = split[i].substring(1);
-            }
-            newText += split[i];
-        }
-        newText = color + newText;
-        return newText;
+        return color + text.replace(/§./g, "");
     }
-
 
     /**
      * @param {string|undefined} text
@@ -72,14 +62,8 @@ class StringUtil {
      */
     static reformat(text, color, removeNewLines = false) {
         if(text === undefined) { return ""; }
-        let output = "";
-        if(color !== undefined) {
-            output = StringUtil.forceTextColor(text, color);
-        }
-        if(removeNewLines) {
-            output = output.split('\n').join(' ');
-        }
-        return output;
+        let output = color !== undefined ? StringUtil.forceTextColor(text, color) : "";
+        return removeNewLines ? output.replace(/\n/g, " ") : output;
     }
 }
 
@@ -193,17 +177,41 @@ export { LoopUtil };
 
 class ItemUtil {
     /*
-     * Performance: the held item is read 15-20 times per player per tick. Looking up the inventory
-     * component and container each time was ~40% of the addon's script time, so the container and
-     * offhand slot handles are cached per player (they are live views and stay valid while the
-     * player entity exists), and the held item's typeId is memoized for the current tick.
+     * Performance: the held & offhand items are read 15-25 times per player per tick. Looking up
+     * selectedSlotIndex, Container::getItem, ContainerSlot::isValid, and ItemStack::typeId each
+     * time was >40% of total script CPU. Container/offhand handles are cached per player, and
+     * during Main.js ticks (between beginTick/endTick) per-player held/offhand reads are cached
+     * in #tickCache and invalidated whenever script mutates inventory or offhand.
      */
     /** @type {Map<string, import('@minecraft/server').Container>} */
     static #containers = new Map();
     /** @type {Map<string, ContainerSlot>} */
     static #offhandSlots = new Map();
-    /** @type {Map<string, {tick: number, slot: number, typeId: string|undefined}>} */
-    static #heldTypeIds = new Map();
+    /** @type {Map<string, {slot?: number, hasItem?: boolean, item?: ItemStack|undefined, hasTypeId?: boolean, typeId?: string|undefined, hasFirearmId?: boolean, firearmId?: number, hasSlotObj?: boolean, slotObj?: ContainerSlot|null, hasOffhandSlot?: boolean, offhandSlot?: ContainerSlot|null, hasOffhandItem?: boolean, offhandItem?: ItemStack|undefined, hasOffhandTypeId?: boolean, offhandTypeId?: string|undefined}>} */
+    static #tickCache = new Map();
+    static #inTick = false;
+
+    /** Called at the start of Main.js's per-tick interval. */
+    static beginTick() {
+        ItemUtil.#inTick = true;
+        ItemUtil.#tickCache.clear();
+    }
+
+    /** Called at the end of Main.js's per-tick interval so event callbacks outside the loop read live state. */
+    static endTick() {
+        ItemUtil.#inTick = false;
+        ItemUtil.#tickCache.clear();
+    }
+
+    /** @param {string} playerId */
+    static #getEntry(playerId) {
+        let entry = ItemUtil.#tickCache.get(playerId);
+        if(entry === undefined) {
+            entry = {};
+            ItemUtil.#tickCache.set(playerId, entry);
+        }
+        return entry;
+    }
 
     /**
      * @param {Player} player
@@ -224,20 +232,50 @@ class ItemUtil {
         return container;
     }
 
+    /** @param {Player} player */
+    static getInventoryContainer(player) {
+        return ItemUtil.#getContainer(player);
+    }
+
     /** Forget cached handles of a player who left (ids can come back as a new entity). */
     static forgetPlayer(playerId) {
         ItemUtil.#containers.delete(playerId);
         ItemUtil.#offhandSlots.delete(playerId);
-        ItemUtil.#heldTypeIds.delete(playerId);
+        ItemUtil.#tickCache.delete(playerId);
     }
 
     /**
-     * Call after script code changes items in a player's inventory, so this tick's memoized
-     * held-item typeId is not reused.
+     * Call after script code changes items in a player's inventory or offhand, so this tick's
+     * cached held/offhand snapshot is not reused.
      * @param {Player} player
      */
     static invalidateHeldItem(player) {
-        ItemUtil.#heldTypeIds.delete(player.id);
+        ItemUtil.#tickCache.delete(player.id);
+    }
+
+    /**
+     * Call after script code mutates only the player's offhand slot.
+     * @param {Player} player
+     */
+    static invalidateOffhandItem(player) {
+        const entry = ItemUtil.#tickCache.get(player.id);
+        if(entry !== undefined) {
+            entry.hasOffhandItem = false;
+            entry.offhandItem = undefined;
+            entry.hasOffhandTypeId = false;
+            entry.offhandTypeId = undefined;
+        }
+    }
+
+    /**
+     * @param {Player} player
+     * @returns {number}
+     */
+    static #getSelectedSlotIndex(player) {
+        if(!ItemUtil.#inTick) { return player.selectedSlotIndex; }
+        const entry = ItemUtil.#getEntry(player.id);
+        if(entry.slot === undefined) { entry.slot = player.selectedSlotIndex; }
+        return entry.slot;
     }
 
     /**
@@ -245,25 +283,68 @@ class ItemUtil {
      * @returns {ItemStack|undefined}
      */
     static getSelectedItemStack(player) {
+        if(ItemUtil.#inTick) {
+            const entry = ItemUtil.#getEntry(player.id);
+            if(entry.hasItem) { return entry.item; }
+            const slot = entry.slot ?? (entry.slot = player.selectedSlotIndex);
+            const container = ItemUtil.#getContainer(player);
+            let item;
+            if(container !== undefined) {
+                try { item = container.getItem(slot); }
+                catch { item = ItemUtil.#getContainer(player, true)?.getItem(slot); }
+            }
+            entry.hasItem = true;
+            entry.item = item;
+            if(item === undefined) {
+                entry.hasTypeId = true;
+                entry.typeId = undefined;
+                entry.hasFirearmId = true;
+                entry.firearmId = NaN;
+            }
+            return item;
+        }
         const container = ItemUtil.#getContainer(player);
         if(container === undefined) { return; }
-        try { return container.getItem(player.selectedSlotIndex); }
-        catch { return ItemUtil.#getContainer(player, true)?.getItem(player.selectedSlotIndex); } // stale handle
+        const slot = player.selectedSlotIndex;
+        try { return container.getItem(slot); }
+        catch { return ItemUtil.#getContainer(player, true)?.getItem(slot); } // stale handle
     }
 
     /**
-     * typeId of the held item, read at most once per tick per selected slot.
+     * typeId of the held item, read at most once per tick during Main.js loop.
      * @param {Player} player
      * @returns {string|undefined}
      */
     static getSelectedItemTypeId(player) {
-        const tick = system.currentTick;
-        const slot = player.selectedSlotIndex;
-        const memo = ItemUtil.#heldTypeIds.get(player.id);
-        if(memo !== undefined && memo.tick === tick && memo.slot === slot) { return memo.typeId; }
-        const typeId = ItemUtil.getSelectedItemStack(player)?.typeId;
-        ItemUtil.#heldTypeIds.set(player.id, { tick, slot, typeId });
-        return typeId;
+        if(ItemUtil.#inTick) {
+            const entry = ItemUtil.#getEntry(player.id);
+            if(entry.hasTypeId) { return entry.typeId; }
+            const item = ItemUtil.getSelectedItemStack(player);
+            const typeId = item?.typeId;
+            entry.hasTypeId = true;
+            entry.typeId = typeId;
+            return typeId;
+        }
+        return ItemUtil.getSelectedItemStack(player)?.typeId;
+    }
+
+    /**
+     * Dynamic property `id` of the held firearm, cached per tick during Main.js loop.
+     * @param {Player} player
+     * @returns {number}
+     */
+    static getSelectedFirearmId(player) {
+        if(ItemUtil.#inTick) {
+            const entry = ItemUtil.#getEntry(player.id);
+            if(entry.hasFirearmId) { return entry.firearmId; }
+            const item = ItemUtil.getSelectedItemStack(player);
+            const id = item === undefined ? NaN : Number(item.getDynamicProperty(Global.FirearmDynamicProperties.id));
+            entry.hasFirearmId = true;
+            entry.firearmId = id;
+            return id;
+        }
+        const item = ItemUtil.getSelectedItemStack(player);
+        return item === undefined ? NaN : Number(item.getDynamicProperty(Global.FirearmDynamicProperties.id));
     }
 
     /**
@@ -272,10 +353,64 @@ class ItemUtil {
      * @returns {ContainerSlot?}
      */
     static getSelectedContainerSlot(player) {
+        if(ItemUtil.#inTick) {
+            const entry = ItemUtil.#getEntry(player.id);
+            if(entry.hasSlotObj) { return entry.slotObj; }
+            const slotIdx = ItemUtil.#getSelectedSlotIndex(player);
+            let container = ItemUtil.#getContainer(player);
+            let slotObj = null;
+            if(container !== undefined) {
+                try { slotObj = container.getSlot(slotIdx) ?? null; }
+                catch { slotObj = ItemUtil.#getContainer(player, true)?.getSlot(slotIdx) ?? null; }
+            }
+            entry.hasSlotObj = true;
+            entry.slotObj = slotObj;
+            return slotObj;
+        }
         let container = ItemUtil.#getContainer(player);
         if(container !== undefined && !container.isValid) { container = ItemUtil.#getContainer(player, true); }
         if(container === undefined) { return null; }
         return container.getSlot(player.selectedSlotIndex)??null;
+    }
+
+    /**
+     * Cached offhand ItemStack during Main.js tick loop.
+     * @param {Player} player
+     * @returns {ItemStack|undefined}
+     */
+    static getOffhandItemStack(player) {
+        if(ItemUtil.#inTick) {
+            const entry = ItemUtil.#getEntry(player.id);
+            if(entry.hasOffhandItem) { return entry.offhandItem; }
+            const offhandSlot = ItemUtil.getPlayerOffhandContainerSlot(player);
+            const item = offhandSlot?.getItem();
+            entry.hasOffhandItem = true;
+            entry.offhandItem = item;
+            if(item === undefined) {
+                entry.hasOffhandTypeId = true;
+                entry.offhandTypeId = undefined;
+            }
+            return item;
+        }
+        return ItemUtil.getPlayerOffhandContainerSlot(player)?.getItem();
+    }
+
+    /**
+     * Cached offhand ItemStack typeId during Main.js tick loop.
+     * @param {Player} player
+     * @returns {string|undefined}
+     */
+    static getOffhandItemTypeId(player) {
+        if(ItemUtil.#inTick) {
+            const entry = ItemUtil.#getEntry(player.id);
+            if(entry.hasOffhandTypeId) { return entry.offhandTypeId; }
+            const item = ItemUtil.getOffhandItemStack(player);
+            const typeId = item?.typeId;
+            entry.hasOffhandTypeId = true;
+            entry.offhandTypeId = typeId;
+            return typeId;
+        }
+        return ItemUtil.getOffhandItemStack(player)?.typeId;
     }
 
     /**
@@ -310,7 +445,7 @@ class ItemUtil {
      */
     static tryDealDurabilityDamageToOffhandMagazine(player, damage) {
         if(!FirearmUtil.isOffhandMagazineTypeValid(player)) { return; }
-        const magazineItemStack = this.getPlayerOffhandContainerSlot(player)?.getItem();
+        const magazineItemStack = ItemUtil.getOffhandItemStack(player);
         if(magazineItemStack === undefined) { return; }
         const durabilityComponent = magazineItemStack.getComponent(ItemComponentTypes.Durability);
         if(!(durabilityComponent instanceof ItemDurabilityComponent)) { return; }
@@ -324,9 +459,9 @@ class ItemUtil {
         if(magazineContainerSlot === null) { return; }
         if(durabilityComponent.damage === durabilityComponent.maxDurability) {
             try {
-                //console.log(`set magazine to ${itemStack.typeId}_empty`);
                 const emptyMagazineItemStack = new ItemStack(magazineItemStack.typeId+"_empty", 1);
                 magazineContainerSlot.setItem(emptyMagazineItemStack);
+                ItemUtil.invalidateOffhandItem(player);
                 const magazineTypeId = TypeUtil.getValueFromList(MagazineTypeIds, magazineItemStack.typeId);
                 const firearmContainerSlot = ItemUtil.getSelectedContainerSlot(player);
                 const firearmItemStack = firearmContainerSlot?.getItem();
@@ -340,12 +475,12 @@ class ItemUtil {
             output = 0;
         }
         else {
-            if(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_has_ammo) === undefined ||
-               player.getDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_has_ammo) === false) {
+            if(!player.getDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_has_ammo)) {
                 FirearmUtil.setMagazineAnimationState(player, true, true);
             }
             FirearmNameUtil.renewMagazineName(magazineItemStack, (durabilityComponent.maxDurability-durabilityComponent.damage));
             magazineContainerSlot.setItem(magazineItemStack);
+            ItemUtil.invalidateOffhandItem(player);
         }
         return output;
     }
@@ -362,10 +497,11 @@ class ItemUtil {
         if(!FirearmUtil.isOffhandMagazineTypeValid(player)) { return; }
         const magazineContainerSlot = this.getPlayerOffhandContainerSlot(player);
         if(magazineContainerSlot === null) { return; }
-        const magazineItemStack = magazineContainerSlot.getItem();
+        const magazineItemStack = ItemUtil.getOffhandItemStack(player);
         if(magazineItemStack === undefined) { return; }
         if(magazineItemStack.amount === 1) {
             magazineContainerSlot.setItem();
+            ItemUtil.invalidateOffhandItem(player);
             const magazineTypeId = TypeUtil.getValueFromList(MagazineTypeIds, magazineItemStack.typeId);
             const firearmContainerSlot = ItemUtil.getSelectedContainerSlot(player);
             const firearmItemStack = firearmContainerSlot?.getItem();
@@ -377,6 +513,7 @@ class ItemUtil {
         else {
             magazineItemStack.amount -= 1;
             magazineContainerSlot.setItem(magazineItemStack);
+            ItemUtil.invalidateOffhandItem(player);
             return magazineItemStack.amount;
         }
     }
@@ -387,11 +524,27 @@ class ItemUtil {
      * @returns {ContainerSlot?}
      */
     static getPlayerOffhandContainerSlot(player) {
+        if(ItemUtil.#inTick) {
+            const entry = ItemUtil.#getEntry(player.id);
+            if(entry.hasOffhandSlot) { return entry.offhandSlot; }
+            const cached = ItemUtil.#offhandSlots.get(player.id);
+            if(cached !== undefined && cached.isValid) {
+                entry.hasOffhandSlot = true;
+                entry.offhandSlot = cached;
+                return cached;
+            }
+            ItemUtil.#offhandSlots.delete(player.id);
+            const equippable = player.getComponent(EntityComponentTypes.Equippable);
+            const offhand = equippable instanceof EntityEquippableComponent ? (equippable.getEquipmentSlot(EquipmentSlot.Offhand) ?? null) : null;
+            if(offhand) { ItemUtil.#offhandSlots.set(player.id, offhand); }
+            entry.hasOffhandSlot = true;
+            entry.offhandSlot = offhand;
+            return offhand;
+        }
         const cached = ItemUtil.#offhandSlots.get(player.id);
         if(cached !== undefined && cached.isValid) { return cached; }
         ItemUtil.#offhandSlots.delete(player.id);
         const equippable = player.getComponent(EntityComponentTypes.Equippable);
-        if(equippable === undefined) { return null; }
         if(!(equippable instanceof EntityEquippableComponent)) { return null; }
         const offhand = equippable.getEquipmentSlot(EquipmentSlot.Offhand);
         if(offhand) { ItemUtil.#offhandSlots.set(player.id, offhand); }
@@ -405,9 +558,8 @@ class ItemUtil {
      */
     static moveOldOffhandItemOff(player, keepAmount = 0) {
         const offhandSlot = ItemUtil.getPlayerOffhandContainerSlot(player);
-        const oldItem = offhandSlot?.getItem();
+        const oldItem = ItemUtil.getOffhandItemStack(player);
         if(oldItem === undefined) { return; }
-            console.log(`keepAmount: ${keepAmount}`);
 
         if(keepAmount == 0) {
             ItemUtil.addItemStackIntoInventory(player, oldItem);
@@ -417,6 +569,7 @@ class ItemUtil {
             ItemUtil.addItemStackIntoInventory(player, oldItem);
             oldItem.amount = keepAmount;
             offhandSlot?.setItem(oldItem);
+            ItemUtil.invalidateOffhandItem(player);
         }
     }
 
@@ -428,68 +581,40 @@ class ItemUtil {
     static addItemStackIntoInventory(player, itemStack) {
         if(itemStack === undefined) { return; }
         ItemUtil.invalidateHeldItem(player);
-        const inv = player.getComponent(EntityComponentTypes.Inventory);
-        if(!(inv instanceof EntityInventoryComponent)) { return; }
-        const container = inv.container;
+        const container = ItemUtil.#getContainer(player);
         if(container === undefined) { return; }
         let fillSlot = -1;
-        
-        //find stackable in inv before hotbar
-        for(let i=9; i<container.size; i++) {
-            const slotItemStack = container.getSlot(i).getItem();
-            if(slotItemStack === undefined) { 
+        const size = container.size;
+        //find stackable in inv (9..size-1) before hotbar (0..8)
+        for(let n=0; n<size; n++) {
+            const i = n + 9 < size ? n + 9 : n + 9 - size;
+            const slotItemStack = container.getItem(i);
+            if(slotItemStack === undefined) {
                 if(fillSlot === -1) { fillSlot = i; }
-                continue; 
+                continue;
             }
             if(slotItemStack.isStackableWith(itemStack)) {
                 if(slotItemStack.amount + itemStack.amount <= slotItemStack.maxAmount) {
                     slotItemStack.amount += itemStack.amount;
-                    container.getSlot(i).setItem(slotItemStack);
+                    container.setItem(i, slotItemStack);
                     return;
                 }
-                else {
-                    const addAmount = slotItemStack.maxAmount - slotItemStack.amount;
-                    slotItemStack.amount += addAmount;
-                    itemStack.amount -= addAmount;
-                    container.getSlot(i).setItem(slotItemStack);
-                }
-            }
-        }
-        
-        //find stackable in hotbar
-        for(let i=0; i<9; i++) {
-            const slotItemStack = container.getSlot(i).getItem();
-            if(slotItemStack === undefined) { 
-                if(fillSlot === -1) { fillSlot = i; }
-                continue; 
-            }
-            if(slotItemStack.isStackableWith(itemStack)) {
-                if(slotItemStack.amount + itemStack.amount <= slotItemStack.maxAmount) {
-                    slotItemStack.amount += itemStack.amount;
-                    container.getSlot(i).setItem(slotItemStack);
-                    return;
-                }
-                else {
-                    const addAmount = slotItemStack.maxAmount - slotItemStack.amount;
-                    slotItemStack.amount += addAmount;
-                    itemStack.amount -= addAmount;
-                    container.getSlot(i).setItem(slotItemStack);
-                }
+                const addAmount = slotItemStack.maxAmount - slotItemStack.amount;
+                slotItemStack.amount += addAmount;
+                itemStack.amount -= addAmount;
+                container.setItem(i, slotItemStack);
             }
         }
 
-        //if items left, set to fillSlot
         if(fillSlot !== -1) {
-            container.getSlot(fillSlot).setItem(itemStack);
+            container.setItem(fillSlot, itemStack);
         }
-        //if no fillSlot (no space), just use add
         else {
-            const offset = 2.5;
-            const spawnLocation = new Vector3(player.getHeadLocation().x+player.getViewDirection().x*offset,
-                                            player.getHeadLocation().y+player.getViewDirection().y*offset,
-                                            player.getHeadLocation().z+player.getViewDirection().z*offset, );
+            const head = player.getHeadLocation();
+            const view = player.getViewDirection();
+            const spawnLocation = { x: head.x + view.x * 2.5, y: head.y + view.y * 2.5, z: head.z + view.z * 2.5 };
             const itemEntity = player.dimension.spawnItem(itemStack, spawnLocation);
-            itemEntity.applyImpulse(new Vector3(player.getViewDirection().x*0.3,player.getViewDirection().y*0.3,player.getViewDirection().z*0.3));
+            itemEntity.applyImpulse({ x: view.x * 0.3, y: view.y * 0.3, z: view.z * 0.3 });
         }
     }
 
@@ -549,51 +674,27 @@ class ItemUtil {
     static removeItemStackFromInventory(player, itemStack) {
         if(itemStack === undefined) { return false; }
         ItemUtil.invalidateHeldItem(player);
-        const inv = player.getComponent(EntityComponentTypes.Inventory);
-        if(!(inv instanceof EntityInventoryComponent)) { return false; }
-        const container = inv.container;
+        const container = ItemUtil.#getContainer(player);
         if(container === undefined) { return false; }
         let amountLeft = itemStack.amount; //the item itself stays as it is, the caller still uses it
-        
-        //find stackable in inv before hotbar
-        for(let i=9; i<container.size; i++) {
-            const slotItemStack = container.getSlot(i).getItem();
+        const size = container.size;
+        //find stackable in inv (9..size-1) before hotbar (0..8)
+        for(let n=0; n<size; n++) {
+            const i = n + 9 < size ? n + 9 : n + 9 - size;
+            const slotItemStack = container.getItem(i);
             if(slotItemStack === undefined) { continue; }
             if(ItemUtil.isSameItem(slotItemStack, itemStack)) {
                 if(slotItemStack.amount > amountLeft) {
                     slotItemStack.amount -= amountLeft;
-                    container.getSlot(i).setItem(slotItemStack);
+                    container.setItem(i, slotItemStack);
                     return true;
                 }
-                else if(slotItemStack.amount === amountLeft) {
-                    container.getSlot(i).setItem();
+                if(slotItemStack.amount === amountLeft) {
+                    container.setItem(i);
                     return true;
                 }
-                else {
-                    const removeAmount = slotItemStack.amount;
-                    container.getSlot(i).setItem();
-                    amountLeft -= removeAmount;
-                }
-            }
-        }
-        for(let i=0; i<9; i++) {
-            const slotItemStack = container.getSlot(i).getItem();
-            if(slotItemStack === undefined) { continue; }
-            if(ItemUtil.isSameItem(slotItemStack, itemStack)) {
-                if(slotItemStack.amount > amountLeft) {
-                    slotItemStack.amount -= amountLeft;
-                    container.getSlot(i).setItem(slotItemStack);
-                    return true;
-                }
-                else if(slotItemStack.amount === amountLeft) {
-                    container.getSlot(i).setItem();
-                    return true;
-                }
-                else {
-                    const removeAmount = slotItemStack.amount;
-                    container.getSlot(i).setItem();
-                    amountLeft -= removeAmount;
-                }
+                amountLeft -= slotItemStack.amount;
+                container.setItem(i);
             }
         }
         return false;
@@ -697,19 +798,21 @@ class FirearmStateUtil {
         let heldId;
         for(const [firearmId, state] of FirearmStateUtil.#unsaved) {
             if(state.playerId !== player.id) { continue; }
-            const heldSlot = ItemUtil.getSelectedContainerSlot(player);
-            heldId ??= Number(heldSlot?.getItem()?.getDynamicProperty(Global.FirearmDynamicProperties.id));
+            heldId ??= ItemUtil.getSelectedFirearmId(player);
             let slot;
             if(heldId === firearmId) {
                 if(!FirearmStateUtil.#canWriteHeldItem(player)) { continue; }
-                slot = heldSlot;
+                slot = ItemUtil.getSelectedContainerSlot(player);
             }
             else if(system.currentTick % 10 === 0) { slot = ItemUtil.findFirearmSlot(player, firearmId); }
             //not in the inventory (dropped, or in a chest): stays remembered until a player holds it again
             if(!slot) { continue; }
             FirearmStateUtil.#unsaved.delete(firearmId);
             FirearmStateUtil.#write(slot, state);
-            if(heldId === firearmId) { Global.playerCurrentFirearmItemStack.set(player.id, slot.getItem()); }
+            if(heldId === firearmId) {
+                ItemUtil.invalidateHeldItem(player);
+                Global.playerCurrentFirearmItemStack.set(player.id, slot.getItem());
+            }
         }
     }
 
@@ -749,6 +852,12 @@ world.afterEvents.playerLeave.subscribe(eventData => FirearmStateUtil.forgetPlay
 
 
 class FirearmUtil {
+    /** @type {Map<number, number>} mirrors world dynamic property `firearmId:<id>` to avoid native reads every tick */
+    static #worldAmmo = new Map();
+
+    static clearWorldAmmoCache() {
+        FirearmUtil.#worldAmmo.clear();
+    }
 
     /**
      * @param {Player} player 
@@ -757,18 +866,14 @@ class FirearmUtil {
      * @returns {number|undefined} - Returns the new ammo count of the firearm
      */
     static tryConsumeFirearmAmmo(player, firearm, ammoCount) {
-        const firearmItemStack = ItemUtil.getSelectedItemStack(player);
-        if(firearmItemStack === undefined) { return; }
-        
-        const firearmId = FirearmIdUtil.getFirearmId(firearmItemStack);
+        const firearmId = ItemUtil.getSelectedFirearmId(player);
+        if(Number.isNaN(firearmId)) { return; }
+
         this.#consumeAmmoUsingId(firearmId, ammoCount);
         if(firearm.magazineAttribute.defaultMagazine.magazineType === MagazineTypes.DurabilityBased) {
             return ItemUtil.tryDealDurabilityDamageToOffhandMagazine(player, ammoCount);
         }
-        else {
-            return ItemUtil.tryRemoveStackAmountForOffhandMagazine(player, firearm, ammoCount);
-        }
-        
+        return ItemUtil.tryRemoveStackAmountForOffhandMagazine(player, firearm, ammoCount);
     }
     /**
      * 
@@ -776,13 +881,12 @@ class FirearmUtil {
      * @param {number} ammoCount 
      */
     static #consumeAmmoUsingId(id, ammoCount) {
-        const firearmIdString = FirearmIdUtil.firearmIdToString(id);
-        const oldAmmoCount = Number(world.getDynamicProperty(firearmIdString));
-        if(Number.isNaN(oldAmmoCount)) {
+        const oldAmmoCount = FirearmUtil.getWorldAmmoUsingId(id);
+        if(oldAmmoCount === undefined) {
             console.error(`Firearm with id ${id} has an undefined amount of ammo in #consumeAmmoUsingId()`);
             return;
-        } 
-        world.setDynamicProperty(firearmIdString, (oldAmmoCount-ammoCount));
+        }
+        FirearmUtil.setWorldAmmoUsingId(id, oldAmmoCount - ammoCount);
     }
 
     /**
@@ -790,17 +894,20 @@ class FirearmUtil {
      * @param {Player} player 
      */
     static tryCopyFirearmAmmoToWorld(player) {
+        const firearmId = ItemUtil.getSelectedFirearmId(player);
+        if(Number.isNaN(firearmId) || FirearmUtil.#worldAmmo.has(firearmId)) { return; }
+        const firearmIdString = FirearmIdUtil.firearmIdToString(firearmId);
+        const existing = world.getDynamicProperty(firearmIdString);
+        if(existing !== undefined) {
+            const existingNum = Number(existing);
+            if(!Number.isNaN(existingNum)) { FirearmUtil.#worldAmmo.set(firearmId, existingNum); }
+            return;
+        }
         const firearmItemStack = ItemUtil.getSelectedItemStack(player);
         if(firearmItemStack === undefined) { return; }
-        const firearmId = FirearmIdUtil.getFirearmId(firearmItemStack);
-        if(Number.isNaN(firearmId)) { return; }
-        const firearmIdString = FirearmIdUtil.firearmIdToString(firearmId);
-        if(world.getDynamicProperty(firearmIdString) === undefined) {
-            const firearmAmmoCount = FirearmUtil.getItemAmmoUsingItemStack(firearmItemStack);
-            if(firearmAmmoCount === undefined) { return; }
-            world.setDynamicProperty(firearmIdString,  firearmAmmoCount);
-            //FirearmIdUtil.printFirearmIds();
-        }
+        const firearmAmmoCount = FirearmUtil.getItemAmmoUsingItemStack(firearmItemStack);
+        if(firearmAmmoCount === undefined) { return; }
+        FirearmUtil.setWorldAmmoUsingId(firearmId, firearmAmmoCount);
     }
 
     /**
@@ -811,12 +918,10 @@ class FirearmUtil {
         const firearmItemStack = containerSlot.getItem();
         if(firearmItemStack === undefined) { return; }
         const firearmId = FirearmIdUtil.getFirearmId(firearmItemStack);
-        const firearmIdString = FirearmIdUtil.firearmIdToString(firearmId);
-
-        const ammoCount = Number(world.getDynamicProperty(firearmIdString));
-        if(Number.isNaN(ammoCount)) { return; }
+        if(Number.isNaN(firearmId)) { return; }
+        const ammoCount = FirearmUtil.getWorldAmmoUsingId(firearmId);
+        if(ammoCount === undefined) { return; }
         containerSlot.setDynamicProperty(Global.FirearmDynamicProperties.ammoCount, ammoCount);
-        //this.printFirearmDynamicProperties(containerSlot.getItem());
     }
     /**
      * 
@@ -824,6 +929,7 @@ class FirearmUtil {
      * @param {number} ammoCount 
      */
     static setWorldAmmoUsingId(id, ammoCount) {
+        FirearmUtil.#worldAmmo.set(id, ammoCount);
         world.setDynamicProperty(FirearmIdUtil.firearmIdToString(id), ammoCount);
     }
     /**
@@ -845,23 +951,32 @@ class FirearmUtil {
      * @returns {Number|undefined}
      */
     static getWorldAmmoUsingId(id) {
-        /*
-        for(let i=Global.worldFirearmIds.length-1; i>=0; i--) {
-            for(const entry of Global.worldFirearmIds[i]) {
-                if(entry[0] === id) {
-                    return entry[1];
-                }
-            }
-        }
-        return null;
-        */
+        if(Number.isNaN(id)) { return; }
+        const cached = FirearmUtil.#worldAmmo.get(id);
+        if(cached !== undefined) { return cached; }
         const firearmIdString = FirearmIdUtil.firearmIdToString(id);
         const ammoCount = Number(world.getDynamicProperty(firearmIdString));
         if(Number.isNaN(ammoCount)) {
             console.error(`Firearm with id ${id} has an undefined amount of ammo`);
             return;
-        } 
+        }
+        FirearmUtil.#worldAmmo.set(id, ammoCount);
         return ammoCount;
+    }
+
+    /**
+     * Fast check used by FirearmInitialization without logging errors on uninitialized guns.
+     * @param {number|undefined} id
+     * @returns {boolean}
+     */
+    static hasWorldAmmoId(id) {
+        if(id === undefined || Number.isNaN(id)) { return false; }
+        if(FirearmUtil.#worldAmmo.has(id)) { return true; }
+        const val = world.getDynamicProperty(FirearmIdUtil.firearmIdToString(id));
+        if(val === undefined) { return false; }
+        const num = Number(val);
+        if(!Number.isNaN(num)) { FirearmUtil.#worldAmmo.set(id, num); }
+        return true;
     }
 
     /**
@@ -870,14 +985,14 @@ class FirearmUtil {
      * @returns {number|undefined}
      */
     static getAmmoCountFromOffhand(player) {
-        const offhandItemStack = ItemUtil.getPlayerOffhandContainerSlot(player)?.getItem();
+        const offhandItemStack = ItemUtil.getOffhandItemStack(player);
         if(offhandItemStack === undefined) { return; }
-        const magazineObject = this.getMagazineObjectFromItemStack(offhandItemStack);
+        const magazineObject = this.getMagazineObjectFromTypeId(ItemUtil.getOffhandItemTypeId(player));
         if(magazineObject === undefined) { return; }
         if(magazineObject.magazineType === MagazineTypes.DurabilityBased) {
             return ItemUtil.tryGetDurability(offhandItemStack);
         }
-        else if(magazineObject.magazineType === MagazineTypes.StackBased) {
+        if(magazineObject.magazineType === MagazineTypes.StackBased) {
             return offhandItemStack.amount;
         }
         return;
@@ -889,15 +1004,12 @@ class FirearmUtil {
      * @returns {boolean}
      */
     static isOffhandMagazineCorrect(player) {
-        const firearmItemStack = ItemUtil.getSelectedItemStack(player);
-        const offhandItemStack = ItemUtil.getPlayerOffhandContainerSlot(player)?.getItem();
-        if(firearmItemStack === undefined || offhandItemStack === undefined) { return false; }
-        const firearmObject = this.getFirearmObjectFromItemStack(firearmItemStack);
-        const magazineObject = this.getMagazineObjectFromItemStackBoth(offhandItemStack);
-        if(firearmObject === undefined || magazineObject === undefined) { return false; }
-
-        if(firearmObject.magazineAttribute.magazineClass === magazineObject.magazineClass) { return true; }
-        return false;
+        const firearmTypeId = ItemUtil.getSelectedItemTypeId(player);
+        const offhandTypeId = ItemUtil.getOffhandItemTypeId(player);
+        if(firearmTypeId === undefined || offhandTypeId === undefined) { return false; }
+        const firearmObject = Global.firearms.get(/** @type {any} */(firearmTypeId));
+        const magazineObject = this.getMagazineObjectFromTypeIdBoth(offhandTypeId);
+        return firearmObject !== undefined && magazineObject !== undefined && firearmObject.magazineAttribute.magazineClass === magazineObject.magazineClass;
     }
     
     /**
@@ -906,17 +1018,12 @@ class FirearmUtil {
      * @returns {boolean}
      */
     static isOffhandMagazineEmptyButCorrect(player) {
-        const firearmItemStack = ItemUtil.getSelectedItemStack(player);
-        const offhandItemStack = ItemUtil.getPlayerOffhandContainerSlot(player)?.getItem();
-        if(firearmItemStack === undefined) { return false; }
-        if(offhandItemStack === undefined) { return false; }
-        if(!offhandItemStack.typeId.includes("_empty")) { return false; }
-        const firearmObject = this.getFirearmObjectFromItemStack(firearmItemStack);
-        const magazineObject = this.getMagazineObjectFromItemStackEmpty(offhandItemStack);
-        if(firearmObject === undefined) { return false; }
-        if(magazineObject === undefined) { return false; }
-        if(firearmObject.magazineAttribute.magazineClass === magazineObject.magazineClass) { return true; }
-        return false;
+        const firearmTypeId = ItemUtil.getSelectedItemTypeId(player);
+        const offhandTypeId = ItemUtil.getOffhandItemTypeId(player);
+        if(firearmTypeId === undefined || offhandTypeId === undefined || !offhandTypeId.endsWith("_empty")) { return false; }
+        const firearmObject = Global.firearms.get(/** @type {any} */(firearmTypeId));
+        const magazineObject = Global.magazines.get(/** @type {any} */(offhandTypeId.slice(0, -6)));
+        return firearmObject !== undefined && magazineObject !== undefined && firearmObject.magazineAttribute.magazineClass === magazineObject.magazineClass;
     }
 
     /**
@@ -927,13 +1034,9 @@ class FirearmUtil {
      */
     static isUsableMagazine(firearmObject, magazineItemStack) {
         const magazineObject = FirearmUtil.getMagazineObjectFromItemStackBoth(magazineItemStack);
-        if(magazineObject === undefined) { return false; }
-        if(firearmObject.magazineAttribute.magazineClass !== magazineObject.magazineClass) { return false; }
-        //check for magazine ammo type
+        if(magazineObject === undefined || firearmObject.magazineAttribute.magazineClass !== magazineObject.magazineClass) { return false; }
         const magazineAmmoClass = FirearmUtil.getMagazineAmmoClassFromDynamicProperty(magazineItemStack);
-        if(magazineAmmoClass === undefined) { return false; }
-        if(!firearmObject.magazineAttribute.usableAmmoClasses.includes(magazineAmmoClass)) { return false; }
-        return true;
+        return magazineAmmoClass !== undefined && firearmObject.magazineAttribute.usableAmmoClasses.includes(magazineAmmoClass);
     }
 
     /**
@@ -942,12 +1045,8 @@ class FirearmUtil {
      * @returns {boolean}
      */
     static isOffhandMagazineTypeValid(player) {
-        const offhandItemStack = ItemUtil.getPlayerOffhandContainerSlot(player)?.getItem();
-        if(offhandItemStack === undefined) { return false; }
-        const magazineTypeId = TypeUtil.getValueFromList(MagazineTypeIds, offhandItemStack.typeId);
-        if(magazineTypeId === undefined) { return false; }
-        if(Global.magazines.has(magazineTypeId)) { return true; }
-        return false;
+        const offhandTypeId = ItemUtil.getOffhandItemTypeId(player);
+        return offhandTypeId !== undefined && Global.magazines.has(/** @type {any} */(offhandTypeId));
     }
 
     /**
@@ -956,13 +1055,7 @@ class FirearmUtil {
      */
     static getMagazineAmmoClassFromDynamicProperty(magazineItemStack) {
         const ammoClassString = String(magazineItemStack.getDynamicProperty(Global.MagazineDynamicProperties.ammoClass));
-        const ammoClass = TypeUtil.getValueFromList(AmmoClasses, ammoClassString);
-        //for now, just make all undefined "Normal"
-        //Later, must make sure all magazines initialize to dynaProp of "Normal"
-        //NOTE: Doesn't work with shotgun shells yet cuz they would become "Normal"
-        //if(magazineClass === undefined) { return; }
-        if(ammoClass === undefined) { return AmmoClasses.Normal; }
-        return ammoClass;
+        return TypeUtil.getValueFromList(AmmoClasses, ammoClassString) ?? AmmoClasses.Normal;
     }
 
 
@@ -972,11 +1065,7 @@ class FirearmUtil {
      */
     static isHoldingFirearm(player) {
         const typeId = ItemUtil.getSelectedItemTypeId(player);
-        if(typeId === undefined) { return false; }
-        const firearmTypeId = TypeUtil.getValueFromList(FirearmTypeIds, typeId);
-        if(firearmTypeId === undefined) { return false; }
-        if(Global.firearms.has(firearmTypeId)) { return true; }
-        return false;
+        return typeId !== undefined && Global.firearms.has(/** @type {any} */(typeId));
     }
 
     /**
@@ -984,12 +1073,8 @@ class FirearmUtil {
      * @returns {boolean}
      */
     static isHoldingFirearmWithAbility(player) {
-        if(!this.isHoldingFirearm(player)) { return false; }
-        const itemStack = ItemUtil.getSelectedItemStack(player);
-        const firearmObject = this.getFirearmObjectFromItemStack(itemStack);
-        if(firearmObject === undefined) { return false; }
-        if(firearmObject instanceof GunWithAbility) { return true; }
-        return false;
+        const typeId = ItemUtil.getSelectedItemTypeId(player);
+        return typeId !== undefined && Global.firearms.get(/** @type {any} */(typeId)) instanceof GunWithAbility;
     }
 
     
@@ -1009,18 +1094,14 @@ class FirearmUtil {
      * @returns {boolean}
      */
     static isSwitchingFirearm(player) {
-        if(!this.isHoldingFirearm(player)) { return false; }
         const oldFirearmId = Global.playerCurrentFirearmId.get(player.id);
-        if(oldFirearmId === undefined) { return false; }
-        const itemStack = ItemUtil.getSelectedItemStack(player);
-        if(itemStack === undefined) { return false; }
-        const newFirearmId = Number(itemStack.getDynamicProperty(Global.FirearmDynamicProperties.id));
+        if(oldFirearmId === undefined || !this.isHoldingFirearm(player)) { return false; }
+        const newFirearmId = ItemUtil.getSelectedFirearmId(player);
         /**
          * if newFirearmId is NaN and not equal to oldFirearmId, then it is still a switch
          * because it means the new firearm has just been initialized
          */
-        if(oldFirearmId !== newFirearmId) { return true; }
-        return false;
+        return oldFirearmId !== newFirearmId;
     }
 
     /**
@@ -1034,12 +1115,9 @@ class FirearmUtil {
      */
     static setMagazineAnimationState(player, hasMagazine, hasAmmo, shouldCock = !hasAmmo) {
         const properties = Global.PlayerDynamicProperties.animation;
-        player.setDynamicProperty(properties.has_offhand_magazine, hasMagazine);
-        player.setDynamicProperty(properties.firearm_has_ammo, hasAmmo);
-        player.setDynamicProperty(properties.should_cock_on_reload, shouldCock);
-        AnimationLink.renewClientAnimationVariable(player, properties.has_offhand_magazine);
-        AnimationLink.renewClientAnimationVariable(player, properties.firearm_has_ammo);
-        AnimationLink.renewClientAnimationVariable(player, properties.should_cock_on_reload);
+        AnimationLink.setAndRenew(player, properties.has_offhand_magazine, hasMagazine);
+        AnimationLink.setAndRenew(player, properties.firearm_has_ammo, hasAmmo);
+        AnimationLink.setAndRenew(player, properties.should_cock_on_reload, shouldCock);
     }
 
     /**
@@ -1077,8 +1155,7 @@ class FirearmUtil {
         if(firearmItemStack !== undefined) {
             Global.playerCurrentFirearmItemStack.set(player.id, firearmItemStack);
         }
-        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, false);
-        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
+        AnimationLink.setAndRenew(player, Global.PlayerDynamicProperties.animation.is_shooting, false);
         FirearmUtil.setMagazineAnimationState(player, true, false);
     }
     /**
@@ -1089,7 +1166,6 @@ class FirearmUtil {
      * @param {boolean} isSwappingOrReloading
      */
     static setFirearmMagazineToNone(player, firearmContainerSlot, firearmId, isSwappingOrReloading) {
-
         FirearmUtil.setWorldAmmoUsingId(firearmId, 0);
         FirearmStateUtil.setMagazine(player, firearmContainerSlot, MagazineTypeIds.None, false);
         const firearmItemStack = firearmContainerSlot.getItem();
@@ -1097,23 +1173,35 @@ class FirearmUtil {
             Global.playerCurrentFirearmItemStack.set(player.id, firearmItemStack);
         }
         if(!isSwappingOrReloading) {
-            player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, false);
-            AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
+            AnimationLink.setAndRenew(player, Global.PlayerDynamicProperties.animation.is_shooting, false);
             FirearmUtil.setMagazineAnimationState(player, false, false);
         }
-
-        //this.printFirearmDynamicProperties(firearmContainerSlot.getItem());
     }
 
-    
+    /**
+     * @param {string|undefined} typeId
+     * @returns {Magazine|undefined}
+     */
+    static getMagazineObjectFromTypeId(typeId) {
+        return typeId === undefined ? undefined : Global.magazines.get(/** @type {any} */(typeId));
+    }
+
+    /**
+     * @param {string|undefined} typeId
+     * @returns {Magazine|undefined}
+     */
+    static getMagazineObjectFromTypeIdBoth(typeId) {
+        if(typeId === undefined) { return; }
+        return Global.magazines.get(/** @type {any} */(typeId)) ?? (typeId.endsWith("_empty") ? Global.magazines.get(/** @type {any} */(typeId.slice(0, -6))) : undefined);
+    }
+
     /**
      * 
      * @param {ItemStack|undefined} itemStack 
      * @returns {Magazine|undefined}
      */
     static getMagazineObjectFromItemStack(itemStack) {
-        if(itemStack === undefined) { return; }
-        return TypeUtil.getValueFromMap(Global.magazines, MagazineTypeIds, itemStack.typeId);
+        return itemStack === undefined ? undefined : Global.magazines.get(/** @type {any} */(itemStack.typeId));
     }
 
     
@@ -1124,10 +1212,9 @@ class FirearmUtil {
      */
     static getMagazineObjectFromItemStackEmpty(itemStack) {
         if(itemStack === undefined) { return; }
-        const normalName = itemStack.typeId.split("_empty")[0];
-        //console.log(`getMagazineObjectFromItemStackEmpty: ${normalName}`);
-        //TypeUtil.logStack();
-        return TypeUtil.getValueFromMap(Global.magazines, MagazineTypeIds, normalName);
+        const typeId = itemStack.typeId;
+        const normalName = typeId.endsWith("_empty") ? typeId.slice(0, -6) : typeId;
+        return Global.magazines.get(/** @type {any} */(normalName));
     }
 
     /**
@@ -1135,10 +1222,7 @@ class FirearmUtil {
      * @returns {boolean}
      */
     static isMagazineItemStackEmpty(itemStack) {
-        if(itemStack.typeId.includes("_empty")) {
-            return true;
-        }
-        return false;
+        return itemStack.typeId.endsWith("_empty");
     }
 
     /**
@@ -1147,9 +1231,16 @@ class FirearmUtil {
      * @returns {Magazine|undefined}
      */
     static getMagazineObjectFromItemStackBoth(itemStack) {
-        let magazineObject = FirearmUtil.getMagazineObjectFromItemStack(itemStack);
-        if(magazineObject) { return magazineObject; }
-        return FirearmUtil.getMagazineObjectFromItemStackEmpty(itemStack);
+        return itemStack === undefined ? undefined : FirearmUtil.getMagazineObjectFromTypeIdBoth(itemStack.typeId);
+    }
+
+    /**
+     * @param {Player} player
+     * @returns {Firearm|undefined}
+     */
+    static getSelectedFirearm(player) {
+        const typeId = ItemUtil.getSelectedItemTypeId(player);
+        return typeId === undefined ? undefined : Global.firearms.get(/** @type {any} */(typeId));
     }
 
     /**
@@ -1158,8 +1249,7 @@ class FirearmUtil {
      * @returns {Firearm|undefined}
      */
     static getFirearmObjectFromItemStack(itemStack) {
-        if(itemStack === undefined) { return; }
-        return TypeUtil.getValueFromMap(Global.firearms, FirearmTypeIds, itemStack.typeId);
+        return itemStack === undefined ? undefined : Global.firearms.get(/** @type {any} */(itemStack.typeId));
     }
 
 
@@ -1171,15 +1261,8 @@ class FirearmUtil {
      * @returns {boolean}
      */
     static isFillableAmmoType(itemStack, magazineObject) {
-        let ammoTypeIdEnforced = TypeUtil.getValueFromList(AmmoTypes, itemStack.typeId);
-        if(ammoTypeIdEnforced === undefined) { return false; }
-
-        const ammoObject = AmmoMap.get(ammoTypeIdEnforced);
-        if(ammoObject === undefined) { console.error(`unrecognized ammo type in isFillableAmmoType(): ${ammoTypeIdEnforced}`); return false; }
-        if(magazineObject.fillableByAmmoClasses.includes(ammoObject.type)) {
-            return true;
-        }
-        return false;
+        const ammoObject = AmmoMap.get(/** @type {any} */(itemStack.typeId));
+        return ammoObject !== undefined && magazineObject.fillableByAmmoClasses.includes(ammoObject.type);
     }
 
     /**
@@ -1187,42 +1270,20 @@ class FirearmUtil {
      * @param {Firearm} firearm 
      */
     static tryIncreaseRecoil(player, firearm) {
-        const addRecoil = firearm.recoilAttribute.amountPerShot;
-        let oldRecoil = Number(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.recoil));
-        if(oldRecoil === undefined || Number.isNaN(oldRecoil)) {
-            oldRecoil = 0;
-        }
-        let newRecoil = oldRecoil + addRecoil;
-        if(newRecoil < 0) {
-            newRecoil = 0;
-        }
-        else if(newRecoil > 130) {
-            newRecoil = 130;
-        }
-        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.recoil, newRecoil);
-        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.recoil);
+        const oldRecoil = Number(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.recoil)) || 0;
+        const newRecoil = Math.max(0, Math.min(130, oldRecoil + firearm.recoilAttribute.amountPerShot));
+        AnimationLink.setAndRenew(player, Global.PlayerDynamicProperties.animation.recoil, newRecoil);
     }
 
     /**
      * @param {Player} player 
      */
     static tryDecreaseRecoil(player) {
-        let oldRecoil = Number(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.recoil));
+        const oldRecoil = Number(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.recoil)) || 0;
         if(oldRecoil === 0) { return; }
-        if(oldRecoil === undefined || Number.isNaN(oldRecoil)) {
-            oldRecoil = 0;
-        }
-        let decreaseAmount = 0.0002*Math.pow(oldRecoil, 2)+0.5;
-        let newRecoil = oldRecoil - decreaseAmount;
-        if(newRecoil < 0) {
-            newRecoil = 0;
-        }
-        else if(newRecoil > 130) {
-            newRecoil = 130;
-        }
-        //console.log(`decreaseAmount: ${decreaseAmount}, newRecoil: ${newRecoil}`);
-        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.recoil, newRecoil);
-        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.recoil);
+        const decreaseAmount = 0.0002 * oldRecoil * oldRecoil + 0.5;
+        const newRecoil = Math.max(0, Math.min(130, oldRecoil - decreaseAmount));
+        AnimationLink.setAndRenew(player, Global.PlayerDynamicProperties.animation.recoil, newRecoil);
     }
 
     /**
@@ -1306,40 +1367,32 @@ class FirearmUtil {
             //console.log("resetted");
             return;
         }
-        if(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.uses_gun_up_run) !== firearmObject.usesGunUpRun) {
-            player.setDynamicProperty(Global.PlayerDynamicProperties.animation.uses_gun_up_run, firearmObject.usesGunUpRun);
-            AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.uses_gun_up_run);
-        }
+        const anim = Global.PlayerDynamicProperties.animation;
+        this.#setAnimPropIfChanged(player, anim.uses_gun_up_run, firearmObject.usesGunUpRun);
         let normalMultiplier = 1;
         let noSwapMultiplier = 1;
         let openCockMultiplier = 1;
         let cockMultiplier = 1;
-        firearmObject.animationAttributes.forEach(attributes => {
-            if(!(attributes instanceof ScaledAnimation)) { return; }
-            if(attributes.staticAnimation.type === AnimationTypes.ReloadSwap || attributes.staticAnimation.type === AnimationTypes.ReloadBoth) {
-                normalMultiplier = attributes.staticAnimation.duration/attributes.scaleDurationToValue;
-            }
-            else if(attributes.staticAnimation.type === AnimationTypes.ReloadNoSwap) {
-                noSwapMultiplier = attributes.staticAnimation.duration/attributes.scaleDurationToValue;
-            }
-            else if(attributes.staticAnimation.type === AnimationTypes.ReloadOpenCock) {
-                openCockMultiplier = attributes.staticAnimation.duration/attributes.scaleDurationToValue;
-            }
-            else if(attributes.staticAnimation.type === AnimationTypes.ReloadCock) {
-                cockMultiplier = attributes.staticAnimation.duration/attributes.scaleDurationToValue;
-            }
-        });
+        for(const attributes of firearmObject.animationAttributes) {
+            if(!(attributes instanceof ScaledAnimation)) { continue; }
+            const mult = attributes.staticAnimation.duration / attributes.scaleDurationToValue;
+            const type = attributes.staticAnimation.type;
+            if(type === AnimationTypes.ReloadSwap || type === AnimationTypes.ReloadBoth) { normalMultiplier = mult; }
+            else if(type === AnimationTypes.ReloadNoSwap) { noSwapMultiplier = mult; }
+            else if(type === AnimationTypes.ReloadOpenCock) { openCockMultiplier = mult; }
+            else if(type === AnimationTypes.ReloadCock) { cockMultiplier = mult; }
+        }
         if(firearmObject instanceof Gun) {
-            this.#trySetReloadNormalAnimationMultiplierValue(player, normalMultiplier);
-            this.#trySetReloadNoSwapAnimationMultiplierValue(player, noSwapMultiplier);
-            this.#trySetReloadOpenCockAnimationMultiplierValue(player, openCockMultiplier);
-            this.#trySetReloadCockAnimationMultiplierValue(player, cockMultiplier);
+            this.#setAnimPropIfChanged(player, anim.reload_normal_animation_multiplier, normalMultiplier);
+            this.#setAnimPropIfChanged(player, anim.reload_no_swap_animation_multiplier, noSwapMultiplier);
+            this.#setAnimPropIfChanged(player, anim.reload_open_cock_animation_multiplier, openCockMultiplier);
+            this.#setAnimPropIfChanged(player, anim.reload_cock_animation_multiplier, cockMultiplier);
         }
         else if(firearmObject instanceof Explosive) {
-            this.#trySetReloadNormalAnimationMultiplierValue(player, normalMultiplier);
-            this.#trySetReloadNoSwapAnimationMultiplierValue(player, 1.0);
-            this.#trySetReloadOpenCockAnimationMultiplierValue(player, 1.0);
-            this.#trySetReloadCockAnimationMultiplierValue(player, 1.0);
+            this.#setAnimPropIfChanged(player, anim.reload_normal_animation_multiplier, normalMultiplier);
+            this.#setAnimPropIfChanged(player, anim.reload_no_swap_animation_multiplier, 1.0);
+            this.#setAnimPropIfChanged(player, anim.reload_open_cock_animation_multiplier, 1.0);
+            this.#setAnimPropIfChanged(player, anim.reload_cock_animation_multiplier, 1.0);
         }
         else {
             console.error(`Could not find firearmObject of type ${typeof(firearmObject)} in renewReloadAnimationMultiplier()`);
@@ -1347,43 +1400,13 @@ class FirearmUtil {
     }
 
     /**
-     * @param {Player} player 
-     * @param {Number} value 
+     * @param {Player} player
+     * @param {string} prop
+     * @param {boolean|number|string} value
      */
-    static #trySetReloadNormalAnimationMultiplierValue(player, value) {
-        if(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.reload_normal_animation_multiplier) !== value) {
-            player.setDynamicProperty(Global.PlayerDynamicProperties.animation.reload_normal_animation_multiplier, value);
-            AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.reload_normal_animation_multiplier);
-        }
-    }
-    /**
-     * @param {Player} player 
-     * @param {Number} value 
-     */
-    static #trySetReloadNoSwapAnimationMultiplierValue(player, value) {
-        if(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.reload_no_swap_animation_multiplier) !== value) {
-            player.setDynamicProperty(Global.PlayerDynamicProperties.animation.reload_no_swap_animation_multiplier, value);
-            AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.reload_no_swap_animation_multiplier);
-        }
-    }
-    /**
-     * @param {Player} player 
-     * @param {Number} value 
-     */
-    static #trySetReloadOpenCockAnimationMultiplierValue(player, value) {
-        if(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.reload_open_cock_animation_multiplier) !== value) {
-            player.setDynamicProperty(Global.PlayerDynamicProperties.animation.reload_open_cock_animation_multiplier, value);
-            AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.reload_open_cock_animation_multiplier);
-        }
-    }
-    /**
-     * @param {Player} player 
-     * @param {Number} value 
-     */
-    static #trySetReloadCockAnimationMultiplierValue(player, value) {
-        if(player.getDynamicProperty(Global.PlayerDynamicProperties.animation.reload_cock_animation_multiplier) !== value) {
-            player.setDynamicProperty(Global.PlayerDynamicProperties.animation.reload_cock_animation_multiplier, value);
-            AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.reload_cock_animation_multiplier);
+    static #setAnimPropIfChanged(player, prop, value) {
+        if(player.getDynamicProperty(prop) !== value) {
+            AnimationLink.setAndRenew(player, prop, value);
         }
     }
 
@@ -1396,8 +1419,8 @@ class FirearmUtil {
      */
     static setPlayerFiringModeAndfiringRate(player, firearm, firearmContainerSlot) {
         if(firearm instanceof GunWithAbility && firearm.leftClickAbilityAttribute instanceof SwitchFiringModeAttribute) {
-            if(firearmContainerSlot.getDynamicProperty(Global.ItemAbilityDynamicProperties.currentFiringMode) === undefined ||
-            firearmContainerSlot.getDynamicProperty(Global.ItemAbilityDynamicProperties.currentFiringMode) === firearm.firingMode) {
+            const currentMode = firearmContainerSlot.getDynamicProperty(Global.ItemAbilityDynamicProperties.currentFiringMode);
+            if(currentMode === undefined || currentMode === firearm.firingMode) {
                 this.#setFiringModeAndfiringRateDynamicProperties(player, firearm.firingMode, firearm.firingRate);
             }
             else {
@@ -1407,8 +1430,6 @@ class FirearmUtil {
         else {
             this.#setFiringModeAndfiringRateDynamicProperties(player, firearm.firingMode, firearm.firingRate);
         }
-        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.firearm_firing_mode);
-        AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.firearm_fire_rate);
     }
 
     /**
@@ -1426,8 +1447,8 @@ class FirearmUtil {
             firingRate = 1200; 
             console.error("The fastest fire rate is 1200 RPM.");
         }
-        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_firing_mode, firingMode);
-        player.setDynamicProperty(Global.PlayerDynamicProperties.animation.firearm_fire_rate, firingRate);
+        AnimationLink.setAndRenew(player, Global.PlayerDynamicProperties.animation.firearm_firing_mode, firingMode);
+        AnimationLink.setAndRenew(player, Global.PlayerDynamicProperties.animation.firearm_fire_rate, firingRate);
     }
 
     /**
@@ -1489,7 +1510,7 @@ class FirearmUtil {
      * @returns {number}
      */
     static getSpareRounds(player, firearm) {
-        const container = player.getComponent(EntityComponentTypes.Inventory)?.container;
+        const container = ItemUtil.getInventoryContainer(player);
         if(container === undefined) { return 0; }
         let rounds = 0;
         for(let i=0; i<container.size; i++) {
@@ -1718,8 +1739,7 @@ class FirearmIdUtil {
      * @param {Number} ammoCount 
      */
     static #addIdAndAmmoToWorld(id, ammoCount) {
-        const idString = this.firearmIdToString(id);
-        world.setDynamicProperty(idString, ammoCount);
+        FirearmUtil.setWorldAmmoUsingId(id, ammoCount);
     }
 
 
@@ -1863,6 +1883,8 @@ class SoundsUtil {
     static SPRAY_POOL_SIZE = 20;
     /** @type {Map<string, {gunKey: string, fpSoundId: string, tpSoundId: string, singleShotSoundId: string, slot: number, soundRange: number, startTick: number, periodMs: number, shots: number, listenerIds: Set<string>}>} */
     static #activeSprays = new Map();
+    /** @type {Map<string, {gunKey: string, fpSoundId: string, singleShotSoundId: string, soundRange: number, startTick: number, listenerIds: Set<string>}>} tracks Shot #1 of an auto burst so single taps never start/cut a spray */
+    static #pendingSprays = new Map();
     /** @type {Map<string, Set<number>>} */
     static #usedSlots = new Map();
     /** @type {Map<string, number>} */
@@ -1873,6 +1895,9 @@ class SoundsUtil {
      * @type {((player: Player, soundId: string, soundRange: number) => boolean) | undefined}
      */
     static onSprayCancelled = undefined;
+
+    /** @type {Map<string, string[]>} cached warm-up sound ids per gunKey */
+    static #gunWarmUpIds = new Map();
 
     /**
      *
@@ -1886,30 +1911,27 @@ class SoundsUtil {
      */
     static playSound(fromPlayer, soundId, location, maxDistance, maxVolume, minPitch, maxPitch) {
         const players = fromPlayer.dimension.getPlayers({location: location, maxDistance: maxDistance});
-        players.forEach(player => {
-            const distanceVector = Vector.subVectors(location, player.getHeadLocation());
-            const distance = distanceVector.length();
-            const volume = maxVolume*((maxDistance-distance)/maxDistance);
-            const playerDirection = new Vector3(player.getViewDirection().x, player.getViewDirection().y, player.getViewDirection().z);
+        let originHead;
+        for(const player of players) {
+            const head = player.getHeadLocation();
+            const dx = location.x - head.x, dy = location.y - head.y, dz = location.z - head.z;
+            const distance = Math.hypot(dx, dy, dz);
+            const volume = maxVolume * ((maxDistance - distance) / maxDistance);
             let playLocation;
             if(fromPlayer.id === player.id) {
-                //the sound will always play like this for the player that the sound originated from
-                playLocation = Vector.addVectors(player.getHeadLocation(), playerDirection.multiplyScalar(15));
+                const view = player.getViewDirection();
+                playLocation = { x: head.x + view.x * 15, y: head.y + view.y * 15, z: head.z + view.z * 15 };
+            }
+            else if(distance <= 15) {
+                originHead ??= fromPlayer.getHeadLocation();
+                playLocation = originHead;
             }
             else {
-                //technically it can go up to 16 but not including 16
-
-                //otherwise, the sound will be played directionally
-                if(distance <= 15) {
-                    playLocation = fromPlayer.getHeadLocation();
-                }
-                else {
-                    //scale the vector down to length = 15 & location = player's position + vector
-                    playLocation = distanceVector.divideScalar(distance).multiplyScalar(15).add(player.getHeadLocation());
-                }
+                const scale = 15 / distance;
+                playLocation = { x: head.x + dx * scale, y: head.y + dy * scale, z: head.z + dz * scale };
             }
             player.playSound(soundId, {location: playLocation, volume: volume, pitch: NumberUtil.getRandomFloat(minPitch, maxPitch)});
-        });
+        }
     }
 
     /**
@@ -1946,29 +1968,85 @@ class SoundsUtil {
     }
 
     /**
-     * Plays every spray and end sound file once, inaudibly, for this player's client. Minecraft loads a sound file the first time
-     * it plays and starts it 20-45 ms late (measured), so the first end sound of each age after joining left a silent gap after the cut spray.
-     * A few per tick, each stopped again two ticks later (their own sound ids, so nothing real is stopped).
      * @param {Player} player
+     * @returns {boolean}
      */
-    static warmUpSprays(player) {
-        const PER_TICK = 4;
+    static hasPendingAutoSpray(player) {
+        return SoundsUtil.#pendingSprays.has(player.id);
+    }
+
+    /**
+     * Plays Shot #1 of an auto trigger pull as an uncut single-shot sound (never cut by stopsound).
+     * If the trigger stays held until Shot #2, startAutoSpray() begins the sample-accurate spray from Shot #2 onward.
+     * @param {Player} fromPlayer
+     * @param {string} gunKey
+     * @param {string} singleShotSoundId
+     * @param {Number} soundRange
+     */
+    static playAutoFirstShot(fromPlayer, gunKey, singleShotSoundId, soundRange) {
+        const fpSoundId = `firearm.${gunKey}_shoot_fp`;
+        try { fromPlayer.playSound(fpSoundId, { volume: 1 }); } catch {}
+
+        const location = fromPlayer.getHeadLocation();
+        /** @type {Set<string>} */
+        const listenerIds = new Set();
+        const players = fromPlayer.dimension.getPlayers({ location, maxDistance: soundRange });
+        for(const player of players) {
+            if(player.id === fromPlayer.id) { continue; }
+            const distanceVector = Vector.subVectors(location, player.getHeadLocation());
+            const distance = distanceVector.length();
+            if(distance >= soundRange) { continue; }
+            const volume = (soundRange - distance) / soundRange;
+            const playLocation = distance <= 15 ? location : distanceVector.divideScalar(distance).multiplyScalar(15).add(player.getHeadLocation());
+            try { player.playSound(singleShotSoundId, { location: playLocation, volume }); } catch {}
+            listenerIds.add(player.id);
+        }
+
+        SoundsUtil.#pendingSprays.set(fromPlayer.id, { gunKey, fpSoundId, singleShotSoundId, soundRange, startTick: system.currentTick, listenerIds });
+    }
+
+    /**
+     * Plays every spray and end sound file once, quietly, for this player's client so FMOD decodes and caches each .ogg.
+     * Volume must stay above FMOD's vol0virtualvol (~0.001) or the voice is virtualized without decoding the file; 0.002 (-54 dB)
+     * forces a real decode while staying inaudible, and 4 ticks (200 ms) gives the async decoder time to finish before stopsound.
+     * @param {Player} player
+     * @param {string[]} [soundIds] - subset to warm up (defaults to all SprayWarmUpSoundIds)
+     */
+    static warmUpSprays(player, soundIds = SprayWarmUpSoundIds) {
+        if(!soundIds || soundIds.length === 0) { return; }
+        const PER_TICK = 2;
         let next = 0;
         const runId = system.runInterval(() => {
             if(!player.isValid) { system.clearRun(runId); return; }
-            const batch = SprayWarmUpSoundIds.slice(next, next + PER_TICK);
+            const batch = soundIds.slice(next, next + PER_TICK);
             next += PER_TICK;
             for(const soundId of batch) {
-                try { player.playSound(soundId, { volume: 0.0001 }); } catch {}
+                try { player.playSound(soundId, { volume: 0.002 }); } catch {}
             }
             system.runTimeout(() => {
                 if(!player.isValid) { return; }
                 for(const soundId of batch) {
                     try { player.runCommand(`stopsound @s ${soundId}`); } catch {}
                 }
-            }, 2);
-            if(next >= SprayWarmUpSoundIds.length) { system.clearRun(runId); }
+            }, 4);
+            if(next >= soundIds.length) { system.clearRun(runId); }
         }, 1);
+    }
+
+    /**
+     * Re-warms just one auto gun's spray and end sounds when equipped (masked by the draw sound),
+     * in case FMOD evicted them from cache since join.
+     * @param {Player} player
+     * @param {string} gunKey
+     */
+    static warmUpGunSpray(player, gunKey) {
+        let ids = SoundsUtil.#gunWarmUpIds.get(gunKey);
+        if(ids === undefined) {
+            const prefix = `firearm.${gunKey}_`;
+            ids = SprayWarmUpSoundIds.filter(id => id.startsWith(prefix));
+            SoundsUtil.#gunWarmUpIds.set(gunKey, ids);
+        }
+        if(ids.length > 0) { SoundsUtil.warmUpSprays(player, ids); }
     }
 
     /**
@@ -1989,6 +2067,7 @@ class SoundsUtil {
      * @param {Number} periodMs - time between shots, 60000 / rpm
      */
     static startAutoSpray(fromPlayer, gunKey, soundRange, periodMs) {
+        SoundsUtil.#pendingSprays.delete(fromPlayer.id);
         const existing = SoundsUtil.#activeSprays.get(fromPlayer.id);
         if(existing !== undefined) {
             if(existing.gunKey === gunKey) { return; }
@@ -2054,6 +2133,20 @@ class SoundsUtil {
      * @param {boolean} playTail
      */
     static stopAutoSprayById(playerId, fromPlayer = undefined, playTail = false) {
+        const pending = SoundsUtil.#pendingSprays.get(playerId);
+        if(pending) {
+            SoundsUtil.#pendingSprays.delete(playerId);
+            //Same-tick tap: client never saw is_shooting, so cancel the script sound and let the RP play the single-shot clip (animation + sound) via shot_seq.
+            //If released on a later tick (1-2 ticks), do NOT stopsound — let the uncut single-shot sound ring out naturally!
+            if(system.currentTick === pending.startTick && playTail && fromPlayer?.isValid && SoundsUtil.onSprayCancelled?.(fromPlayer, pending.singleShotSoundId, pending.soundRange)) {
+                try { fromPlayer.runCommand(`stopsound @s ${pending.fpSoundId}`); } catch {}
+                for(const listenerId of pending.listenerIds) {
+                    const listener = world.getEntity(listenerId);
+                    if(!listener || !(listener instanceof Player) || !listener.isValid) { continue; }
+                    try { listener.runCommand(`stopsound @s ${pending.singleShotSoundId}`); } catch {}
+                }
+            }
+        }
         const state = SoundsUtil.#activeSprays.get(playerId);
         if(!state) { return; }
         SoundsUtil.#activeSprays.delete(playerId);
@@ -2086,16 +2179,16 @@ class SoundsUtil {
         const shooterValid = fromPlayer?.isValid ?? false;
         const origin = shooterValid ? fromPlayer.getHeadLocation() : undefined;
         if(shooterValid) {
-            try { fromPlayer.runCommand(`stopsound @s ${state.fpSoundId}`); } catch {}
+            //Start the end tail before stopping the spray so Bedrock doesn't leave a silent gap between stopsound and playSound
             if(playTail) {
                 try { fromPlayer.playSound(fpEndId, endOptions); } catch {}
             }
+            try { fromPlayer.runCommand(`stopsound @s ${state.fpSoundId}`); } catch {}
         }
 
         for(const listenerId of state.listenerIds) {
             const listener = world.getEntity(listenerId);
             if(!listener || !(listener instanceof Player) || !listener.isValid) { continue; }
-            try { listener.runCommand(`stopsound @s ${state.tpSoundId}`); } catch {}
             if(playTail && origin !== undefined) {
                 const distanceVector = Vector.subVectors(origin, listener.getHeadLocation());
                 const distance = distanceVector.length();
@@ -2105,6 +2198,7 @@ class SoundsUtil {
                     try { listener.playSound(tpEndId, { ...endOptions, location: playLocation, volume }); } catch {}
                 }
             }
+            try { listener.runCommand(`stopsound @s ${state.tpSoundId}`); } catch {}
         }
     }
 
@@ -2262,15 +2356,13 @@ class CraftingUtil {
      * @returns {number}
      */
     static getItemCountInInventory(player, itemTypeId) {
-        const inv = player.getComponent(EntityComponentTypes.Inventory);
-        if(inv === undefined) { return 0; }
-        if(!(inv instanceof EntityInventoryComponent)) { return 0; }
-        const container = inv.container;
+        const container = ItemUtil.getInventoryContainer(player);
         if(container === undefined) { return 0; }
         let output = 0;
         for(let i=0; i<container.size; i++) {
-            if(container.getSlot(i).getItem() && container.getSlot(i).typeId === itemTypeId) {
-                output += container.getSlot(i).amount;
+            const item = container.getItem(i);
+            if(item !== undefined && item.typeId === itemTypeId) {
+                output += item.amount;
             }
         }
         return output;

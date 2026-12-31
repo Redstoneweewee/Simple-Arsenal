@@ -84,10 +84,11 @@ Animations that are only for show. All but the first two are in `lib/extras.mjs`
 |---|---|---|
 | Run with the gun up (`run_high`) | after 1 s of sprinting, with guns that have `usesGunUpRun: true` in `FirearmsList.js` | `swing` in `settings.json`, `run_time` in the controller |
 | Jump and landing | in the air and when landing | `v.jump_*` in `player.entity.json`, `animation.firearm_jump.json`. A jump out of a sprint gets all of it, one from standing or walking the share `v.jump_standing` (0.25), more only after a deep fall |
+| Looking around | the gun lags behind when the player looks left or right | `TurnDetection.js` sends the speed, `v.turn...` in `player.entity.json` makes it smooth (degrees for hip and aim), `animation.firearm_jump.json` |
 | Settling | after every change of pose | `v.settle...` in `player.entity.json`, `animation.firearm_jump.json` |
 | Aiming in third person: breathing, sway, walking, recoil of the body | while aiming, the recoil also a little in hipfire | strengths: `v.ads_breath`, `v.ads_sway`, `v.ads_walk`, `v.ads_seat`, `v.ads_recoil` in `player.entity.json` (1 is normal, 0 is off); how far each bone goes: `animation.firearm_ads.json` |
 | Holster and draw | when the gun in hand changes: down out of the picture, the new one up from below. Other clips while running with the gun up; while aiming the new gun comes straight into the sights | `animation.firearm_equip.json`, one for all guns and written by hand, keys from 0 to 1. How long it takes: `equip` in `tools/guns/load.mjs` or in the gun's file. The earlier version, over the shoulder, is kept in `unused/` |
-| Inspect | left click with a full magazine (double left click with the HK417 and MK13), and by itself now and then | `inspect...` in `lib/extras.mjs` |
+| Inspect | left click with a full magazine (double left click with the HK417 and MK13) or with an empty one and nothing left to load, and by itself now and then | `inspect...` in `lib/extras.mjs` |
 | Flinch | the first 2 pulls of the trigger without ammunition (`flinches` in `Flavor.js`) | `flinch` in `animation.firearm_flavors.json` |
 | Check | every pull after that: the bolt is held open for a look into the empty chamber and closed before the gun goes back. The slide of an empty pistol is open already, so there the gun is only turned over. While aiming the gun leaves the aim for it and comes back afterwards. A reload or another gun starts over. `charge.along` of a gun lists more bones that move with the handle, such as the bolt of the M4A1 | `check` in `lib/extras.mjs` |
 | `fidget_...` | standing still for 6 to 15 s | `lib/extras.mjs`; how often: `Flavor.js` |
@@ -151,6 +152,10 @@ Use `node tools/anchor_animations/preview.mjs ads.png 'mk13:hold>aim' 'hk417:aim
 The first-person scope housing retracts between 40% and 90% of the aim transition. The rim and depth mask move together from
 the eyepiece to the final sight plane. The scope render controllers draw the reticles at full brightness. The generator hides
 duplicate dots on the gun models so they cannot cover the lit artwork.
+
+`node tools/reticles.mjs` draws all reticles and writes everything that belongs to them; sizes, shapes and colors are at its top. They are pure red by day and turn a little
+lighter between sunset and nightfall (`v.reticle_night`, which follows the time of day and knows nothing about caves). The dot of the red dot sights is collimated and always in the
+middle of the screen: its bone `red_dot` hangs on the camera and not on the gun, so no animation of the gun can move it. Never animate `root`, `waist` or `body` in first person, `check.mjs` reports it. The material `red_dot` draws it only behind the glass, so it has to come right after `scope_mask`.
 
 While aiming in first person, the gun and the hands are not drawn inside the ring of a scope, only the world and the reticle. `controller.render.scope_mask`
 draws an invisible disc there (`geometry.weeweejuice.scope_mask.json`) before everything else of the player, so it has to stay the first render controller in

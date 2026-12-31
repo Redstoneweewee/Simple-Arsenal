@@ -397,6 +397,7 @@ console.log("Firearms initialized with no errors.");
 // ---------------- 6. BP scripts: CraftingList.js (FirearmCraftingObjects) ----------------
 function syncCraftingList() {
 	const file = path.join(BP, 'scripts/3Lists/CraftingList.js');
+	if (!fs.existsSync(file)) return false; // the base pack has no crafting recipes
 	const old = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 	const craftEntries = guns.filter(g => g.crafting?.length).map(g => {
 		const items = g.crafting.map(c => `            new Def.CraftingItem({ customMaterial: CustomMaterials.${c.material}, amount: ${c.amount} })`).join(',\n');
@@ -508,6 +509,8 @@ const OWN_VIEW = 'v.is_first_person', OUTSIDE_VIEW = '!v.in_first_person && v.fr
 // The shot clock of player.entity.json. Auto fire holds v.shot_is_auto for as long as the trigger is down,
 // semi-auto shots (and the last round of an auto gun) arrive through yes:shot_seq. Ignore duplicate and UI passes.
 const SHOT_INITIALIZE = [
+	'v.shot_soon = 0.0;',
+	'v.shot_ready = 0.0;',
 	'v.shot_fire_rate = 0.0;',
 	'v.shot_is_auto = 0.0;',
 	'v.shot_semi_cooldown = 0.0;',
@@ -525,15 +528,20 @@ const SHOT_INITIALIZE = [
 	'v.shot_up_now = 0.0;',
 ];
 const SHOT_CLOCK = [
+	// The script lets the player fire when the time for the swap is over, but the pull-out is a few frames late or the shot early. So a single shot is remembered
+	// from v.shot_soon on, and shots play from v.shot_ready on, where the gun is almost up. Not earlier: the flash would be beside the screen, and a late shot of the old gun would play with the new one.
+	'v.shot_soon = !v.equip_live ? v.shot_soon : v.is_holding_firearm && !v.is_reloading && (v.equip_phase == 0 || (v.equip_phase == 2 && !v.equip_changed && v.draw_time > 0.4));',
+	'v.shot_ready = !v.equip_live ? v.shot_ready : v.shot_soon && (v.equip_phase == 0 || v.draw_time > 0.8);',
 	"v.shot_fire_rate = !v.equip_live ? v.shot_fire_rate : q.property('yes:firearm_fire_rate');",
-	"v.shot_is_auto = !v.equip_live ? v.shot_is_auto : (v.is_holding_firearm && v.is_shooting && v.firearm_has_ammo && !v.is_reloading && v.equip_phase == 0 && q.property('yes:firearm_firing_mode') == 'auto' && v.shot_fire_rate > 0);",
+	"v.shot_is_auto = !v.equip_live ? v.shot_is_auto : (v.shot_ready && v.is_shooting && v.firearm_has_ammo && q.property('yes:firearm_firing_mode') == 'auto' && v.shot_fire_rate > 0);",
 	'v.shot_semi_cooldown = v.stride_dt > 0 ? math.max(0, v.shot_semi_cooldown - v.stride_dt) : v.shot_semi_cooldown;',
 	"v.shot_seq = !v.equip_live ? v.shot_seq : q.property('yes:shot_seq');",
-	'v.shot_seq_delta = v.stride_dt == 0 ? 0 : (!v.shot_seq_init ? 0 : (!v.shot_is_auto && v.is_holding_firearm && !v.is_reloading && v.equip_phase == 0 ? math.mod(v.shot_seq - v.shot_seq_last + 64, 64) : 0));',
+	'v.shot_seq_delta = v.stride_dt == 0 ? 0 : (!v.shot_seq_init ? 0 : (!v.shot_is_auto && v.shot_soon ? math.mod(v.shot_seq - v.shot_seq_last + 64, 64) : 0));',
+	'v.shot_seq_delta = v.shot_seq_delta > 8 ? 0 : v.shot_seq_delta;', // no gun fires that often between two frames: the counter was only set anew
 	'v.shot_seq_last = v.stride_dt == 0 ? v.shot_seq_last : v.shot_seq;',
 	'v.shot_seq_init = v.stride_dt == 0 ? v.shot_seq_init : 1;',
-	'v.shot_pending = v.stride_dt == 0 ? v.shot_pending : ((!v.is_holding_firearm || v.is_reloading || v.equip_phase != 0 || v.shot_is_auto) ? 0 : math.min(4, v.shot_pending + v.shot_seq_delta));',
-	'v.shot_semi_fired = v.stride_dt == 0 ? v.shot_semi_fired : (v.shot_pending > 0 && v.shot_semi_cooldown <= 0);',
+	'v.shot_pending = v.stride_dt == 0 ? v.shot_pending : ((!v.shot_soon || v.shot_is_auto) ? 0 : math.min(4, v.shot_pending + v.shot_seq_delta));',
+	'v.shot_semi_fired = v.stride_dt == 0 ? v.shot_semi_fired : (v.shot_ready && v.shot_pending > 0 && v.shot_semi_cooldown <= 0);',
 	'v.shot_pending = (v.stride_dt > 0 && v.shot_semi_fired) ? (v.shot_pending - 1) : v.shot_pending;',
 	'v.shot_semi_cooldown = (v.stride_dt > 0 && v.shot_semi_fired) ? 0.045 : v.shot_semi_cooldown;',
 	'v.shot_toggle = (v.stride_dt > 0 && v.shot_semi_fired) ? !v.shot_toggle : v.shot_toggle;',
@@ -596,10 +604,10 @@ function syncPlayerEntity() {
 		text = text.slice(0, open + 1) + kept.join('\n') + text.slice(end);
 	};
 
-	const nonGunTextures = new Set(['cape', 'normal_hit_marker', 'headshot_hit_marker', 'gold_outline', 'blue_outline', 'iron_sight', 'iron_sight_ray_traced', 'red_dot_scope', 'red_dot_scope_ray_traced', 'acog', 'acog_ray_traced', 'acog_fancy', 'sniper_scope', 'sniper_scope_ray_traced', 'sniper_scope_fancy']);
+	const nonGunTextures = new Set(['cape', 'normal_hit_marker', 'headshot_hit_marker', 'gold_outline', 'blue_outline', 'iron_sight', 'iron_sight_ray_traced']), reticle = /^(red_dot_scope|acog|sniper_scope)(_|$)/; // the reticles are written by tools/reticles.mjs
 	replaceBlockEntries(
 		'textures',
-		l => { const m = l.match(/^\s*"([a-z0-9_]+)"\s*:/); return Boolean(m && !nonGunTextures.has(m[1])); },
+		l => { const m = l.match(/^\s*"([a-z0-9_]+)"\s*:/); return Boolean(m && !nonGunTextures.has(m[1]) && !reticle.test(m[1])); },
 		guns.map(g => `"${g.id}": ${JSON.stringify(g.textures.entity)}`)
 	);
 
@@ -727,7 +735,7 @@ function ensureShootAnimations() {
 
 	// Full auto: the shot clip looping once per round, with its flash and casing in _auto_effects but without its sound (the script plays the spray).
 	// Letting go plays _recover: the recoil of the last round dies away from where it is, and the bolt is left to the pose below.
-	const settle = ['recoil_pivot', 'firearm'], bolts = ['charging_handle', 'ejector'];
+	const settle = ['recoil_pivot', 'firearm', 'scope_reticle_stay', 'scope_panel_stay'], bolts = ['charging_handle', 'ejector'];
 	const derive = (g, shot, particle_effects) => {
 		const override = shot.override_previous_animation ? { override_previous_animation: true } : {};
 		const recover = {};
@@ -779,7 +787,7 @@ function syncShootController() {
 	const looping = autoGuns().flatMap(([g, i]) => [{ [autoClips(g)[0]]: `v.shot_gun == ${i + 1}` }, { [autoClips(g)[2]]: `v.shot_gun == ${i + 1} && ${OUTSIDE_VIEW}` }, { [autoClips(g)[3]]: `v.shot_gun == ${i + 1} && ${OWN_VIEW}` }, ...flashes(autoClips(g)[0], `v.shot_gun == ${i + 1}`)]);
 	const recovering = autoGuns().map(([g, i]) => ({ [autoClips(g)[1]]: `v.shot_gun == ${i + 1}` }));
 	// Two shot states take turns, so each shot enters a state anew and its clip starts again at 0. No blend: a blend would mix in the last shot.
-	const leave = { idle: '!v.is_holding_firearm || v.is_reloading || v.equip_phase != 0 || v.firearm_index != v.shot_gun' };
+	const leave = { idle: '!v.shot_ready || v.firearm_index != v.shot_gun' };
 	const auto = { auto_shooting: 'v.equip_live && v.shot_is_auto' }, done = { idle: 'q.any_animation_finished' };
 	const shotA = { shot_a: 'v.equip_live && v.shot_semi_fired && v.shot_toggle' }, shotB = { shot_b: 'v.equip_live && v.shot_semi_fired && !v.shot_toggle' };
 	const controller = {

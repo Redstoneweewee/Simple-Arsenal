@@ -5,7 +5,8 @@ import { Crafting } from "../2Definitions/CraftingDefinition.js";
 import { MagazineClasses } from "../1Enums/MagazineEnums.js";
 import { Global } from "../Global.js";
 import { CraftingUtil, SoundsUtil, StringUtil } from "../Utilities.js";
-import { FormMarks, FormTitles, showWhenFree } from "./FormStyle.js";
+import { FormMarks, FormTitles, ItemFields, packFields } from "./FormStyle.js";
+import { openPage } from "./FormStack.js";
 import { MaterialGuides } from "../3Lists/MaterialGuideList.js";
 import { countItems, getCount, getIngredients, showGuide, showMaterial } from "./MaterialGuideMessages.js";
 
@@ -34,17 +35,29 @@ const WorkbenchCraftingObject = new Crafting({
 const GuideTabs = Tabs.map((tab, i) => i === 0 ? { ...tab, items: [WorkbenchCraftingObject, ...tab.items] } : tab);
 
 /**
- * One form shows everything. Its buttons are, in this order: the tabs, "Craft" (without the materials: "How to get these"), the materials of the
- * selected item (always MATERIAL_SLOTS, empty ones have no text), its stats (STAT_SLOTS), and the rows of the open tab.
- * A row is its title and COLUMNS items, empty ones have no text.
- * tools/build_form_ui.py places them by these numbers.
+ * One form holds every item of every tab, and the layout switches between them without a new form. Its buttons are, in this order: the tabs
+ * and the rows of all tabs. A row is as many items as ROWS says.
+ * An item is its name (and the way to the full version), "Craft" (or the way to the guide) and MATERIAL_SLOTS materials. The text of the first one holds everything else about it, see packItem().
+ * What isn't used has no text. tools/build_form_ui.py places them by these numbers.
  */
-const CRAFT_BUTTON = Tabs.length;
-const FIRST_MATERIAL = CRAFT_BUTTON + 1;
-const MATERIAL_SLOTS = 5;
-const STAT_SLOTS = 10;
-const FIRST_ROW = FIRST_MATERIAL + MATERIAL_SLOTS + STAT_SLOTS;
+const FIRST_ROW = Tabs.length;
+/**
+ * How many items the rows of each tab have. The layout has exactly these places, because every one costs time when the form opens.
+ * After adding an item: change it here and run tools/build_form_ui.py. A message in the content log says so if they don't match.
+ */
+const ROWS = [
+    [1, 3, 2, 2, 2, 1, 1],
+    [2, 1, 2, 2, 1],
+    [2]
+];
 const COLUMNS = 3;
+const MATERIAL_SLOTS = 3;
+const NAME_PART = 0;
+const CRAFT_PART = NAME_PART + 1;
+const FIRST_MATERIAL_PART = CRAFT_PART + 1;
+const ITEM_SIZE = FIRST_MATERIAL_PART + MATERIAL_SLOTS;
+/** The title of a second row of the same group: it stays empty, but takes its room. */
+const NO_TITLE = "^";
 
 const WORKBENCH_GROUP = "workbench";
 
@@ -62,12 +75,13 @@ const GroupNames = {
 
 
 /**
+ * Opens the firearms workbench for crafting.
  * @param {BlockComponentPlayerInteractEvent} eventData 
  */
 function onInteract(eventData) {
     const player = eventData.player;
     if(player === undefined) { return; }
-    showWorkbench(player, 0);
+    showWorkbench(player, false);
 }
 
 /**
@@ -110,20 +124,20 @@ function makeRows(items, grouped) {
     const rows = [];
     for(const [name, group] of groups) {
         for(let i=0; i<group.length; i+=COLUMNS) {
-            rows.push({ title: i > 0 && name !== "" ? FormMarks.NoTitle : name, items: group.slice(i, i + COLUMNS) });
+            rows.push({ title: i > 0 && name !== "" ? NO_TITLE : name, items: group.slice(i, i + COLUMNS) });
         }
     }
     return rows;
 }
 
 /**
- * The stats of a gun as in the inventory, read from its lore (tools/guns/stats.mjs): the names, and how many of the five blocks are full.
+ * The stats of a gun as in the inventory, read from its lore (tools/guns/stats.mjs): how many of the five blocks are full. The layout has their names.
  * @param {string} itemTypeId 
- * @returns {{ name: string, blocks: number }[]} left and right column in turn, empty if it isn't a gun
+ * @returns {number[]} left and right column in turn, empty if it isn't a gun
  */
 function getStats(itemTypeId) {
     const lore = Global.firearms.get(itemTypeId)?.statLore.join("") ?? "";
-    return [...lore.matchAll(/([A-Z][A-Za-z ]+)[\ue220-\ue22f]*([\ue210-\ue212]+)/g)].map(match => ({ name: match[1], blocks: match[2].length }));
+    return [...lore.matchAll(/([A-Z][A-Za-z ]+)[\ue220-\ue22f]*([\ue210-\ue212]+)/g)].map(match => match[2].length);
 }
 
 /**
@@ -144,74 +158,113 @@ function shortName(item, grouped) {
     if(!grouped || !name.includes("\n")) { return name; }
     const magazineClass = getMagazineClass(item.itemTypeId), title = GroupNames[magazineClass], size = name.split("\n")[1];
     const isGuest = title !== undefined && Object.keys(GroupNames).find(key => GroupNames[key] === title) !== magazineClass;
-    //§r: the layout takes a text that starts with a digit for a number
-    return isGuest ? `${name.split(" ")[0]} ${size}` : "§r" + size;
+    return isGuest ? `${name.split(" ")[0]} ${size}` : size;
 }
 
 /**
  * @param {Player} player 
- * @param {number} tabIndex 
- * @param {{ itemIndex?: number, justCrafted?: boolean, isGuide?: boolean }} [options] - itemIndex: the selected item; without it, the first one that can be crafted
+ * @param {boolean} isGuide - without a workbench: nothing can be crafted
  */
-function showWorkbench(player, tabIndex, options = {}) {
-    const { itemIndex, justCrafted = false, isGuide = false } = options;
+function showWorkbench(player, isGuide) {
     const tabs = isGuide ? GuideTabs : Tabs;
-    const { items, grouped } = tabs[tabIndex];
-    const counts = countItems(player);
-    const selectedIndex = itemIndex ?? Math.max(0, items.findIndex(item => canCraft(item, counts)));
-    const selected = items[selectedIndex];
-    const ready = !isGuide && canCraft(selected, counts);
+    //What is open when the page shows. Without an item, it is the first one that can be crafted
+    let tabIndex = 0, justCrafted = false;
+    /** @type {number | undefined} */
+    let itemIndex;
+    /** What each button belongs to. @type {{ tab: number, item: number, part: number }[]} */
+    let places = [];
 
-    const form = new ui.ActionFormData().title(FormTitles.Workbench).body(plainName(selected.name));
-    tabs.forEach((tab, i) => form.button((i === tabIndex ? FormMarks.Selected : "") + tab.name));
-    const caption = isGuide ? "How to make this" : justCrafted ? (ready ? "Crafted! Again?" : "Crafted! Get more") : (ready ? "Craft" : "How to get these");
-    form.button((ready ? FormMarks.Ready : "") + caption, selected.imagePath);
+    const build = () => {
+        const counts = countItems(player);
+        const form = new ui.ActionFormData().title(FormTitles.Workbench);
+        tabs.forEach((tab, t) => form.button((t === tabIndex ? FormMarks.Selected : "") + tab.name));
+        places = [];
+        tabs.forEach(({ items, grouped }, t) => {
+            const rows = makeRows(items, grouped);
+            const selected = t === tabIndex && itemIndex !== undefined ? itemIndex : Math.max(0, items.findIndex(item => canCraft(item, counts)));
+            //At the workbench the row "First" stays empty
+            if(!isGuide && t === 0) { rows.unshift({ title: "", items: [] }); }
+            if(rows.length > ROWS[t].length || rows.some((row, r) => row.items.length > ROWS[t][r])) { console.warn(`${tabs[t].name}: change ROWS to [${rows.map(row => row.items.length).join(", ")}] and run tools/build_form_ui.py`); }
+            ROWS[t].forEach((columns, r) => {
+                for(let column=0; column<columns; column++) {
+                    const i = rows[r]?.items[column] ?? -1, item = items[i];
+                    for(let part=0; part<ITEM_SIZE; part++) {
+                        places.push({ tab: t, item: i, part });
+                        if(item === undefined) { form.button(""); }
+                    }
+                    if(item === undefined) { continue; }
+                    const isSelected = i === selected;
+                    form.button(packItem(item, { group: rows[r].title, short: shortName(item, grouped), isSelected, isReady: canCraft(item, counts), isGuide }), item.imagePath);
+                    addDetails(form, item, counts, { isGuide, justCrafted: justCrafted && t === tabIndex && isSelected });
+                }
+            });
+        });
+        justCrafted = false;
+        return form;
+    };
+
+    /** @param {ui.ActionFormResponse} response */
+    const answer = ({ selection = 0 }) => {
+        //In our layout the tabs and the items switch without an answer, so these only come from the game's own look
+        if(selection < FIRST_ROW) { tabIndex = selection; itemIndex = undefined; return; }
+        const { tab, item: index, part } = places[selection - FIRST_ROW];
+        const item = tabs[tab].items[index];
+        tabIndex = tab;
+        itemIndex = item === undefined ? undefined : index;
+        if(item === undefined) { return; }
+        if(part === NAME_PART) { return; }
+        if(part === CRAFT_PART && !isGuide && canCraft(item, countItems(player))) { justCrafted = craft(player, item); return; }
+
+        const guide = {
+            player,
+            name: plainName(item.name).replace("\n", " "),
+            imagePath: item.imagePath,
+            isLocked: false,
+            materials: item.craftingItems
+        };
+        const material = item.craftingItems[part - FIRST_MATERIAL_PART];
+        if(material !== undefined) { showMaterial(guide, material.itemTypeId); }
+        else if(item === WorkbenchCraftingObject) { showMaterial(guide, item.itemTypeId); } //its recipe, that is all there is to it
+        else { showGuide(guide); }
+    };
+    openPage(player, { build, answer });
+}
+
+/**
+ * All items are craftable in the full version.
+ * @param {Crafting} _item 
+ */
+function isLocked(_item) { return false; }
+
+/**
+ * Everything about an item that isn't a button of its own: how it looks in the list, the title of its row, its full name and its stats.
+ * @param {Crafting} item 
+ * @param {{ group: string, short: string, isSelected: boolean, isReady: boolean, isGuide: boolean }} options - group: the title of its row
+ */
+function packItem(item, { group, short, isSelected, isReady, isGuide }) {
+    //S: selected when the form opens, R: all materials are there, B: not craftable, but not dimmed either, L: needs the full version
+    const flags = (isSelected ? "S" : "x") + (isReady ? "R" : "x") + (isGuide ? "B" : "x") + (isLocked(item) ? "L" : "x");
+    return packFields(ItemFields, { flags, group, short: "_" + short, name: "_" + plainName(item.name) }) + getStats(item.itemTypeId).map(blocks => "_" + blocks).join("");
+}
+
+/**
+ * The buttons of an item after its name: what the right side shows when it is selected.
+ * @param {ui.ActionFormData} form 
+ * @param {Crafting} item 
+ * @param {Map<string, number>} counts 
+ * @param {{ isGuide: boolean, justCrafted: boolean }} options 
+ */
+function addDetails(form, item, counts, { isGuide, justCrafted }) {
+    const ready = !isGuide && canCraft(item, counts);
+    const caption = isGuide ? "How to make?" : justCrafted ? (ready ? "Crafted! Again?" : "Crafted! Get more") : (ready ? "Craft" : "How to get these");
+    form.button((ready ? FormMarks.Ready : "") + caption);
     for(let i=0; i<MATERIAL_SLOTS; i++) {
-        const material = selected.craftingItems[i];
+        const material = item.craftingItems[i];
         if(material === undefined) { form.button(""); continue; }
         const have = getCount(material.itemTypeId, counts);
         const name = material.amount === 1 ? material.nameNormal : material.namePlural;
         form.button(`${have >= material.amount ? "§a" : "§c"}${have}/${material.amount}§r ${name}`, material.imagePath);
     }
-    const stats = getStats(selected.itemTypeId);
-    for(let i=0; i<STAT_SLOTS; i++) {
-        const stat = stats[i];
-        if(stat === undefined) { form.button(""); }
-        else { form.button(stat.name, `textures/ui/sa_form/bar_${stat.blocks}`); }
-    }
-    const rows = makeRows(items, grouped);
-    for(const row of rows) {
-        form.button(row.title);
-        for(let column=0; column<COLUMNS; column++) {
-            const i = row.items[column];
-            if(i === undefined) { form.button(""); continue; }
-            form.button((canCraft(items[i], counts) ? FormMarks.Ready : isGuide ? FormMarks.Bright : "") + (i === selectedIndex ? FormMarks.Selected : "") + shortName(items[i], grouped), items[i].imagePath);
-        }
-    }
-
-    showWhenFree(player, form).then(response => {
-        const selection = response.selection;
-        if(response.canceled || selection === undefined) { return; }
-        if(selection < tabs.length) { showWorkbench(player, selection, { isGuide }); }
-        else if(selection === CRAFT_BUTTON && ready) { showWorkbench(player, tabIndex, { itemIndex: selectedIndex, justCrafted: craft(player, selected) }); }
-        else if(selection < FIRST_MATERIAL + MATERIAL_SLOTS) {
-            const guide = {
-                player,
-                name: plainName(selected.name).replace("\n", " "),
-                imagePath: selected.imagePath,
-                materials: selected.craftingItems,
-                onBack: () => showWorkbench(player, tabIndex, { itemIndex: selectedIndex, isGuide })
-            };
-            const material = selected.craftingItems[selection - FIRST_MATERIAL];
-            if(material !== undefined) { showMaterial(guide, material.itemTypeId); }
-            else if(selected === WorkbenchCraftingObject) { showMaterial(guide, selected.itemTypeId); } //its recipe, that is all there is to it
-            else { showGuide(guide); }
-        }
-        else {
-            const place = selection - FIRST_ROW, perRow = 1 + COLUMNS;
-            showWorkbench(player, tabIndex, { itemIndex: rows[Math.floor(place / perRow)]?.items[place % perRow - 1] ?? selectedIndex, isGuide });
-        }
-    });
 }
 
 /**
@@ -235,8 +288,6 @@ function craft(player, item) {
  * How to get every gun, without a workbench.
  * @param {Player} player 
  */
-function showCraftingGuide(player) {
-    showWorkbench(player, 0, { isGuide: true });
-}
+function showCraftingGuide(player) { showWorkbench(player, true); }
 
 export { onInteract, showCraftingGuide };

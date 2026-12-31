@@ -10,12 +10,13 @@ import { MagazineTypes } from "./1Enums/MagazineEnums.js";
  * @param {Player} player
  */
 function tryInitializeFirearm(player) {
+    const id = ItemUtil.getSelectedFirearmId(player);
+    if(FirearmUtil.hasWorldAmmoId(id)) { return; }
     const firearmItemStack = ItemUtil.getSelectedItemStack(player);
     if(firearmItemStack === undefined) { return; }
-    const id = FirearmIdUtil.getFirearmId(firearmItemStack);
-    if(findFirearmIdInWorldDynamicProperties(id)) { return; }
     const firearmObject = FirearmUtil.getFirearmObjectFromItemStack(firearmItemStack);
     initializeFirearm(player, firearmObject, ItemUtil.getSelectedContainerSlot(player));
+    ItemUtil.invalidateHeldItem(player);
 }
 
 

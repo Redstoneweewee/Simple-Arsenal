@@ -1,8 +1,7 @@
-import { EntityComponentTypes, EntityInventoryComponent, ItemLockMode, ItemStack, Player, system, world } from '@minecraft/server';
+import { EntityComponentTypes, ItemStack, Player, system } from '@minecraft/server';
 import { FirearmIdUtil, FirearmNameUtil, FirearmStateUtil, FirearmUtil, ItemUtil, SoundsUtil } from "../Utilities.js";
 import * as FirearmInit from '../FirearmInitialization.js';
 import { Global } from '../Global.js';
-import { Vector3 } from '../Math/Vector3.js';
 import { hideAmmoCount, renewAmmoCount } from '../AmmoText.js';
 import { AnimationLink } from '../AnimationLink.js';
 import { convertHeldFirearm } from '../Deprecation.js';
@@ -178,15 +177,14 @@ function startEquip(player, firearmObject) {
     const readyTick = system.currentTick + remainingHolsterTicks + drawTicks;
     // Equip lockout is enforced via script.isEquipping (not startItemCooldown) so holding right-click during swap buffers cleanly.
 
-    player.setDynamicProperty(anim.equip_timing, packEquipTiming(holsterDuration, drawDuration));
-    AnimationLink.renewClientAnimationVariable(player, anim.equip_timing);
-    player.setDynamicProperty(anim.is_shooting, false);
-    AnimationLink.renewClientAnimationVariable(player, anim.is_shooting);
+    AnimationLink.setAndRenew(player, anim.equip_timing, packEquipTiming(holsterDuration, drawDuration));
+    AnimationLink.setAndRenew(player, anim.is_shooting, false);
     player.setDynamicProperty(script.isEquipping, true);
 
     const playDrawSound = () => {
         if(!player.isValid || ItemUtil.getSelectedItemTypeId(player) !== firearmObject.itemTypeId) { return; }
         SoundsUtil.playSound(player, "firearm.draw", player.getHeadLocation(), 12, 0.6, 0.95, 1.05);
+        SoundsUtil.warmUpGunSpray(player, firearmObject.itemTypeId.split(":")[1]);
     };
     let drawSoundTimeoutId;
     if(remainingHolsterTicks > 0) {
@@ -216,8 +214,7 @@ function updateEquipCompletion(player) {
     if(state !== undefined && system.currentTick < state.readyTick) { return; }
     player.setDynamicProperty(script.isEquipping, false);
     if(state !== undefined) {
-        player.setDynamicProperty(anim.equip_timing, packEquipTiming(state.holsterDuration, state.drawDuration ?? 0.21));
-        AnimationLink.renewClientAnimationVariable(player, anim.equip_timing);
+        AnimationLink.setAndRenew(player, anim.equip_timing, packEquipTiming(state.holsterDuration, state.drawDuration ?? 0.21));
     }
 }
 
@@ -236,12 +233,9 @@ function tryResetOffhandItem(player, switchingToGun = false) {
     cancelPendingAutoReload(player);
     player.setDynamicProperty(Global.PlayerDynamicProperties.script.loadedOffhandMagazine, false);
     player.setDynamicProperty(Global.PlayerDynamicProperties.script.currentMultipliersSaved, false);
-    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.is_shooting, false);
-    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.is_shooting);
-    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.has_offhand_magazine, false);
-    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.has_offhand_magazine);
-    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.should_open_cock_on_reload, false);
-    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.should_open_cock_on_reload);
+    AnimationLink.setAndRenew(player, Global.PlayerDynamicProperties.animation.is_shooting, false);
+    AnimationLink.setAndRenew(player, Global.PlayerDynamicProperties.animation.has_offhand_magazine, false);
+    AnimationLink.setAndRenew(player, Global.PlayerDynamicProperties.animation.should_open_cock_on_reload, false);
     const offhandSlot = ItemUtil.getPlayerOffhandContainerSlot(player);
     
     const firearmItemStack = Global.playerCurrentFirearmItemStack.get(player.id);
@@ -253,8 +247,7 @@ function tryResetOffhandItem(player, switchingToGun = false) {
     const holsterDuration = prevFirearm?.holsterDuration ?? prevState?.holsterDuration ?? 0.14;
     const drawDuration = prevFirearm?.drawDuration ?? prevState?.drawDuration ?? 0.21;
     const holsterTicks = Math.max(1, Math.round(holsterDuration * 20));
-    player.setDynamicProperty(Global.PlayerDynamicProperties.animation.equip_timing, packEquipTiming(holsterDuration, drawDuration));
-    AnimationLink.renewClientAnimationVariable(player, Global.PlayerDynamicProperties.animation.equip_timing);
+    AnimationLink.setAndRenew(player, Global.PlayerDynamicProperties.animation.equip_timing, packEquipTiming(holsterDuration, drawDuration));
     if(!switchingToGun) {
         player.setDynamicProperty(Global.PlayerDynamicProperties.script.isEquipping, false);
     }
@@ -268,8 +261,9 @@ function tryResetOffhandItem(player, switchingToGun = false) {
     //if no magazine then don't delete offhand item
     if(!FirearmUtil.isOffhandClearedWhenPutAway(player)) { return; }
     const isDead = (player.getComponent(EntityComponentTypes.Health)?.currentValue ?? 0) <= 0;
-    if(isDead && offhandSlot?.getItem() === undefined) { removeDroppedMagazine(player, firearmItemStack); }
+    if(isDead && ItemUtil.getOffhandItemStack(player) === undefined) { removeDroppedMagazine(player, firearmItemStack); }
     offhandSlot?.setItem();
+    ItemUtil.invalidateOffhandItem(player);
 }
 
 /**
@@ -367,4 +361,5 @@ function tryReplaceOffhandItem(player) {
         }
     }
     offhandContainerSlot.setItem(magazineItemStack);
+    ItemUtil.invalidateOffhandItem(player);
 }

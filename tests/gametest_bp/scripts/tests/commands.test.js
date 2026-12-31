@@ -1,8 +1,8 @@
 import { world } from "@minecraft/server";
 import { satest, spawnHolding, eq } from "../lib.js";
 
-// That they work without cheats and for guests can only be seen in the real game: a script runs commands with all rights.
-for (const command of ["sa:guide", "sa:settings"]) {
+// That it works without cheats can only be seen in the real game: a script runs commands with all rights.
+for (const command of ["sa:settings"]) {
     satest(`command_${command.slice(3)}_is_for_players_only`, async (test) => {
         const sp = spawnHolding(test, "yes:m4a1");
         await test.idle(20);

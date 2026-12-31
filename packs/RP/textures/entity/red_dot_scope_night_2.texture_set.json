@@ -1,10 +1,10 @@
 {
 	"format_version": "1.16.100",
 	"minecraft:texture_set": {
-		"color": "sniper_scope_fancy",
+		"color": "red_dot_scope_night_2",
 		"metalness_emissive_roughness": [
 			0,
-			70,
+			20,
 			255
 		]
 	}

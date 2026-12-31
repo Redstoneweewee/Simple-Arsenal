@@ -62,7 +62,7 @@ export class Model {
 const deg = Math.PI / 180;
 const MATH = {
 	cos: x => Math.cos(x * deg), sin: x => Math.sin(x * deg), atan: x => Math.atan(x) / deg,
-	pow: Math.pow, sqrt: Math.sqrt, abs: Math.abs, exp: Math.exp, min: Math.min, max: Math.max, floor: Math.floor,
+	pow: Math.pow, sqrt: Math.sqrt, abs: Math.abs, round: Math.round, exp: Math.exp, min: Math.min, max: Math.max, floor: Math.floor,
 	clamp: (x, a, b) => Math.max(a, Math.min(b, x)), mod: (a, b) => a % b, lerp: (a, b, t) => a + (b - a) * t
 };
 const cache = new Map();

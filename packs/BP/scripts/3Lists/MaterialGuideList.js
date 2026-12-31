@@ -38,7 +38,7 @@ const MaterialGuides = {
         name: "Firearms Workbench",
         imagePath: "textures/ui/sa_form/workbench",
         recipe: craft(["---", "|#|", "| |"], { "-": "minecraft:wood", "|": "minecraft:iron_ingot", "#": "minecraft:iron_block" }),
-        where: "Place it and use it to craft guns, magazines and ammo."
+        where: "Crafting guns in it takes the Premium version. It's FREE! §6wardenmods.com/guns"
     },
 
     //---------------- Our own ----------------

@@ -4,7 +4,7 @@
 		"color": "sniper_scope",
 		"metalness_emissive_roughness": [
 			0,
-			70,
+			20,
 			255
 		]
 	}

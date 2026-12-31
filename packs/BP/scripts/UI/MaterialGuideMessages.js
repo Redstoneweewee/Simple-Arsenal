@@ -2,16 +2,21 @@ import { EntityComponentTypes, Player } from "@minecraft/server";
 import * as ui from "@minecraft/server-ui";
 import { AmmunitionCraftingObjects } from "../3Lists/CraftingList.js";
 import { MaterialGuides, Stations } from "../3Lists/MaterialGuideList.js";
-import { FormMarks, FormTitles, showWhenFree } from "./FormStyle.js";
+import { FormMarks, FormTitles, PlaceFields, packFields } from "./FormStyle.js";
+import { openPage } from "./FormStack.js";
 
 /**
  * How to get the materials of the workbench: a list of what to collect, a graph of what to make of it, and a page for each material.
  * tools/build_form_ui.py places the buttons by their numbers, so both have the same slots in the same order.
  */
-const FIRST_ITEM = 3; //after "Back" and the tabs
 const LIST_SLOTS = 16;
 const GRAPH_ROWS = 16;
 const GRAPH_COLUMNS = 5;
+//Both tabs are in the same form. Each has a button for what the guide is about, which leads to the full version, so the answer tells which tab was open
+const COLLECT_ABOUT = 2; //after the tabs
+const FIRST_COLLECT = COLLECT_ABOUT + 1;
+const MAKE_ABOUT = FIRST_COLLECT + LIST_SLOTS;
+const FIRST_MAKE = MAKE_ABOUT + 1;
 const GRID_SLOTS = 9;
 const INGREDIENT_SLOTS = 5;
 
@@ -120,8 +125,9 @@ function amountText(itemTypeId, need, counts) {
  * player:    Player,
  * name:      string, //what is being crafted
  * imagePath: string,
- * materials: { itemTypeId: string, amount: number }[],
- * onBack:    () => void
+ * isLocked:  boolean, //whether crafting it takes the full version
+ * onPremium: (player: Player) => void, //opens the way to the full version
+ * materials: { itemTypeId: string, amount: number }[]
  * }} GuideContext
  */
 
@@ -176,95 +182,93 @@ function makeGraph(materials, counts) {
 }
 
 /**
- * The start of the guide: what is still missing first?
+ * What to collect and what to make of it. Both tabs are in one form, the layout switches between them.
+ * §r: the layout takes a text that starts with a digit for a number.
  * @param {GuideContext} context 
  */
 function showGuide(context) {
-    const counts = countItems(context.player);
-    const collected = [...makePlan(context.materials, counts)].every(([id, need]) => MaterialGuides[id].recipe !== undefined || getCount(id, counts) >= need);
-    if(collected) { showMakeGraph(context); }
-    else { showCollectList(context); }
-}
+    const { player, materials } = context;
+    const startCounts = countItems(player);
+    const isCollected = [...makePlan(materials, startCounts)].every(([id, need]) => MaterialGuides[id].recipe !== undefined || getCount(id, startCounts) >= need);
+    let isMaking = isCollected; //which tab is open when the page shows
+    /** The material of each button. @type {(string | undefined)[]} */
+    let itemTypeIds = [];
 
-/**
- * The top of both screens: "Back" and the two tabs. §r: the layout takes a text that starts with a digit for a number.
- * @param {GuideContext} context 
- * @param {boolean} isGraph 
- */
-function makeGuideForm(context, isGraph) {
-    return new ui.ActionFormData().title(isGraph ? FormTitles.Graph : FormTitles.Materials).body(`What you need for ${context.name}`)
-        .button("Back")
-        .button((isGraph ? "" : FormMarks.Selected) + "§r1. Collect")
-        .button((isGraph ? FormMarks.Selected : "") + "§r2. Make");
-}
-
-/**
- * @param {GuideContext} context 
- * @param {ui.ActionFormData} form 
- * @param {boolean} isGraph 
- * @param {(string | undefined)[]} itemTypeIds - of the buttons after the tabs
- */
-function answerGuideForm(context, form, isGraph, itemTypeIds) {
-    showWhenFree(context.player, form).then(response => {
-        const selection = response.selection;
-        if(response.canceled || selection === undefined) { return; }
-        const itemTypeId = itemTypeIds[selection - FIRST_ITEM];
-        if(selection === 0) { context.onBack(); }
-        else if(itemTypeId !== undefined) { showMaterial({ ...context, onBack: () => isGraph ? showMakeGraph(context) : showCollectList(context) }, itemTypeId); }
-        else if(selection === 1) { showCollectList(context); }
-        else { showMakeGraph(context); }
+    openPage(player, {
+        build: () => {
+            const counts = countItems(player);
+            const about = (context.isLocked ? FormMarks.Locked : "") + context.name;
+            const form = new ui.ActionFormData().title(FormTitles.Materials)
+                .button((isMaking ? "" : FormMarks.Selected) + "§r1. Collect")
+                .button((isMaking ? FormMarks.Selected : "") + "§r2. Make");
+            form.button(about, context.imagePath);
+            const collect = addCollectList(form, materials, counts);
+            form.button(about, context.imagePath);
+            const make = addMakeGraph(form, materials, counts);
+            itemTypeIds = [undefined, undefined, undefined, ...collect, undefined, ...make];
+            return form;
+        },
+        answer: ({ selection = 0 }) => {
+            //In our layout the tabs switch without an answer, so these only come from the game's own look
+            if(selection < COLLECT_ABOUT) { isMaking = selection === 1; return; }
+            isMaking = selection >= MAKE_ABOUT;
+            const itemTypeId = itemTypeIds[selection];
+            if(itemTypeId !== undefined) { showMaterial(context, itemTypeId); }
+            else if((selection === COLLECT_ABOUT || selection === MAKE_ABOUT) && context.isLocked) { context.onPremium(player); }
+        }
     });
 }
 
 /**
- * Everything that has to be found for one item, what is missing first.
- * @param {GuideContext} context 
+ * Everything that has to be found, what is missing first.
+ * @param {ui.ActionFormData} form 
+ * @param {{ itemTypeId: string, amount: number }[]} materials 
+ * @param {Map<string, number>} counts 
+ * @returns {(string | undefined)[]} the material of each button
  */
-function showCollectList(context) {
-    const counts = countItems(context.player);
-    const plan = makePlan(context.materials, counts);
+function addCollectList(form, materials, counts) {
+    const plan = makePlan(materials, counts);
     /** @param {string} id */
     const isMissing = id => getCount(id, counts) < (plan.get(id) ?? 0);
     const ids = [...plan.keys()].filter(id => MaterialGuides[id].recipe === undefined);
     const list = [...ids.filter(isMissing), ...ids.filter(id => !isMissing(id))];
-
-    const form = makeGuideForm(context, false);
-    for(let i=0; i<LIST_SLOTS; i++) {
-        if(list[i] === undefined) { form.button(""); }
-        else { form.button(amountText(list[i], plan.get(list[i]) ?? 0, counts), MaterialGuides[list[i]].imagePath); }
-    }
-    answerGuideForm(context, form, false, list);
+    return Array.from({ length: LIST_SLOTS }, (_, i) => {
+        const id = list[i];
+        if(id === undefined) { form.button(""); }
+        else { form.button(amountText(id, plan.get(id) ?? 0, counts), MaterialGuides[id].imagePath); }
+        return id;
+    });
 }
 
 /**
- * Everything that has to be made for one item, step by step from left to right.
- * @param {GuideContext} context 
+ * Everything that has to be made, step by step from left to right.
+ * @param {ui.ActionFormData} form 
+ * @param {{ itemTypeId: string, amount: number }[]} materials 
+ * @param {Map<string, number>} counts 
+ * @returns {(string | undefined)[]} the material of each button
  */
-function showMakeGraph(context) {
-    const rows = makeGraph(context.materials, countItems(context.player));
+function addMakeGraph(form, materials, counts) {
+    const rows = makeGraph(materials, counts);
     /** @type {(string | undefined)[]} */
     const itemTypeIds = [];
-    const form = makeGuideForm(context, true);
+    //Columns that no row uses take no room, so the graph starts on the left
+    const firstColumn = Math.min(...rows.map(row => row.nodes.findIndex(node => node !== undefined)));
     for(let r=0; r<GRAPH_ROWS; r++) {
         for(let column=0; column<GRAPH_COLUMNS; column++) {
             const node = rows[r]?.nodes[column];
             const line = rows[r]?.lines[column];
-            itemTypeIds.push(node?.itemTypeId, undefined);
-            if(node === undefined) { form.button(""); }
+            itemTypeIds.push(node?.itemTypeId);
+            const start = packFields(PlaceFields, { line: line ?? "" });
+            if(column < firstColumn || rows[r] === undefined) { form.button(""); }
+            else if(node === undefined) { form.button(start); }
             else {
                 const guide = MaterialGuides[node.itemTypeId];
                 const name = node.need === 1 ? guide.name : (guide.plural ?? guide.name + "s");
-                form.button(`${node.ready ? FormMarks.Ready : ""}${node.have >= node.need ? "§q" : "§c"}${node.have}/${node.need}§r ${name}`, guide.imagePath);
+                form.button(`${start}${node.ready ? FormMarks.Ready : ""}${node.have >= node.need ? "§q" : "§c"}${node.have}/${node.need}§r ${name}`, guide.imagePath);
             }
-            if(line === undefined) { form.button(""); }
-            else { form.button("x", `textures/ui/sa_form/line_${line}`); }
         }
-        itemTypeIds.push(undefined);
-        if(rows[r] === undefined) { form.button(""); }
-        else if(r === 0) { form.button("x", context.imagePath); }
-        else { form.button("x"); }
     }
-    answerGuideForm(context, form, true, itemTypeIds);
+    return itemTypeIds;
 }
 
 /**
@@ -274,40 +278,46 @@ function showMakeGraph(context) {
  */
 function showMaterial(context, itemTypeId) {
     const guide = MaterialGuides[itemTypeId];
-    const counts = countItems(context.player);
-    const need = makePlan(context.materials, counts).get(itemTypeId) ?? 0;
-    const have = getCount(itemTypeId, counts);
     const recipe = guide.recipe;
-    const rounds = Math.max(1, getRounds(itemTypeId, need, counts));
     const ingredients = [...getIngredients(itemTypeId)];
+    const build = () => {
+        const counts = countItems(context.player);
+        const need = makePlan(context.materials, counts).get(itemTypeId) ?? 0;
+        const have = getCount(itemTypeId, counts);
+        const rounds = Math.max(1, getRounds(itemTypeId, need, counts));
 
-    const form = new ui.ActionFormData().title(FormTitles.Guide).body(guide.where ?? "");
-    form.button("Back");
-    const missing = need > have ? ` §c(${need - have} missing)` : "";
-    form.button(`${guide.name}\n§7${need > 0 ? `${context.name} needs ${need}, you have ${have}${missing}` : `You have ${have}`}`, guide.imagePath);
-    //The grid already shows that it is a crafting table. §r: visible, but without a text
-    form.button(recipe === undefined ? "" : recipe.station === Stations.CraftingTable ? "§r" : recipe.station);
-    for(let i=0; i<GRID_SLOTS; i++) {
-        if(recipe === undefined || recipe.station === Stations.Workbench) { form.button(""); continue; }
-        const ingredient = recipe.key[recipe.pattern[Math.floor(i / 3)]?.[i % 3] ?? " "];
-        if(ingredient !== undefined) { form.button("§r" + (rounds > 1 ? rounds : ""), MaterialGuides[ingredient].imagePath); }
-        else { form.button(recipe.station === Stations.Furnace ? "" : "§r"); }
-    }
-    if(recipe === undefined) { form.button(""); }
-    else { form.button(`x${recipe.amount * rounds}`, guide.imagePath); }
-    for(let i=0; i<INGREDIENT_SLOTS; i++) {
-        if(ingredients[i] === undefined) { form.button(""); continue; }
-        const [ingredient, amount] = ingredients[i];
-        form.button(amountText(ingredient, amount * rounds, counts), MaterialGuides[ingredient].imagePath);
-    }
-    showWhenFree(context.player, form).then(response => {
-        const selection = response.selection;
-        if(response.canceled || selection === undefined) { return; }
-        const ingredient = ingredients[selection - (3 + GRID_SLOTS + 1)];
-        if(selection === 0) { context.onBack(); }
-        else if(ingredient === undefined) { showMaterial(context, itemTypeId); }
-        else { showMaterial({ ...context, onBack: () => showMaterial(context, itemTypeId) }, ingredient[0]); }
-    });
+        const form = new ui.ActionFormData().title(FormTitles.Guide).body(guide.where ?? "");
+        const missing = need > have ? ` §c(${need - have} missing)` : "";
+        form.button(`${guide.name}\n§7${need > 0 ? `Needs ${need}, you have ${have}${missing}` : `You have ${have}`}`, guide.imagePath);
+        //The grid already shows that it is a crafting table. §r: visible, but without a text
+        form.button(recipe === undefined ? "" : recipe.station === Stations.CraftingTable ? "§r" : recipe.station);
+        for(let i=0; i<GRID_SLOTS; i++) {
+            if(recipe?.station === Stations.Workbench) {
+                //Not a grid: what goes in stands in the middle row, or from the top if that is too short
+                const part = ingredients[i - (ingredients.length > 3 ? 0 : 3)];
+                if(part === undefined) { form.button(""); }
+                else { form.button("§r" + part[1] * rounds, MaterialGuides[part[0]].imagePath); }
+                continue;
+            }
+            const ingredient = recipe?.key[recipe.pattern[Math.floor(i / 3)]?.[i % 3] ?? " "];
+            if(ingredient !== undefined) { form.button("§r" + (rounds > 1 ? rounds : ""), MaterialGuides[ingredient].imagePath); }
+            else { form.button(recipe === undefined || recipe.station === Stations.Furnace ? "" : "§r"); }
+        }
+        if(recipe === undefined) { form.button(""); }
+        else { form.button(`x${recipe.amount * rounds}`, guide.imagePath); }
+        for(let i=0; i<INGREDIENT_SLOTS; i++) {
+            if(ingredients[i] === undefined) { form.button(""); continue; }
+            const [ingredient, amount] = ingredients[i];
+            form.button(amountText(ingredient, amount * rounds, counts), MaterialGuides[ingredient].imagePath);
+        }
+        return form;
+    };
+    /** @param {ui.ActionFormResponse} response */
+    const answer = ({ selection = 0 }) => {
+        const ingredient = ingredients[selection - (2 + GRID_SLOTS + 1)];
+        if(ingredient !== undefined) { showMaterial(context, ingredient[0]); }
+    };
+    openPage(context.player, { build, answer });
 }
 
 export { countItems, getCount, getIngredients, showGuide, showMaterial };
