@@ -7,10 +7,10 @@ Optimizations applied (zero gameplay/visual functionality loss):
      and writes compact minified JSON.
   3. Strips comments & redundant whitespace from BP .js scripts (preserving newlines for ASI)
      and syntax-checks every minified script with `node --check`.
-  4. Re-encodes .ogg audio with libvorbis (aggressive lossy compression: mono for 3D positional
-     sounds, stereo for _fp sounds, keeping 48 kHz on spray/end clips for exact sample timing).
+  4. Keeps all referenced .ogg audio files byte-for-byte untouched (only strips unreferenced
+     audio files not listed in sound_definitions.json).
   5. Compresses .png textures losslessly (exact indexed palette when <=256 colors) and applies
-     visually-identical palette quantization (PSNR >= 40 dB, alpha preserved) on multi-color
+     visually-identical palette quantization (PSNR >= 35 dB, alpha preserved) on multi-color
      textures/icons while keeping PBR/night/glyph maps bit-exact lossless.
   6. Generates RP/textures/textures_list.json (matching Regolith's texture_list filter).
   7. Writes fresh UUIDs, release version numbers, min_engine_version, clean display names,
@@ -38,8 +38,6 @@ import uuid
 import zipfile
 from pathlib import Path
 
-import av
-import imageio_ffmpeg
 import numpy as np
 from PIL import Image
 
@@ -506,57 +504,6 @@ def optimize_jpg_bytes(raw: bytes) -> bytes:
     return cand if len(cand) < len(raw) else raw
 
 
-# --------------------------------------------------------------------------- Lossy OGG compression
-def get_audio_info(path: Path) -> tuple[int, int, float]:
-    with av.open(str(path)) as c:
-        s = c.streams.audio[0]
-        dur = float(s.duration * s.time_base) if s.duration and s.time_base else (c.duration / 1e6 if c.duration else 0.0)
-        return s.rate, s.channels, dur
-
-
-def compress_ogg(src_path: Path, rel_posix: str, ffmpeg_exe: str, tmp_dir: Path, fp_stems: set[str]) -> bytes:
-    """Re-encode .ogg using libvorbis aggressively while keeping spray/end timing sample-accurate."""
-    orig = src_path.read_bytes()
-    low = rel_posix.lower()
-    stem = os.path.splitext(rel_posix)[0]
-    is_timing_critical = ("_spray" in low) or ("_end_" in low)
-    is_fp = (stem in fp_stems) or ("_fp" in low) or ("hit" in low) or ("ping" in low)
-
-    rate, chans, orig_dur = get_audio_info(src_path)
-
-    # 24 kHz (exact 2:1 integer decimation from 48 kHz -> 0.00 ms timing drift, 12 kHz bandwidth)
-    # mono + libvorbis q=1 (~38 kbps) for _fp / spray / end clips, q=0 (~32 kbps) for 3D world sounds
-    target_rate = 24000 if rate >= 24000 else rate
-    target_ch = 2 if (is_fp and chans >= 2 and not is_timing_critical) else 1
-    quality = "1" if is_fp else "0"
-
-    out_path = tmp_dir / (uuid.uuid4().hex + ".ogg")
-    cmd = [
-        ffmpeg_exe, "-hide_banner", "-loglevel", "error", "-y",
-        "-i", str(src_path),
-        "-vn", "-map_metadata", "-1",
-        "-c:a", "libvorbis",
-        "-q:a", quality,
-        "-ac", str(target_ch),
-        "-ar", str(target_rate),
-        str(out_path),
-    ]
-    res = subprocess.run(cmd, capture_output=True)
-    if res.returncode != 0 or not out_path.exists():
-        return orig
-
-    # Verify timing accuracy on spray/end clips (< 2 ms)
-    if is_timing_critical and orig_dur > 0:
-        _, _, new_dur = get_audio_info(out_path)
-        if abs(new_dur - orig_dur) > 0.002:
-            out_path.unlink(missing_ok=True)
-            return orig
-
-    cand = out_path.read_bytes()
-    out_path.unlink(missing_ok=True)
-    return cand if len(cand) < len(orig) else orig
-
-
 # --------------------------------------------------------------------------- Packaging pipeline
 def parse_version_tuple(version_str: str) -> tuple[str, list[int]]:
     clean = version_str.lstrip("vV")
@@ -566,25 +513,20 @@ def parse_version_tuple(version_str: str) -> tuple[str, list[int]]:
     return f"v{clean}", nums[:3]
 
 
-def referenced_sound_stems(rp_dir: Path) -> tuple[set[str], set[str]]:
+def referenced_sound_stems(rp_dir: Path) -> set[str]:
     sd_path = rp_dir / "sounds" / "sound_definitions.json"
     if not sd_path.exists():
-        return set(), set()
+        return set()
     sd = json.loads(strip_jsonc(sd_path.read_text(encoding="utf-8-sig")))
     stems: set[str] = set()
-    fp_stems: set[str] = set()
-    for key, v in sd.get("sound_definitions", sd).items():
+    for v in sd.get("sound_definitions", sd).values():
         if not isinstance(v, dict):
             continue
-        key_is_fp = key.endswith("_fp") or "hit" in key or "ping" in key
         for s in v.get("sounds", []):
             name = s["name"] if isinstance(s, dict) else s
             if isinstance(name, str):
-                norm = name.replace("\\", "/")
-                stems.add(norm)
-                if key_is_fp:
-                    fp_stems.add(norm)
-    return stems, fp_stems
+                stems.add(name.replace("\\", "/"))
+    return stems
 
 
 def find_unreferenced_models(bp_dir: Path, rp_dir: Path) -> set[str]:
@@ -724,14 +666,13 @@ def package_pack(
 
     entry_rel = bp_manifest["modules"][0]["entry"]
     reachable_js = find_reachable_scripts(bp_dir, entry_rel)
-    ref_sounds, fp_stems = referenced_sound_stems(rp_dir)
+    ref_sounds = referenced_sound_stems(rp_dir)
     unref_models = find_unreferenced_models(bp_dir, rp_dir)
-    ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
 
     stats = {
         "raw_bp": 0, "raw_rp": 0, "comp_bp": 0, "comp_rp": 0,
         "skipped_files": 0, "skipped_bytes": 0,
-        "ogg_raw": 0, "ogg_comp": 0, "png_raw": 0, "png_comp": 0,
+        "ogg_raw": 0, "png_raw": 0, "png_comp": 0,
         "json_raw": 0, "json_comp": 0, "js_raw": 0, "js_comp": 0,
     }
 
@@ -776,12 +717,11 @@ def package_pack(
 
     verify_js_syntax(minified_js)
 
-    # --- Process RP (parallel audio & PNG compression) ---
+    # --- Process RP (parallel PNG compression; referenced sounds kept verbatim) ---
     rp_entries: dict[str, bytes] = {
         "manifest.json": json.dumps(rp_manifest, separators=(",", ":"), ensure_ascii=False).encode("utf-8"),
         "pack_icon.png": pack_icon_bytes,
     }
-    ogg_jobs: list[tuple[Path, str, int]] = []
     png_jobs: list[tuple[Path, str, int]] = []
     texture_list_entries: list[str] = []
 
@@ -806,7 +746,8 @@ def package_pack(
                 stats["skipped_bytes"] += sz
                 continue
             if ext == ".ogg":
-                ogg_jobs.append((p, rel_posix, sz))
+                stats["ogg_raw"] += sz
+                rp_entries[rel_posix] = p.read_bytes()
                 continue
         if rel_posix.startswith("textures/") and ext in (".png", ".jpg", ".jpeg", ".tga"):
             texture_list_entries.append(os.path.splitext(rel_posix)[0])
@@ -825,21 +766,13 @@ def package_pack(
         else:
             rp_entries[rel_posix] = p.read_bytes()
 
-    with tempfile.TemporaryDirectory() as audio_tmp:
-        tmp_path = Path(audio_tmp)
-        with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 4)) as pool:
-            ogg_futs = {pool.submit(compress_ogg, p, rel, ffmpeg_exe, tmp_path, fp_stems): (rel, sz) for p, rel, sz in ogg_jobs}
-            png_futs = {pool.submit(optimize_png_bytes, p.read_bytes(), rel): (rel, sz) for p, rel, sz in png_jobs}
-            for fut, (rel, sz) in ogg_futs.items():
-                comp = fut.result()
-                stats["ogg_raw"] += sz
-                stats["ogg_comp"] += len(comp)
-                rp_entries[rel] = comp
-            for fut, (rel, sz) in png_futs.items():
-                comp = fut.result()
-                stats["png_raw"] += sz
-                stats["png_comp"] += len(comp)
-                rp_entries[rel] = comp
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 4)) as pool:
+        png_futs = {pool.submit(optimize_png_bytes, p.read_bytes(), rel): (rel, sz) for p, rel, sz in png_jobs}
+        for fut, (rel, sz) in png_futs.items():
+            comp = fut.result()
+            stats["png_raw"] += sz
+            stats["png_comp"] += len(comp)
+            rp_entries[rel] = comp
 
     # Generate RP/textures/textures_list.json
     texture_list_entries.sort()
@@ -868,7 +801,7 @@ def package_pack(
     print(f"  Stripped non-runtime files: {stats['skipped_files']} ({stats['skipped_bytes'] / 1024 / 1024:.2f} MB)")
     print(f"  JSON: {stats['json_raw']/1024:.1f} KB -> {stats['json_comp']/1024:.1f} KB ({100*(1 - stats['json_comp']/max(1,stats['json_raw'])):.1f}% saved)")
     print(f"  JS:   {stats['js_raw']/1024:.1f} KB -> {stats['js_comp']/1024:.1f} KB ({100*(1 - stats['js_comp']/max(1,stats['js_raw'])):.1f}% saved) [syntax verified]")
-    print(f"  OGG:  {stats['ogg_raw']/1024:.1f} KB -> {stats['ogg_comp']/1024:.1f} KB ({100*(1 - stats['ogg_comp']/max(1,stats['ogg_raw'])):.1f}% saved)")
+    print(f"  OGG:  {stats['ogg_raw']/1024:.1f} KB (untouched original audio)")
     print(f"  PNG:  {stats['png_raw']/1024:.1f} KB -> {stats['png_comp']/1024:.1f} KB ({100*(1 - stats['png_comp']/max(1,stats['png_raw'])):.1f}% saved)")
     print(f"  Icon: pack_icon.png = {len(pack_icon_bytes)/1024:.1f} KB (256x256)")
     print(f"  Output BHV: {bp_out} ({bp_zip_sz/1024:.1f} KB)")
