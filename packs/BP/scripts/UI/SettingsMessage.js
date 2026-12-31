@@ -10,34 +10,34 @@ import { GoBack, openPage } from "./FormStack.js";
 const linkName = `§bwardenmods.com§r`;
 const commandName = `§a/sa:settings§r`;
 
-let initialMessage = false;
+let initialSettingsShown = false;
+/** @type {Set<string>} players already greeted this session */
+const greeted = new Set();
 world.afterEvents.playerSpawn.subscribe(eventData => {
-    if(!eventData.initialSpawn || initialMessage) { return; }
-    showSettings(eventData.player, initialMessage);
-    initialMessage = true;
+    if(eventData.initialSpawn) { greet(eventData.player); }
 });
+world.afterEvents.playerLeave.subscribe(eventData => { greeted.delete(eventData.playerId); });
 for(const player of world.getAllPlayers()) {
-    showSettings(player, initialMessage);
-    initialMessage = true;
+    greet(player);
 }
 
 /**
  * @param {Player} player
- * @param {boolean} alreadyShown
  */
-function showSettings(player, alreadyShown) {
+function greet(player) {
+    if(greeted.has(player.id)) { return; }
+    greeted.add(player.id);
     const start = player.getViewDirection();
     const intervalID = system.runInterval(() => {
         if(!player.isValid) { system.clearRun(intervalID); return; }
         const vel = player.getVelocity(), view = player.getViewDirection();
         if(!vel.x && !vel.y && !vel.z && start.x === view.x && start.y === view.y && start.z === view.z) { return; }
         system.clearRun(intervalID);
-        if(SettingsUtil.getSettingsValue(SettingsTypes.ShowSettingsOnEnterWorld) === 1 && !alreadyShown) {
+        player.sendMessage(`§e[Simple Arsenal]§r Custom commands use §a/sa:§r — use §a/sa:guide§r for the crafting guide and ${commandName} to change settings!`);
+        player.sendMessage(`More free add-ons: ${linkName}`);
+        if(SettingsUtil.getSettingsValue(SettingsTypes.ShowSettingsOnEnterWorld) === 1 && !initialSettingsShown) {
+            initialSettingsShown = true;
             showSettingsForm(player);
-        }
-        else {
-            player.sendMessage(`Use '${commandName}' to change settings!`);
-            player.sendMessage(`More free add-ons: ${linkName}`);
         }
     });
 }
