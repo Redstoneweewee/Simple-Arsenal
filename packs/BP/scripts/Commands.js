@@ -55,21 +55,37 @@ const commands = [
     }
 ];
 
-/** @param {import("@minecraft/server").CustomCommandRegistry} registry */
-function registerCommands(registry) {
+/**
+ * @param {import("@minecraft/server").CustomCommandRegistry} registry
+ * @param {() => boolean} [isOverridden] - true when Premium Pack is active in the same world
+ */
+function registerCommands(registry, isOverridden) {
     for(const { name, description, permissionLevel, cheatsRequired = false, forPlayer, forWorld } of commands) {
-        registry.registerCommand({ name, description, permissionLevel, cheatsRequired }, origin => {
-            const player = origin.sourceEntity;
-            if(forPlayer !== undefined && !(player instanceof Player)) {
-                return { status: CustomCommandStatus.Failure, message: "Only a player can use this command." };
-            }
-            //A command itself may not change anything in the world, so that happens right after it
-            system.run(() => {
-                if(forPlayer === undefined) { forWorld?.(); }
-                else if(player instanceof Player && player.isValid) { forPlayer(player); }
+        try {
+            registry.registerCommand({ name, description, permissionLevel, cheatsRequired }, origin => {
+                const player = origin.sourceEntity;
+                if(forPlayer !== undefined && !(player instanceof Player)) {
+                    return { status: CustomCommandStatus.Failure, message: "Only a player can use this command." };
+                }
+                //A command itself may not change anything in the world, so that happens right after it
+                system.run(() => {
+                    if(isOverridden?.()) {
+                        if(name === "sa:menu") {
+                            if(player instanceof Player && player.isValid) {
+                                player.sendMessage("§aSimple Arsenal Premium Pack is active!§r Use §a/sa:guide§r for the crafting guide or §a/sa:settings§r for settings.");
+                            }
+                            return;
+                        }
+                        system.sendScriptEvent("sa:forward_cmd", `${name}|${player instanceof Player ? player.id : ""}`);
+                        return;
+                    }
+                    if(forPlayer === undefined) { forWorld?.(); }
+                    else if(player instanceof Player && player.isValid) { forPlayer(player); }
+                });
+                return { status: CustomCommandStatus.Success };
             });
-            return { status: CustomCommandStatus.Success };
-        });
+        }
+        catch {}
     }
 }
 
