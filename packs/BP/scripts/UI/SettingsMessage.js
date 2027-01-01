@@ -1,7 +1,6 @@
 import { Player, system, world } from "@minecraft/server";
 import { RestrictedSettings } from "../2Definitions/SettingsDefinition";
 import * as ui from "@minecraft/server-ui";
-import { SettingsTypes } from "../1Enums/SettingsEnums";
 import { SettingsList } from "../3Lists/SettingsList";
 import { SettingsUtil } from "../UtilitiesInit";
 import { FormMarks, FormTitles } from "./FormStyle.js";
@@ -10,7 +9,6 @@ import { GoBack, openPage } from "./FormStack.js";
 const linkName = `§bwardenmods.com§r`;
 const commandName = `§a/sa:settings§r`;
 
-let initialSettingsShown = false;
 /** @type {Set<string>} players already greeted this session */
 const greeted = new Set();
 world.afterEvents.playerSpawn.subscribe(eventData => {
@@ -22,6 +20,7 @@ for(const player of world.getAllPlayers()) {
 }
 
 /**
+ * Sends the welcome & custom commands chat hint once the player loads in (no popup form on enter).
  * @param {Player} player
  */
 function greet(player) {
@@ -35,10 +34,6 @@ function greet(player) {
         system.clearRun(intervalID);
         player.sendMessage(`§e[Simple Arsenal]§r Custom commands use §a/sa:§r — use §a/sa:guide§r for the crafting guide and ${commandName} to change settings!`);
         player.sendMessage(`More free add-ons: ${linkName}`);
-        if(SettingsUtil.getSettingsValue(SettingsTypes.ShowSettingsOnEnterWorld) === 1 && !initialSettingsShown) {
-            initialSettingsShown = true;
-            showSettingsForm(player);
-        }
     });
 }
 

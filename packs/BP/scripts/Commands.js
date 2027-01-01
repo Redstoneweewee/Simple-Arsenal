@@ -49,22 +49,37 @@ const commands = [
     }
 ];
 
+/**
+ * Runs a registered command by name (used when Base Pack forwards a command to Premium Pack).
+ * @param {string} name
+ * @param {Player} [player]
+ */
+function runCommandByName(name, player) {
+    const cmd = commands.find(c => c.name === name);
+    if(cmd === undefined) { return; }
+    if(cmd.forPlayer === undefined) { cmd.forWorld?.(); }
+    else if(player instanceof Player && player.isValid) { cmd.forPlayer(player); }
+}
+
 /** @param {import("@minecraft/server").CustomCommandRegistry} registry */
 function registerCommands(registry) {
     for(const { name, description, permissionLevel, cheatsRequired = false, forPlayer, forWorld } of commands) {
-        registry.registerCommand({ name, description, permissionLevel, cheatsRequired }, origin => {
-            const player = origin.sourceEntity;
-            if(forPlayer !== undefined && !(player instanceof Player)) {
-                return { status: CustomCommandStatus.Failure, message: "Only a player can use this command." };
-            }
-            //A command itself may not change anything in the world, so that happens right after it
-            system.run(() => {
-                if(forPlayer === undefined) { forWorld?.(); }
-                else if(player instanceof Player && player.isValid) { forPlayer(player); }
+        try {
+            registry.registerCommand({ name, description, permissionLevel, cheatsRequired }, origin => {
+                const player = origin.sourceEntity;
+                if(forPlayer !== undefined && !(player instanceof Player)) {
+                    return { status: CustomCommandStatus.Failure, message: "Only a player can use this command." };
+                }
+                //A command itself may not change anything in the world, so that happens right after it
+                system.run(() => {
+                    if(forPlayer === undefined) { forWorld?.(); }
+                    else if(player instanceof Player && player.isValid) { forPlayer(player); }
+                });
+                return { status: CustomCommandStatus.Success };
             });
-            return { status: CustomCommandStatus.Success };
-        });
+        }
+        catch {}
     }
 }
 
-export { registerCommands };
+export { registerCommands, runCommandByName };
