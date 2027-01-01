@@ -28,7 +28,7 @@ class OnChangeSettingsValue {
 
 /**
  * @enum {Def.Settings}
- * @type {Record<keyof typeof Enums.SettingsTypes, Def.Settings>}
+ * @type {Partial<Record<keyof typeof Enums.SettingsTypes, Def.Settings>>}
  */
 const SettingsList = {
 
@@ -77,15 +77,6 @@ const SettingsList = {
         toggleType:    Enums.ToggleTypes.Dropdown,
         active:        true,
         onChangeValue: null, //Crosshair.js reads it every tick
-        onlyActive:    false
-    }),
-    ShowSettingsOnEnterWorld: new Def.Settings({
-        type:          Enums.SettingsTypes.ShowSettingsOnEnterWorld,
-        displayName:   "Show Settings After Entering World",
-        settingsType:  Enums.SettingsTypes.ShowSettingsOnEnterWorld,
-        toggleType:    Enums.ToggleTypes.Dropdown,
-        active:        true,
-        onChangeValue: null,
         onlyActive:    false
     })
 }
